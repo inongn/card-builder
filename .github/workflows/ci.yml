@@ -47,11 +47,23 @@ jobs:
       - name: Bundle budget
         run: npm run budget
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+  visual:
+    # Same image as tools/visual/container.sh, so baselines taken locally match CI byte for byte.
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Visual and offline checks
-        run: npm run visual:check
+        env:
+          HOME: /root
+        run: npm run visual:direct
 
       - name: Upload visual diffs
         if: failure()
