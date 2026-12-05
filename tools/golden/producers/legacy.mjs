@@ -84,8 +84,8 @@ export async function init({ fresh = true } = {}) {
 
     const mods = {
         engine,
-        mech: await import(src('utils/mechanicFormatter.js')),
-        mechEs: await import(src('utils/mechanicFormatterEs.js')),
+        mech: await import(src('i18n/mechanic/index.ts')),
+        mechEs: await import(src('i18n/mechanic/index.ts')),
         sb: await import(src('utils/statblockFormatter.js')),
         sheet: await import(src('utils/sheetUtils.js')),
         bu: await import(src('utils/builderUtils.js')),
@@ -95,8 +95,6 @@ export async function init({ fresh = true } = {}) {
     };
     const readLocale = (l) => JSON.parse(fs.readFileSync(path.join(ROOT, `public/locales/${l}/data.json`), 'utf8'));
     const data = { en: readLocale('en'), es: readLocale('es') };
-    // The app sets this module-level global when the ES locale loads.
-    mods.mechEs.setMechanicFormatterEsTranslations(data.es);
     return { lib, builder, mods, data, engine };
 }
 

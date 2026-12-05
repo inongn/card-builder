@@ -2,8 +2,7 @@ import React, { useContext, useState, useEffect, useCallback, useMemo } from 're
 import { LocaleContext } from './context/LocaleContext.js';
 import enUi from './locales/en/ui.json';
 import esUi from './locales/es/ui.json';
-import { formatActivityMechanic as formatMechanicEn } from './utils/mechanicFormatter.js';
-import { formatActivityMechanicEs, setMechanicFormatterEsTranslations } from './utils/mechanicFormatterEs.js';
+import { formatMechanic as formatMechanicText } from './i18n/mechanic';
 
 export { LocaleContext };
 
@@ -43,9 +42,6 @@ export const LocaleProvider = ({ children }) => {
   useEffect(() => {
     if (dataCache[lang]) {
       setDataTranslations(dataCache[lang]);
-      if (lang === 'es') {
-        setMechanicFormatterEsTranslations(dataCache['es']);
-      }
       return;
     }
 
@@ -61,9 +57,6 @@ export const LocaleProvider = ({ children }) => {
       })
       .then(json => {
         dataCache[lang] = json;
-        if (lang === 'es') {
-          setMechanicFormatterEsTranslations(json);
-        }
         if (isCurrent) {
           setDataTranslations(json);
         }
@@ -126,10 +119,7 @@ export const LocaleProvider = ({ children }) => {
 
   // Mechanic formatter based on active language
   const formatMechanic = useCallback((activity, characterData) => {
-    if (lang === 'es') {
-      return formatActivityMechanicEs(activity, characterData, dataTranslations);
-    }
-    return formatMechanicEn(activity, characterData);
+    return formatMechanicText(activity, characterData, lang, dataTranslations);
   }, [lang, dataTranslations]);
 
   // Recovery code translation (LR -> DL, SR -> DC)
