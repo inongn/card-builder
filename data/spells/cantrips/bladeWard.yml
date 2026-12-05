@@ -13,10 +13,12 @@ time: action
 range: self
 duration: concentration, up to 1 minute
 summary: You ward yourself against weapon attacks.
-description: |
-  Whenever a creature makes an attack roll against you before the spell ends, the attacker subtracts 1d4 from the attack roll.
 mechanic:
   pattern: automatic
   payloads:
-    - type: narrative
-      source: description
+    - type: rollModifier
+      mode: penalty
+      dice: 1d4
+      who: attackersAgainst
+      rolls:
+        - kind: attack
