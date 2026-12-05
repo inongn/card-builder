@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { LocaleContext } from '../context/LocaleContext.js';
+import { LocaleContext } from './LocaleContext.js';
 import { formatMechanic as formatMechanicText } from './mechanic';
 import { composeTranslations } from './locales.ts';
 import { DEFAULT_LANG, LANGS, isSupportedLang, term as lookupTerm } from './terms.ts';

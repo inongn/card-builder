@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { LocaleContext } from '../context/LocaleContext.js';
+import { LocaleContext } from './LocaleContext.js';
 
 export { LocaleContext };
 export { LocaleProvider } from './LocaleProvider.jsx';

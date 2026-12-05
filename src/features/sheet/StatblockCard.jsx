@@ -2,7 +2,7 @@ import { memo, useMemo } from 'react';
 import { isWildShape, resolveActivity, resolveStatblock, sortStatblockActions, statblockSenses, statblockSpeeds, statblockStatRows } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { Markdown } from '../../ui/markdown/Markdown';
-import { formatStatblockEntry, statblockEntryLabel } from '../../utils/statblockFormatter.js';
+import { formatStatblockEntry, statblockEntryLabel } from '../../i18n/statblockFormatter.js';
 import { AutoFitContent } from './AutoFitContent';
 import { DiceRoller } from './DiceRoller';
 import { processDiceInChildren } from './processDice';

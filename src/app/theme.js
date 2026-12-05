@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { setColorScheme } from 'mdui/functions/setColorScheme.js';
 import { getColorFromImage } from 'mdui/functions/getColorFromImage.js';
-import { getAssetUrl } from '../data/artworkData.js';
+import { getAssetUrl } from '../ui/artwork.js';
 import { createStore, useStoreSelector } from './store';
 import { preferences } from './preferences';
 

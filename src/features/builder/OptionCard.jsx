@@ -2,7 +2,7 @@ import React from 'react';
 import { Markdown } from '../../ui/markdown/Markdown';
 import { resolveOptionSummary } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
-import { getSpeciesArtwork, getClassArtwork, getSubclassArtwork, getBackgroundArtwork } from '../../data/artworkData.js';
+import { getSpeciesArtwork, getClassArtwork, getSubclassArtwork, getBackgroundArtwork } from '../../ui/artwork.js';
 import { builderActions } from './builderActions';
 import { getOptionChips } from './optionChips';
 import 'mdui/components/icon.js';

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- presets and options are data-driven with open shapes */
 import type { Character } from '../../engine/build';
-import { getPresetForCharacter } from '../../data/autoPickPresets.js';
+import { getPresetForCharacter } from './autoPickPresets.js';
 import { findMatchingForChoices, fillsForMatching, getSlotAllowedMap } from './slotMatching';
 import type { GetSlotOptions, SlotFillRequest, SlotItem } from './slotMatching';
 import type { GetProperty } from './optionLists';

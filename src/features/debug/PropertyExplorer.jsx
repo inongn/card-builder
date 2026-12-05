@@ -1,4 +1,4 @@
-import { MduiSelect } from '../ui/MduiSelect';
+import { MduiSelect } from '../../ui/MduiSelect';
 import React, { useState, useMemo } from 'react';
 import jsyaml from 'js-yaml';
 

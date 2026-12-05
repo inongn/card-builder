@@ -9,8 +9,8 @@
 @import '../features/sheet/sheet.css' layer(app);
 @import '../features/play/play.css' layer(app);
 @import '../features/builder/builder.css' layer(app);
-@import './dashboard.css' layer(app);
-@import './dialogs.css' layer(app);
-@import './debug.css' layer(app);
+@import '../features/dashboard/dashboard.css' layer(app);
+@import '../features/share/dialogs.css' layer(app);
+@import '../features/debug/debug.css' layer(app);
 @import '../features/print/print.css' layer(print);
 @import '../features/print/print-overrides.css' layer(override);

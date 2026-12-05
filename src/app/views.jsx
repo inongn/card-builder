@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { DashboardScreen } from '../screens/DashboardScreen';
+import { DashboardScreen } from '../features/dashboard/DashboardScreen';
 import { PlayScreen } from '../features/play/PlayScreen';
 import * as actions from './actions';
 import { characterSession, useCharacter, usePropertyTree } from './characterSession';
@@ -12,9 +12,9 @@ import { toggleTheme, useIsDarkMode } from './theme';
 
 const BuilderScreen = lazy(() => import('../features/builder').then(m => ({ default: m.BuilderScreen })));
 const PrintScreen = lazy(() => import('../features/print/PrintScreen').then(m => ({ default: m.PrintScreen })));
-const DebugDrawer = lazy(() => import('../components/DebugDrawer'));
-const ExportRecipeDialog = lazy(() => import('../components/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
-const ImportRecipeDialog = lazy(() => import('../components/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
+const DebugDrawer = lazy(() => import('../features/debug/DebugDrawer'));
+const ExportRecipeDialog = lazy(() => import('../features/share/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
+const ImportRecipeDialog = lazy(() => import('../features/share/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
 
 const openCurrentExport = () => openExport();
 const openPlayImport = () => openImport('play');

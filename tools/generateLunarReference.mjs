@@ -8,7 +8,7 @@ class ExpressionEvaluator {
     constructor(ctx) { this.ctx = ctx; }
     evaluate(expr, scope) { return evaluateDisplay(expr, this.ctx, scope); }
 }
-import { formatStatblockEntry, statblockEntryLabel } from '../src/utils/statblockFormatter.js';
+import { formatStatblockEntry, statblockEntryLabel } from '../src/i18n/statblockFormatter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');

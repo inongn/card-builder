@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
 import jsyaml from 'js-yaml';
 import PropertyExplorer from './PropertyExplorer';
-import { useSampleCount } from '../app/samples';
+import { useSampleCount } from '../../app/samples';
 
 import 'mdui/components/navigation-drawer.js';
 import 'mdui/components/tabs.js';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
-import { getAssetUrl } from '../../data/artworkData';
+import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
 import { ActivityCard } from '../sheet/ActivityCard';
 import { ActivitySheet } from '../sheet/ActivitySheet';

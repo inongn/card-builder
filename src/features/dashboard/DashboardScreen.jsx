@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { getAssetUrl } from '../data/artworkData';
-import { useLocale } from '../i18n';
-import { localizeSubclass, formatClassWithSubclass } from '../i18n/infobox';
+import { getAssetUrl } from '../../ui/artwork';
+import { useLocale } from '../../i18n';
+import { localizeSubclass, formatClassWithSubclass } from '../../i18n/infobox';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu.js';
 import 'mdui/components/menu-item.js';

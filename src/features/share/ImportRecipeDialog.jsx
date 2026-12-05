@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { decodeRecipe, extractRecipeMeta } from '../utils/recipeCodec';
-import { getAssetUrl } from '../data/artworkData';
+import { decodeRecipe, extractRecipeMeta } from '../../app/recipeCodec';
+import { getAssetUrl } from '../../ui/artwork';
 import 'mdui/components/dialog.js';
 import 'mdui/components/button.js';
 import 'mdui/components/button-icon.js';

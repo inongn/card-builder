@@ -7,8 +7,8 @@
  * without one fall back to their (already evaluated) `description` prose.
  */
 import { resolveActivity } from '../engine/sheet';
-import { formatActivityMechanic } from '../i18n/mechanic';
-import { pattern, term, termMap } from '../i18n/terms.ts';
+import { formatActivityMechanic } from './mechanic';
+import { pattern, term, termMap } from './terms.ts';
 
 const NAME_PLACEHOLDER = '@@entry@@';
 

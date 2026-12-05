@@ -59,13 +59,13 @@ export async function init() {
         mech: await import(src('i18n/mechanic/index.ts')),
         mechEs: await import(src('i18n/mechanic/index.ts')),
         terms: await import(src('i18n/terms.ts')),
-        sb: await import(src('utils/statblockFormatter.js')),
+        sb: await import(src('i18n/statblockFormatter.js')),
         sheet: await import(src('i18n/infobox.ts')),
         steps: await import(src('features/builder/steps.ts')),
         nodes: await import(src('features/builder/nodes.ts')),
         lists: await import(src('features/builder/optionLists.ts')),
         autoPick: await import(src('features/builder/autoPick.ts')),
-        codec: await import(src('utils/recipeCodec.js')),
+        codec: await import(src('app/recipeCodec.js')),
     };
     // English comes from the data compiler; Spanish is authored (locales/es).
     const { extractEnglishLocale } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/locale.ts')).href);

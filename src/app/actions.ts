@@ -1,6 +1,6 @@
 import type { Character } from '../engine/build';
 import type { Recipe } from '../engine/recipe';
-import { decodeRecipe } from '../utils/recipeCodec';
+import { decodeRecipe } from './recipeCodec';
 import { characterSession } from './characterSession';
 import type { CharacterId } from './characterRepository';
 import { isSampleId, toSummary } from './characterRepository';
