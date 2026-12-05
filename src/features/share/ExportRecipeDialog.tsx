@@ -1,4 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import type { Dialog } from 'mdui/components/dialog.js';
+import type { Recipe } from '../../engine/recipe';
+import { useFlash } from './useFlash';
 import { encodeRecipe } from '../../app/recipeCodec';
 import { getAssetUrl } from '../../ui/artwork';
 import 'mdui/components/dialog.js';
@@ -6,18 +10,31 @@ import 'mdui/components/button.js';
 import 'mdui/components/button-icon.js';
 import 'mdui/components/icon.js';
 
-export const ExportRecipeDialog = ({ open, onClose, character, recipe }) => {
-    const dialogRef = useRef(null);
-    const [encodedCode, setEncodedCode] = useState('');
-    const [copied, setCopied] = useState(false);
-    const [error, setError] = useState(null);
+type Obj = Record<string, unknown>;
 
-    const charRecipe = recipe || character?.recipe;
-    const charName = character?.name || character?.meta?.name || 'Character';
-    const charClass = character?.class || character?.meta?.class || '';
-    const charSub = character?.sub || character?.meta?.sub || '';
-    const charLevel = character?.level || character?.meta?.level || 1;
-    const charImage = character?.image || character?.meta?.image;
+interface ExportRecipeDialogProps {
+    open: boolean;
+    onClose?: () => void;
+    /** A saved character summary or a built character (`meta`); only name, class, level and image are shown. */
+    character?: unknown;
+    /** The recipe to encode; defaults to the character's own. */
+    recipe?: Recipe | null;
+}
+
+export const ExportRecipeDialog = ({ open, onClose, character, recipe }: ExportRecipeDialogProps) => {
+    const dialogRef = useRef<Dialog>(null);
+    const [encodedCode, setEncodedCode] = useState('');
+    const [copied, flashCopied] = useFlash(false, 2500);
+    const [error, setError] = useState<string | null>(null);
+
+    const subject = (character ?? {}) as Obj;
+    const meta = (subject.meta ?? {}) as Obj;
+    const charRecipe = recipe || (subject.recipe as Recipe | undefined);
+    const charName = (subject.name || meta.name || 'Character') as string;
+    const charClass = (subject.class || meta.class || '') as string;
+    const charSub = (subject.sub || meta.sub || '') as string;
+    const charLevel = (subject.level || meta.level || 1) as number;
+    const charImage = (subject.image || meta.image) as string | undefined;
     const heroImage = charImage ? getAssetUrl(charImage) : null;
 
     useEffect(() => {
@@ -39,7 +56,7 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }) => {
             })
             .catch(err => {
                 if (!isCancelled) {
-                    setError(err.message || 'Failed to encode recipe');
+                    setError((err instanceof Error && err.message) || 'Failed to encode recipe');
                 }
             });
 
@@ -47,13 +64,6 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }) => {
             isCancelled = true;
         };
     }, [open, charRecipe]);
-
-    const handleDialogClosed = () => {
-        setEncodedCode('');
-        setError(null);
-        setCopied(false);
-        onClose?.();
-    };
 
     const isLoading = open && !encodedCode && !error;
 
@@ -70,15 +80,14 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }) => {
                 document.execCommand('copy');
                 document.body.removeChild(textarea);
             }
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2500);
+            flashCopied(true);
         } catch (e) {
             console.error('Failed to copy to clipboard', e);
         }
     };
 
-    const handleSelectAll = (e) => {
-        e.target.select();
+    const handleSelectAll = (e: MouseEvent<HTMLTextAreaElement>) => {
+        e.currentTarget.select();
     };
 
     const initials = charName
@@ -90,7 +99,6 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }) => {
             ref={dialogRef}
             className="recipe-dialog export-recipe-dialog"
             headline="Export Character Recipe"
-            onClosed={handleDialogClosed}
         >
             <div className="recipe-dialog__content">
                 {/* Character Header Preview */}
@@ -119,7 +127,7 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }) => {
                 <div className="recipe-code-box">
                     <div className="recipe-code-box__header">
                         <span className="recipe-code-box__label">
-                            <mdui-icon name="qr_code_2" style={{ fontSize: '1rem', marginRight: '4px', verticalAlign: 'middle' }}></mdui-icon>
+                            <mdui-icon name="qr_code_2" className="recipe-icon recipe-icon--label"></mdui-icon>
                             Alphanumeric Code
                         </span>
                         {encodedCode && (
