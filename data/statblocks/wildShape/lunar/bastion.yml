@@ -2,7 +2,7 @@ type: Statblock
 name: Armored Bastion Beast
 id: wildShapeArmoredBastion
 summary: Ankylosaurs, armadillos, and turtles with heavy armor and sturdy saves that bash foes to the ground.
-tags: [lunarWildShape, classOption]
+tags: [lunarWildShape]
 repeatable: true
 size: "$(meta.level >= 6 ? 'Large' : 'Medium')"
 category: wildShape

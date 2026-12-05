@@ -199,3 +199,17 @@ picked it in that slot now has the slot pending). D3: the duplicate Effect id in
 - Files: engine, formatter and builder corpora for `sample_druid_*` (titan, land, moon, sea, stars), `sample_warlock_celestial`,
   `sample_warlock_undead` (engine + formatter), and `engine/fuzz/fuzz_04`. All differences are the added activities/spell entries,
   shifted array indices after them, and the Celestial cantrip slot change. No other file changed.
+
+### Data cleanup: lunar Wild Shape forms no longer tagged `classOption`; "Blessed Strikesp" typo (baseline regenerated)
+
+The 12 `data/statblocks/wildShape/lunar/*.yml` statblocks were tagged `[lunarWildShape, classOption]`, the only nodes tagged
+`classOption`, so every slot with a `... OR classOption` target (Blessed Strikes, Elemental Fury, Maneuver, Aspect of the Wilds,
+circleLand, ...) offered all 12 Wild Shape forms. The tag was removed; the Moon druid's `classOption OR lunarWildShape` slot still
+matches them through `lunarWildShape` (its builder `slotOptions` entry is unchanged in every Moon sample: the only Moon-sample diff
+is the Elemental Fury slot losing the 12 forms). `cleric.yml` slot name `Blessed Strikesp` -> `Blessed Strikes` (no ES entry existed).
+
+- Builder corpus (46 sample files, 20 fuzz files): wrong options removed from non-Moon slots; where the sample autoPick or fuzz recipe
+  had picked a Wild Shape form into such a slot, that slot is now unfilled, autoPick picks a proper option (e.g. Divine Strike for the
+  Blessed Strikes slot) and category pending counts change accordingly.
+- Engine corpus (15 fuzz files): recipes whose random fill chose a Wild Shape form in a non-Moon slot lose that statblock and the slot
+  is `filled: null`. No sample engine file changed.

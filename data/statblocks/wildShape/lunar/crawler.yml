@@ -2,7 +2,7 @@ type: Statblock
 name: Insectoid Crawler Beast
 id: wildShapeInsectoidCrawler
 summary: Giant spiders, scorpions, centipedes that climb, strike with poison, and restrain with webs or pollen.
-tags: [lunarWildShape, classOption]
+tags: [lunarWildShape]
 repeatable: true
 size: "$(meta.level >= 6 ? 'Large' : 'Medium')"
 category: wildShape
