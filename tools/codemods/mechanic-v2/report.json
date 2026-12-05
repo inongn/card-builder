@@ -286,32 +286,6 @@
     "key": "riposte:mechanic.payloads[0].text"
   },
   {
-    "file": "data/classes/classOptions/psion/disciplines/devilishTongue.yml",
-    "line": 17,
-    "activityId": "devilishTongue",
-    "path": "mechanic.trigger.text",
-    "kind": "trigger-text",
-    "original": "when you take the Influence action",
-    "cluster": "trigger",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "trigger has other fields next to text",
-    "key": "devilishTongue:mechanic.trigger.text"
-  },
-  {
-    "file": "data/classes/classOptions/psion/disciplines/expandedAwareness.yml",
-    "line": 17,
-    "activityId": "expandedAwareness",
-    "path": "mechanic.trigger.text",
-    "kind": "trigger-text",
-    "original": "when you take the Search action",
-    "cluster": "trigger",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "trigger has other fields next to text",
-    "key": "expandedAwareness:mechanic.trigger.text"
-  },
-  {
     "file": "data/classes/classOptions/psion/disciplines/idInsinuation.yml",
     "line": 27,
     "activityId": "idInsinuation",
@@ -323,19 +297,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "idInsinuation:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/classOptions/psion/disciplines/observantMind.yml",
-    "line": 17,
-    "activityId": "observantMind",
-    "path": "mechanic.trigger.text",
-    "kind": "trigger-text",
-    "original": "when you take the Study action",
-    "cluster": "trigger",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "trigger has other fields next to text",
-    "key": "observantMind:mechanic.trigger.text"
   },
   {
     "file": "data/classes/classOptions/psion/disciplines/psionicBacklash.yml",
@@ -703,20 +664,7 @@
   },
   {
     "file": "data/classes/subclasses/artificer/alchemist.yml",
-    "line": 64,
-    "activityId": "experimentalElixir",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "When you finish a Long Rest, roll 1d6 to determine the effect:",
-    "cluster": "choicePrompt",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "experimentalElixir:mechanic.text"
-  },
-  {
-    "file": "data/classes/subclasses/artificer/alchemist.yml",
-    "line": 100,
+    "line": 104,
     "activityId": "experimentalElixir",
     "path": "mechanic.blocks[3].payloads.text",
     "kind": "payload-text",
@@ -729,7 +677,7 @@
   },
   {
     "file": "data/classes/subclasses/artificer/alchemist.yml",
-    "line": 116,
+    "line": 120,
     "activityId": "experimentalElixir",
     "path": "mechanic.blocks[5].payloads.text",
     "kind": "payload-text",
@@ -833,30 +781,7 @@
   },
   {
     "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 25,
-    "activityId": "spiritualProtectors",
-    "path": "mechanic.trigger.text",
-    "kind": "trigger-text",
-    "original": "while Raging, when you hit a creature with a weapon or Unarmed Strike",
-    "cluster": "trigger",
-    "proposal": {
-      "op": "replaceTrigger",
-      "at": "mechanic.trigger",
-      "with": {
-        "event": "hit_with_attack",
-        "attackFilter": {
-          "type": "weaponOrUnarmed"
-        },
-        "while": "raging"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "spiritualProtectors:mechanic.trigger.text"
-  },
-  {
-    "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 44,
+    "line": 47,
     "activityId": "spiritualProtectors",
     "path": "mechanic.blocks[1].payloads.text",
     "kind": "payload-text",
@@ -866,27 +791,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "spiritualProtectors:mechanic.blocks[1].payloads.text"
-  },
-  {
-    "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 72,
-    "activityId": "spiritShield",
-    "path": "mechanic.trigger.text",
-    "kind": "trigger-text",
-    "original": "while Raging, when a creature takes damage",
-    "cluster": "trigger",
-    "proposal": {
-      "op": "replaceTrigger",
-      "at": "mechanic.trigger",
-      "with": {
-        "event": "take_damage",
-        "subject": "creature",
-        "while": "raging"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "spiritShield:mechanic.trigger.text"
   },
   {
     "file": "data/classes/subclasses/barbarian/lament.yml",
@@ -1059,20 +963,7 @@
   },
   {
     "file": "data/classes/subclasses/bard/moon.yml",
-    "line": 29,
-    "activityId": "lunarVitality",
-    "path": "mechanic.blocks[0].trigger.text",
-    "kind": "trigger-text",
-    "original": "Once per turn when you restore Hit Points to a creature with a spell",
-    "cluster": "trigger",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "lunarVitality:mechanic.blocks[0].trigger.text"
-  },
-  {
-    "file": "data/classes/subclasses/bard/moon.yml",
-    "line": 88,
+    "line": 89,
     "activityId": "blessingOfMoonlight",
     "path": "mechanic.blocks[0].payloads[1].text",
     "kind": "payload-text",
@@ -1085,7 +976,7 @@
   },
   {
     "file": "data/classes/subclasses/bard/moon.yml",
-    "line": 92,
+    "line": 93,
     "activityId": "blessingOfMoonlight",
     "path": "mechanic.blocks[1].trigger.text",
     "kind": "trigger-text",
@@ -1618,28 +1509,6 @@
   },
   {
     "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 25,
-    "activityId": "envenomWeapon",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "choose one of the following:",
-    "cluster": "choicePrompt",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "prompt": "chooseOne"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "envenomWeapon:mechanic.text"
-  },
-  {
-    "file": "data/classes/subclasses/monk/venom.yml",
     "line": 96,
     "activityId": "toxicTouch",
     "path": "mechanic.failure[1].text",
@@ -1757,7 +1626,7 @@
   },
   {
     "file": "data/classes/subclasses/psion/seer.yml",
-    "line": 87,
+    "line": 86,
     "activityId": "temporalGlitch",
     "path": "mechanic.payloads[0].text",
     "kind": "typed-payload-text",
@@ -2534,23 +2403,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "encouragingSong:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/species/aasimar.yml",
-    "line": 53,
-    "activityId": "celestialRevelation",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "Choose one of the following transformations:",
-    "cluster": "choicePrompt",
-    "proposal": null,
-    "nearMiss": {
-      "cluster": "choicePrompt",
-      "rendered": "choose one of the following transformations:",
-      "reason": "first-letter-case"
-    },
-    "reason": "wording",
-    "key": "celestialRevelation:mechanic.text"
   },
   {
     "file": "data/species/aasimar.yml",
