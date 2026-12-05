@@ -7,11 +7,11 @@ import { navigateBack } from '../../app/navigation';
 import { preferences } from '../../app/preferences';
 import type { PrintOrientation } from '../../app/preferences';
 import type { Character } from '../../engine/build';
-import { CompactActivityPrintPage, CompactOverflowPage, CompactStatblockPage } from './CompactPrintPage';
+import { LandscapeFirstPage, LandscapeOverflowPage, LandscapeStatblockPage } from './LandscapePages';
 import { initialPackState, packStep } from './packing';
 import type { PackState, Probe } from './packing';
 import { useDocumentTitle, useFontsReady } from './printHooks';
-import { UltraCompactPrintPage, UltraCompactOverflowPage, UltraCompactStatblockPage } from './UltraCompactPrintPage';
+import { PortraitFirstPage, PortraitOverflowPage, PortraitStatblockPage } from './PortraitPages';
 import 'mdui/components/button.js';
 import 'mdui/components/tooltip.js';
 import 'mdui/components/button-icon.js';
@@ -20,8 +20,8 @@ type Obj = Record<string, unknown>;
 
 /** The page components that differ by orientation; the first page is chosen where it is rendered (its props differ). */
 const PAGES = {
-    landscape: { wrapperClass: 'print-page-wrapper', OverflowPage: CompactOverflowPage, StatblockPage: CompactStatblockPage },
-    portrait: { wrapperClass: 'ucp-page-wrapper', OverflowPage: UltraCompactOverflowPage, StatblockPage: UltraCompactStatblockPage },
+    landscape: { wrapperClass: 'print-page-wrapper', OverflowPage: LandscapeOverflowPage, StatblockPage: LandscapeStatblockPage },
+    portrait: { wrapperClass: 'print-page-wrapper print-page-wrapper--portrait', OverflowPage: PortraitOverflowPage, StatblockPage: PortraitStatblockPage },
 } as const;
 
 /** Page width in the screen preview: 11in @ 96 dpi. */
@@ -33,7 +33,7 @@ const OVERFLOW_TOLERANCE = 2;
 
 /** The page's preview scale, as the custom property the print stylesheet turns into a `transform` (print resets it). */
 const pageStyle = (scale: number): CSSProperties | undefined =>
-    scale < 1 ? ({ '--page-transform': `scale(${scale})` } as CSSProperties) : undefined;
+    scale < 1 ? ({ '--print-page-transform': `scale(${scale})` } as CSSProperties) : undefined;
 
 /**
  * Print view. This outer part owns what must survive a re-pack (orientation, fonts); `PrintPages` holds the packing
@@ -180,7 +180,7 @@ const PrintPages = ({ char, topBar, orientation, fontsReady }: PrintPagesProps) 
             <div className="content print-content print-mode" ref={containerRef}>
                 <div className={wrapperClass}>
                     {portrait ? (
-                        <UltraCompactPrintPage
+                        <PortraitFirstPage
                             char={char}
                             style={pageCss}
                             col2Ref={activitySlotRef}
@@ -189,7 +189,7 @@ const PrintPages = ({ char, topBar, orientation, fontsReady }: PrintPagesProps) 
                             col3Activities={grouped(slots[1])}
                         />
                     ) : (
-                        <CompactActivityPrintPage
+                        <LandscapeFirstPage
                             char={char}
                             style={pageCss}
                             leftColRef={leftColRef}

@@ -7,7 +7,7 @@ import { useLocale } from '../../i18n';
 import { AdvantageIndicator } from './AdvantageIndicator';
 import { DiceRoller } from './DiceRoller';
 import { evaluateHpFormula, usePlayState } from './playState';
-import { getIconInfo } from './termIcons';
+import { getIconInfo, termIconProps } from './termIcons';
 import { useSheetView } from './useSheetView';
 import { dotsPerRowStyle } from './cardProps';
 
@@ -224,7 +224,7 @@ export const CharacterSheet = memo(({ char, className, ref }: CharacterSheetProp
                                     const usedCount = playState.usedResources?.[res.key] || 0;
                                     return (
                                         <div className="list-item resource-list-item" key={i}>
-                                            <mdui-icon name={iconInfo?.icon || 'circle'} className="icon-small" style={{ color: `var(--color-${iconInfo?.color})` }}></mdui-icon>
+                                            <mdui-icon name={iconInfo?.icon || 'circle'} {...termIconProps(iconInfo, 'icon-small')}></mdui-icon>
                                             <div className="text-primary resource-name">{res.name}</div>
                                             <div className="resource-right">
                                                 <div className="resource-dots hide-on-print" style={dotsPerRowStyle(resourceDotsPerRow(res.quantity))}>
@@ -232,7 +232,7 @@ export const CharacterSheet = memo(({ char, className, ref }: CharacterSheetProp
                                                         <mdui-icon
                                                             key={j}
                                                             name={j < usedCount ? 'square' : 'crop_square'}
-                                                            className={`icon-small icon-rotated resource-dot-interactive ${j < usedCount ? 'used' : ''}`}
+                                                            className={`icon-small icon-rotated resource-dot-interactive ${j < usedCount ? 'is-used' : ''}`}
                                                             onClick={() => toggleResourceDot(res.key, j)}
                                                         ></mdui-icon>
                                                     ))}
@@ -253,8 +253,8 @@ export const CharacterSheet = memo(({ char, className, ref }: CharacterSheetProp
                             <div className="main-card-list">
                                 {traits.map((trait, i) => (
                                     <div className="list-item trait-list-item" key={trait.id || i}>
-                                        <span className="trait-name">{trait.name as string}</span>
-                                        <span className=" trait-description">{trait.description as string}</span>
+                                        <span className="trait-list-item__name">{trait.name as string}</span>
+                                        <span className="trait-list-item__description">{trait.description as string}</span>
                                     </div>
                                 ))}
                             </div>

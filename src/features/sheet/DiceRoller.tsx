@@ -26,7 +26,7 @@ export const DiceRoller = ({ formula, label, children, interactive = true, showI
 
     return (
         <span
-            className={`dice-roller ${!showIcon ? 'minimal' : ''} ${className}`}
+            className={`dice-roller ${className}`}
             onClick={handleClick}
             title={`Roll ${label ? `${label} (${formula})` : formula}`}
             role="button"
@@ -37,8 +37,8 @@ export const DiceRoller = ({ formula, label, children, interactive = true, showI
                 }
             }}
         >
-            <span className="dice-roller-text">{children || formula}</span>
-            {showIcon && <mdui-icon name="casino" className="icon-xsmall dice-icon"></mdui-icon>}
+            <span>{children || formula}</span>
+            {showIcon && <mdui-icon name="casino" className="icon-xsmall dice-roller__icon"></mdui-icon>}
         </span>
     );
 };

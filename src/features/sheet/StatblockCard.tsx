@@ -40,14 +40,14 @@ function StatRow({ row, name, isPlayMode }: { row: StatRowData; name: string; is
     const label = row.stat.toUpperCase();
     if (row.kind === 'text') {
         return (
-            <div className="statblock-stat-item">
+            <div>
                 <strong>{label}</strong>
                 <div>{processDiceInChildren(row.value, isPlayMode, `${name} ${label}`)}</div>
             </div>
         );
     }
     return (
-        <div className="statblock-stat-item">
+        <div>
             <strong>{label}</strong>
             <div>
                 {isPlayMode ? (
@@ -99,9 +99,9 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
     }), [isPlayMode, displayName]);
 
     const headerContent = (
-        <div className="card-header" slot={variant === 'collapsible' ? 'header' : undefined}>
-            <span className="card-title">{displayName}</span>
-            <div className="card-meta">
+        <div className="statblock-card__header" slot={variant === 'collapsible' ? 'header' : undefined}>
+            <span className="statblock-card__title">{displayName}</span>
+            <div className="statblock-card__meta">
                 <span className="text-secondary">{term('sizes', size?.toLowerCase(), size)} {term('creatureTypes', classification?.toLowerCase(), classification)}</span>
             </div>
         </div>
@@ -109,9 +109,9 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
 
     const section = (title: string, entries: ReactNode[]) => entries.length > 0 && (
         <div>
-            <div className="statblock-section-header">
-                <span>{title}</span>
-                <mdui-divider></mdui-divider>
+            <div className="statblock-card__section">
+                <span className="statblock-card__section-title">{title}</span>
+                <mdui-divider className="statblock-card__divider statblock-card__divider--fill"></mdui-divider>
             </div>
             {entries}
         </div>
@@ -123,7 +123,7 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
     ));
 
     const bodyContent = (
-        <div className="card-content card-description statblock-content">
+        <div className="statblock-card__body">
             <div>
                 <div>
                     <strong>{t('statblock.armorClass')}</strong> {ac}
@@ -156,10 +156,10 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
                     </div>
                 )}
             </div>
-            <mdui-divider></mdui-divider>
+            <mdui-divider className="statblock-card__divider"></mdui-divider>
 
             {!!statblock.stats && (
-                <div className="statblock-stats-row">
+                <div className="statblock-card__stats">
                     {statRows.map(row => <StatRow key={row.stat} row={row} name={displayName} isPlayMode={isPlayMode} />)}
                 </div>
             )}
@@ -179,9 +179,9 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
 
     if (variant === 'static') {
         return (
-            <mdui-card variant="outlined" className="card-container static-card statblock-card">
+            <mdui-card variant="outlined" className="statblock-card statblock-card--static">
                 {headerContent}
-                <div className="card-content statblock-content-wrapper">
+                <div className="statblock-card__fit">
                     <AutoFitContent minFontSize={0.3} maxFontSize={0.78}>
                         {bodyContent}
                     </AutoFitContent>
@@ -191,7 +191,7 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
     }
 
     return (
-        <mdui-collapse-item {...MDUI_CARD_ATTR} className="card-container pseudo-card statblock-card">
+        <mdui-collapse-item {...MDUI_CARD_ATTR} className="statblock-card statblock-card--collapsible">
             {headerContent}
             {bodyContent}
         </mdui-collapse-item>

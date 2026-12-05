@@ -20,6 +20,11 @@ Card-view note: the owner is dropping the card view (the activity sheet becomes 
 | `print/print.css` | C2 | 888 | | 37 | 0 (uses `--print-*`) | 0 | 10 | 3 | 0 |
 | `print/print-overrides.css` | C2 | 8 | | 0 | 0 | 0 | 0 | 1 | 0 |
 | `debug/debug.css` | debug agent | 493 | | 33 | 10 | 0 | 10 | 0 | 0 |
+| `builder/builder.css` | C2 | 953 | | 121 | 33 | 9 | 15 | 0 | 0 |
+| `sheet/sheet.css` | C2 | 572 | 528 | 61 -> 0 | 10 -> 0 | 2 -> 0 | 11 -> 0 | 3 -> 0 | 0 |
+| `print/print.css` | C2 | 826 | 655 | 36 -> 0 | 0 | 0 | 10 -> 0 | 3 -> 1 (`.app-main-layout` padding vs mdui's inline style, commented + stylelint disable) | 0 |
+| `print/print-overrides.css` | C2 | 8 | deleted (with the `override` layer) | 0 | 0 | 0 | 0 | 1 -> 0 | 0 |
+| `debug/debug.css` | C2 | 50 | 56 | 2 -> 0 | 0 | 0 | 1 -> 0 | 0 | 0 |
 
 \* Counted outside custom-property definitions: any `px/rem/em/in/ch/pt/vw/vh/ms/s` literal (except `100vh`/`100vw`), any hex or `rgb[a]()` with numbers or a bare alpha. "After" is 0 by construction: the rewritten files keep their off-scale numbers only inside named custom properties (35 across base, dashboard, dialogs; all listed under Normalization candidates).
 
@@ -345,6 +350,11 @@ Dead = no use in `src/**/*.ts(x)`, `tests/`, `index.html` (dynamic names such as
 | `sheet.css` (C2) | `.main-card-subtitle`, `.resource-list`, `.subtitle-line`, `.subtitle-separator`, `.weapon-item` | C2 |
 | `print.css` (C2) | `.header-nav`, `.main-content`; **[card-view]** card slots | C2 |
 | `debug.css` | `.debug-drawer`; `prop-type-badge--*` are dynamic (alive) | debug agent |
+| `builder.css` (C2) | `.builder-content`, `.card-media-placeholder`, `.card-vertical__content`, `.category-section`, `.image-dropzone`, `.image-preview`, `.image-preview-card`, `.option-item-body/-desc/-meta/-title`, `.preset-label`, `.resource-total`, `.stepper-portrait-item`, `.surface-card__body/__header/__label/__value` (`surface-card` itself is used by debug) | C2 to delete after re-grep |
+| `sheet.css` (C2) | `.main-card-subtitle`, `.resource-list`, `.subtitle-line`, `.subtitle-separator`, `.weapon-item`, `.pseudo-card.active/.selected` (no TSX sets them), the `:hover` fill and `--card-bg` fallbacks of `.activity-sheet-item` (always beaten by the `!important` fill), `.hp-input[type=number]` and the spin-button rules (the field is `type=text`), `.activity-sheet-line p` (the Markdown `p` is replaced by a div), `.dice-roller-text`, `minimal`, `.statblock-stat-item`, `.card-subtitle` colour (invalid, see section 9) | removed |
+| `print.css` (C2) | `.header-nav`, `.main-content`, `.cps-page` (no element has it) with its grid rules, `.cps-extra`, `.cps-line strong/em` and `.activity-sheet-line strong` (no-ops: same colour/weight inherited), the `.activity-sheet-line span/p` colour (inherited), `.print-mode .saves-list/.resource-qty/.resource-recovery/.show-on-print/.hide-on-print` (the play main card is never inside `.print-mode`; the `@media print` rules for printing the play screen stay), `.aside-card-group {margin-bottom: 0}` (no margin set), `.print-mode mdui-icon[style*="var(--color-accent)"]` (see below), the `font-size: .85em` of the statblock section header (beaten by the `*` rule), `0.15in`/`0.2in` paddings overridden later | removed |
+| `print.css` (C2) | `.print-mode mdui-icon[style*="var(--color-accent)"]` was **not** dead (accent terms get that inline colour from `TermIcons`); it is now the `icon-accent` class, so the `!important` against the inline style is gone | replaced |
+| `debug.css` | none left (`.debug-drawer` is used by `DebugDrawer.tsx`) | kept |
 | `debug.css`, `base.css` | `.empty-state`, `.icon-accent`, `.stack-sm`, `.cluster`, `.flex-1`, `.section-title` are used by debug TSX: keep these utility names stable | n/a |
 
 Duplicated: the dashboard row and the featured banner repeat the same subtitle styling (now one shared group); `.section-title` and `.title-secondary` repeated six declarations (now one group); `rgb(var(--mdui-color-outline-variant))` with `1px solid` appears 9 times (now `--border-subtle`).
@@ -359,7 +369,7 @@ Duplicated: the dashboard row and the featured banner repeat the same subtitle s
 | `print.css` | 4 | 123 two-part (`.print-mode .x`), 18 three-part, 4 four-part (`.print-mode .statblock-card .auto-fit-inner *` / `.card-content` / `.card-description`) |
 | `debug.css` | 2 | |
 
-No ids anywhere. `!important`: base (6: `.col-span-full`, `.mobile-hidden`, `.desktop-hidden`, 3 reduced-motion lines, all commented), sheet (3: activity row fill/border, wins over `:hover`), print (3: display none, ink colour, `font-size: inherit`, padding 0), print-overrides (1, the `override` layer exists only for it). Builder already has none.
+No ids anywhere. `!important`: base (6: `.col-span-full`, `.mobile-hidden`, `.desktop-hidden`, 3 reduced-motion lines, all commented), sheet (3: activity row fill/border, wins over `:hover`), print (3: display none, ink colour, `font-size: inherit`, padding 0), print-overrides (1, the `override` layer exists only for it). Builder already has none. After C2: sheet 0, print-overrides and the `override` layer deleted, print 1 (`.app-main-layout` padding against mdui's inline style); the auto-fit size is now the custom property `--auto-fit-size`, so print overrides it by layer order, and `.icon-accent` replaced the inline-colour attribute selector.
 
 ## 5. mdui overrides
 
@@ -413,6 +423,11 @@ Raw breakpoints in use: `(max-width: 890px)` x5 and `(min-width: 891px)` x4 (an 
 | `sheet.css:218` (C2) | `var(--mdui-color-primary, #b00020)` as a colour | invalid, falls back to inherited | `rgb(var(--mdui-color-primary))` |
 | `builder.css` | `.dark .custom-slider-tick` (and zone variants) never matched: no element carries `.dark` (mdui uses `.mdui-theme-dark`) | tick is black at 15% alpha in both themes | white tick in dark mode |
 | sheet transitions | `var(--mdui-motion-duration-short1, 150ms)` | 50ms | 150ms |
+| `sheet.css` `.statblock-card__section` (was `.statblock-section-header`) | `var(--mdui-color-primary, #b00020)` as a colour | invalid, inherited | `rgb(var(--mdui-color-primary))`; declaration dropped, render preserved |
+| `sheet.css` `.card-subtitle` | `var(--mdui-color-on-surface-variant)` as a colour | invalid, inherited | `rgb(var(--mdui-color-on-surface-variant))`; declaration dropped, render preserved |
+| `sheet.css` `.activity-sheet-item` | `:hover` fill and `--card-bg(-hover)` | never applied: the `!important` fill beat them; the item has a fixed lowest-container fill and only the border changes on hover | `rgba(surface-container-high, .9)` on hover (visible change if wanted) |
+| `builder.css` (C2) | `#ffffff`/`#fff` text colours, fixed black/white alphas | | |
+| sheet/builder transitions | `var(--mdui-motion-duration-short1, 150ms)` | 50ms | 150ms |
 
 ## 10. Normalization candidates (off-scale values kept as named local properties)
 
@@ -466,4 +481,32 @@ Not snapped. Impact is an estimate of the visible change if snapped to the neare
 | gradients with `4px`/`8px` stripes | builder `--custom-slider-inactive-hatch`, `--custom-slider-cap-hatch` | none | n/a |
 | `rem` spacing -> px tokens | dashboard margins (1rem/2rem/.25rem/.75rem/1.25rem/1.5rem) | same value at the default 16px root | none at default font size; with a user-enlarged root font they no longer scale |
 
-C2 files (builder, sheet, print) and debug add roughly the same families: see section 2 for every value; the notable off-scale groups are font sizes `0.6/0.7/0.78/0.82/0.825/0.84/0.88/0.95/1.05/1.2/1.4` rem, line heights `1.1/1.25/1.3/1.35/1.45/1.6/0.9`, radii `6/14/20px`, spacings `3px/5px/10px/14px/17px/20px/30px/36px/40px/72px/80px/100px`, border widths `0.5px/1.5px`, shadows (10 distinct), durations `120ms`, and `.55`/`.65`/`.7`/`.85` alphas.
+Sheet, print and debug rows are listed below. The remaining C2 file (builder) and debug add roughly the same families: see section 2 for every value; the notable off-scale groups are font sizes `0.6/0.7/0.78/0.82/0.825/0.84/0.88/0.95/1.05/1.2/1.4` rem, line heights `1.1/1.25/1.3/1.35/1.45/1.6/0.9`, radii `6/14/20px`, spacings `3px/5px/10px/14px/17px/20px/30px/36px/40px/72px/80px/100px`, border widths `0.5px/1.5px`, shadows (10 distinct), durations `120ms`, and `.55`/`.65`/`.7`/`.85` alphas.
+
+### Sheet, print, debug (C2)
+
+| Value | Where (property) | Nearest step | Impact |
+|---|---|---|---|
+| `800` weight | sheet `--adv-dis-indicator-weight` | `--font-weight-bold` 700 | glyph weight of the A/D badge |
+| `0.7em` | sheet `--statblock-card-marker-size` (list marker) | none (em) | marker size |
+| `30px 18px 20px auto`, `20px 20px auto` | sheet `--main-card-skill-columns`, `--main-card-saves-columns` | `--space-*` has 20 (`--space-4-5`) but not 18/30 | column widths of the play rows |
+| `18px`, `30px` | sheet `--main-card-qty-min-width`, `--main-card-recovery-min-width` | `--space-4-5` 20 / `--space-6` 32 | 2px |
+| `3px` | sheet `--dice-roller-gap`; print `--print-activity-slot-offset`, `--print-stat-hp-pad`, `--print-statblock-section-gap` | `--space-0-5` 2 / `--space-1` 4 | 1px |
+| `0.22` alpha | sheet `--dice-roller-hover-alpha` | `--alpha-20` / `--alpha-25` | tint of the hovered formula |
+| `0 2px 6px .15` shadow | sheet `--dice-roller-shadow` | `--mdui-elevation-level1` | hover shadow |
+| `0.9em` | sheet `--dice-roller-icon-size` | `--font-size-lg` 0.9rem (em follows the text) | icon size |
+| `70px`, `1.4rem` | sheet `--hp-input-max-width`, `--hp-input-size` | none / `--font-size-3xl` 1.5 | HP field |
+| `120ms` | sheet `--resource-dot-transform-duration` | `--mdui-motion-duration-short2` 100 / `short3` 150 | dot hover spin |
+| `1.45` line-height | sheet `--activity-sheet-line-height` | `--line-height-snug` 1.4 | up to 1px per line (every activity line) |
+| `150ms ease` transitions | sheet dice roller, HP field, activity item, dots | `--mdui-motion-duration-short3` (equal, used) | none; easing stays `ease` |
+| `var(--mdui-motion-duration-short1, 150ms)` | sheet statblock card | the token (50 ms) is what rendered; kept | 100 ms |
+| `0.1in` | print `--print-panel-gap` (panel gap and padding; the `0.15in`/`0.2in` variants were overridden or unused) | none (physical unit) | column gutter |
+| `5px` | print `--print-item-gap` | `--space-1` 4 / `--space-1-5` 6 | 1px |
+| `20px` | print `--print-stat-blank-height` (write-in line) | `--space-4-5` (already 20) | none, could use the token |
+| `1.1`, `0.9` line-height | print `--print-stat-label-line-height`, `--print-icon-line-height` | `--line-height-none` 1 / `--line-height-tight` 1.2 | sub-pixel |
+| `18px 8px 14px 1fr`, `10px 15px 1fr` | print `--print-row-skill-columns`, `--print-row-save-columns` | partly `--space-2`, `--space-3-5` | column widths |
+| `12px`, `18px` | print `--print-qty-min-width`, `--print-recovery-min-width` | `--space-3`, `--space-4-5` 20 | up to 2px |
+| `11 / 8.5`, `8.5 / 11` | print `--print-page-ratio` | none (page ratio) | none |
+| `color: black` | print `.print-half`, `.statblock-card--static` | `rgb(var(--black))` (equal, used) | none |
+| `ui-monospace, monospace` | debug `--debug-json-font` | `--font-mono` (a longer fallback list) | font fallback on some systems |
+| `32rem`, `50vh` | debug `--debug-drawer-width`, `--debug-json-max-height` | none | layout |
