@@ -23,7 +23,7 @@ Card-view note: the owner is dropping the card view (the activity sheet becomes 
 
 \* Counted outside custom-property definitions: any `px/rem/em/in/ch/pt/vw/vh/ms/s` literal (except `100vh`/`100vw`), any hex or `rgb[a]()` with numbers or a bare alpha. "After" is 0 by construction: the rewritten files keep their off-scale numbers only inside named custom properties (35 across base, dashboard, dialogs; all listed under Normalization candidates).
 
-CSS bytes after Lightning CSS: 93.7 kB (gzip 16.3 kB) vs 94.3 kB (16.4 kB) before; JS budget untouched.
+CSS gzip: 16.4 kB (esbuild, before) -> 16.6 kB (Lightning CSS + rewritten files; the token files and local properties add bytes); initial JS 217.9 kB gzip, budget 250 kB.
 
 ## 2. Raw values by category (before C1, all files)
 
@@ -395,7 +395,7 @@ Raw breakpoints in use: `(max-width: 890px)` x5 and `(min-width: 891px)` x4 (an 
 
 - `@custom-media` defined unlayered works when used inside `@layer app` blocks after `@import ... layer()` inlining; output media queries are `(max-width:890px)`/`(min-width:891px)`/`(min-width:600px)`, byte-for-byte the previous form because targets are pinned (Chrome 107, Edge 107, Firefox 104, Safari 16: Vite's default baseline); without targets Lightning emitted range syntax (`width <= 890px`), which Safari 16.0-16.3 lacks.
 - Built CSS diffed against the esbuild output after normalising both: only formatting-equivalent differences (`to right` -> `90deg`, gradient stop order, `background-position: center` -> `50%`, split vendor scrollbar selectors, two `--lightningcss-light/dark` helper declarations injected for mdui's `color-scheme`).
-- Size 93.7 kB vs 94.3 kB (gzip 16.3 vs 16.4); `npm run budget` unchanged (JS only).
+- Size with only the transformer swapped: 93.7 kB vs 94.3 kB (gzip 16.3 vs 16.4); `npm run budget` unaffected (JS only).
 - Visual suite: 30 passed.
 - Nesting: not used yet; Lightning lowers it for these targets, so it can be adopted later (conventions allow one level for state/pseudo/media).
 
