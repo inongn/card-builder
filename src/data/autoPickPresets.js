@@ -284,7 +284,10 @@ export const AUTO_PICK_PRESETS = {
             battleMaster: {
                 equipment: { armament: ['halberd', 'glaive', 'greatsword', 'javelin'] },
                 feats: ['sentinel', 'polearmMaster', 'greatWeaponMaster'],
-                classOptions: { fightingStyle: ['greatWeaponFighting', 'defense'] }
+                classOptions: {
+                    fightingStyle: ['greatWeaponFighting', 'defense'],
+                    maneuvers: ['precisionAttack', 'riposte', 'parry', 'tripAttack', 'pushingAttack']
+                }
             },
             champion: {
                 equipment: { armament: ['greatsword', 'greataxe', 'maul', 'javelin'] },

@@ -83,7 +83,7 @@ export function hasAutoPickSetup(item: AutoPickItem | null | undefined, characte
 }
 
 /** The preferred option ids of a pool step, in priority order. */
-function getPreferencesForStep(preset: Opt, poolStep: string, slotItem: Opt | null = null): string[] {
+export function getPreferencesForStep(preset: Opt, poolStep: string, slotItem: Opt | null = null): string[] {
     if (!preset) return [];
 
     if (poolStep === 'feats') return [...ASI_IDS, ...(preset.feats || [])]; // feats default to an ability score improvement

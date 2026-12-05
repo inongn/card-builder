@@ -230,3 +230,20 @@ and re-stamped with the new English source hash.
 ## Third-caster dead slot References removed (PM, after the level-8 cleanup)
 
 `data/core/spellcasting/oneThirdCaster.yml`: the level 3 and 4 spell-slot References (gated at levels 13 and 19, unreachable under the level-8 cap) are deleted. The only output change is the positional key of the file's anonymous Attribute: `attributes.child_4` → `attributes.child_2` (same value; nothing reads it) in sample_fighter_eldritchKnight, sample_monk_mysticArts, sample_rogue_arcaneTrickster, fuzz_05, fuzz_24.
+
+## Sample characters completed (baseline regenerated)
+
+`src/data/sampleCharacters.json` is a golden input. The 30 samples that failed `npm run samples:check` (stale `lunarBeast*` ids, unfilled
+sub-choices, expertise, fighting styles, invocations, maneuvers, Lunar Wild Shape forms, one level-8 feat, one armament) were repaired by
+`tools/generateSamples.mjs`, which now seeds each build from the committed recipe (valid picks kept, invalid dropped, gaps filled). All 84 now pass.
+Seed-and-fill touched 31 samples (the 30 that failed plus `sample_cleric_knowledge`, whose duplicate Religion proficiency was swapped); the other 53
+samples are byte-identical in the recipe and in every golden file.
+
+- Changed baseline files: exactly the files of those 31 samples in `engine/samples`, `builder/samples`, 14 of them in `formatter/samples` (the ones whose
+  visible text changes), plus `codec/recipes.json.gz` (it encodes the sample recipes) and `manifest.json`. No other corpus file changed.
+- Every difference follows from a changed pick: slot lists/paths (a new or replaced entry shifts the following `recipe.slots[n]`), `filled` ids, the
+  builder `categoryStats`/`isComplete`/`autoPick` entries that flip to complete, and formatter text that appears because of the new pick
+  (e.g. Divine Strike adds "plus 1d8 Necrotic or Radiant damage" to cleric weapon attacks). No engine or formatter output changed for an unchanged pick.
+- Picks added per sample (removed = stale or replaced): druid_moon -9/+10 (eight wild shape forms, Saving Throw Proficiency, Elemental Fury), fighter_battleMaster
+  -5/+5 (maneuvers), ranger x6 +3..+4 (fighting style, Deft Explorer Expertise, Druidic Warrior cantrips), clerics blessedStrikes, druids elementalFury,
+  barbarian_wildHeart aspectOfTheWilds, bard Skill Expertise, keen-observer / saving-throw-proficiency feat sub-choices, warlock invocation, and so on.
