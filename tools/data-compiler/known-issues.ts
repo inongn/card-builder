@@ -23,8 +23,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/barbarian.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 19 [weaponProficiencies]
     { code: "unknown-reference", file: "data/classes/bard.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
-    // line 8
-    { code: "unknown-reference", file: "data/classes/classOptions/druid/circleSpells/tropicalLand.yml", message: "Reference target \"acidSpash\" does not exist" },
     // line 17
     { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/lifeDomain.yml", message: "Reference target \"massCureWounds\" does not exist" },
     // line 17
@@ -45,8 +43,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/cleric.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 19
     { code: "unknown-reference", file: "data/classes/druid.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
-    // line 45 [speakWithAnimals]
-    { code: "unknown-reference", file: "data/classes/druid.yml", message: "Reference target \"SpeakWithAnimals\" does not exist" },
     // line 21
     { code: "unknown-reference", file: "data/classes/fighter.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 17
@@ -110,8 +106,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfGlory.yml", message: "Reference target \"legendLore\" does not exist" },
     // line 53
     { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfGlory.yml", message: "Reference target \"yolandesRegalPresence\" does not exist" },
-    // line 76 [auraOfAlacrity]
-    { code: "duplicate-node", file: "data/classes/subclasses/paladin/oathOfGlory.yml", message: "duplicate Effect id \"auraOfAlacrity\" in this file (first at line 70)" },
     // line 49
     { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfTheAncients.yml", message: "Reference target \"communeWithNature\" does not exist" },
     // line 50
@@ -152,8 +146,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/subclasses/warlock/archfeyPatron.yml", message: "Reference target \"dominatePerson\" does not exist" },
     // line 28
     { code: "unknown-reference", file: "data/classes/subclasses/warlock/archfeyPatron.yml", message: "Reference target \"seeming\" does not exist" },
-    // line 14
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/celestialPatron.yml", message: "Reference target \"light\" does not exist" },
     // line 29
     { code: "unknown-reference", file: "data/classes/subclasses/warlock/celestialPatron.yml", message: "Reference target \"greaterRestoration\" does not exist" },
     // line 30
@@ -166,8 +158,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/subclasses/warlock/greatOldOnePatron.yml", message: "Reference target \"modifyMemory\" does not exist" },
     // line 28
     { code: "unknown-reference", file: "data/classes/subclasses/warlock/greatOldOnePatron.yml", message: "Reference target \"telekinesis\" does not exist" },
-    // line 11
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/undeadPatron.yml", message: "Reference target \"blindnessDeafness\" does not exist" },
     // line 27
     { code: "unknown-reference", file: "data/classes/subclasses/warlock/undeadPatron.yml", message: "Reference target \"antilifeShell\" does not exist" },
     // line 28

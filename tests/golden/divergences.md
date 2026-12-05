@@ -184,3 +184,18 @@ and localizes each by id (ES entries added to `locales/es/data.json`). Two effec
 - Formatter corpus, ES (6 samples), visible improvement: the ES trait text used to ignore the replacement entirely; now it names the options.
   Before: `Cuando lleves a cabo la acción de atacar en tu turno, podrás hacer dos ataques en lugar de uno.`
   After:  `... dos ataques en lugar de uno. Puedes reemplazar uno de esos ataques con un truco.`
+
+### Data cleanup: reference typos fixed (baseline regenerated)
+
+Four references pointed at ids that do not exist; they now resolve, so the characters that use them gain the spell
+(data-review D2): `tropicalLand.yml` `acidSpash` -> `acidSplash` (Circle of the Land: Tropical druids), `druid.yml`
+`SpeakWithAnimals` -> `speakWithAnimals` (all druids), `undeadPatron.yml` `blindnessDeafness` -> `blindnessdeafness`
+(Undead warlock, 2nd-level always-prepared; the spell id itself is unchanged), `celestialPatron.yml` `light` ->
+`lightSpell` (Celestial warlock gains the Light cantrip for free; the cantrip slot no longer offers it, so a character that had
+picked it in that slot now has the slot pending). D3: the duplicate Effect id in `oathOfGlory.yml` is two halves of one feature
+(+10 speed, and a payload push on Aura of Protection) with different targets, so the speed half was renamed
+`auraOfAlacritySpeed` (the named half keeps `auraOfAlacrity`, which the ES locale keys); no output change.
+
+- Files: engine, formatter and builder corpora for `sample_druid_*` (titan, land, moon, sea, stars), `sample_warlock_celestial`,
+  `sample_warlock_undead` (engine + formatter), and `engine/fuzz/fuzz_04`. All differences are the added activities/spell entries,
+  shifted array indices after them, and the Celestial cantrip slot change. No other file changed.

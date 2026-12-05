@@ -11,7 +11,7 @@ children:
       - cureWounds
       - guidingBolt
       - lesserRestoration
-      - light
+      - lightSpell
       - sacredFlame
     condition: $(meta.level >= 3)
   - type: Reference

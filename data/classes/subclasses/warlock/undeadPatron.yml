@@ -8,7 +8,7 @@ children:
   - type: Reference
     target:
       - bane
-      - blindnessDeafness
+      - blindnessdeafness
       - phantasmalForce
       - rayOfSickness
   - type: Reference
