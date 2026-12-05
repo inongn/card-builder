@@ -1,58 +1,43 @@
+import { buildCharacter, emptyCharacter, getSlotOptions, recipeAddress, withDisplayLabels } from '../engine/build';
 import type { Character, TreeNode } from '../engine/build';
-import { emptyCharacter } from '../engine/build';
-import type { Recipe } from '../engine/recipe';
-import { emptyRecipe } from '../engine/recipe';
+import type { Library } from '../engine/library';
+import type { LogicalPath, Recipe } from '../engine/recipe';
+import { cloneRecipe, emptyRecipe } from '../engine/recipe';
+import { withInput, withSlotCleared, withSlotFilled } from '../engine/recipe/edit';
 import { createStore, useStoreSelector } from './store';
-
-/**
- * What the session needs from the engine behind it. Today this is the compat facade (`LegacyCharacterBuilder`),
- * which owns slot addressing (numeric tree paths and logical paths) and the legacy character / tree shapes.
- */
-export interface SessionEngine {
-    applyRecipe(recipe: Recipe): void;
-    getRecipe(): Recipe;
-    fillSlot(target: unknown, propertyId: string, rebuild?: boolean): void;
-    clearSlot(target: unknown, rebuild?: boolean): void;
-    updateInput(path: unknown, value: unknown): void;
-    rebuild(): void;
-    getCharacterData(): Character;
-    getPropertyTree(): TreeNode | null;
-    getSlotOptions(slot: unknown): unknown[];
-}
 
 /** An immutable snapshot: replaced on every action, never mutated. */
 export interface SessionSnapshot {
     ready: boolean;
     recipe: Recipe;
     character: Character;
+    /** The resolved tree with display labels evaluated. */
     tree: TreeNode | null;
     /** Increments on every publish. */
     revision: number;
 }
 
-export interface SlotFill { target: unknown; propertyId: string | null }
-
-/** Slot address as the builder components hold it: numeric path and/or logical path. */
-export function slotTarget(path: unknown, logicalPath?: unknown): unknown {
-    return logicalPath ? { path, logicalPath } : path;
-}
+/** A slot fill; a null `propertyId` clears the slot. Paths are logical paths, with or without the root step. */
+export interface SlotFill { path: LogicalPath; propertyId: string | null }
 
 export interface CharacterSession {
     getState(): SessionSnapshot;
     subscribe(listener: () => void): () => void;
-    attach(engine: SessionEngine): void;
-    fillSlot(target: unknown, propertyId: string): void;
-    clearSlot(target: unknown): void;
+    /** Gives the session its library and builds the empty character. */
+    attach(library: Library): void;
+    fillSlot(path: LogicalPath, propertyId: string): void;
+    clearSlot(path: LogicalPath): void;
     /** Applies all fills (null propertyId clears) with a single rebuild. */
     batchFill(fills: readonly SlotFill[]): void;
-    setInput(path: unknown, value: unknown): void;
+    setInput(path: LogicalPath, value: unknown): void;
     loadRecipe(recipe: Recipe): void;
     reset(): void;
     /** Rebuilds the current recipe (dev data HMR). */
     refresh(): void;
     /** Shows a character that is not derived from the recipe (debug view); the next action replaces it. */
     showCharacter(character: Character): void;
-    getSlotOptions(slot: unknown): unknown[];
+    /** Options a slot of the current tree may be filled with. */
+    getSlotOptions(slot: unknown): Array<Record<string, unknown>>;
 }
 
 export function createCharacterSession(): CharacterSession {
@@ -63,70 +48,78 @@ export function createCharacterSession(): CharacterSession {
         tree: null,
         revision: 0,
     });
-    let engine: SessionEngine | null = null;
+    let library: Library | null = null;
 
-    const need = (): SessionEngine => {
-        if (!engine) throw new Error('characterSession used before the engine was attached');
-        return engine;
+    const need = (): Library => {
+        if (!library) throw new Error('characterSession used before the engine was attached');
+        return library;
     };
 
-    const publish = (): void => {
-        const e = need();
+    /** Builds `recipe` and publishes the result (the pruned recipe replaces the requested one). */
+    const rebuild = (recipe: Recipe): void => {
+        const result = buildCharacter(need(), recipe);
         store.setState(prev => ({
             ready: true,
-            recipe: e.getRecipe(),
-            character: e.getCharacterData(),
-            tree: e.getPropertyTree(),
+            recipe: result.recipe,
+            character: result.character,
+            tree: withDisplayLabels(result.tree, result.character),
             revision: prev.revision + 1,
         }));
+    };
+
+    const current = (): Recipe => {
+        need();
+        return store.getState().recipe;
+    };
+
+    /** Applies one fill to a recipe; addresses resolve against the tree of the current snapshot. */
+    const applyFill = (recipe: Recipe, { path, propertyId }: SlotFill): Recipe => {
+        const address = recipeAddress(store.getState().tree, path, 'Slot');
+        if (!address) return recipe;
+        if (!propertyId) return withSlotCleared(recipe, address);
+        return need().get(propertyId) ? withSlotFilled(recipe, address, propertyId) : recipe;
     };
 
     return {
         getState: store.getState,
         subscribe: store.subscribe,
         attach(next) {
-            engine = next;
-            publish();
+            library = next;
+            rebuild(emptyRecipe());
         },
-        fillSlot(target, propertyId) {
-            need().fillSlot(target, propertyId);
-            publish();
+        fillSlot(path, propertyId) {
+            rebuild(applyFill(current(), { path, propertyId }));
         },
-        clearSlot(target) {
-            need().clearSlot(target);
-            publish();
+        clearSlot(path) {
+            rebuild(applyFill(current(), { path, propertyId: null }));
         },
         batchFill(fills) {
             if (fills.length === 0) return;
-            const e = need();
-            for (const { target, propertyId } of fills) {
-                if (propertyId) e.fillSlot(target, propertyId, false);
-                else e.clearSlot(target, false);
-            }
-            e.rebuild();
-            publish();
+            rebuild(fills.reduce(applyFill, current()));
         },
         setInput(path, value) {
-            need().updateInput(path, value);
-            publish();
+            const recipe = current();
+            const address = recipeAddress(store.getState().tree, path, 'Input');
+            rebuild(address ? withInput(recipe, address, value) : recipe);
         },
         loadRecipe(recipe) {
-            need().applyRecipe(recipe);
-            publish();
+            need();
+            rebuild(cloneRecipe(recipe));
         },
         reset() {
-            need().applyRecipe(emptyRecipe());
-            publish();
+            need();
+            rebuild(emptyRecipe());
         },
         refresh() {
-            const e = need();
-            e.applyRecipe(e.getRecipe());
-            publish();
+            rebuild(current());
         },
         showCharacter(character) {
             store.setState(prev => ({ ...prev, character, revision: prev.revision + 1 }));
         },
-        getSlotOptions: slot => need().getSlotOptions(slot),
+        getSlotOptions(slot) {
+            const { character, tree } = store.getState();
+            return getSlotOptions(need(), character, tree, slot as Parameters<typeof getSlotOptions>[3]);
+        },
     };
 }
 

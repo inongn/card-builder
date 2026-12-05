@@ -20,8 +20,8 @@ const samples = await listSamples();
 const pick = (id) => samples.find(s => s.id === id);
 
 function metaOf(sample) {
-    ctx.builder.applyRecipe(JSON.parse(JSON.stringify(sample.recipe)));
-    return ctx.builder.getCharacterData().meta;
+    ctx.session.loadRecipe(JSON.parse(JSON.stringify(sample.recipe)));
+    return ctx.session.getState().character.meta;
 }
 
 const T = (n) => `2025-0${1 + (n % 9)}-1${n % 9}T10:${String(10 + n).padStart(2, '0')}:00.000Z`;

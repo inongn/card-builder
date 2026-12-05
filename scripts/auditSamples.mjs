@@ -23,13 +23,13 @@ global.fetch = async (url) => {
 global.console = console;
 
 // ─── Import engine ────────────────────────────────────────────────────────────
-const { createLibrary } = await import('../src/engine/library/index.ts');
-const { LegacyCharacterBuilder, LegacyLibraryView } = await import('../src/engine/compat/LegacyCharacterBuilder.ts');
-const { collectRenderableNodes, isBuilderComplete } = await import('../src/utils/builderUtils.js');
+const { createDriver } = await import('./lib/sessionDriver.mjs');
+const { collectRenderableNodes } = await import('../src/features/builder/nodes.ts');
+const { isBuilderComplete } = await import('../src/features/builder/steps.ts');
 
 // ─── Load DB ──────────────────────────────────────────────────────────────────
 const db = compileData({ root }).db;
-const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
+const driver = createDriver(db);
 
 // ─── Load sample characters ────────────────────────────────────────────────────
 const { SAMPLE_CHARACTERS } = await import('../src/data/sampleCharacters.js');
@@ -49,8 +49,7 @@ let totalPassed = 0;
 console.log(`\n${BOLD}═══ Sample Character Audit ═══${RESET}\n`);
 
 for (const sample of SAMPLE_CHARACTERS) {
-    const builder = new LegacyCharacterBuilder(library);
-    await builder.initialize();
+    const builder = driver.createBuilder();
 
     try {
         builder.applyRecipe(sample.recipe);
@@ -63,7 +62,7 @@ for (const sample of SAMPLE_CHARACTERS) {
     const tree = builder.propertyTree;
     const char = builder.characterData;
 
-    const complete = isBuilderComplete(tree, char);
+    const complete = !tree || isBuilderComplete(collectRenderableNodes(tree, char), char);
 
     if (complete) {
         console.log(`${PASS} ${sample.id}`);

@@ -1,22 +1,20 @@
 import { createLibrary } from '../engine/library';
-import { LegacyCharacterBuilder, LegacyLibraryView } from '../engine/compat/LegacyCharacterBuilder';
 import { characterSession } from './characterSession';
+import { PropertyIndex } from './propertyIndex';
 import { runtime } from './runtime';
 
 let bootPromise = null;
 
-/** Loads the compiled data, builds the library and attaches the engine to the session. Runs once. */
+/** Loads the compiled data, builds the library and attaches it to the session. Runs once. */
 export function boot() {
     bootPromise ??= (async () => {
         // URL of the db JSON compiled at build time by tools/data-compiler (hashed asset in builds).
         const { default: dbUrl } = await import('virtual:aspida/db');
         const response = await fetch(dbUrl);
         if (!response.ok) throw new Error(`Failed to load the character data (${response.status} ${response.statusText})`);
-        const library = new LegacyLibraryView(createLibrary(await response.json()));
-        const builder = new LegacyCharacterBuilder(library);
-        await builder.initialize();
+        const library = new PropertyIndex(createLibrary(await response.json()));
         runtime.library = library;
-        characterSession.attach(builder);
+        characterSession.attach(library.library);
 
         if (import.meta.hot) {
             const onDataUpdate = (data) => {

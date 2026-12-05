@@ -1,8 +1,8 @@
 // Generates tests/golden/fuzz-recipes.json: 60 random but valid characters, built through
-// the same API the builder UI uses (getSlotOptions -> fillSlot). Seeded and deterministic.
+// the same session API the builder UI uses (getSlotOptions -> fillSlot). Seeded and deterministic.
 // The output is committed as the corpus INPUT; re-run only when you want a new fuzz set:
 //     node tools/golden/makeFuzzRecipes.mjs
-// NOTE: this tool drives the engine facade directly (it is a one-off input generator,
+// NOTE: this tool drives the character session directly (it is a one-off input generator,
 // not part of the producer contract).
 
 import fs from 'node:fs';
@@ -24,21 +24,21 @@ function mulberry32(a) {
 }
 
 const ctx = await init();
-const { builder, mods } = ctx;
-const { collectRenderableNodes } = mods.bu;
+const { session, mods } = ctx;
+const { collectRenderableNodes } = mods.nodes;
 
 function setInput(id, value) {
-    builder.updateInput([{ id }], value);
+    session.setInput([{ id }], value);
 }
 
 function visibleUnfilledSlots() {
-    return collectRenderableNodes(builder.getPropertyTree(), builder.getCharacterData())
+    return collectRenderableNodes(session.getState().tree, session.getState().character)
         .filter(n => n.type === 'Slot' && !n.node.filled);
 }
 
 function randomAllocation(rand) {
     // Point-buy-ish: total <= limit (default 21), each stat <= score limit (default 7).
-    const attr = builder.getCharacterData().attributes || {};
+    const attr = session.getState().character.attributes || {};
     const limit = attr.pointBuyLimit || 21;
     const cap = attr.pointBuyScoreLimit || 7;
     const alloc = Object.fromEntries(STATS.map(s => [s, 0]));
@@ -56,7 +56,7 @@ for (let i = 0; i < COUNT; i++) {
     const rand = mulberry32(SEED + i * 7919);
     const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
-    await builder.initialize();
+    session.reset();
     const level = 1 + Math.floor(rand() * 8);
     setInput('level', level);
 
@@ -72,10 +72,10 @@ for (let i = 0; i < COUNT; i++) {
 
     let steps = 0;
     const tryFill = (slotItem) => {
-        const opts = builder.getSlotOptions(slotItem.node).filter(o => !o.isDisabled);
+        const opts = session.getSlotOptions(slotItem.node).filter(o => !o.isDisabled);
         if (!opts.length) return false;
         const choice = pick(opts);
-        builder.fillSlot(slotItem.logicalPath, choice.id);
+        session.fillSlot(slotItem.logicalPath, choice.id);
         return true;
     };
 
@@ -95,11 +95,11 @@ for (let i = 0; i < COUNT; i++) {
     const alloc = randomAllocation(rand);
     for (const stat of STATS) setInput(`allocated_${stat}`, alloc[stat]);
 
-    const cd = builder.getCharacterData();
+    const cd = session.getState().character;
     out.push({
         id: `fuzz_${String(i).padStart(2, '0')}`,
         summary: { class: cd.meta?.class ?? null, sub: cd.meta?.sub ?? null, level, steps },
-        recipe: builder.getRecipe()
+        recipe: session.getState().recipe
     });
 }
 
