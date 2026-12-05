@@ -517,7 +517,7 @@
           "enum": ["next", "all"],
           "description": "next: only the next matching roll. all: every matching roll for the duration."
         },
-        "against": {
+        "attackTarget": {
           "type": "string",
           "enum": ["you", "othersThanYou"],
           "description": "Restricts attack rolls by their target ('against you', 'against targets other than you')."

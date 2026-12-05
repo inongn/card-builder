@@ -178,7 +178,7 @@ export interface RollModifierShape {
     rolls?: RollSelectorShape[];
     who?: 'bearer' | 'attackersAgainst';
     scope?: 'next' | 'all';
-    against?: 'you' | 'othersThanYou';
+    attackTarget?: 'you' | 'othersThanYou';
     duration?: Duration;
 }
 
@@ -244,7 +244,7 @@ export function phraseRollModifier(p: RollModifierShape, subject: Subject): stri
         rolls = phraseRolls(p.rolls, true, false);
     }
     if (rolls === null) return null;
-    const against = p.against === 'you' ? ' against you' : p.against === 'othersThanYou' ? ' against targets other than you' : '';
+    const against = p.attackTarget === 'you' ? ' against you' : p.attackTarget === 'othersThanYou' ? ' against targets other than you' : '';
     clause = `${subjectLead(subject)}${have} ${adv} on ${rolls}${against}`;
     return withDuration(clause, p.duration);
 }
