@@ -25,10 +25,9 @@ global.console = console;
 
 // ─── Import engine ────────────────────────────────────────────────────────────
 
-const { createLibrary } = await import('../src/engine/library/index.ts');
-const { LegacyCharacterBuilder, LegacyLibraryView } = await import('../src/engine/compat/LegacyCharacterBuilder.ts');
+const { createDriver } = await import('./lib/sessionDriver.mjs');
 
-const { collectRenderableNodes } = await import('../src/utils/builderUtils.js');
+const { collectRenderableNodes } = await import('../src/features/builder/nodes.ts');
 
 // ─── Load portraits metadata ──────────────────────────────────────────────────
 
@@ -80,7 +79,8 @@ function pickPortrait(subcId) {
 // ─── Load DB ──────────────────────────────────────────────────────────────────
 
 const db = compileData({ root }).db;
-const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
+const driver = createDriver(db);
+const library = driver.library;
 console.log(`Loaded ${library.properties.size} properties`);
 
 const globallyUsedIds = new Set();
@@ -1294,8 +1294,7 @@ function distributePool(allocations, totalPoints, perStatMax = 2) {
 }
 
 async function buildCharacter(def) {
-    const builder = new LegacyCharacterBuilder(library);
-    await builder.initialize();
+    const builder = driver.createBuilder();
 
     // Dynamically inject class/subclass specific feats!
     if (!def.prefs) def.prefs = {};
@@ -1793,11 +1792,11 @@ async function buildCharacter(def) {
         const renderableNodes = collectRenderableNodes(builder.propertyTree, builder.characterData);
         const levelNode = renderableNodes.find(n => n.type === 'Input' && n.node.id === 'level');
         if (levelNode) {
-            builder.updateInput(levelNode.path, LEVEL);
+            builder.updateInput(levelNode.logicalPath, LEVEL);
         }
         const imageNode = renderableNodes.find(n => n.type === 'Input' && n.node.id === 'image');
         if (imageNode) {
-            builder.updateInput(imageNode.path, imgUrl);
+            builder.updateInput(imageNode.logicalPath, imgUrl);
         }
     }    // Get final recipe
     const recipe = builder.getRecipe();

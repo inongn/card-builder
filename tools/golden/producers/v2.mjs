@@ -1,11 +1,11 @@
-// Golden producer: computes every golden corpus from the CURRENT implementation under src/ (new engine
-// through the compat facade). Runs under plain Node via tsx (no Vite). See ../producer.mjs for the contract.
+// Golden producer: computes every golden corpus from the CURRENT implementation under src/ (the engine, the
+// characterSession and the builder feature modules). Runs under plain Node via tsx (no Vite). See ../producer.mjs
+// for the contract.
 // The committed baseline in tests/golden is the oracle; this file only has to reproduce it.
 //
 // Everything returned from here is plain JSON (the harness normalizes it anyway).
 // Some logic mirrors React components that cannot be imported in Node
-// (BuilderScreen step grouping, ActivityCard/StatblockCard text selection); each
-// such block says which component and lines it mirrors.
+// (ActivityCard/StatblockCard text selection); each such block says which component it mirrors.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,13 +78,16 @@ export async function init() {
     const { compileData } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/index.ts')).href);
     const { db, files } = compileData({ root: ROOT });
     const { createLibrary } = await import(src('engine/library/index.ts'));
-    const { LegacyCharacterBuilder, LegacyLibraryView } = await import(src('engine/compat/LegacyCharacterBuilder.ts'));
     const sheetView = await import(src('engine/sheet/index.ts'));
+    const build = await import(src('engine/build/index.ts'));
+    const { PropertyIndex } = await import(src('app/propertyIndex.ts'));
+    const { createCharacterSession } = await import(src('app/characterSession.ts'));
     // The compiler output is the shared source array: give the engine its own copy.
-    const lib = new LegacyLibraryView(createLibrary(JSON.parse(JSON.stringify(db))));
-    const engine = { CharacterBuilder: LegacyCharacterBuilder, sheet: sheetView };
-    const builder = new engine.CharacterBuilder(lib);
-    await builder.initialize();
+    const lib = new PropertyIndex(createLibrary(JSON.parse(JSON.stringify(db))));
+    const engine = { sheet: sheetView, build };
+    // The same session the app uses; recipes are loaded into it like the app does on open.
+    const session = createCharacterSession();
+    session.attach(lib.library);
 
     const mods = {
         engine,
@@ -93,8 +96,10 @@ export async function init() {
         terms: await import(src('i18n/terms.ts')),
         sb: await import(src('utils/statblockFormatter.js')),
         sheet: await import(src('utils/sheetUtils.js')),
-        bu: await import(src('utils/builderUtils.js')),
-        ap: await import(src('utils/autoPickUtils.js')),
+        steps: await import(src('features/builder/steps.ts')),
+        nodes: await import(src('features/builder/nodes.ts')),
+        lists: await import(src('features/builder/optionLists.ts')),
+        autoPick: await import(src('features/builder/autoPick.ts')),
         codec: await import(src('utils/recipeCodec.js')),
         card: await loadCardUtils()
     };
@@ -106,7 +111,7 @@ export async function init() {
         en: extractEnglishLocale(files).data,
         es: composeTranslations(readJson('locales/es/data.json'), readJson('locales/es/mechanic.json')),
     };
-    return { lib, builder, mods, data, engine };
+    return { lib, session, mods, data, engine };
 }
 
 /** The 84 sample characters as plain JSON: [{id, name, class, sub, species, background, level, image, recipe}]. */
@@ -115,10 +120,10 @@ export async function listSamples() {
     return JSON.parse(JSON.stringify(SAMPLE_CHARACTERS));
 }
 
+/** Loads `recipe` into the shared session (the app does the same on open) and returns its snapshot. */
 function build(ctx, recipe) {
-    // A recipe is applied onto the shared builder (the app does the same on open).
-    ctx.builder.applyRecipe(JSON.parse(JSON.stringify(recipe)));
-    return ctx.builder;
+    ctx.session.loadRecipe(JSON.parse(JSON.stringify(recipe)));
+    return ctx.session.getState();
 }
 
 // ---------------------------------------------------------------------------
@@ -149,14 +154,14 @@ function resolveTree(node, scope, ev, inMechanic) {
     return node;
 }
 
-function listSlots(builder) {
+function listSlots(ctx, { tree, character }) {
     const out = [];
     (function walk(node, p) {
         for (const child of node.children || []) {
             const cp = [...p, { id: child.id, slotIndex: child.slotIndex }];
             if (child.type === 'Slot') {
                 let tag = null;
-                try { tag = builder.getSlotTagExpression(child); } catch (e) { tag = `~ERR:${e.message}`; }
+                try { tag = ctx.engine.build.slotTagExpression(child, character); } catch (e) { tag = `~ERR:${e.message}`; }
                 out.push({
                     path: cp,
                     filled: child.filled ? child.filled.id : null,
@@ -166,7 +171,7 @@ function listSlots(builder) {
             }
             walk(child, cp);
         }
-    })(builder.getPropertyTree(), []);
+    })(tree, []);
     return out;
 }
 
@@ -176,16 +181,16 @@ function listSlots(builder) {
  *             string containing "$(" or "local." (outside `mechanic` subtrees) evaluated.
  */
 export function engineSnapshot(ctx, recipe) {
-    const builder = build(ctx, recipe);
-    const cd = builder.getCharacterData();
+    const state = build(ctx, recipe);
+    const cd = state.character;
     const { evaluateDisplay, resolveActivity } = ctx.engine.sheet;
     const ev = { evaluate: (text, scope) => evaluateDisplay(text, cd, scope) };
     // Structured extra lines (`{ resourceId, quantity }`) are rendered (English) as the pre-3c build output had them.
     const rendered = { ...cd, activities: (cd.activities || []).map(a => ({ ...a, extra: resolveActivity(a, { character: cd }).extra })) };
     return {
         character: resolveTree(rendered, {}, ev, false),
-        recipe: builder.getRecipe(),
-        slots: listSlots(builder)
+        recipe: state.recipe,
+        slots: listSlots(ctx, state)
     };
 }
 
@@ -209,11 +214,9 @@ export function debugAllActivities(ctx) {
         if (Array.isArray(prop.children)) prop.children.forEach(c => visit(c, undefined));
     };
     for (const [id, prop] of ctx.lib.properties) visit(prop, id);
-    // `builder.getCharacterData()` of a freshly initialized builder, as in the app after "new character".
-    const fresh = new ctx.engine.CharacterBuilder(ctx.lib);
-    fresh.characterData = fresh.createEmptyCharacter();
+    // The empty character, as in the app after "new character".
     return {
-        ...fresh.getCharacterData(),
+        ...ctx.engine.build.emptyCharacter(),
         meta: { name: 'All Activities (Debug)', class: 'Wizard', sub: 'Archmage', species: 'Elf', level: 20 },
         activities: acts
     };
@@ -390,8 +393,7 @@ function sheetHelpers(ctx, char) {
 
 /** Formatter + display-helper outputs for a built character (call with a level-8 recipe). */
 export function formatterSnapshot(ctx, recipe) {
-    const builder = build(ctx, recipe);
-    const char = builder.getCharacterData();
+    const char = build(ctx, recipe).character;
     return {
         activities: (char.activities || []).map(a => ({
             id: a.id,
@@ -405,8 +407,7 @@ export function formatterSnapshot(ctx, recipe) {
 
 /** Same activity formatting over the debug-all-activities list with `contextRecipe`'s character as context. */
 export function debugFormatterSnapshot(ctx, contextRecipe) {
-    const builder = build(ctx, contextRecipe);
-    const char = builder.getCharacterData();
+    const char = build(ctx, contextRecipe).character;
     const dbg = debugAllActivities(ctx);
     return {
         contextMeta: { class: char.meta?.class, level: char.meta?.level },
@@ -422,58 +423,6 @@ export function debugFormatterSnapshot(ctx, contextRecipe) {
 // C. Builder
 // ---------------------------------------------------------------------------
 
-/** Mirrors BuilderScreen.jsx `items` memo (~lines 1090-1170), without translated titles. */
-function buildDisplayItems(ctx, renderable) {
-    const { STEP_DEFINITIONS, categorizeNode, MERGED_CATEGORIES } = ctx.mods.bu;
-    const items = [];
-    for (const [stepKey, stepDef] of Object.entries(STEP_DEFINITIONS)) {
-        if (stepKey === 'stats') {
-            items.push({ type: 'Abilities', category: 'abilities', step: 'stats' });
-            continue;
-        }
-        const stepNodes = renderable.filter(it => (it.type === 'Slot' || it.type === 'Input') && categorizeNode(it) === stepKey);
-        if (stepNodes.length === 0) continue;
-
-        if (stepKey === 'companion' || stepKey === 'steed' || stepKey === 'familiar') {
-            items.push({ type: 'Ally', allyType: stepKey, id: `ally-${stepKey}`, items: stepNodes, category: 'arsenal', step: stepKey });
-            continue;
-        }
-
-        if (stepKey === 'classOptions') {
-            const slotNodes = stepNodes.filter(it => it.type === 'Slot');
-            if (slotNodes.length > 0) {
-                const baseNames = new Set(slotNodes.map(i => (i.node.displayName || i.node.name).replace(/ #\d+$/, '')));
-                if (baseNames.size > 1) {
-                    items.push({ type: 'MergedCategory', category: 'class', step: 'classOptions', id: 'merged-classOptions', items: slotNodes });
-                    continue;
-                }
-            }
-        } else if (MERGED_CATEGORIES.includes(stepKey)) {
-            const slotNodes = stepNodes.filter(it => it.type === 'Slot');
-            if (slotNodes.length > 0) {
-                items.push({ type: 'MergedCategory', category: stepDef.category, step: stepKey, id: `merged-${stepKey}`, items: slotNodes });
-            }
-            stepNodes.filter(it => it.type === 'Input').forEach(it => items.push({ ...it, category: stepDef.category, step: stepKey }));
-            continue;
-        }
-
-        const visited = new Set();
-        stepNodes.forEach(it => {
-            if (it.type === 'Slot' && it.node.slotIndex !== undefined) {
-                const baseName = (it.node.displayName || it.node.name).replace(/ #\d+$/, '');
-                if (!visited.has(baseName)) {
-                    visited.add(baseName);
-                    const groupItems = stepNodes.filter(i => i.type === 'Slot' && (i.node.displayName || i.node.name).replace(/ #\d+$/, '') === baseName);
-                    items.push({ type: 'Group', id: baseName, items: groupItems, category: stepDef.category, step: stepKey });
-                }
-            } else {
-                items.push({ ...it, category: stepDef.category, step: stepKey });
-            }
-        });
-    }
-    return items;
-}
-
 function optionRecord(o) {
     return {
         id: o.id,
@@ -484,19 +433,18 @@ function optionRecord(o) {
 }
 
 export function builderSnapshot(ctx, recipe) {
-    const builder = build(ctx, recipe);
-    const { bu, ap } = ctx.mods;
-    const tree = builder.getPropertyTree();
-    const char = builder.getCharacterData();
-    const renderable = bu.collectRenderableNodes(tree, char);
+    const { tree, character: char } = build(ctx, recipe);
+    const { steps, nodes: nodeMod, lists, autoPick: ap } = ctx.mods;
+    const getSlotOptions = (node) => ctx.session.getSlotOptions(node);
+    const renderable = nodeMod.collectRenderableNodes(tree, char);
 
     const nodes = renderable.map(it => {
-        const stepKey = bu.categorizeNode(it);
+        const stepKey = steps.categorizeNode(it);
         const rec = {
             logicalPath: it.logicalPath,
             type: it.type,
             step: stepKey,
-            category: stepKey ? bu.getCategoryForStep(stepKey) : null,
+            category: stepKey ? steps.getCategoryForStep(stepKey) : null,
             name: it.node.name,
             displayName: it.node.displayName ?? null
         };
@@ -507,16 +455,14 @@ export function builderSnapshot(ctx, recipe) {
 
     const slotOptions = renderable.filter(it => it.type === 'Slot').map(it => ({
         logicalPath: it.logicalPath,
-        tagExpression: safe(() => builder.getSlotTagExpression(it.node)),
-        options: safe(() => builder.getSlotOptions(it.node).map(optionRecord))
+        tagExpression: safe(() => ctx.engine.build.slotTagExpression(it.node, char)),
+        options: safe(() => getSlotOptions(it.node).map(optionRecord))
     }));
 
-    const getSlotOptions = (node) => builder.getSlotOptions(node);
     const onGetProperty = (id) => ctx.lib.getProperty(id);
 
     // Step items (BuilderScreen `items`) and auto-pick per item.
-    const displayItems = buildDisplayItems(ctx, renderable);
-    const pathToLogical = new Map(renderable.map(it => [JSON.stringify(it.path), it.logicalPath]));
+    const displayItems = steps.buildStepItems(renderable);
     const autoPick = { skipped: [], items: [] };
 
     const optionsFor = (item) => {
@@ -524,9 +470,9 @@ export function builderSnapshot(ctx, recipe) {
         if (item.type === 'Abilities' || item.type === 'Input') return [];
         if (item.type === 'MergedCategory') {
             const stepKey = item.step || item.category;
-            const hard = bu.getMergedCategoryHardcodedNodes(tree, char, stepKey);
-            const agg = bu.aggregateCategoryOptions(item.items, getSlotOptions, onGetProperty, hard, char);
-            return stepKey === 'spellcasting' ? agg.filter(bu.isSpell) : agg;
+            const hard = lists.getMergedCategoryHardcodedNodes(tree, char, stepKey);
+            const agg = lists.aggregateCategoryOptions(item.items, getSlotOptions, onGetProperty, hard, char);
+            return stepKey === 'spellcasting' ? agg.filter(lists.isSpell) : agg;
         }
         const node = item.type === 'Slot' ? item.node : item.items[0].node;
         const opts = [...getSlotOptions(node)];
@@ -535,20 +481,20 @@ export function builderSnapshot(ctx, recipe) {
             const cf = n.filled;
             if (cf && !opts.some(o => o.id === cf.id)) opts.push({ ...cf, displayName: cf.displayName || cf.name });
         });
-        return opts.some(bu.isSpell) ? opts.filter(bu.isSpell) : opts;
+        return opts.some(lists.isSpell) ? opts.filter(lists.isSpell) : opts;
     };
 
     for (const item of displayItems) {
         if (item.type === 'Abilities') {
             autoPick.items.push({
-                id: bu.getItemUniqueId(item),
+                id: nodeMod.getItemUniqueId(item),
                 step: item.step,
                 hasSetup: ap.hasAutoPickSetup(item, char),
                 abilities: ap.computeAutoPickAbilities(char)
             });
             continue;
         }
-        const rec = { id: safe(() => bu.getItemUniqueId(item)), step: item.step ?? null, type: item.type, members: (item.items || [item]).map(i => i.logicalPath) };
+        const rec = { id: safe(() => nodeMod.getItemUniqueId(item)), step: item.step ?? null, type: item.type, members: (item.items || [item]).map(i => i.logicalPath) };
         let has = false;
         let opts = [];
         try {
@@ -564,10 +510,10 @@ export function builderSnapshot(ctx, recipe) {
                 const poolStep = item.step || (item.category === 'abilities' ? 'stats' : null);
                 const fills = ap.computeAutoPickChoices({
                     poolStep, displaySlotItem: item, options: opts, characterData: char,
-                    handleGetSlotOptions: getSlotOptions, onGetProperty
+                    getSlotOptions, getProperty: onGetProperty
                 });
                 rec.fills = (fills || []).map(f => ({
-                    logicalPath: f.logicalPath || pathToLogical.get(JSON.stringify(f.path)) || null,
+                    logicalPath: f.logicalPath || null,
                     propertyId: f.propertyId ?? null
                 }));
             } catch (e) {
@@ -578,15 +524,15 @@ export function builderSnapshot(ctx, recipe) {
     }
 
     return {
-        availableCategories: bu.getAvailableCategories(tree, char, renderable),
-        isComplete: bu.isBuilderComplete(tree, char, renderable),
-        categoryStats: bu.getCategoryStats(tree, char, renderable),
+        availableCategories: steps.getAvailableCategories(renderable),
+        isComplete: steps.isBuilderComplete(renderable, char),
+        categoryStats: steps.getCategoryStats(renderable, char),
         nodes,
         displayItems: displayItems.map(it => ({
             type: it.type,
             step: it.step ?? null,
             category: it.category ?? null,
-            id: safe(() => bu.getItemUniqueId(it)),
+            id: safe(() => nodeMod.getItemUniqueId(it)),
             members: it.items ? it.items.map(i => i.logicalPath) : (it.logicalPath ? [it.logicalPath] : [])
         })),
         slotOptions,

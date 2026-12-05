@@ -1,7 +1,7 @@
 // Active golden producer.
 //
 // The golden harness (generate.mjs / check.mjs) only talks to the producer through
-// the contract below. The producer is the new engine (through the compat facade) under src/; the committed
+// the contract below. The producer is the new engine and builder modules under src/; the committed
 // baseline in tests/golden is the oracle. A different producer implementing the same contract can be tried
 // with GOLDEN_PRODUCER=<module> without touching this file.
 //
