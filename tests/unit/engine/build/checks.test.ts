@@ -19,7 +19,7 @@ describe('skill and save bonuses computed by the engine', () => {
       { id: 'sleight', type: 'Skill', stat: 'dex', proficiency: 0.5 },
       { id: 'strength', type: 'Save', stat: 'str', proficiency: 1 },
     ]);
-    const { skills, saves } = r.character;
+    const { skills, saves } = r.character as any;
     expect(skills.athletics.bonus).toBe(2);
     expect(skills.acrobatics.bonus).toBe(7);
     expect(skills.stealth.bonus).toBe(10);
@@ -36,13 +36,13 @@ describe('skill and save bonuses computed by the engine', () => {
       { id: 'swap', type: 'Effect', target: 'skills.acrobatics.stat', operation: 'set', value: 'str' },
       { id: 'bonusEffect', type: 'Effect', target: 'skills.acrobatics.bonus', operation: 'add', value: 1 },
     ]);
-    expect(r.character.skills.athletics.bonus).toBe(8);
-    expect(r.character.skills.acrobatics.bonus).toBe(3); // str mod 2 + 1
+    expect((r.character as any).skills.athletics.bonus).toBe(8);
+    expect((r.character as any).skills.acrobatics.bonus).toBe(3); // str mod 2 + 1
   });
 
   it('keeps a bonus that data states itself', () => {
     const r = build([...world, { id: 'athletics', type: 'Skill', stat: 'str', proficiency: 1, bonus: '$(stats.dex.mod)' }]);
-    expect(r.character.skills.athletics.bonus).toBe(4);
+    expect((r.character as any).skills.athletics.bonus).toBe(4);
   });
 
   it('the numeric helper and the node expression are the same rule', () => {
