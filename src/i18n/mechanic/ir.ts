@@ -178,8 +178,11 @@ export type Trigger =
     | {
         kind: 'events'; events: string[];
         attackFilter: { classification?: string; type?: string } | null;
-        spellFilter: { school?: string | string[]; name?: string; nameRef?: NameRef } | null;
-        saveFilter: { ability?: string | string[] } | null;
+        spellFilter: { school?: string | string[]; name?: string; nameRef?: NameRef; level?: string } | null;
+        saveFilter: { ability?: string | string[]; text: Text | null } | null;
+        weaponFilter: { weaponType?: string; classification?: string } | null;
+        checkFilter: { ability?: string | string[]; skill?: string | string[] } | null;
+        damageFilter: { damageType?: string | string[]; classification?: string } | null;
         /** Schema v2 trigger modifiers. */
         actionFilter: string | null;
         /** Who performs the event (`you` by default, `creature`, `ally`, `enemy`); null = the event's default. */

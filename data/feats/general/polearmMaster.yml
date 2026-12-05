@@ -18,8 +18,8 @@ children:
     operation: set
     value:
       event:
-        - leave_area
-        - move_within_range
+        - leave_reach
+        - enter_reach
   - id: poleStrike
     name: Pole Strike
     type: Activity

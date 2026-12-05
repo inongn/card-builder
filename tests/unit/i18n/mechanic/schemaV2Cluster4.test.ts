@@ -46,7 +46,7 @@ describe('damage with a timing or marked extra', () => {
         has(en(once), 'once per turn, deal an extra 1d6 Acid damage');
         has(es(once), 'una vez por turno, infliges 1d6 de daño de ácido adicional');
         const flat = [{ type: 'damage', dice: '$(attributes.prof)', damageType: 'radiant', extra: true, timing: { at: 'onHit', of: 'you', oncePerTurn: true } }];
-        has(en(flat), 'deal $(attributes.prof) extra Radiant damage');
+        has(en(flat), 'deal [prof] extra Radiant damage');
         const hit = [{ type: 'damage', dice: '1d6', damageType: 'force', extra: true, timing: { at: 'onHit', of: 'you' } }];
         has(en(hit), 'your attacks deal an extra 1d6 Force damage to the target');
     });

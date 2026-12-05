@@ -7,7 +7,7 @@ time: reaction
 range: self
 mechanic:
   trigger:
-    event: leave_area
+    event: leave_reach
   pattern: automatic
   payloads:
     - type: action

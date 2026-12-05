@@ -144,6 +144,8 @@
         "start_turn",
         "end_turn",
         "leave_area",
+        "leave_reach",
+        "enter_reach",
         "move_within_range",
         "area_moves_into_space",
         "move_into_space",

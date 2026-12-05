@@ -34,6 +34,8 @@ const TRIGGER_EVENT_PHRASES: Record<string, { subject: string | null; phrase: st
     start_turn: { subject: null, phrase: 'a creature starts its turn there' },
     end_turn: { subject: null, phrase: 'a creature ends its turn there' },
     leave_area: { subject: null, phrase: 'a creature leaves the area' },
+    leave_reach: { subject: null, phrase: 'a creature you can see leaves your reach' },
+    enter_reach: { subject: null, phrase: 'a creature you can see enters your reach' },
     move_within_range: { subject: null, phrase: 'a creature moves within range' },
     area_moves_into_space: { subject: null, phrase: "the area moves into a creature's space" },
     move_into_space: { subject: null, phrase: "the area moves into a creature's space" },
@@ -105,39 +107,71 @@ function joinOr(arr: string[]): string {
 }
 
 /** "a melee weapon attack" / "an attack": the attack an event is about, from its `attackFilter`. */
-function attackPhrase(f: { classification?: string; type?: string } | null): string {
-    const cls = f?.classification === 'finesse' ? 'melee' : f?.classification;
-    const type = f?.type === 'weapon' || f?.type === 'spell' ? f.type : null;
-    const words = [cls, type].filter(Boolean) as string[];
+function attackPhrase(f: { classification?: string; type?: string } | null, wf: { weaponType?: string; classification?: string } | null = null): string {
+    const c = f?.classification ?? wf?.classification;
+    const cls = c === 'finesse' ? 'melee' : c;
+    const type = f?.type === 'weapon' || f?.type === 'spell' ? f.type : (wf ? 'weapon' : null);
+    const words = [cls, wf?.weaponType?.toLowerCase(), type].filter(Boolean) as string[];
     const noun = words.length > 0 ? `${words.join(' ')} attack` : 'attack';
     return `${article(noun)} ${noun}`;
 }
 
 const OTHER_SUBJECTS: Record<string, string> = { creature: 'a creature', ally: 'an ally', enemy: 'an enemy' };
 
+const SKILL_NAMES = termMap('en', 'skills');
+const asArr = (v: string | string[] | undefined): string[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+
+/** "an ability check" / "a Dexterity (Stealth) check" / "a Strength or Dexterity check": the check a trigger is about, from its `checkFilter`. */
+function checkPhrase(f: { ability?: string | string[]; skill?: string | string[] } | null): string {
+    const abilities = asArr(f?.ability).map(a => ABILITY_NAMES[String(a).toLowerCase()] ?? capitalize(String(a)));
+    const skills = asArr(f?.skill).map(s => SKILL_NAMES[String(s)] ?? capitalize(String(s)));
+    const named = abilities.length === 1 && skills.length > 0 ? [`${abilities[0]} (${listJoin(skills, 'or')})`] : [...abilities, ...skills];
+    if (named.length === 0) return 'an ability check';
+    const list = listJoin(named, 'or');
+    return `${article(list)} ${list} check`;
+}
+
+/** "damage" / "Fire damage" / "damage from a melee attack": the damage a trigger is about, from its `damageFilter`. */
+function damagePhrase(f: { damageType?: string | string[]; classification?: string } | null): string {
+    const types = listJoin(asArr(f?.damageType).map(capitalize), 'or');
+    const cls = f?.classification;
+    const from = !cls ? '' : cls === 'spell' ? ' from a spell' : ` from ${article(`${cls} attack`)} ${cls === 'finesse' ? 'melee' : cls} attack`;
+    return `${types ? `${types} ` : ''}damage${from}`;
+}
+
 /** Phrase of one trigger event, with `subject: creature|ally|enemy` (somebody else performs it; attacks are aimed at you) and the filters. */
 function eventPhrase(e: string, t: Extract<Trigger, { kind: 'events' }>): { subject: string | null; phrase: string } | null {
     const base = TRIGGER_EVENT_PHRASES[e];
     if (!base) return null;
     const af = t.attackFilter;
-    const atk = attackPhrase(af);
+    const wf = t.weaponFilter;
+    const atk = attackPhrase(af, wf);
     const weaponOrUnarmed = af?.type === 'weaponOrUnarmed';
-    const cls = af?.classification === 'finesse' ? 'melee' : af?.classification;
+    const clsRaw = af?.classification ?? wf?.classification;
+    const cls = clsRaw === 'finesse' ? 'melee' : clsRaw;
     const who = t.subject && OTHER_SUBJECTS[t.subject] ? OTHER_SUBJECTS[t.subject] : null;
-    const hitWith = weaponOrUnarmed ? `a ${cls ? `${cls} ` : ''}weapon or Unarmed Strike` : atk;
+    const weapon = `${wf?.weaponType ? `${wf.weaponType.toLowerCase()} ` : ''}weapon`;
+    const hitWith = weaponOrUnarmed ? `a ${cls ? `${cls} ` : ''}${weapon} or Unarmed Strike` : atk;
+    const check = checkPhrase(t.checkFilter);
+    const dmg = damagePhrase(t.damageFilter);
+    const saveText = t.saveFilter?.text ? ` ${t.saveFilter.text.text.trim()}` : '';
+    const sfn = t.saveFilter?.ability ? (() => {
+        const names = asArr(t.saveFilter!.ability).map(a => ABILITY_NAMES[String(a).toLowerCase()] ?? capitalize(String(a)));
+        return `${article(names[0])} ${listJoin(names, 'or')} saving throw`;
+    })() : 'a saving throw';
     if (who) {
         const others: Record<string, string> = {
             make_attack: `${who} makes ${atk}`,
             hit_with_attack: `${who} hits you with ${hitWith}`,
             miss_with_attack: `${who} misses you with ${atk}`,
             be_hit: `${who} is hit by ${atk}`,
-            take_damage: `${who} takes damage`,
-            make_save: `${who} makes a saving throw`,
-            fail_save: `${who} fails a saving throw`,
-            make_check: `${who} makes an ability check`,
-            fail_check: `${who} fails an ability check`,
+            take_damage: `${who} takes ${dmg}`,
+            make_save: `${who} makes ${sfn}${saveText}`,
+            fail_save: `${who} fails ${sfn}${saveText}`,
+            make_check: `${who} makes ${check}`,
+            fail_check: `${who} fails ${check}`,
             roll_initiative: `${who} rolls Initiative`,
-            roll_damage: `${who} rolls damage`,
+            roll_damage: `${who} rolls ${dmg}`,
             land_crit: `${who} scores a critical hit`,
             cast_spell: `${who} casts a spell`,
             take_action: `${who} takes ${t.actionFilter ? `the ${ACTION_NAMES[t.actionFilter] ?? t.actionFilter} action` : 'an action'}`,
@@ -156,18 +190,19 @@ function eventPhrase(e: string, t: Extract<Trigger, { kind: 'events' }>): { subj
             if (sf?.name) phrase = `cast ${sf.nameRef?.en ?? sf.name}`;
             else if (sf?.school) {
                 const schools = (Array.isArray(sf.school) ? sf.school : [sf.school]).map(capitalize);
-                phrase = `cast ${article(schools[0])} ${listJoin(schools, 'or')} spell`;
-            }
+                phrase = `cast ${article(schools[0])} ${listJoin(schools, 'or')} spell${sf.level ? ` of level ${sf.level}` : ''}`;
+            } else if (sf?.level) phrase = `cast a level ${sf.level} spell`;
             break;
         }
-        case 'make_save': case 'fail_save': {
-            const ab = t.saveFilter?.ability;
-            if (ab) {
-                const names = (Array.isArray(ab) ? ab : [ab]).map(a => ABILITY_NAMES[String(a).toLowerCase()] ?? capitalize(String(a)));
-                phrase = phrase.replace('a saving throw', `${article(names[0])} ${listJoin(names, 'or')} saving throw`);
-            }
+        case 'make_save': case 'fail_save':
+            phrase = phrase.replace('a saving throw', sfn) + saveText;
             break;
-        }
+        case 'make_check': case 'fail_check':
+            phrase = phrase.replace('an ability check', check);
+            break;
+        case 'take_damage': case 'roll_damage':
+            phrase = phrase.replace(/damage$/, dmg);
+            break;
     }
     let subject = base.subject;
     if (t.range && subject?.startsWith('you or a creature')) subject = `you or a creature within ${t.range} feet`;
@@ -426,7 +461,6 @@ function senseClause(p: Extract<Payload, { kind: 'sense' }>): string {
 
 // --- Structured roll modifiers, damage reduction, restrictions (schema v2) ------------------------
 
-const SKILL_NAMES = termMap('en', 'skills');
 const abilityName = (a: string): string => ABILITY_NAMES[a.toLowerCase()] ?? capitalize(a);
 const skillName = (s: string): string => SKILL_NAMES[s] ?? capitalize(s.replace(/([a-z])([A-Z])/g, '$1 $2'));
 

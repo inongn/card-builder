@@ -374,8 +374,12 @@ export function describeMechanic(
         if (t.event) {
             return {
                 kind: 'events', events: asList(t.event), attackFilter: t.attackFilter ?? null,
-                spellFilter: t.spellFilter ? { ...t.spellFilter, ...(t.spellFilter.name ? { nameRef: spellOf(String(t.spellFilter.name)) } : {}) } : null,
-                saveFilter: t.saveFilter ?? null,
+                spellFilter: t.spellFilter ? {
+                    ...t.spellFilter, ...(t.spellFilter.name ? { nameRef: spellOf(String(t.spellFilter.name)) } : {}),
+                    ...(t.spellFilter.level !== undefined ? { level: String(ev(t.spellFilter.level)) } : {}),
+                } : null,
+                saveFilter: t.saveFilter ? { ability: t.saveFilter.ability, text: fld(t.saveFilter, 'text') } : null,
+                weaponFilter: t.weaponFilter ?? null, checkFilter: t.checkFilter ?? null, damageFilter: t.damageFilter ?? null,
                 actionFilter: t.actionFilter?.action ?? null, subject: t.subject ?? null,
                 whileState: t.while ?? null, frequency: t.frequency ?? null,
                 range: t.range !== undefined ? String(ev(t.range)) : null,
