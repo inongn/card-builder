@@ -1,38 +1,50 @@
 import React from 'react';
+import type { Character, TreeNode } from '../../engine/build';
+import type { LogicalPath } from '../../engine/recipe';
 import { useLocale } from '../../i18n';
+import { abilityInputLabel } from './abilityLabels';
+import type { AbilityLimits, AbilityPool } from './abilityLabels';
+import { ABILITIES } from './nodes';
+import type { RenderableItem, Stat } from './nodes';
 import { PortraitPicker } from './PortraitPicker';
 import { StatSlider } from './StatSlider';
 import 'mdui/components/text-field.js';
 
-export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, isMobile, actionButton }) => {
+/** The Input node as the pane reads it: the tree node plus the input-specific fields. */
+type InputNode = TreeNode & { subtype?: string; min?: number; max?: number; default?: unknown };
+
+export interface InputPaneProps {
+    selectedSlotItem: RenderableItem;
+    characterData: Character;
+    handleUpdateInput: (path: LogicalPath, value: string | number) => void;
+    isMobile: boolean;
+    actionButton: React.ReactNode;
+}
+
+type InputValue = string | number;
+
+export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, isMobile, actionButton }: InputPaneProps) => {
     const { t, localize } = useLocale();
-    const { node, logicalPath: path } = selectedSlotItem;
-    const isAbilityInput = node.name.match(/^(allocated|origin|asi)_/);
-    const [prefix, stat] = isAbilityInput ? node.name.split('_') : [null, null];
-    const attr = characterData.attributes || {};
+    const { logicalPath: path } = selectedSlotItem;
+    const node = selectedSlotItem.node as InputNode;
+    const isAbilityInput = /^(allocated|origin|asi)_/.test(node.name);
+    const [prefix, stat] = (isAbilityInput ? node.name.split('_') : [null, null]) as [AbilityPool | null, Stat | null];
+    // The engine always reports the pool limits for a built character.
+    const attr = (characterData.attributes || {}) as unknown as AbilityLimits;
     const meta = characterData.meta || {};
 
     const isLevel = node.id === 'level' || node.name === 'Level';
     const isImageInput = node.subtype === 'image' || node.id === 'image' || node.name === 'Character Image';
 
-    const [localValue, setLocalValue] = React.useState(node.value ?? node.default ?? '');
+    const [localValue, setLocalValue] = React.useState<InputValue>((node.value ?? node.default ?? '') as InputValue);
 
     React.useEffect(() => {
-        setLocalValue(node.value ?? node.default ?? '');
+        setLocalValue((node.value ?? node.default ?? '') as InputValue);
     }, [node.value, node.default]);
 
-    let label = node.displayName || node.name;
-    let maxVal = node.max;
+    let label: string = node.displayName || node.name;
+    let maxVal: number | undefined = node.max;
     let isDisabled = false;
-
-    const STAT_NAMES = {
-        str: t('stats.str', 'Strength'),
-        dex: t('stats.dex', 'Dexterity'),
-        con: t('stats.con', 'Constitution'),
-        int: t('stats.int', 'Intelligence'),
-        wis: t('stats.wis', 'Wisdom'),
-        cha: t('stats.cha', 'Charisma')
-    };
 
     if (isAbilityInput && characterData.attributes) {
         let individualLimit = node.max ?? Infinity;
@@ -44,14 +56,13 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
         } else if (prefix === 'origin') {
             individualLimit = attr.originScoreLimit;
             collectiveLimit = attr.originPoolLimit;
-            if (attr.originEligible && !attr.originEligible.includes(stat)) isDisabled = true;
+            if (attr.originEligible && !attr.originEligible.includes(stat!)) isDisabled = true;
         } else if (prefix === 'asi') {
             collectiveLimit = attr.asiPoolLimit;
         }
 
         if (collectiveLimit !== Infinity) {
-            const stats = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-            const otherSum = stats.filter(s => `${prefix}_${s}` !== node.name).reduce((sum, s) => sum + Number(meta[`${prefix}_${s}`] || 0), 0);
+            const otherSum = ABILITIES.filter(s => `${prefix}_${s}` !== node.name).reduce((sum, s) => sum + Number(meta[`${prefix}_${s}`] || 0), 0);
             maxVal = Math.min(individualLimit, Math.max(0, collectiveLimit - otherSum));
         } else if (individualLimit !== Infinity) {
             maxVal = individualLimit;
@@ -59,28 +70,27 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
     }
 
     if (isAbilityInput) {
-        const prefixLabel = prefix === 'allocated' ? t('builder.allocated', 'Allocated') : prefix === 'origin' ? t('builder.origin', 'Origin') : t('builder.asi', 'ASI');
-        label = `${STAT_NAMES[stat.toLowerCase()] || stat.toUpperCase()} (${prefixLabel})`;
+        label = abilityInputLabel(node.name, t);
     } else if (isImageInput) {
         label = t('builder.characterImage', 'Character Image');
     } else if (isLevel) {
         label = t('builder.level', 'Level');
     } else {
-        label = localize(node.id, 'name', label);
+        label = localize(node.id, 'name', label) ?? label;
     }
 
-    const handleInputChange = (e) => {
-        const val = e.target.value;
+    const handleInputChange = (e: React.FormEvent<HTMLElement>) => {
+        const val = (e.target as HTMLInputElement).value;
         setLocalValue(val);
 
-        let newVal = node.subtype === 'number' ? (val === '' ? 0 : Number(val)) : val;
+        let newVal: InputValue = node.subtype === 'number' ? (val === '' ? 0 : Number(val)) : val;
         if (node.subtype === 'number' && maxVal !== undefined) {
-            newVal = Math.min(newVal, maxVal);
+            newVal = Math.min(newVal as number, maxVal);
         }
         handleUpdateInput(path, newVal);
     };
 
-    const handleSliderChange = (val) => {
+    const handleSliderChange = (val: number) => {
         setLocalValue(val);
         handleUpdateInput(path, val);
     };
@@ -94,7 +104,7 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
                     </div>
                     {isLevel && !isMobile && (
                         <span className="level-display">
-                            {localValue !== '' ? localValue : (node.default ?? 1)}
+                            {localValue !== '' ? localValue : (node.default as InputValue ?? 1)}
                         </span>
                     )}
                     {actionButton}
@@ -105,7 +115,7 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
                 {isImageInput ? (
                     <PortraitPicker
                         localValue={localValue}
-                        onUpdate={(val) => {
+                        onUpdate={(val: string) => {
                             setLocalValue(val);
                             handleUpdateInput(path, val);
                         }}
@@ -116,7 +126,7 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
                         {!isLevel && (
                             <div>
                                 <span className="ability-name">Current Value</span>
-                                <span className="ability-total">{localValue !== '' ? localValue : (node.default ?? 0)}</span>
+                                <span className="ability-total">{localValue !== '' ? localValue : (node.default as InputValue ?? 0)}</span>
                             </div>
                         )}
                         <StatSlider
@@ -143,8 +153,8 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
                 ) : (
                     <mdui-text-field
                         variant="outlined"
-                        type={node.subtype || 'text'}
-                        value={localValue}
+                        type={(node.subtype || 'text') as 'text'}
+                        value={String(localValue)}
                         disabled={isDisabled || undefined}
                         onInput={handleInputChange}
                     />

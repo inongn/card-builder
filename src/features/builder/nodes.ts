@@ -2,6 +2,10 @@ import type { Character, TreeNode } from '../../engine/build';
 import type { LogicalPath, PathStep } from '../../engine/recipe';
 import { isConditionMet } from '../../engine/sheet';
 
+/** The six ability scores, in sheet order. */
+export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const;
+export type Stat = typeof ABILITIES[number];
+
 /** An Input or Slot of the tree as the builder addresses it: the node and its logical path (root step included). */
 export interface RenderableItem {
     type: 'Slot' | 'Input';

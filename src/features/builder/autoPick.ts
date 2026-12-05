@@ -1,9 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- presets and options are data-driven with open shapes */
+/* eslint-disable @typescript-eslint/no-explicit-any -- options are data-driven library nodes with open shapes */
 import type { Character } from '../../engine/build';
-import { getPresetForCharacter } from './autoPickPresets.js';
+import { getPresetForCharacter } from './autoPickPresets';
+import type { AutoPickPreset } from './autoPickPresets';
 import { findMatchingForChoices, fillsForMatching, getSlotAllowedMap } from './slotMatching';
 import type { GetSlotOptions, SlotFillRequest, SlotItem } from './slotMatching';
 import type { GetProperty } from './optionLists';
+import type { Stat } from './nodes';
 
 type Opt = Record<string, any>;
 
@@ -83,7 +85,7 @@ export function hasAutoPickSetup(item: AutoPickItem | null | undefined, characte
 }
 
 /** The preferred option ids of a pool step, in priority order. */
-export function getPreferencesForStep(preset: Opt, poolStep: string, slotItem: Opt | null = null): string[] {
+export function getPreferencesForStep(preset: AutoPickPreset | null | undefined, poolStep: string, slotItem: Opt | null = null): string[] {
     if (!preset) return [];
 
     if (poolStep === 'feats') return [...ASI_IDS, ...(preset.feats || [])]; // feats default to an ability score improvement
@@ -218,7 +220,6 @@ export function computeAutoPickChoices({ poolStep, displaySlotItem, options = []
     return fills;
 }
 
-type Stat = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 export type AbilityPools = Record<'allocated' | 'origin' | 'asi', Record<Stat, number>>;
 
 /** Recommended ability scores for the point buy, origin and ASI pools of the character's class. */

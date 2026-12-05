@@ -1,21 +1,31 @@
 import React from 'react';
 import { Markdown } from '../../ui/markdown/Markdown';
+import type { Character } from '../../engine/build';
 import { resolveOptionSummary } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
-import { getSpeciesArtwork, getClassArtwork, getSubclassArtwork, getBackgroundArtwork } from '../../ui/artwork.js';
 import { builderActions } from './builderActions';
 import { getOptionChips } from './optionChips';
+import { artworkUrlOf } from './optionArtwork';
+import type { Opt } from './optionLists';
 import 'mdui/components/icon.js';
 
-const OptionSummary = React.memo(function OptionSummary({ text }) {
+const OptionSummary = React.memo(function OptionSummary({ text }: { text: string }) {
     if (!text) return null;
     if (!/[*_`\\[\]]/.test(text)) {
-        return <p style={{ margin: 0 }}>{text}</p>;
+        return <p className="option-summary-text">{text}</p>;
     }
     return <Markdown>{text}</Markdown>;
 });
 
-export const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled, onClick, characterData }) {
+export interface OptionCardProps {
+    option: Opt;
+    isSelected: boolean;
+    disabled: boolean;
+    onClick?: () => void;
+    characterData: Character;
+}
+
+export const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled, onClick, characterData }: OptionCardProps) {
     const onGetProperty = builderActions.getProperty;
     const { localize, t, lang } = useLocale();
 
@@ -29,30 +39,7 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
         return getOptionChips(option, onGetProperty, characterData, t, lang);
     }, [option, onGetProperty, characterData, t, lang]);
 
-    const tags = React.useMemo(() => option.tags || [], [option.tags]);
-    const artworkUrl = React.useMemo(() => {
-        const optionId = (option.id || '').toLowerCase();
-        const optionName = (option.name || option.displayName || '').toLowerCase();
-
-        const isSpecies = tags.some(t => t.toLowerCase() === 'species') || optionId.startsWith('species-');
-        const isSubclass = tags.some(t => t.toLowerCase().includes('subclass')) || optionId.includes('-subclass-') || optionId.includes('_subclass_');
-        const isClass = (tags.some(t => t.toLowerCase() === 'class') || optionId.startsWith('class-')) && !isSubclass;
-        const isBackground = tags.some(t => t.toLowerCase() === 'background' || t.toLowerCase() === 'bg') || optionId.startsWith('bg-') || optionId.startsWith('background-');
-
-        if (isSpecies) {
-            return getSpeciesArtwork(optionId) || getSpeciesArtwork(optionName);
-        }
-        if (isSubclass) {
-            return getSubclassArtwork(optionId) || getSubclassArtwork(optionName);
-        }
-        if (isClass) {
-            return getClassArtwork(optionId) || getClassArtwork(optionName);
-        }
-        if (isBackground) {
-            return getBackgroundArtwork(optionId) || getBackgroundArtwork(optionName);
-        }
-        return null;
-    }, [option.id, option.name, option.displayName, tags]);
+    const artworkUrl = React.useMemo(() => artworkUrlOf(option), [option]);
 
     const fullOpt = React.useMemo(() => {
         let opt = option;
@@ -105,7 +92,7 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
             );
         }
 
-        const formatRequirementString = (rawText) => {
+        const formatRequirementString = (rawText: string | null | undefined): string | null | undefined => {
             if (!rawText) return rawText;
             if (rawText.toLowerCase() === 'prerequisites required') {
                 return t('builder.prerequisitesRequired', 'Prerequisites required');
@@ -131,7 +118,7 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
             if (option.isRequirementMet) {
                 return (
                     <div className="card-vertical__requirement card-vertical__requirement--met">
-                        <mdui-icon name="check" class="requirement-check-icon" style={{ fontSize: '1rem', lineHeight: '1', flexShrink: 0 }}></mdui-icon>
+                        <mdui-icon name="check" className="requirement-check-icon"></mdui-icon>
                         <span>{reqText}</span>
                     </div>
                 );
@@ -157,19 +144,18 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
 
     return (
         <mdui-list-item
-            active={isSelected ? 'active' : ''}
-            disabled={disabled ? 'disabled' : ''}
-            clickable={!disabled}
+            active={isSelected}
+            disabled={disabled}
             onClick={handleCardClick}
             className="card-vertical-item"
         >
             <div slot="custom" className={`card-vertical option-card-vertical ${isSelected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`}>
                 {artworkUrl ? (
-                    <div className="card-vertical__media" style={{ backgroundImage: `url(${artworkUrl})` }}>
+                    <div className="card-vertical__media" style={{ '--card-artwork': `url(${artworkUrl})` } as React.CSSProperties}>
                         <div className="card-vertical__media-overlay" />
                         {isSelected && (
                             <div className="card-selected-badge">
-                                <mdui-icon name="check_circle" class="icon-primary"></mdui-icon>
+                                <mdui-icon name="check_circle" className="icon-primary"></mdui-icon>
                             </div>
                         )}
                         <div className="card-vertical__media-details">
@@ -194,7 +180,7 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
                         <div className="card-vertical__headline">
                             <span>{displayName}</span>
                             {isSelected && (
-                                <mdui-icon name="check_circle" class="icon-primary"></mdui-icon>
+                                <mdui-icon name="check_circle" className="icon-primary"></mdui-icon>
                             )}
                         </div>
                         {labels.length > 0 && (

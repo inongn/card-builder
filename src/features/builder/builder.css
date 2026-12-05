@@ -226,26 +226,6 @@
   cursor: pointer;
 }
 
-.slot-card {
-  cursor: pointer;
-}
-
-.slot-card.active-slot-card .slot-card-title {
-  color: rgb(var(--mdui-color-primary));
-}
-
-.slot-card-value.empty {
-  color: rgb(var(--mdui-color-outline));
-  font-style: italic;
-  font-weight: normal;
-}
-
-.slot-row-value.empty {
-  color: rgb(var(--mdui-color-outline));
-  font-style: italic;
-  font-weight: normal;
-}
-
 .options-pane-header {
   position: sticky;
   top: 0;
@@ -286,6 +266,35 @@
   padding: var(--space-3);
   display: flex;
   flex-direction: column;
+}
+
+/* Auto-pick and next buttons beside a pane title */
+
+.options-pane-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Text input row of the ally pane */
+
+.ally-input {
+  margin-bottom: 1rem;
+  padding: 0 0.5rem;
+}
+
+.ally-input mdui-text-field {
+  width: 100%;
+}
+
+.option-summary-text {
+  margin: 0;
+}
+
+.requirement-check-icon {
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
 }
 
 .option-item-desc {
@@ -343,7 +352,7 @@
 }
 
 .abilities-summary {
-  display: none !important;
+  display: none;
   /* intentionally hidden */
 }
 
@@ -427,6 +436,8 @@
   align-items: center;
   user-select: none;
   cursor: pointer;
+  /* Horizontal drags move the thumb; vertical swipes still scroll the page. */
+  touch-action: pan-y;
   box-sizing: border-box;
   padding: 0 var(--space-2);
 }
@@ -515,6 +526,7 @@
 }
 
 .custom-slider-segment.fill {
+  width: var(--slider-fill);
   background-color: rgb(var(--mdui-color-primary));
   border-radius: var(--space-1) 0 0 var(--space-1);
 }
@@ -542,6 +554,7 @@
 
 .custom-slider-thumb {
   position: absolute;
+  left: var(--slider-left);
   top: 50%;
   transform: translate(-50%, -50%);
   width: 22px;
@@ -619,7 +632,7 @@
     padding-bottom: 80px;
   }
   .options-pane-header {
-    display: none !important;
+    display: none;
   }
   .vertical-stepper {
     padding-left: 0;
@@ -631,13 +644,8 @@
     margin-right: var(--gap-sm);
   }
   .step-body {
-    padding-left: 0 !important;
-    margin-left: 30px !important;
-  }
-  .slot-card {
-    width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    padding-left: 0;
+    margin-left: 30px;
   }
 }
 
@@ -652,7 +660,7 @@
 
 .ability-card,
 .input-pane-body {
-  background-color: rgb(var(--mdui-color-surface-container-lowest)) !important;
+  background-color: rgb(var(--mdui-color-surface-container-lowest));
   border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: var(--mdui-shape-corner-large);
 }
@@ -688,6 +696,7 @@
   background-position: center top;
   background-repeat: no-repeat;
   position: relative;
+  background-image: var(--card-artwork);
   background-color: rgb(var(--mdui-color-surface-container-high));
   display: flex;
   flex-direction: column;
@@ -795,14 +804,15 @@ mdui-list-item.card-vertical-item[active],
 mdui-list-item.card-vertical-item:hover,
 mdui-list-item.card-vertical-item:focus,
 mdui-list-item.card-vertical-item:active {
+  /* base.css sets these on every mdui-list-item with !important (and on [active]); only !important beats it. */
   border: none !important;
   background: transparent !important;
   background-color: transparent !important;
-  box-shadow: none !important;
-  outline: none !important;
+  box-shadow: none;
+  outline: none;
   width: 100%;
   height: 100%;
-  padding: 0 !important;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -810,9 +820,9 @@ mdui-list-item.card-vertical-item:active {
 mdui-list-item.card-vertical-item::part(container) {
   height: 100%;
   width: 100%;
-  padding: 0 !important;
-  background: transparent !important;
-  border: none !important;
+  padding: 0;
+  background: transparent;
+  border: none;
   display: flex;
   flex-direction: column;
 }
@@ -890,6 +900,25 @@ mdui-list-item.card-vertical-item::part(container) {
 .preset-item.active {
   border-color: rgb(var(--mdui-color-primary));
   box-shadow: 0 0 0 2px rgb(var(--mdui-color-primary));
+}
+
+/* Portrait presets */
+
+.image-presets-section .section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.preset-item__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preset-item__check {
+  font-size: 1.5rem;
+  position: absolute;
 }
 
 .preset-label {

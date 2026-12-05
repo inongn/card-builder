@@ -31,7 +31,7 @@ const { collectRenderableNodes } = await import('../src/features/builder/nodes.t
 const { categorizeNode, isBuilderComplete } = await import('../src/features/builder/steps.ts');
 const { slotTagExpression } = await import('../src/engine/build/slots.ts');
 const { getPreferencesForStep } = await import('../src/features/builder/autoPick.ts');
-const { getPresetForCharacter } = await import('../src/features/builder/autoPickPresets.js');
+const { getPresetForCharacter } = await import('../src/features/builder/autoPickPresets.ts');
 
 // ─── Load portraits metadata ──────────────────────────────────────────────────
 

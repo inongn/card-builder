@@ -1,13 +1,15 @@
 import React from 'react';
+import type { Character } from '../../engine/build';
 import { useLocale } from '../../i18n';
 import { builderActions } from './builderActions';
+import type { RenderableItem, StepItem } from './nodes';
 import { OptionCard } from './OptionCard';
 import 'mdui/components/text-field.js';
 
 /** Companion, steed and familiar steps: a name field plus one section of options per slot. */
-export const AllyPane = ({ allyItem, characterData, nextButton }) => {
+export const AllyPane = ({ allyItem, characterData, nextButton }: { allyItem: StepItem; characterData: Character; nextButton: React.ReactNode }) => {
     const { t, localize } = useLocale();
-    const { allyType, title, items: allyItems } = allyItem;
+    const { allyType, title, items: allyItems = [] } = allyItem;
 
     const nameInput = allyItems.find(i => i.type === 'Input');
     const typeSlot = allyItems.find(i => i.type === 'Slot' && (i.node.id?.toLowerCase().includes('type') || i.node.name?.toLowerCase().includes('type') || i.node.id === 'primalCompanion'));
@@ -15,7 +17,7 @@ export const AllyPane = ({ allyItem, characterData, nextButton }) => {
 
     const otherSlots = allyItems.filter(i => i.type === 'Slot' && i !== typeSlot && i !== envSlot);
 
-    const orderedNodes = [nameInput, typeSlot, envSlot, ...otherSlots].filter(Boolean);
+    const orderedNodes = [nameInput, typeSlot, envSlot, ...otherSlots].filter((item): item is RenderableItem => item !== undefined);
 
     return (
         <div className="options-pane ally-pane" key={`ally-pane-${allyType}`}>
@@ -30,19 +32,18 @@ export const AllyPane = ({ allyItem, characterData, nextButton }) => {
                 {orderedNodes.flatMap(item => {
                     if (item.type === 'Input') {
                         const val = item.node.value ?? item.node.default ?? '';
-                        const defaultLabel = item.node.label || item.node.displayName || item.node.name;
+                        const defaultLabel = (item.node.label as string | undefined) || item.node.displayName || item.node.name;
                         const sectionLabel = item.node.id ? localize(item.node.id, 'name', defaultLabel) : defaultLabel;
                         return [
                             <div key={`title-input-${item.node.id || item.node.name}`} className="section-title">
                                 {sectionLabel}
                             </div>,
-                            <div key={`input-${item.node.id || item.node.name}`} style={{ marginBottom: '1rem', padding: '0 0.5rem' }}>
+                            <div key={`input-${item.node.id || item.node.name}`} className="ally-input">
                                 <mdui-text-field
                                     variant="outlined"
                                     type="text"
-                                    value={val}
-                                    onInput={(e) => builderActions.setInput(item.logicalPath, e.target.value)}
-                                    style={{ width: '100%' }}
+                                    value={String(val)}
+                                    onInput={(e) => builderActions.setInput(item.logicalPath, (e.target as HTMLInputElement).value)}
                                 />
                             </div>
                         ];
@@ -83,7 +84,7 @@ export const AllyPane = ({ allyItem, characterData, nextButton }) => {
                                     }
                                 }}
                                 characterData={characterData}
-                                                        />
+                            />
                         );
                     });
 
