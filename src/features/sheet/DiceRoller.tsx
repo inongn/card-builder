@@ -1,13 +1,25 @@
-import React from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { triggerDiceRoll } from './diceUtils';
+import type { RollOptions } from './diceUtils';
 import 'mdui/components/icon.js';
 
-export const DiceRoller = ({ formula, label, children, interactive = true, showIcon = true, className = '', rollOptions = null }) => {
+export interface DiceRollerProps {
+    formula: string;
+    label?: string;
+    children?: ReactNode;
+    /** `false` renders the plain text, without the click-to-roll behaviour. */
+    interactive?: boolean;
+    showIcon?: boolean;
+    className?: string;
+    rollOptions?: RollOptions | null;
+}
+
+export const DiceRoller = ({ formula, label, children, interactive = true, showIcon = true, className = '', rollOptions = null }: DiceRollerProps) => {
     if (!interactive) {
         return <span className={className}>{children || formula}</span>;
     }
 
-    const handleClick = (e) => {
+    const handleClick = (e: MouseEvent | KeyboardEvent) => {
         e.stopPropagation();
         triggerDiceRoll(formula, label, rollOptions);
     };
@@ -26,7 +38,7 @@ export const DiceRoller = ({ formula, label, children, interactive = true, showI
             }}
         >
             <span className="dice-roller-text">{children || formula}</span>
-            {showIcon && <mdui-icon name="casino" class="icon-xsmall dice-icon"></mdui-icon>}
+            {showIcon && <mdui-icon name="casino" className="icon-xsmall dice-icon"></mdui-icon>}
         </span>
     );
 };

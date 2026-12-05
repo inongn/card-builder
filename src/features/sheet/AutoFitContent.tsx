@@ -1,18 +1,29 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+
+export interface AutoFitContentProps {
+    children?: ReactNode;
+    /** Font-size bounds, in `unit`: the content is shown at the largest size at which it fits. */
+    maxFontSize?: number;
+    minFontSize?: number;
+    /** The binary search stops once the bounds are closer than this. */
+    precision?: number;
+    unit?: string;
+}
 
 /**
  * A component that scales its font size down until it fits its container.
  */
-export const AutoFitContent = ({ children, maxFontSize = 1, minFontSize = 0.45, precision = 0.01, unit = 'rem' }) => {
-    const containerRef = useRef(null);
-    const innerRef = useRef(null);
+export const AutoFitContent = ({ children, maxFontSize = 1, minFontSize = 0.45, precision = 0.01, unit = 'rem' }: AutoFitContentProps) => {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const innerRef = useRef<HTMLDivElement>(null);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
         const inner = innerRef.current;
         if (!container || !inner) return;
 
-        let frameId;
+        let frameId = 0;
 
         const fit = () => {
             const containerHeight = container.offsetHeight;
@@ -52,38 +63,20 @@ export const AutoFitContent = ({ children, maxFontSize = 1, minFontSize = 0.45, 
 
         fit();
 
-        if (typeof document !== 'undefined' && document.fonts?.ready) {
-            document.fonts.ready.then(() => fit());
-        }
+        // Web fonts change the text metrics once loaded. Skipped when the effect has been cleaned up meanwhile.
+        let active = true;
+        void document.fonts?.ready.then(() => { if (active) fit(); });
 
         return () => {
+            active = false;
             resizeObserver.disconnect();
             cancelAnimationFrame(frameId);
         };
     }, [children, maxFontSize, minFontSize, precision, unit]);
 
     return (
-        <div
-            ref={containerRef}
-            className="auto-fit-container"
-            style={{
-                flex: 1,
-                minHeight: 0,
-                width: '100%',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column'
-            }}
-        >
-            <div
-                ref={innerRef}
-                className="auto-fit-inner"
-                style={{
-                    height: 'auto',
-                    width: '100%',
-                    display: 'block' // Ensure it's not flex to get correct scrollHeight
-                }}
-            >
+        <div ref={containerRef} className="auto-fit-container">
+            <div ref={innerRef} className="auto-fit-inner">
                 {children}
             </div>
         </div>

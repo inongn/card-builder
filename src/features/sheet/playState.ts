@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react';
 
-const EMPTY = { currentHp: '', tempHp: '', usedResources: {} };
+/** What a player tracks on the sheet: HP fields hold the typed text, `usedResources` the spent uses by resource key. */
+export interface PlayState { currentHp: string; tempHp: string; usedResources: Record<string, number> }
+
+const EMPTY: PlayState = { currentHp: '', tempHp: '', usedResources: {} };
 
 /**
  * Hit points typed into a play-mode field: an integer or simple arithmetic (`45-12`, `(30+8)/2`), clamped at 0.
  * Anything else keeps only its digits.
  */
-export function evaluateHpFormula(input) {
+export function evaluateHpFormula(input: unknown): string {
     if (input === null || input === undefined) return '';
     const str = String(input).trim();
     if (!str) return '';
@@ -29,10 +32,10 @@ export function evaluateHpFormula(input) {
     return '';
 }
 
-const read = (key) => {
+const read = (key: string): PlayState => {
     try {
         const saved = localStorage.getItem(key);
-        return saved ? JSON.parse(saved) : EMPTY;
+        return saved ? (JSON.parse(saved) as PlayState) : EMPTY;
     } catch {
         return EMPTY;
     }
@@ -42,11 +45,11 @@ const read = (key) => {
  * What a player tracks on the sheet between sessions (current and temporary HP, spent resource uses), kept in
  * `localStorage` under `play_state_<character name>`.
  */
-export function usePlayState(char) {
+export function usePlayState(char: { meta?: { name?: unknown } } | null | undefined) {
     const storageKey = `play_state_${char?.meta?.name || 'character'}`;
-    const [playState, setPlayState] = useState(() => read(storageKey));
+    const [playState, setPlayState] = useState<PlayState>(() => read(storageKey));
 
-    const update = useCallback((updater) => {
+    const update = useCallback((updater: Partial<PlayState> | ((prev: PlayState) => PlayState)) => {
         setPlayState(prev => {
             const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
             try {
@@ -59,7 +62,7 @@ export function usePlayState(char) {
     }, [storageKey]);
 
     /** Toggles use `dotIndex` of a resource: clicking a spent dot refunds it and every later one. */
-    const toggleResourceDot = useCallback((resKey, dotIndex) => {
+    const toggleResourceDot = useCallback((resKey: string, dotIndex: number) => {
         update(prev => {
             const used = prev.usedResources?.[resKey] || 0;
             return { ...prev, usedResources: { ...(prev.usedResources || {}), [resKey]: used > dotIndex ? dotIndex : dotIndex + 1 } };

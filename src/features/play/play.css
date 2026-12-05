@@ -40,9 +40,17 @@
     overflow: hidden;
   }
 
+  /* --main-card-height is published by PlayScreen: lets the last aside card scroll up to the top. */
+  .play-content-aside {
+    padding-bottom: calc(100vh - 64px - var(--main-card-height));
+  }
 }
 
 .play-content-aside {
   contain: content;
   -webkit-overflow-scrolling: touch;
+}
+
+.play-avatar {
+  cursor: pointer;
 }

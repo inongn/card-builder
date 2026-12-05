@@ -1,4 +1,7 @@
-import React from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import type { CharacterId } from '../../app/characterRepository';
+import type { View } from '../../app/navigation';
+import type { Character } from '../../engine/build';
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
 import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
@@ -13,44 +16,45 @@ import 'mdui/components/menu.js';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu-item.js';
 
-export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode, loadedCharacterId, handleDeleteSaved, onToggleDebug, useActivitySheet, onOpenExport }) => {
-    const { t, toggleLang } = useLocale();
-    const mainCardRef = React.useRef(null);
-    const asideRef = React.useRef(null);
-    const charImage = characterData?.meta?.image ? getAssetUrl(characterData.meta.image) : undefined;
+export interface PlayScreenProps {
+    characterData: Character;
+    onNavigate: (view: View) => void;
+    toggleTheme: () => void;
+    isDarkMode: boolean;
+    loadedCharacterId: CharacterId | null;
+    handleDeleteSaved: (id: CharacterId | null) => void;
+    onToggleDebug: () => void;
+    /** The compact activity list instead of collapsible cards. */
+    useActivitySheet: boolean;
+    /** Adds the "export recipe" menu entry when given. */
+    onOpenExport?: () => void;
+}
 
-    // Dynamically set padding-bottom on .play-content-aside based on .main-card height
-    React.useEffect(() => {
+export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode, loadedCharacterId, handleDeleteSaved, onToggleDebug, useActivitySheet, onOpenExport }: PlayScreenProps) => {
+    const { t, toggleLang } = useLocale();
+    const mainCardRef = useRef<HTMLDivElement>(null);
+    const asideRef = useRef<HTMLDivElement>(null);
+    const charName = characterData?.meta?.name as string | undefined;
+    const charImage = characterData?.meta?.image ? getAssetUrl(characterData.meta.image as string) : undefined;
+
+    // Publish the main card's height as `--main-card-height` on the aside; play.css turns it into the aside's
+    // bottom padding on wide screens, so the aside can scroll its last card up to the top.
+    useLayoutEffect(() => {
         const mainCardEl = mainCardRef.current;
         const asideEl = asideRef.current;
         if (!mainCardEl || !asideEl) return;
 
-        const mql = window.matchMedia('(min-width: 891px)');
-
-        const updatePadding = () => {
-            if (mql.matches) {
-                const mainCardHeight = mainCardEl.getBoundingClientRect().height;
-                asideEl.style.paddingBottom = `calc(100vh - 64px - ${mainCardHeight}px)`;
-            } else {
-                asideEl.style.paddingBottom = '';
-            }
-        };
-
-        const observer = new ResizeObserver(updatePadding);
+        const publishHeight = () => asideEl.style.setProperty('--main-card-height', `${mainCardEl.getBoundingClientRect().height}px`);
+        const observer = new ResizeObserver(publishHeight);
         observer.observe(mainCardEl);
-        mql.addEventListener('change', updatePadding);
-        updatePadding();
-
-        return () => {
-            observer.disconnect();
-            mql.removeEventListener('change', updatePadding);
-        };
+        publishHeight();
+        return () => observer.disconnect();
     }, []);
 
-    const groupedActivities = React.useMemo(() => groupActivities(characterData.activities, PLAY_CORE_IDS), [characterData.activities]);
-    const groupedAllies = React.useMemo(() => groupStatblocks(characterData.statblocks), [characterData.statblocks]);
+    const groupedActivities = useMemo(() => groupActivities(characterData.activities, PLAY_CORE_IDS), [characterData.activities]);
+    const groupedAllies = useMemo(() => groupStatblocks(characterData.statblocks), [characterData.statblocks]);
 
-    const allyCategories = [
+    const allyCategories: { key: 'companions' | 'wildshapes' | 'summons'; label: string }[] = [
         { key: 'companions', label: t('categories.companions') },
         { key: 'wildshapes', label: t('categories.wildShapes') },
         { key: 'summons', label: t('categories.summons') }
@@ -64,15 +68,15 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
                 scroll-behavior='hide'>
                 <mdui-button-icon
                     icon="arrow_back" onClick={() => onNavigate('dashboard')}></mdui-button-icon>
-                <mdui-top-app-bar-title>{characterData?.meta?.name || 'Aspida'}</mdui-top-app-bar-title>
+                <mdui-top-app-bar-title>{charName || 'Aspida'}</mdui-top-app-bar-title>
 
                 <mdui-dropdown placement="bottom-end">
                     <mdui-avatar
                         slot="trigger"
                         src={charImage}
-                        style={{ cursor: 'pointer', margin: '' }}
+                        className="play-avatar"
                     >
-                        {!charImage ? (characterData?.meta?.name?.[0]?.toUpperCase() || 'A') : undefined}
+                        {!charImage ? (charName?.[0]?.toUpperCase() || 'A') : undefined}
                     </mdui-avatar>
                     <mdui-menu>
                         <mdui-menu-item icon="edit" onClick={() => onNavigate('builder')}>{t('play.editCharacter')}</mdui-menu-item>
@@ -111,7 +115,7 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
                                     <div className="title-primary">{t(CATEGORY_LABEL_KEYS[key])}</div>
                                     <mdui-collapse accordion>
                                         {activities.map((item, i) => (
-                                            <ActivityCard key={`${item.id || 'activity'}-${i}`} activity={item} char={characterData} />
+                                            <ActivityCard key={`${String(item.id || 'activity')}-${i}`} activity={item} char={characterData} />
                                         ))}
                                     </mdui-collapse>
                                 </div>
@@ -130,7 +134,7 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
                                         <div className="title-primary">{label}</div>
                                         <mdui-collapse accordion>
                                             {allies.map((item, i) => (
-                                                <StatblockCard key={`${item.id || 'statblock'}-${i}`} statblock={item} char={characterData} />
+                                                <StatblockCard key={`${String(item.id || 'statblock')}-${i}`} statblock={item} char={characterData} />
                                             ))}
                                         </mdui-collapse>
                                     </div>

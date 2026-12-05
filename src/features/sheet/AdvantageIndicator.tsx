@@ -1,7 +1,13 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { useLocale } from '../../i18n';
 
-export const AdvantageIndicator = memo(({ type, value }) => {
+export interface AdvantageIndicatorProps {
+    /** Advantage, disadvantage, or a minimum roll (`value`). */
+    type: 'adv' | 'dis' | 'min';
+    value?: number;
+}
+
+export const AdvantageIndicator = memo(({ type, value }: AdvantageIndicatorProps) => {
     const { term } = useLocale();
     const advChar = term('advantage', 'adv', 'A');
 
