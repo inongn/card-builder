@@ -65,7 +65,7 @@ export function describeMechanic(
     const activityId = activity.id || '';
     const transEntry = translations?.[activityId] || (activity.name ? translations?.[activity.name] : null);
     // Already evaluated by `resolveActivity` (the localized texts the narrative payload and the fallback line stand for).
-    const resolved = activity.evaluated || { summary: '', description: '', line: '', spellSave: '', spellAttack: '' };
+    const resolved = activity.evaluated || { summary: '', line: '', spellSave: '', spellAttack: '' };
     const ev = (val: unknown): string => (val === null || val === undefined ? '' : String(val));
 
     // Translation lookups: by the stable key of the field (`<topNodeId>/<activityId>:<json path>`), which the data
@@ -148,7 +148,7 @@ export function describeMechanic(
         const key = keyOf(owner, 'name');
         return { raw: String(owner.name), tr: lookupLabel(key) || lookupText(key) };
     };
-    const narrativeText = (source: unknown): string => (source === 'description' ? resolved.description : resolved.summary);
+    const narrativeText = (): string => resolved.summary;
 
     // --- Payloads ---
     const duration = (d: Raw): DurationIR | null => {
@@ -178,7 +178,7 @@ export function describeMechanic(
         const strs = (v: Raw): string[] => asList(v).map(x => ev(x));
         switch (type) {
             case 'text': return { kind: 'text', text: txt(p.text, keyOf(p, 'text')) };
-            case 'narrative': return { kind: 'narrative', source: p.source === 'description' ? 'description' : 'summary', text: narrativeText(p.source) };
+            case 'narrative': return { kind: 'narrative', source: 'summary', text: narrativeText() };
             case 'damage':
                 return {
                     kind: 'damage', dice: dice(p.dice, p.min), text: fld(p, 'text'),
@@ -402,10 +402,10 @@ export function describeMechanic(
         };
         const list = (l: Raw) => describeList(l, saveDc);
 
-        // A narrative payload stands for the activity's localized summary/description as the block text.
+        // A narrative payload stands for the activity's localized summary as the block text.
         const listed: Raw[] | null = block.payloads === undefined || block.payloads === null ? null : asList(block.payloads);
         const narrativeP = listed?.find(p => p && typeof p === 'object' && p.type === 'narrative');
-        const narrative = narrativeP ? { source: (narrativeP.source === 'description' ? 'description' : 'summary') as 'summary' | 'description', text: narrativeText(narrativeP.source) } : null;
+        const narrative = narrativeP ? { source: 'summary' as const, text: narrativeText() } : null;
         const rest: Raw[] | null = narrative ? listed!.filter(p => p !== narrativeP) : listed;
         const blockPayloads = rest && rest.length > 0 ? rest : (narrative ? undefined : block.payloads);
 

@@ -987,7 +987,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "narrative" },
-        "source": { "type": "string", "enum": ["summary", "description"] }
+        "source": { "type": "string", "enum": ["summary"], "description": "The activity's own (localized) summary stands for this payload. `description` is not used on activities." }
       },
       "required": ["type", "source"],
       "additionalProperties": false

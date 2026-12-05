@@ -468,6 +468,9 @@ function rollModifierSpec(s: RollModSpec, ctx: ClauseCtx): string {
     const self = ctx.targetSelf;
     const pronoun = self ? (you ? 'you' : 'it') : 'the target';
     const possessive = self && you ? 'your' : 'its';
+    if (s.who === 'attackersAgainst' && (s.mode === 'bonus' || s.mode === 'penalty')) {
+        return `attack rolls against ${pronoun} are ${s.mode === 'bonus' ? 'increased' : 'reduced'} by ${dice(s.dice)}`;
+    }
     if (s.mode === 'bonus' || s.mode === 'penalty') {
         const formula = dice(s.dice);
         const target = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, s.scope === 'all', true);

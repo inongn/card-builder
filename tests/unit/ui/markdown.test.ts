@@ -38,7 +38,7 @@ function corpus(): string[] {
     for (const n of compileData({ root: ROOT }).db) walk(n);
     for (const lang of ['en', 'es']) for (const f of readdirSync(join(ROOT, 'locales', lang))) walk(JSON.parse(readFileSync(join(ROOT, 'locales', lang, f), 'utf8')));
     // Constructs the authored data no longer uses (the long prose descriptions are gone) but the renderer still supports.
-    for (const md of ['- one\n- two\n  - nested two', '- **bold** item\n- plain item']) found.add(md);
+    for (const md of ['- one\n- two\n  - nested two', '- **bold** item\n- plain item', '| Tool | Item |\n| --- | --- |\n| Smith | Bucket |']) found.add(md);
     return [...found];
 }
 

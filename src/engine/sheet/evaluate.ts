@@ -54,32 +54,28 @@ export interface ActivityTextEnv {
     variables?: Scope;
     range: string;
     duration: string;
-    /** Localized summary / description: `$(summary)` and `$(description)` stand for them (each falls back to the other). */
+    /** Localized summary: `$(summary)` stands for it. */
     summary: string;
-    description: string;
 }
 
 /**
  * Evaluates one string of an activity (mechanic text, range, duration, extra line). `$(range)`, `$(summary)` and
- * `$(description)` are substituted first, then the remaining `$(...)` are evaluated against the character with the
+ * are substituted first, then the remaining `$(...)` are evaluated against the character with the
  * activity's scope; what cannot be resolved stays as source text. Always a string. Strings without `$` are returned as is.
  */
 export function evaluateActivityString(value: unknown, env: ActivityTextEnv): string {
     if (value === null || value === undefined) return '';
     let s = String(value);
     if (!s.includes('$')) return s;
-    const summary = String(env.summary || env.description || '');
-    const description = String(env.description || env.summary || '').trim();
+    const summary = String(env.summary || '');
     if (s === '$(range)') return env.range;
     if (s.includes('$(range)')) s = s.replace(/\$\(range\)/g, env.range);
     // A whole-string alias is the localized text as is (not evaluated further); inside longer text it is substituted, then evaluated.
     if (s === '$(summary)') return summary;
     if (s.includes('$(summary)')) s = s.replace(/\$\(summary\)/g, summary);
-    if (s === '$(description)') return description;
-    if (s.includes('$(description)')) s = s.replace(/\$\(description\)/g, description);
     if (!s.includes('$')) return s;
     try {
-        const scope: Scope = { range: env.range, duration: env.duration, summary: env.summary, description: env.description, ...(env.variables ?? {}) };
+        const scope: Scope = { range: env.range, duration: env.duration, summary: env.summary, ...(env.variables ?? {}) };
         const res = evaluateDisplay(s, env.ctx ?? {}, scope);
         return res !== null && res !== undefined ? String(res) : s;
     } catch {

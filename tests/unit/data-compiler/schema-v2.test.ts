@@ -164,7 +164,7 @@ describe('schema v2: choice prompt and narrative', () => {
     });
     it('accepts narrative payloads', () => {
         expect(payload({ type: 'narrative', source: 'summary' })).toBe(true);
-        expect(payload({ type: 'narrative', source: 'description' })).toBe(true);
+        expect(payload({ type: 'narrative', source: 'description' })).toBe(false); // description is not used on activities
         expect(payload({ type: 'narrative', source: 'flavor' })).toBe(false);
     });
 });

@@ -520,6 +520,9 @@ function rollModifierSpecEs(s: RollModSpec, ctx: ClauseCtx): string {
     const self = ctx.targetSelf;
     const pronoun = self ? (you ? 'ti' : ctx.subject.es.toLowerCase()) : 'el objetivo';
     const possessive = self && you ? 'tu' : 'su';
+    if (s.who === 'attackersAgainst' && (s.mode === 'bonus' || s.mode === 'penalty')) {
+        return `las tiradas de ataque contra ${pronoun} ${s.mode === 'bonus' ? 'aumentan' : 'se reducen'} en ${dice(s.dice)}`;
+    }
     if (s.mode === 'bonus' || s.mode === 'penalty') {
         const formula = dice(s.dice);
         const target = s.scope === 'next' ? `${possessive} siguiente ${rollsPhraseEs(s.rolls, false, false)}`

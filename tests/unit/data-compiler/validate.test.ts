@@ -32,6 +32,16 @@ describe('real data', () => {
 });
 
 describe('diagnostics', () => {
+    it('rejects a `description` on an Activity (top level and nested), not on other nodes', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Activity\nsummary: s\ndescription: d\n',
+            'b.yml': 'id: b\ntype: Folder\ndescription: fine\nchildren:\n  - id: c\n    type: Activity\n    description: nested\n',
+        });
+        const e = errorsOf(ds, 'activity-description');
+        expect(e.map(d => d.nodeId).sort()).toEqual(['a', 'c']);
+        expect(e[0].line).toBeGreaterThan(0);
+    });
+
     it('reports YAML parse failures with file:line', () => {
         const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren: [\n' });
         const e = errorsOf(ds, 'yaml-parse');

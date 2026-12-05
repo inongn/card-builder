@@ -16,9 +16,10 @@ describe('narrative payload', () => {
         expect(formatActivityMechanicEs(narrative('summary'), ch, es)).toMatch(/^\*\*Brillo\.\*\* Aparece una luz suave\./);
     });
 
-    it('uses the description for `source: description`', () => {
-        expect(formatActivityMechanic(narrative('description'), ch)).toContain('around the target');
-        expect(formatActivityMechanicEs(narrative('description'), ch, es)).toContain('alrededor del objetivo');
+    it('ignores an activity `description`: a narrative payload always stands for the summary', () => {
+        expect(formatActivityMechanic(narrative('description'), ch)).not.toContain('around the target');
+        expect(formatActivityMechanicEs(narrative('description'), ch, es)).not.toContain('alrededor del objetivo');
+        expect(formatActivityMechanic(narrative('description'), ch)).toContain('A soft light appears.');
     });
 
     it('is a block clause in the IR, not a text payload', () => {

@@ -213,7 +213,6 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
                 resource: clone.resource || '',
                 tags: bakeLocals(n.tags, scope, ctx),
                 type: bakeLocals(n.subtype, scope, ctx),
-                description: own(n.description),
                 extra,
                 variables: { ...scope, ...((n.variables as Obj) || {}) },
                 sourceAncestry: p.ancestry,
