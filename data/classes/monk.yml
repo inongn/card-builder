@@ -29,7 +29,7 @@ children:
     target: tool NOT gamingSet NOT thievesTools NOT poisonersKit NOT navigatorsTools NOT herbalismKit NOT forgeryKit NOT disguiseKit OR artisansToolsProficiency
   - id: martialArtsDie
     type: Attribute
-    value: $(progression(6,6,6,6,8,8,8,8,8,8,10,10,10,10,10,10,12,12,12,12))
+    value: $(progression(6, 6, 6, 6, 8, 8, 8, 8))
   - id: martialArtsReplacementUnarmed
     type: Effect
     target: activities[tags=weaponAttack].mechanic.attack
@@ -80,7 +80,7 @@ children:
     type: Resource
     condition: $(meta.level >= 2)
     name: Focus Points
-    quantity: $(progression(0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20))
+    quantity: $(progression(0, 2, 3, 4, 5, 6, 7, 8))
     sr: all
   - id: monkSaveDC
     type: Attribute
@@ -151,7 +151,7 @@ children:
     target: attributes.movement.walk
     operation: add
     condition: $(meta.level >= 2)
-    value: $(progression(0,10,10,10,10,15,15,15,15,20,20,20,20,25,25,25,25,30,30,30))
+    value: $(progression(0, 10, 10, 10, 10, 15, 15, 15))
   - id: deflectAttacks
     type: Activity
     name: Deflect Attacks

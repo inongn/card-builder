@@ -56,7 +56,7 @@ children:
   - id: secondWind
     name: Second Wind
     type: Resource
-    quantity: $(progression(2,2,2,3,3,3,3,3,3,4,4,4))
+    quantity: $(progression(2, 2, 2, 3, 3, 3, 3, 3))
     sr: 1
   - id: actionSurge
     name: Action Surge
@@ -78,7 +78,7 @@ children:
     type: Resource
     condition: $(meta.level >= 2)
     name: Action Surge
-    quantity: $(progression(0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2))
+    quantity: $(progression(0, 1, 1, 1, 1, 1, 1, 1))
     sr: all
   - id: tacticalMind
     type: Activity

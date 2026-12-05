@@ -31,7 +31,7 @@ children:
   - id: druidCantrips
     type: Slot
     name: Druid Cantrips
-    quantity: $(progression(2,2,2,3,3,3,3,3,3,4))
+    quantity: $(progression(2, 2, 2, 3, 3, 3, 3, 3))
     target: cantrip AND druid
   - id: druidSpells
     type: Slot
@@ -39,7 +39,7 @@ children:
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     target: 'druid NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
-    quantity: $(progression(2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 18, 19, 20, 20, 22, 22, 22, 10))
+    quantity: $(progression(2, 4, 6, 7, 9, 10, 11, 12))
   - id: speakWithAnimals
     type: Reference
     target: speakWithAnimals
@@ -51,7 +51,7 @@ children:
   - id: wildShape
     type: Resource
     name: Channel Nature
-    quantity: $(progression(0,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4))
+    quantity: $(progression(0, 2, 2, 2, 2, 3, 3, 3))
     condition: $(meta.level >= 2)
     sr: 1
   - id: wildCompanion

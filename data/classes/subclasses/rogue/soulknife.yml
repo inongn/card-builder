@@ -9,10 +9,10 @@ children:
     type: Resource
     name: Psionic Energy
     sr: 1
-    quantity: $(progression(0,0,4,4,6,6,6,6,8,8,8,8,10,10,10,10,12,12,12,12))
+    quantity: $(progression(0, 0, 4, 4, 6, 6, 6, 6))
   - id: psiDice
     type: Attribute
-    value: $(progression(0,0,6,6,8,8,8,8,8,8,10,10,10,10,10,10,12,12,12,12))
+    value: $(progression(0, 0, 6, 6, 8, 8, 8, 8))
   - id: psiBolsteredKnack
     type: Activity
     name: Psi-Bolstered Knack

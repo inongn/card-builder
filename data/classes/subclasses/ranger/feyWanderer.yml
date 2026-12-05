@@ -20,7 +20,7 @@ children:
     target: charmPerson
   - type: Reference
     target: mistyStep
-    condition: $(meta.level >= 5 && meta.level < 15)
+    condition: $(meta.level >= 5)
   - id: otherworldlyGlamourPRF
     type: Effect
     target: skills.performance.bonus

@@ -15,7 +15,7 @@ children:
     type: Slot
     name: Maneuvers
     target: classOption OR maneuver
-    quantity: $(progression(0,0,3,3,3,3,5,5,5,7,7,7,7,7,9))
+    quantity: $(progression(0, 0, 3, 3, 3, 3, 5, 5))
   - id: studentOfWarSkill
     name: Student of War Skill Proficiency
     type: Slot
