@@ -12,8 +12,8 @@ import 'mdui/components/button.js';
 import 'mdui/components/button-icon.js';
 import 'mdui/components/dialog.js';
 import 'mdui/components/icon.js';
-import 'mdui/components/segmented-button-group.js';
-import 'mdui/components/segmented-button.js';
+import 'mdui/components/tabs.js';
+import 'mdui/components/tab.js';
 
 type Subject = 'recipe' | 'character';
 
@@ -63,10 +63,10 @@ export default function DebugDrawer() {
 
                 <section className="debug-section">
                     <div className="debug-row">
-                        <mdui-segmented-button-group selects="single" value={subject}>
-                            <mdui-segmented-button value="recipe" onClick={() => setSubject('recipe')}>Recipe</mdui-segmented-button>
-                            <mdui-segmented-button value="character" onClick={() => setSubject('character')}>Character</mdui-segmented-button>
-                        </mdui-segmented-button-group>
+                        <mdui-tabs value={subject}>
+                            <mdui-tab value="recipe" onClick={() => setSubject('recipe')}>Recipe</mdui-tab>
+                            <mdui-tab value="character" onClick={() => setSubject('character')}>Character</mdui-tab>
+                        </mdui-tabs>
                         <mdui-button variant="tonal" icon={copied ? 'check' : 'content_copy'} onClick={copy}>
                             {copied ? 'Copied' : 'Copy'}
                         </mdui-button>
