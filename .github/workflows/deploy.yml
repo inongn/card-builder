@@ -1,8 +1,10 @@
-name: Deploy to GitHub Pages 
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['multilang']
+    branches: ['main']
+  # Manual run: pick any branch in the Actions UI to preview it on the live site
+  # (Pages hosts one site; the next push to main replaces it).
   workflow_dispatch:
 
 permissions:
@@ -27,7 +29,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
