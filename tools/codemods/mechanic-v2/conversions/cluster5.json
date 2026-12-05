@@ -1,0 +1,14 @@
+[
+  { "file": "classes/classOptions/psion/disciplines/devilishTongue.yml", "text": "when you take the Influence action", "kind": "trigger",
+    "to": { "event": "take_action", "actionFilter": { "action": "influence" } } },
+  { "file": "classes/classOptions/psion/disciplines/expandedAwareness.yml", "text": "when you take the Search action", "kind": "trigger",
+    "to": { "event": "take_action", "actionFilter": { "action": "search" } } },
+  { "file": "classes/classOptions/psion/disciplines/observantMind.yml", "text": "when you take the Study action", "kind": "trigger",
+    "to": { "event": "take_action", "actionFilter": { "action": "study" } } },
+  { "file": "classes/subclasses/bard/moon.yml", "text": "Once per turn when you restore Hit Points to a creature with a spell", "kind": "trigger",
+    "to": { "event": "restore_hit_points", "frequency": "oncePerTurn" } },
+  { "file": "species/aasimar.yml", "text": "Choose one of the following transformations:", "kind": "patch",
+    "to": { "prompt": "transformation" } },
+  { "file": "classes/subclasses/artificer/alchemist.yml", "text": "When you finish a Long Rest, roll 1d6 to determine the effect:", "kind": "patch",
+    "to": { "trigger": { "event": "finish_long_rest" }, "prompt": { "rollTable": { "dice": "1d6" } } } }
+]

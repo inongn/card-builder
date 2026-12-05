@@ -26,7 +26,8 @@ children:
       blocks:
         - pattern: healing
           trigger:
-            text: Once per turn when you restore Hit Points to a creature with a spell
+            event: restore_hit_points
+            frequency: oncePerTurn
           target:
             inherit: trigger
           healing:

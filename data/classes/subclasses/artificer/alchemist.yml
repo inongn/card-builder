@@ -61,7 +61,11 @@ children:
       **6. Choice.** Choose one of the above.
     mechanic:
       mode: choice
-      text: 'When you finish a Long Rest, roll 1d6 to determine the effect:'
+      trigger:
+        event: finish_long_rest
+      prompt:
+        rollTable:
+          dice: 1d6
       blocks:
         - pattern: healing
           name: 1. Healing

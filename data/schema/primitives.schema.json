@@ -220,6 +220,10 @@
           "enum": ["oncePerTurn"],
           "description": "Trigger modifier: at most once per turn."
         },
+        "range": {
+          "$ref": "#/$defs/NumberOrExpression",
+          "description": "Feet within which the creature performing the event must be (\"you or a creature within 30 feet fails a saving throw\")."
+        },
         "saveFilter": {
           "type": "object",
           "properties": {

@@ -22,7 +22,7 @@ children:
       mode: choice
       trigger:
         event: hit_with_attack
-      text: "choose one of the following:"
+      prompt: chooseOne
       blocks:
         - pattern: automatic
           name: Slowing Toxin

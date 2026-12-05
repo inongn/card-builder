@@ -22,7 +22,10 @@ children:
     mechanic:
       mode: choice
       trigger:
-        text: while Raging, when you hit a creature with a weapon or Unarmed Strike
+        event: hit_with_attack
+        attackFilter:
+          type: weaponOrUnarmed
+        while: raging
       blocks:
         - pattern: automatic
           name: Distract
@@ -69,7 +72,9 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        text: while Raging, when a creature takes damage
+        event: take_damage
+        subject: creature
+        while: raging
       target:
         type: single
         range: $(range)

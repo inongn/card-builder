@@ -1,4 +1,4 @@
 [
-  { "file": "engine/*", "pathRegex": "\\.mechanic(\\.|\\[|$)", "reason": "schema-v2: clusters 3-4 (mechanic data converted: structured rollModifier, damageReduction, restriction, statModifier, damage timing, light, sense, defense)" },
-  { "file": "formatter/*", "pathRegex": "\\.(en|es)\\.(base|ui|text|upcast\\..*)$", "reason": "schema-v2: clusters 3-4 (structured sentences, EN joiner comma, names from data); every changed sentence is listed in docs/v2/schema-v2-en-changes.md" }
+  { "file": "engine/*", "pathRegex": "\\.mechanic(\\.|\\[|$)", "reason": "schema-v2: clusters 3-5 (mechanic data converted: structured triggers, choice prompts, structured rollModifier, damageReduction, restriction, statModifier, damage timing, light, sense, defense)" },
+  { "file": "formatter/*", "pathRegex": "\\.(en|es)\\.(base|ui|text|upcast\\..*)$", "reason": "schema-v2: clusters 3-5 (structured sentences, EN joiner comma, names from data); every changed sentence is listed in docs/v2/schema-v2-en-changes.md" }
 ]

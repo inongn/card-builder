@@ -11,7 +11,7 @@
 import { formatBonus } from '../../engine/expr';
 import { evaluateDisplay } from '../../engine/sheet/evaluate';
 import type {
-    Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
+    Block, Body, ChoiceOption, ChoicePromptIR, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,
 } from './ir';
 
@@ -462,6 +462,9 @@ export function describeMechanic(
             return {
                 kind: 'events', events: asList(t.event), attackFilter: t.attackFilter ?? null,
                 spellFilter: t.spellFilter ?? null, saveFilter: t.saveFilter ?? null,
+                actionFilter: t.actionFilter?.action ?? null, subject: t.subject ?? null,
+                whileState: t.while ?? null, frequency: t.frequency ?? null,
+                range: t.range !== undefined ? String(ev(t.range)) : null,
             };
         }
         return null;
@@ -647,8 +650,11 @@ export function describeMechanic(
         const blocks: Raw[] = Array.isArray(effective.blocks) ? effective.blocks : [];
         const trigger = describeTrigger(effective.trigger, effective);
         const text = effective.text ? txt(String(effective.text), keyOf(effective, 'text')) : null;
+        const pr = effective.prompt;
+        const prompt: ChoicePromptIR | null = pr === 'chooseOne' ? { kind: 'chooseOne' } : pr === 'transformation' ? { kind: 'transformation' }
+            : pr?.rollTable ? { kind: 'rollTable', dice: String(ev(pr.rollTable.dice)) } : null;
         body = effective.mode === 'choice'
-            ? { kind: 'choice', blocks: blocks.map(b => describeBlock(b, 0)), trigger, text, reaction }
+            ? { kind: 'choice', blocks: blocks.map(b => describeBlock(b, 0)), trigger, text, prompt, reaction }
             : { kind: 'succession', blocks: blocks.map((b, i) => describeBlock(b, i)), trigger, text };
     } else {
         body = { kind: 'single', block: describeBlock(effective, 0) };

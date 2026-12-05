@@ -1,6 +1,6 @@
 /** English renderer: grammar and word order only. Everything it needs is in the IR. */
 import type {
-    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
+    ActionSpec, Block, ChoicePromptIR, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
     Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
@@ -26,6 +26,9 @@ const TRIGGER_EVENT_PHRASES: Record<string, { subject: string | null; phrase: st
     land_crit: { subject: 'you', phrase: 'score a critical hit' },
     drop_enemy_zero: { subject: 'you', phrase: 'reduce an enemy to 0 Hit Points' },
     cast_spell: { subject: 'you', phrase: 'cast a spell' },
+    take_action: { subject: 'you', phrase: 'take an action' },
+    restore_hit_points: { subject: 'you', phrase: 'restore Hit Points to a creature with a spell' },
+    finish_long_rest: { subject: 'you', phrase: 'finish a Long Rest' },
     on_cast: { subject: null, phrase: 'the area is created' },
     enter_area: { subject: null, phrase: 'a creature enters the area' },
     start_turn: { subject: null, phrase: 'a creature starts its turn there' },
@@ -104,7 +107,11 @@ export function formatTrigger(trigger: Trigger | null): string {
     const personal: ({ subject: string; phrase: string } | string)[] = [];
     const impersonal: string[] = [];
     for (const e of trigger.events) {
-        const entry = TRIGGER_EVENT_PHRASES[e];
+        let entry = TRIGGER_EVENT_PHRASES[e];
+        if (entry && e === 'take_action' && trigger.actionFilter) entry = { ...entry, phrase: `take the ${ACTION_NAMES[trigger.actionFilter] ?? trigger.actionFilter} action` };
+        if (entry && e === 'hit_with_attack' && trigger.attackFilter?.type === 'weaponOrUnarmed') entry = { ...entry, phrase: 'hit a creature with a weapon or Unarmed Strike' };
+        if (entry && trigger.range && entry.subject?.startsWith('you or a creature')) entry = { ...entry, subject: `you or a creature within ${trigger.range} feet` };
+        if (entry && e === 'take_damage' && trigger.subject === 'creature') entry = { subject: null, phrase: 'a creature takes damage' };
         if (!entry) personal.push(String(e).replace(/_/g, ' '));
         else if (entry.subject === null) impersonal.push(entry.phrase);
         else personal.push({ subject: entry.subject, phrase: entry.phrase });
@@ -120,7 +127,17 @@ export function formatTrigger(trigger: Trigger | null): string {
     for (const [subject, phrases] of bySubject) parts.push(`When ${subject} ${joinOr(phrases)}`);
     const raw = personal.filter((p): p is string => typeof p === 'string');
     if (raw.length > 0) parts.push(`When you ${joinOr(raw)}`);
-    return parts.join(', or ');
+    const body = parts.join(', or ');
+    const raging = trigger.whileState === 'raging';
+    const lead = `${raging ? 'While Raging, ' : ''}${trigger.frequency === 'oncePerTurn' ? (raging ? 'once per turn ' : 'Once per turn ') : ''}`;
+    return lead ? `${lead}${lowerFirst(body)}` : body;
+}
+
+/** The prompt of a choice mechanic ("Choose one of the following:"). */
+function choicePrompt(p: ChoicePromptIR): string {
+    if (p.kind === 'chooseOne') return 'Choose one of the following:';
+    if (p.kind === 'transformation') return 'Choose one of the following transformations:';
+    return `Roll ${p.dice} to determine the effect:`;
 }
 
 function actionNoun(action: string): string {
@@ -1081,7 +1098,7 @@ export function renderMechanic(ir: MechanicIR): string {
         const aura = body.blocks[0]?.pattern === 'aura';
         const auraPreamble = aura ? renderBlock(body.blocks[0]) : '';
         const choices = aura ? body.blocks.slice(1) : body.blocks;
-        const preamble = body.text ? body.text.text.trim() : (aura ? '' : 'Choose one of the following:');
+        const preamble = body.text ? body.text.text.trim() : (body.prompt ? choicePrompt(body.prompt) : (aura ? '' : 'Choose one of the following:'));
         const lines = choices.map(b => `> ${b.name ? `**${b.name.raw}**: ` : ''}${renderBlock(b)}`).join('\n\n');
         if (aura) return `${head}${triggerPart} ${auraPreamble}${preamble ? ` ${preamble}` : ''}${suffix}\n\n${lines}`;
         return `${head}${triggerPart} ${preamble}${suffix}\n\n${lines}`;

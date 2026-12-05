@@ -50,7 +50,7 @@ children:
       **Necrotic Shroud.** Creatures other than your allies within 10 feet of you must succeed on a DC $(attributes.prof + 8 + stats.cha.mod) Charisma saving throw or have the Frightened condition until the end of your next turn.
     mechanic:
       mode: choice
-      text: "Choose one of the following transformations:"
+      prompt: transformation
       blocks:
         - name: Heavenly Wings
           pattern: automatic

@@ -175,7 +175,16 @@ export type Trigger =
         attackFilter: { classification?: string; type?: string } | null;
         spellFilter: { school?: string | string[]; name?: string } | null;
         saveFilter: { ability?: string | string[] } | null;
+        /** Schema v2 trigger modifiers. */
+        actionFilter: string | null;
+        subject: string | null;
+        whileState: string | null;
+        frequency: string | null;
+        range: string | null;
     };
+
+/** Structured prompt of a choice mechanic (instead of a free-text preamble). */
+export type ChoicePromptIR = { kind: 'chooseOne' } | { kind: 'transformation' } | { kind: 'rollTable'; dice: string };
 
 export interface Block {
     pattern: string | undefined;
@@ -234,7 +243,7 @@ export type Body =
     | { kind: 'fallback'; text: string }
     | { kind: 'single'; block: Block }
     | { kind: 'succession'; blocks: Block[]; trigger: Trigger | null; text: Text | null }
-    | { kind: 'choice'; blocks: Block[]; trigger: Trigger | null; text: Text | null; reaction: boolean };
+    | { kind: 'choice'; blocks: Block[]; trigger: Trigger | null; text: Text | null; prompt: ChoicePromptIR | null; reaction: boolean };
 
 export interface MechanicIR {
     name: string;

@@ -12,10 +12,6 @@
       "text": "una vez por turno cuando inflijas daño con un ataque o conjuro, infliges $(attributes.prof) de daño necrótico adicional",
       "source": "52a68768"
     },
-    "aasimar/celestialRevelation:mechanic.text": {
-      "text": "Elige una de las siguientes transformaciones:",
-      "source": "21365b3c"
-    },
     "aberrantSpiritSlaad/claw:mechanic.hit[1].text": {
       "text": "el objetivo no puede recuperar Puntos de Golpe hasta el comienzo del siguiente turno del espíritu",
       "source": "5eb702d2"
@@ -40,25 +36,13 @@
       "text": "Elige cualquier efecto",
       "source": "5d10cb5a"
     },
-    "alchemist/experimentalElixir:mechanic.text": {
-      "text": "Cuando termines un Descanso Largo, tira 1d6 para determinar el efecto:",
-      "source": "e41aa1da"
-    },
     "alert/initiativeSwap:mechanic.payloads[0].text": {
       "text": "intercambias tu Iniciativa con la Iniciativa de un aliado voluntario en el mismo combate",
       "source": "572e0af1"
     },
-    "ancestralGuardian/spiritShield:mechanic.trigger.text": {
-      "text": "mientras estés en Furia, cuando una criatura reciba daño",
-      "source": "978b796d"
-    },
     "ancestralGuardian/spiritualProtectors:mechanic.blocks[1].payloads.text": {
       "text": "la siguiente criatura a la que golpee (que no seas tú) tiene Resistencia al daño de ese ataque hasta el final del siguiente turno del objetivo",
       "source": "547f7b7e"
-    },
-    "ancestralGuardian/spiritualProtectors:mechanic.trigger.text": {
-      "text": "mientras estés en Furia, cuando impactes a una criatura con un arma o Ataque sin Armas",
-      "source": "f6a1312f"
     },
     "arcaneArcher/curvingShot:mechanic.text": {
       "text": "realizas una nueva tirada de ataque contra una criatura a 60 pies del objetivo original",
@@ -400,10 +384,6 @@
       "text": "lees los pensamientos superficiales del objetivo o sondeas más profundamente en su mente",
       "source": "3309777c"
     },
-    "devilishTongue/devilishTongue:mechanic.trigger.text": {
-      "text": "cuando realices la acción de Influenciar",
-      "source": "a89352b6"
-    },
     "dimensionDoor/dimensionDoor:mechanic.text": {
       "text": "te teletransportas a ti mismo y a una criatura voluntaria a 5 pies a cualquier destino dentro del alcance",
       "source": "3ebfa46b"
@@ -515,10 +495,6 @@
     "evasiveFootwork/evasiveFootwork:mechanic.payloads[0].text": {
       "text": "realizas la acción de Desengancharse y añades 1d$(attributes.superiorityDie) a tu CA",
       "source": "41050b5c"
-    },
-    "expandedAwareness/expandedAwareness:mechanic.trigger.text": {
-      "text": "cuando realices la acción de Buscar",
-      "source": "6e6781e4"
     },
     "extendedSpell/extendedSpellActivity:mechanic.payloads[0].text": {
       "text": "duplicas la duración de un conjuro (máx. 24 horas) y ganas Ventaja en salvaciones de Concentración",
@@ -816,10 +792,6 @@
       "text": "Puedes obtener la condición de Invisible y teletransportarte hasta 30 pies a un espacio desocupado que puedas ver. La invisibilidad dura hasta el inicio de tu siguiente turno o hasta que ataques, inflijas daño o lances un conjuro.",
       "source": "af311f19"
     },
-    "moon/lunarVitality:mechanic.blocks[0].trigger.text": {
-      "text": "una vez por turno cuando restaures Puntos de Golpe a una criatura con un conjuro",
-      "source": "67cd8191"
-    },
     "moonbeam/moonbeam:mechanic.blocks[0].text": {
       "text": "luz plateada y pálida",
       "source": "472c6abe"
@@ -855,10 +827,6 @@
     "oathOfVengeance/relentlessAvenger:value.text": {
       "text": "Realiza un ataque adicional con arma. Si impactas, puedes reducir la Velocidad de la criatura a 0 hasta el final del turno actual y luego moverte hasta la mitad de tu Velocidad como parte de la misma Reacción sin provocar Ataques de Oportunidad",
       "source": "823ed68e"
-    },
-    "observantMind/observantMind:mechanic.trigger.text": {
-      "text": "cuando realices la acción de Estudiar",
-      "source": "26f442bb"
     },
     "openHand/openHandTechnique:mechanic.text": {
       "text": "Siempre que impactes a una criatura con un ataque otorgado por tu Ráfaga de Golpes, puedes imponer uno de los siguientes efectos sobre ese objetivo:",
@@ -1299,10 +1267,6 @@
     "vampiricTouch/vampiricTouch:mechanic.hit[1].text": {
       "text": "recuperas Puntos de Golpe iguales a la mitad del daño necrótico infligido",
       "source": "2c421c34"
-    },
-    "venom/envenomWeapon:mechanic.text": {
-      "text": "elige una de las siguientes opciones:",
-      "source": "d570b8e2"
     },
     "venom/toxicTouch:mechanic.failure[1].text": {
       "text": "elige uno de los siguientes efectos adicionales:",

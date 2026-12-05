@@ -13,8 +13,9 @@ description: |
 mechanic:
   pattern: automatic
   trigger:
-    event: make_check
-    text: when you take the Study action
+    event: take_action
+    actionFilter:
+      action: study
   target:
     type: self
   payloads:

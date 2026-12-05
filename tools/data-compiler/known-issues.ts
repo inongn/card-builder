@@ -120,8 +120,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathbreaker.yml", message: "Reference target \"contagion\" does not exist" },
     // line 31
     { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathbreaker.yml", message: "Reference target \"steelWindStrike\" does not exist" },
-    // line 70 [temporalGlitch]
-    { code: "mechanic-schema", file: "data/classes/subclasses/psion/seer.yml", message: "mechanic fails activityMechanic schema: / must have required property 'attack'; / must NOT have additional properties; /trigger must be string" },
     // line 31
     { code: "unknown-reference", file: "data/classes/subclasses/ranger/feyWanderer.yml", message: "Reference target \"mislead\" does not exist" },
     // line 63

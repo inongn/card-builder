@@ -1,6 +1,6 @@
 /** Spanish renderer: grammar, agreement and word order only. Everything it needs is in the IR. */
 import type {
-    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
+    ActionSpec, Block, ChoicePromptIR, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
     Target, Text, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
@@ -37,6 +37,9 @@ const TRIGGER_EVENT_PHRASES_ES: Record<string, { subject: string | null; phrase:
     fall: { subject: null, phrase: 'caes' },
     activate_rage: { subject: null, phrase: 'activas tu Furia' },
     drop_to_zero: { subject: null, phrase: 'eres reducido a 0 Puntos de Golpe sin morir en el acto' },
+    take_action: { subject: null, phrase: 'realizas una acción' },
+    restore_hit_points: { subject: null, phrase: 'restauras Puntos de Golpe a una criatura con un conjuro' },
+    finish_long_rest: { subject: null, phrase: 'terminas un Descanso Largo' },
     on_cast: { subject: null, phrase: 'el área es creada' },
     enter_area: { subject: null, phrase: 'una criatura entra en el área' },
     start_turn: { subject: null, phrase: 'una criatura empieza su turno allí' },
@@ -173,7 +176,11 @@ export function formatTrigger(trigger: Trigger | null): string {
         const entry = TRIGGER_EVENT_PHRASES_ES[e];
         if (!entry) { phrases.push(String(e).replace(/_/g, ' ')); continue; }
         let phrase = entry.phrase;
-        const af = trigger.attackFilter;
+        if (e === 'take_action' && trigger.actionFilter) phrase = `realizas la acción de ${ACTION_NAMES_ES[trigger.actionFilter] ?? trigger.actionFilter}`;
+        if (e === 'hit_with_attack' && trigger.attackFilter?.type === 'weaponOrUnarmed') phrase = 'impactas a una criatura con un arma o Ataque sin Armas';
+        if (e === 'take_damage' && trigger.subject === 'creature') phrase = 'una criatura recibe daño';
+        if (trigger.range && entry.subject?.startsWith('tú o una criatura')) phrase = `tú o una criatura a ${trigger.range} pies ${phrase.replace(/^falla\b/, 'fallan')}`;
+        const af = trigger.attackFilter?.type === 'weaponOrUnarmed' ? null : trigger.attackFilter;
         if (af) {
             const { classification, type } = af;
             const classEs = classification === 'ranged' ? 'a distancia' : classification === 'melee' || classification === 'finesse' ? 'cuerpo a cuerpo' : classification;
@@ -213,7 +220,17 @@ export function formatTrigger(trigger: Trigger | null): string {
         }
         phrases.push(phrase);
     }
-    return phrases.length === 0 ? '' : `Cuando ${listJoin(phrases)}`;
+    if (phrases.length === 0) return '';
+    const raging = trigger.whileState === 'raging';
+    const lead = `${raging ? 'Mientras estés en Furia, ' : ''}${trigger.frequency === 'oncePerTurn' ? (raging ? 'una vez por turno, ' : 'Una vez por turno, ') : ''}`;
+    return `${lead}${lead ? 'cuando' : 'Cuando'} ${listJoin(phrases)}`;
+}
+
+/** The prompt of a choice mechanic ("Elige una de las siguientes opciones:"). */
+function choicePromptEs(p: ChoicePromptIR): string {
+    if (p.kind === 'chooseOne') return 'Elige una de las siguientes opciones:';
+    if (p.kind === 'transformation') return 'Elige una de las siguientes transformaciones:';
+    return `Tira ${p.dice} para determinar el efecto:`;
 }
 
 function formatRepeat(action: string | null, pattern: string | undefined): string {
@@ -1176,7 +1193,7 @@ export function renderMechanic(ir: MechanicIR): string {
         const aura = body.blocks[0]?.pattern === 'aura';
         const auraPreamble = aura ? renderBlock(body.blocks[0]) : '';
         const choices = aura ? body.blocks.slice(1) : body.blocks;
-        const preamble = body.text ? preambleOf(body.text) : (aura ? '' : 'Elige una de las siguientes opciones:');
+        const preamble = body.text ? preambleOf(body.text) : (body.prompt ? choicePromptEs(body.prompt) : (aura ? '' : 'Elige una de las siguientes opciones:'));
         const lines = choices.map(b => {
             const t = titleOf(b);
             return `> ${t ? `**${t}**: ` : ''}${renderBlock(b)}`;

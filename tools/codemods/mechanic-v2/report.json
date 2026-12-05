@@ -117,27 +117,6 @@
     "key": "seekingShot:mechanic.failure[0].text"
   },
   {
-    "file": "data/classes/classOptions/fighter/arcaneArcher/seekingShot.yml",
-    "line": 24,
-    "activityId": "seekingShot",
-    "path": "mechanic.failure[1].text",
-    "kind": "payload-text",
-    "original": "you know the target's location",
-    "cluster": "sense",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.failure[1]",
-      "with": {
-        "type": "sense",
-        "kind": "knowLocation"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "seekingShot:mechanic.failure[1].text"
-  },
-  {
     "file": "data/classes/classOptions/fighter/arcaneArcher/shadowShot.yml",
     "line": 32,
     "activityId": "shadowShot",
@@ -515,28 +494,6 @@
     "key": "gazeOfTwoMinds:mechanic.target.filter"
   },
   {
-    "file": "data/classes/classOptions/warlock/invocations/gazeOfTwoMinds.yml",
-    "line": 20,
-    "activityId": "gazeOfTwoMinds",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "perceive through the target's senses until the end of your next turn",
-    "cluster": "sense",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "sense",
-        "kind": "perceiveThrough",
-        "duration": "end_of_your_next_turn"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "gazeOfTwoMinds:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/classOptions/warlock/invocations/investmentOfTheChainMaster.yml",
     "line": 24,
     "activityId": "commandFamiliar",
@@ -616,39 +573,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 141,
-    "activityId": "stepOfTheWind",
-    "path": "mechanic.payloads[1].text",
-    "kind": "payload-text",
-    "original": "your jump distance is doubled for the turn",
-    "cluster": "speed",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[1]",
-      "with": {
-        "type": "statModifier",
-        "stat": "jump",
-        "operation": "multiply",
-        "value": 2,
-        "duration": {
-          "for": {
-            "amount": 1,
-            "unit": "turn"
-          }
-        }
-      },
-      "dropped": [],
-      "renderHint": {
-        "subject": "you"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "stepOfTheWind:mechanic.payloads[1].text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 186,
+    "line": 192,
     "activityId": "redirectAttacks",
     "path": "mechanic.blocks[0].trigger.text",
     "kind": "trigger-text",
@@ -658,33 +583,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "redirectAttacks:mechanic.blocks[0].trigger.text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 261,
-    "activityId": "stunningStrike",
-    "path": "mechanic.success[0].text",
-    "kind": "payload-text",
-    "original": "the target's Speed is halved until the start of your next turn",
-    "cluster": "speed",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.success[0]",
-      "with": {
-        "type": "statModifier",
-        "stat": "speed",
-        "operation": "multiply",
-        "value": 0.5,
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": [],
-      "renderHint": {
-        "subject": "target"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "stunningStrike:mechanic.success[0].text"
   },
   {
     "file": "data/classes/paladin.yml",
@@ -831,20 +729,7 @@
   },
   {
     "file": "data/classes/subclasses/artificer/alchemist.yml",
-    "line": 107,
-    "activityId": "experimentalElixir",
-    "path": "mechanic.blocks[4].payloads.text",
-    "kind": "payload-text",
-    "original": "drinker gains a Fly Speed of $(meta.level >= 15 ? 30 : meta.level >= 9 ? 20 : 10) feet",
-    "cluster": "speed",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "experimentalElixir:mechanic.blocks[4].payloads.text"
-  },
-  {
-    "file": "data/classes/subclasses/artificer/alchemist.yml",
-    "line": 114,
+    "line": 116,
     "activityId": "experimentalElixir",
     "path": "mechanic.blocks[5].payloads.text",
     "kind": "payload-text",
@@ -1018,38 +903,7 @@
   },
   {
     "file": "data/classes/subclasses/barbarian/wildHeart.yml",
-    "line": 31,
-    "activityId": "rageOfTheWilds",
-    "path": "mechanic.blocks[0].payloads.text",
-    "kind": "payload-text",
-    "original": "gain Resistance to every damage type except Force, Necrotic, Psychic, and Radiant while Raging",
-    "cluster": "defense",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads",
-      "with": {
-        "type": "defense",
-        "defense": "resistance",
-        "damageTypes": "all",
-        "except": [
-          "force",
-          "necrotic",
-          "psychic",
-          "radiant"
-        ],
-        "duration": {
-          "while": "raging"
-        }
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "rageOfTheWilds:mechanic.blocks[0].payloads.text"
-  },
-  {
-    "file": "data/classes/subclasses/barbarian/wildHeart.yml",
-    "line": 38,
+    "line": 46,
     "activityId": "rageOfTheWilds",
     "path": "mechanic.blocks[1].payloads[0].text",
     "kind": "payload-text",
@@ -1062,7 +916,7 @@
   },
   {
     "file": "data/classes/subclasses/barbarian/wildHeart.yml",
-    "line": 45,
+    "line": 53,
     "activityId": "rageOfTheWilds",
     "path": "mechanic.blocks[2].payloads.text",
     "kind": "payload-text",
@@ -1332,28 +1186,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "mindMagic:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/cleric/knowledge.yml",
-    "line": 77,
-    "activityId": "unfetteredMindTelepathy",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "gain telepathy to simultaneously contact up to $(Math.max(1, stats.wis.mod)) creatures",
-    "cluster": "sense",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "sense",
-        "kind": "telepathy",
-        "count": "$(Math.max(1, stats.wis.mod))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "unfetteredMindTelepathy:mechanic.payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/cleric/life.yml",
@@ -1720,33 +1552,6 @@
     "key": "telekineticMovement:mechanic.payloads[0].text"
   },
   {
-    "file": "data/classes/subclasses/fighter/psiWarrior.yml",
-    "line": 86,
-    "activityId": "psiPoweredLeap",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "gain a Fly Speed of $(attributes.movement.walk * 2) feet until the end of the current turn",
-    "cluster": "speed",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "statModifier",
-        "stat": "flySpeed",
-        "operation": "set",
-        "value": "$(attributes.movement.walk * 2)",
-        "duration": "end_of_current_turn"
-      },
-      "dropped": [],
-      "renderHint": {
-        "subject": "you"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "psiPoweredLeap:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/subclasses/monk/elements.yml",
     "line": 66,
     "activityId": "elementalAttunement",
@@ -1835,20 +1640,7 @@
   },
   {
     "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 33,
-    "activityId": "envenomWeapon",
-    "path": "mechanic.blocks[0].payloads[0].text",
-    "kind": "payload-text",
-    "original": "target's Speed is halved",
-    "cluster": "damageReduction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "envenomWeapon:mechanic.blocks[0].payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 93,
+    "line": 96,
     "activityId": "toxicTouch",
     "path": "mechanic.failure[1].text",
     "kind": "typed-payload-text",
@@ -1874,20 +1666,7 @@
   },
   {
     "file": "data/classes/subclasses/paladin/oathOfGenies.yml",
-    "line": 75,
-    "activityId": "elementalSmite",
-    "path": "mechanic.blocks[1].payloads[0].text",
-    "kind": "payload-text",
-    "original": "teleport to an unoccupied space within 30 feet and gain Resistance to Bludgeoning, Piercing, and Slashing damage, and Immunity to the Grappled, Prone, and Restrained conditions",
-    "cluster": "defense",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "elementalSmite:mechanic.blocks[1].payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/paladin/oathOfGenies.yml",
-    "line": 88,
+    "line": 101,
     "activityId": "elementalSmite",
     "path": "mechanic.blocks[2].payloads[1].text",
     "kind": "payload-text",
@@ -1951,23 +1730,6 @@
     "key": "boneBlade:mechanic.hit[1].text"
   },
   {
-    "file": "data/classes/subclasses/psion/metamorph.yml",
-    "line": 148,
-    "activityId": "visceraLauncher",
-    "path": "mechanic.hit[1].text",
-    "kind": "payload-text",
-    "original": "Once per turn, deal an extra 1d6 Acid damage",
-    "cluster": "damageTiming",
-    "proposal": null,
-    "nearMiss": {
-      "cluster": "damageTiming",
-      "rendered": "once per turn, deal an extra 1d6 Acid damage",
-      "reason": "first-letter-case"
-    },
-    "reason": "compound or unsupported wording",
-    "key": "visceraLauncher:mechanic.hit[1].text"
-  },
-  {
     "file": "data/classes/subclasses/psion/psykinetic.yml",
     "line": 65,
     "activityId": "destructiveTrance",
@@ -2020,19 +1782,6 @@
     "key": "telepathicDistraction:mechanic.payloads[0].text"
   },
   {
-    "file": "data/classes/subclasses/psion/telepath.yml",
-    "line": 70,
-    "activityId": "bulwarkMind",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "gain Resistance to Psychic damage, and add 1d$(attributes.psiDice) to Intelligence, Wisdom, and Charisma saving throws",
-    "cluster": "defense",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "bulwarkMind:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/subclasses/ranger/beastMaster.yml",
     "line": 53,
     "activityId": "commandPrimalCompanion",
@@ -2073,20 +1822,7 @@
   },
   {
     "file": "data/classes/subclasses/ranger/gloomStalker.yml",
-    "line": 21,
-    "activityId": "dreadAmbusherLeap",
-    "path": "mechanic.payloads.text",
-    "kind": "payload-text",
-    "original": "increase your Speed by 10 feet until the end of this turn",
-    "cluster": "speed",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "dreadAmbusherLeap:mechanic.payloads.text"
-  },
-  {
-    "file": "data/classes/subclasses/ranger/gloomStalker.yml",
-    "line": 83,
+    "line": 86,
     "activityId": "umbralSightInvisibility",
     "path": "mechanic.payloads.text",
     "kind": "payload-text",
@@ -2818,33 +2554,33 @@
   },
   {
     "file": "data/species/aasimar.yml",
-    "line": 61,
+    "line": 65,
     "activityId": "celestialRevelation",
-    "path": "mechanic.blocks[0].payloads[0].text",
+    "path": "mechanic.blocks[0].payloads[1].text",
     "kind": "payload-text",
-    "original": "gain a Fly Speed of $(attributes.movement.walk) feet, and once per turn when dealing damage with an attack or spell, deal $(attributes.prof) extra Radiant damage",
+    "original": "once per turn when dealing damage with an attack or spell, deal $(attributes.prof) extra Radiant damage",
     "cluster": "damageTiming",
     "proposal": null,
     "nearMiss": null,
     "reason": "compound or unsupported wording",
-    "key": "celestialRevelation:mechanic.blocks[0].payloads[0].text"
+    "key": "celestialRevelation:mechanic.blocks[0].payloads[1].text"
   },
   {
     "file": "data/species/aasimar.yml",
-    "line": 68,
+    "line": 75,
     "activityId": "celestialRevelation",
-    "path": "mechanic.blocks[1].payloads[0].text",
+    "path": "mechanic.blocks[1].payloads[1].text",
     "kind": "payload-text",
-    "original": "shed Bright Light in a 10-foot radius and Dim Light for 10 feet; at the end of each turn, each creature within 10 feet takes $(attributes.prof) Radiant damage, and once per turn deal $(attributes.prof) extra Radiant damage",
-    "cluster": "light",
+    "original": "at the end of each turn, each creature within 10 feet takes $(attributes.prof) Radiant damage, and once per turn deal $(attributes.prof) extra Radiant damage",
+    "cluster": "damageTiming",
     "proposal": null,
     "nearMiss": null,
     "reason": "compound or unsupported wording",
-    "key": "celestialRevelation:mechanic.blocks[1].payloads[0].text"
+    "key": "celestialRevelation:mechanic.blocks[1].payloads[1].text"
   },
   {
     "file": "data/species/aasimar.yml",
-    "line": 84,
+    "line": 91,
     "activityId": "celestialRevelation",
     "path": "mechanic.blocks[2].text",
     "kind": "mechanic-text",
@@ -2893,19 +2629,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "cloudsJaunt:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/species/goliath/frost.yml",
-    "line": 30,
-    "activityId": "frostsChill",
-    "path": "mechanic.payloads[1].text",
-    "kind": "typed-payload-text",
-    "original": "target's Speed is reduced by 10 feet until the start of your next turn",
-    "cluster": "speed",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "frostsChill:mechanic.payloads[1].text"
   },
   {
     "file": "data/species/goliath/hill.yml",
@@ -3049,19 +2772,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "spareTheDying:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/starryWisp.yml",
-    "line": 34,
-    "activityId": "starryWisp",
-    "path": "mechanic.hit[1].text",
-    "kind": "payload-text",
-    "original": "Until the end of your next turn, the target emits Dim Light in a 10-foot radius and can't benefit from the Invisible condition",
-    "cluster": "light",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "starryWisp:mechanic.hit[1].text"
   },
   {
     "file": "data/spells/cantrips/tollTheDead.yml",
@@ -3208,7 +2918,7 @@
   },
   {
     "file": "data/spells/level1Spells/ensnaringStrike.yml",
-    "line": 41,
+    "line": 46,
     "activityId": "ensnaringStrike",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -3218,19 +2928,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "ensnaringStrike:mechanic.upcast.display.label"
-  },
-  {
-    "file": "data/spells/level1Spells/ensnaringStrike.yml",
-    "line": 37,
-    "activityId": "ensnaringStrike",
-    "path": "mechanic.failure[1].text",
-    "kind": "payload-text",
-    "original": "target takes 1d6 Piercing damage at start of its turn",
-    "cluster": "damageTiming",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "ensnaringStrike:mechanic.failure[1].text"
   },
   {
     "file": "data/spells/level1Spells/entangle.yml",
@@ -3351,7 +3048,7 @@
   },
   {
     "file": "data/spells/level1Spells/huntersMark.yml",
-    "line": 37,
+    "line": 42,
     "activityId": "huntersMark",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -3374,33 +3071,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "huntersMark:mechanic.blocks[0].text"
-  },
-  {
-    "file": "data/spells/level1Spells/huntersMark.yml",
-    "line": 33,
-    "activityId": "huntersMark",
-    "path": "mechanic.blocks[1].payloads[0].text",
-    "kind": "payload-text",
-    "original": "your attacks deal an extra 1d6 Force damage to the target",
-    "cluster": "damageTiming",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[1].payloads[0]",
-      "with": {
-        "type": "damage",
-        "dice": "1d6",
-        "damageType": "force",
-        "extra": true,
-        "timing": {
-          "at": "onHit",
-          "of": "you"
-        }
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "huntersMark:mechanic.blocks[1].payloads[0].text"
   },
   {
     "file": "data/spells/level1Spells/lifeSiphon.yml",
@@ -3845,46 +3515,6 @@
     "key": "magicWeapon:mechanic.upcast.display.label"
   },
   {
-    "file": "data/spells/level2Spells/melfsAcidArrow.yml",
-    "line": 37,
-    "activityId": "melfsAcidArrow",
-    "path": "mechanic.hit[1].text",
-    "kind": "payload-text",
-    "original": "the target takes 2d4 Acid damage at the end of its next turn",
-    "cluster": "damageTiming",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.hit[1]",
-      "with": {
-        "type": "damage",
-        "dice": "2d4",
-        "damageType": "acid",
-        "timing": {
-          "at": "endOfTurn",
-          "of": "target",
-          "next": true
-        }
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "melfsAcidArrow:mechanic.hit[1].text"
-  },
-  {
-    "file": "data/spells/level2Spells/mindSpike.yml",
-    "line": 39,
-    "activityId": "mindSpike",
-    "path": "mechanic.failure[1].text",
-    "kind": "payload-text",
-    "original": "you always know the target's location for the duration",
-    "cluster": "sense",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "mindSpike:mechanic.failure[1].text"
-  },
-  {
     "file": "data/spells/level2Spells/mirrorImage.yml",
     "line": 28,
     "activityId": "mirrorImage",
@@ -4013,19 +3643,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "rayOfEnfeeblement:mechanic.hit.text"
-  },
-  {
-    "file": "data/spells/level2Spells/shiningSmite.yml",
-    "line": 35,
-    "activityId": "shiningSmite",
-    "path": "mechanic.failure.text",
-    "kind": "payload-text",
-    "original": "the target sheds Bright Light in a 5-foot radius, attack rolls against it have Advantage, and it can't benefit from the Invisible condition",
-    "cluster": "light",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "shiningSmite:mechanic.failure.text"
   },
   {
     "file": "data/spells/level2Spells/silence.yml",
@@ -4419,16 +4036,16 @@
   },
   {
     "file": "data/spells/level3Spells/haste.yml",
-    "line": 30,
+    "line": 40,
     "activityId": "haste",
-    "path": "mechanic.payloads[1].text",
+    "path": "mechanic.payloads[3].text",
     "kind": "payload-text",
-    "original": "Speed is doubled, gains Advantage on Dex saves, and gets an additional action on each turn",
-    "cluster": "rollModifier",
+    "original": "gets an additional action on each turn",
+    "cluster": "narrative-residual",
     "proposal": null,
     "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "haste:mechanic.payloads[1].text"
+    "reason": null,
+    "key": "haste:mechanic.payloads[3].text"
   },
   {
     "file": "data/spells/level3Spells/hungerOfHadar.yml",
@@ -4572,19 +4189,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "sleetStorm:mechanic.blocks[0].text"
-  },
-  {
-    "file": "data/spells/level3Spells/slow.yml",
-    "line": 37,
-    "activityId": "slow",
-    "path": "mechanic.failure[1].text",
-    "kind": "payload-text",
-    "original": "Speed is halved, has -2 to Dex saves, and can't use reactions or take both action and Bonus Action on a turn",
-    "cluster": "action",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "slow:mechanic.failure[1].text"
   },
   {
     "file": "data/spells/level3Spells/spiritGuardians.yml",
@@ -4975,19 +4579,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "polymorph:mechanic.failure.text"
-  },
-  {
-    "file": "data/spells/level4Spells/vitriolicSphere.yml",
-    "line": 40,
-    "activityId": "vitriolicSphere",
-    "path": "mechanic.failure[1].text",
-    "kind": "payload-text",
-    "original": "the target takes an additional 5d4 Acid damage at the end of its next turn",
-    "cluster": "damageTiming",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "vitriolicSphere:mechanic.failure[1].text"
   },
   {
     "file": "data/spells/level4Spells/wallOfFire.yml",
