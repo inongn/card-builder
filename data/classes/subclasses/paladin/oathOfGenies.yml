@@ -25,11 +25,6 @@ children:
     target:
       - conjureMinorElementals
       - summonElemental
-  - type: Reference
-    condition: $(meta.level >= 17)
-    target:
-      - banishingSmite
-      - contactOtherPlane
   - id: elementalSmite
     type: Activity
     time: free action

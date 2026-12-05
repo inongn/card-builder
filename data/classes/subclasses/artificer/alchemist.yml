@@ -29,11 +29,6 @@ children:
       - deathWard
       - vitriolicSphere
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - cloudkill
-      - raiseDead
-    condition: $(meta.level >= 17)
   - id: experimentalElixirResource
     name: Experimental Elixir
     type: Resource

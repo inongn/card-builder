@@ -34,11 +34,6 @@ children:
       - arcaneEye
       - charmMonster
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - legendLore
-      - summonDragon
-    condition: $(meta.level >= 9)
   - id: elementalAffinity
     type: Slot
     name: Elemental Affinity

@@ -44,11 +44,6 @@ children:
       - iceStorm
       - stoneskin
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - communeWithNature
-      - treeStride
-    condition: $(meta.level >= 17)
   - id: auraOfWarding
     type: Effect
     name: Aura of Warding

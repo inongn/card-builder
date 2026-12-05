@@ -29,11 +29,6 @@ children:
       - iceStorm
       - wallOfFire
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - coneOfCold
-      - wallOfForce
-    condition: $(meta.level >= 17)
   - id: eldritchCannonFlamethrower
     type: Activity
     duration: instantaneous

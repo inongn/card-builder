@@ -27,9 +27,6 @@ children:
   - type: Reference
     target: dimensionDoor
     condition: $(meta.level >= 13)
-  - type: Reference
-    target: mislead
-    condition: $(meta.level >= 17)
   - id: otherworldlyGlamourPRF
     type: Effect
     target: skills.performance.bonus

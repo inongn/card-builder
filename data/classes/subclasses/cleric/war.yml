@@ -22,11 +22,6 @@ children:
       - fireShield
       - freedomOfMovement
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - holdMonster
-      - steelWindStrike
-    condition: $(meta.level >= 9)
   - id: guidedStrike
     type: Activity
     name: Guided Strike

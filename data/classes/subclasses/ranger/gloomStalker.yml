@@ -62,9 +62,6 @@ children:
   - type: Reference
     target: greaterInvisibility
     condition: $(meta.level >= 13)
-  - type: Reference
-    target: seeming
-    condition: $(meta.level >= 17)
   - id: umbralSightDarkvision
     type: Effect
     target: attributes.senses.darkvision

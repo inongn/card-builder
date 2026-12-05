@@ -40,11 +40,6 @@ children:
       - confusion
       - dimensionDoor
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - dominatePerson
-      - modifyMemory
-    condition: $(meta.level >= 9)
   - id: invokeDuplicity
     type: Activity
     name: Invoke Duplicity

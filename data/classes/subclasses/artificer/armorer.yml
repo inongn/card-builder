@@ -29,11 +29,6 @@ children:
       - fireShield
       - greaterInvisibility
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - passwall
-      - wallOfForce
-    condition: $(meta.level >= 17)
   - id: armorModel
     name: Armor Model
     type: Slot

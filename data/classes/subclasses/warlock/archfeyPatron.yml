@@ -23,11 +23,6 @@ children:
       - greaterInvisibility
     condition: $(meta.level >= 7)
   - type: Reference
-    target:
-      - dominatePerson
-      - seeming
-    condition: $(meta.level >= 9)
-  - type: Reference
     target: mistyStep
     condition: $(meta.level >= 3)
   - id: mistyStepUses

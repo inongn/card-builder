@@ -47,11 +47,6 @@ children:
       - compulsion
       - freedomOfMovement
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - legendLore
-      - yolandesRegalPresence
-    condition: $(meta.level >= 17)
   - id: peerlessAthlete
     type: Activity
     range: self

@@ -21,11 +21,6 @@ children:
     target:
       - giantInsect
       - hallucinatoryTerrain
-  - type: Reference
-    condition: $(meta.level >= 9)
-    target:
-      - contactOtherPlane
-      - modifyMemory
   - id: abyssalRupture
     type: Activity
     duration: instantaneous

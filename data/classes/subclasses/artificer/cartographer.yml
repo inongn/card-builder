@@ -30,11 +30,6 @@ children:
       - banishment
       - locateCreature
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - scrying
-      - teleportationCircle
-    condition: $(meta.level >= 17)
   - id: adventurersAtlas
     type: Activity
     duration: instantaneous

@@ -20,10 +20,6 @@ children:
     condition: $(meta.level >= 13)
     target:
       - dominateBeast
-  - type: Reference
-    condition: $(meta.level >= 17)
-    target:
-      - steelWindStrike
   - id: wrathOfTheWild
     type: Activity
     range: self

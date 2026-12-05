@@ -22,11 +22,6 @@ children:
       - fireShield
       - wallOfFire
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - geas
-      - insectPlague
-    condition: $(meta.level >= 9)
   - id: darkOnesBlessing
     type: Activity
     range: self

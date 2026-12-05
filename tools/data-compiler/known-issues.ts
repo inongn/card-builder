@@ -24,22 +24,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     // line 19 [weaponProficiencies]
     { code: "unknown-reference", file: "data/classes/bard.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/lifeDomain.yml", message: "Reference target \"massCureWounds\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/lifeDomain.yml", message: "Reference target \"raiseDead\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/lightDomain.yml", message: "Reference target \"flameStrike\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/lightDomain.yml", message: "Reference target \"scrying\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/trickeryDomain.yml", message: "Reference target \"dominatePerson\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/trickeryDomain.yml", message: "Reference target \"modifyMemory\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/warDomain.yml", message: "Reference target \"flameStrike\" does not exist" },
-    // line 17
-    { code: "unknown-reference", file: "data/classes/classOptions/warlock/vestigeDomain/warDomain.yml", message: "Reference target \"holdMonster\" does not exist" },
-    // line 17
     { code: "unknown-reference", file: "data/classes/cleric.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 19
     { code: "unknown-reference", file: "data/classes/druid.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
@@ -57,111 +41,8 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/rogue.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 17
     { code: "unknown-reference", file: "data/classes/sorcerer.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
-    // line 34
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/alchemist.yml", message: "Reference target \"cloudkill\" does not exist" },
-    // line 35
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/alchemist.yml", message: "Reference target \"raiseDead\" does not exist" },
-    // line 34
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/armorer.yml", message: "Reference target \"passwall\" does not exist" },
-    // line 35
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/armorer.yml", message: "Reference target \"wallOfForce\" does not exist" },
-    // line 34
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/artillerist.yml", message: "Reference target \"coneOfCold\" does not exist" },
-    // line 35
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/artillerist.yml", message: "Reference target \"wallOfForce\" does not exist" },
-    // line 35
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/cartographer.yml", message: "Reference target \"scrying\" does not exist" },
-    // line 36
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/cartographer.yml", message: "Reference target \"teleportationCircle\" does not exist" },
-    // line 31
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/reanimator.yml", message: "Reference target \"antilifeShell\" does not exist" },
-    // line 32
-    { code: "unknown-reference", file: "data/classes/subclasses/artificer/reanimator.yml", message: "Reference target \"raiseDead\" does not exist" },
-    // line 37
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/life.yml", message: "Reference target \"greaterRestoration\" does not exist" },
-    // line 38
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/life.yml", message: "Reference target \"massCureWounds\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/light.yml", message: "Reference target \"flameStrike\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/light.yml", message: "Reference target \"scrying\" does not exist" },
-    // line 45
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/trickery.yml", message: "Reference target \"dominatePerson\" does not exist" },
-    // line 46
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/trickery.yml", message: "Reference target \"modifyMemory\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/war.yml", message: "Reference target \"holdMonster\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/cleric/war.yml", message: "Reference target \"steelWindStrike\" does not exist" },
-    // line 11 [improvedCritical]
-    // line 29
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfDevotion.yml", message: "Reference target \"commune\" does not exist" },
-    // line 30
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfDevotion.yml", message: "Reference target \"flameStrike\" does not exist" },
-    // line 31
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfGenies.yml", message: "Reference target \"banishingSmite\" does not exist" },
-    // line 32
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfGenies.yml", message: "Reference target \"contactOtherPlane\" does not exist" },
-    // line 52
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfGlory.yml", message: "Reference target \"legendLore\" does not exist" },
-    // line 53
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfGlory.yml", message: "Reference target \"yolandesRegalPresence\" does not exist" },
-    // line 49
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfTheAncients.yml", message: "Reference target \"communeWithNature\" does not exist" },
-    // line 50
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathOfTheAncients.yml", message: "Reference target \"treeStride\" does not exist" },
-    // line 30
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathbreaker.yml", message: "Reference target \"contagion\" does not exist" },
-    // line 31
-    { code: "unknown-reference", file: "data/classes/subclasses/paladin/oathbreaker.yml", message: "Reference target \"steelWindStrike\" does not exist" },
-    // line 31
-    { code: "unknown-reference", file: "data/classes/subclasses/ranger/feyWanderer.yml", message: "Reference target \"mislead\" does not exist" },
-    // line 63
-    { code: "unknown-reference", file: "data/classes/subclasses/ranger/gloomStalker.yml", message: "Reference target \"seeming\" does not exist" },
-    // line 26
-    { code: "unknown-reference", file: "data/classes/subclasses/ranger/hollowWarden.yml", message: "Reference target \"steelWindStrike\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/aberrant.yml", message: "Reference target \"rarysTelepathicBond\" does not exist" },
-    // line 29
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/aberrant.yml", message: "Reference target \"telekinesis\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/clockwork.yml", message: "Reference target \"greaterRestoration\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/clockwork.yml", message: "Reference target \"wallOfForce\" does not exist" },
     // line 22
     { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/demonic.yml", message: "Reference target \"giantInsect\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/demonic.yml", message: "Reference target \"contactOtherPlane\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/demonic.yml", message: "Reference target \"modifyMemory\" does not exist" },
-    // line 39
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/draconic.yml", message: "Reference target \"legendLore\" does not exist" },
-    // line 40
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/draconic.yml", message: "Reference target \"summonDragon\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/shadow.yml", message: "Reference target \"contagion\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/sorcerer/shadow.yml", message: "Reference target \"creation\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/archfeyPatron.yml", message: "Reference target \"dominatePerson\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/archfeyPatron.yml", message: "Reference target \"seeming\" does not exist" },
-    // line 29
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/celestialPatron.yml", message: "Reference target \"greaterRestoration\" does not exist" },
-    // line 30
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/celestialPatron.yml", message: "Reference target \"summonCelestial\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/fiendPatron.yml", message: "Reference target \"geas\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/fiendPatron.yml", message: "Reference target \"insectPlague\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/greatOldOnePatron.yml", message: "Reference target \"modifyMemory\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/greatOldOnePatron.yml", message: "Reference target \"telekinesis\" does not exist" },
-    // line 27
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/undeadPatron.yml", message: "Reference target \"antilifeShell\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/classes/subclasses/warlock/undeadPatron.yml", message: "Reference target \"cloudkill\" does not exist" },
     // line 18
     { code: "unknown-reference", file: "data/classes/warlock.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 17

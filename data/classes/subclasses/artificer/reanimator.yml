@@ -28,11 +28,6 @@ children:
     condition: $(meta.level >= 13)
   - type: Reference
     target:
-      - antilifeShell
-      - raiseDead
-    condition: $(meta.level >= 17)
-  - type: Reference
-    target:
       - alchemistsTools
   - id: joltToLifeResource
     type: Resource

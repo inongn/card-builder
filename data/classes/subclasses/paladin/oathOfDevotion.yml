@@ -24,11 +24,6 @@ children:
       - freedomOfMovement
       - guardianOfFaith
     condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - commune
-      - flameStrike
-    condition: $(meta.level >= 17)
   - id: sacredWeapon
     type: Activity
     range: self
