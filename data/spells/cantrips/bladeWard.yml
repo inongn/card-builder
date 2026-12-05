@@ -17,4 +17,6 @@ description: |
   Whenever a creature makes an attack roll against you before the spell ends, the attacker subtracts 1d4 from the attack roll.
 mechanic:
   pattern: automatic
-  text: $(description)
+  payloads:
+    - type: narrative
+      source: description

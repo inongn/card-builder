@@ -19,4 +19,6 @@ mechanic:
   target:
     type: touch
     filter: beast
-  text: $(summary)
+  payloads:
+    - type: narrative
+      source: summary

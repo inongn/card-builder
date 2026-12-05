@@ -33,4 +33,6 @@ children:
     value: '$(meta.steedname ? meta.steedname + '' (Fiend Steed)'' : ''Fiend Steed'')'
 mechanic:
   pattern: automatic
-  text: $(summary)
+  payloads:
+    - type: narrative
+      source: summary

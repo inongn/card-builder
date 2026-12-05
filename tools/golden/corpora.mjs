@@ -66,7 +66,8 @@ export async function buildCorpora(P, ctx) {
     }
     engine.push({
         file: 'engine/debug-all-activities.json.gz',
-        compute: async () => P.debugAllActivities(ctx)
+        // `$k`: compiler-stamped text keys, not part of the engine corpus
+        compute: async () => JSON.parse(JSON.stringify(P.debugAllActivities(ctx), (k, v) => (k === '$k' ? undefined : v)))
     });
 
     const formatter = samples.map(s => ({

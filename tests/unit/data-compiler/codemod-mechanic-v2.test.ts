@@ -140,9 +140,8 @@ describe('codemod over the real data', () => {
         expect(r.duplicateKeys).toEqual([]);
         expect(r.invalid).toEqual([]);
     });
-    it('turns every `$(summary)`/`$(description)` into a narrative proposal', () => {
+    it('has no `$(summary)`/`$(description)` text left (cluster 1 converted all 80 to narrative payloads)', () => {
         const n = r.entries.filter(e => e.kind === 'mechanic-text' && /^\$\((summary|description)\)$/.test(e.original));
-        expect(n.length).toBe(80);
-        expect(n.every(e => e.proposal?.op === 'patchBlock')).toBe(true);
+        expect(n.length).toBe(0);
     });
 });

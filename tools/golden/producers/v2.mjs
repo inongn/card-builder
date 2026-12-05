@@ -125,7 +125,7 @@ function build(ctx, recipe) {
 // A. Engine
 // ---------------------------------------------------------------------------
 
-const STRIP_KEYS = new Set(['variables', 'sourceAncestry']);
+const STRIP_KEYS = new Set(['variables', 'sourceAncestry', '$k']);
 
 function resolveTree(node, scope, ev, inMechanic) {
     if (typeof node === 'string') {

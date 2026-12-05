@@ -371,6 +371,7 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
 function formatPayload(p: Payload, ctx: ClauseCtx): string {
     switch (p.kind) {
         case 'literal': return clean(p.text);
+        case 'narrative': return lowerFirst(p.text).replace(/\.$/, '');
         case 'text': return lowerFirst(tx(p.text)).replace(/\.$/, '');
         case 'damage': {
             const d = dice(p.dice);
@@ -671,7 +672,7 @@ function outcomeText(o: Outcome | null, ctx: ClauseCtx, label: string): string {
 }
 
 /** Block text: translation if any, else the regex translation of the trimmed English. */
-const blockText = (b: Block): string => (b.text ? (b.text.tr !== null ? b.text.tr.trim() : clean(b.text.text.trim())) : '');
+const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : b.text ? (b.text.tr !== null ? b.text.tr.trim() : clean(b.text.text.trim())) : '');
 
 function renderAttack(b: Block, text: string): string {
     const a = b.attack!;
@@ -772,8 +773,9 @@ function renderAutomatic(b: Block, text: string): string {
     } else {
         const raw = (rawBody || '').trim();
         const lowerBody = lowerFirst(raw);
-        if (b.textExact !== null) body = b.textExact.trim();
-        else if (b.textIsSummaryRef || NARRATIVE_ES.test(lowerBody) || isSelf) body = clean(raw);
+        if (b.narrative) body = b.narrative.text.trim();
+        else if (b.textExact !== null) body = b.textExact.trim();
+        else if (NARRATIVE_ES.test(lowerBody) || isSelf) body = clean(raw);
         else body = `${subject} ${conjugateToThirdPerson(clean(lowerBody))}`;
     }
 

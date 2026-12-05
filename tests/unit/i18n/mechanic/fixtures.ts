@@ -28,7 +28,7 @@ export const auraSuccession = {
     id: 'aura', name: 'Aura', time: 'action', range: 'self', duration: 'Concentration, up to 1 minute',
     mechanic: {
         blocks: [
-            { pattern: 'aura', target: { aoe: { shape: 'emanation', size: 10 }, range: 'self' }, text: 'a bright light', difficultTerrain: true },
+            { $k: 'aura/aura:mechanic.blocks[0]', pattern: 'aura', target: { aoe: { shape: 'emanation', size: 10 }, range: 'self' }, text: 'a bright light', difficultTerrain: true },
             { name: 'Burn', pattern: 'save', save: { ability: 'con', dc: 14 }, target: { type: 'multiple' }, failure: { type: 'damage', dice: { count: 2, sides: 6 }, damageType: 'radiant' } },
         ],
     },
@@ -77,5 +77,5 @@ export const statblockAction = {
 export const es = {
     bite: { name: 'Mordisco' },
     burst: { name: 'Estallido' },
-    $mechanic: { texts: { 'a bright light': 'una luz brillante' }, labels: {} },
+    $mechanic: { texts: { 'aura/aura:mechanic.blocks[0].text': { text: 'una luz brillante', source: '' } }, labels: {} },
 };

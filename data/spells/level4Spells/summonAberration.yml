@@ -27,4 +27,6 @@ children:
       - aberrantSpiritSlaad
 mechanic:
   pattern: automatic
-  text: $(summary)
+  payloads:
+    - type: narrative
+      source: summary

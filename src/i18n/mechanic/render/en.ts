@@ -128,6 +128,9 @@ function actionNoun(action: string): string {
 }
 const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a');
 
+/** Free text of a block: its narrative clause (the activity summary) or its own text. */
+const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : (b.text ? b.text.text.trim() : ''));
+
 function formatRepeat(action: string | null, pattern: string | undefined): string {
     if (!action) return '';
     const noun = actionNoun(action);
@@ -289,8 +292,9 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
 function formatPayload(p: Payload, ctx: ClauseCtx): string {
     switch (p.kind) {
         case 'literal': return p.text;
+        case 'narrative':
         case 'text': {
-            const lowered = lowerFirst(p.text.text);
+            const lowered = lowerFirst(p.kind === 'narrative' ? p.text : p.text.text);
             return lowered
                 .replace(/\b(?<!\b(the|a|an|each|every|another|that|this|same|one|any|new|no)\s+)target\b/gi, 'the target')
                 .replace(/\.$/, '');
@@ -353,7 +357,7 @@ function formatPayload(p: Payload, ctx: ClauseCtx): string {
             return val ? `reduce ${typeStr}damage taken by ${val}` : '';
         }
         case 'teleport': {
-            if (p.text && /^(you|the target|the spirit|the steed|the defender|the familiar|the vestige|the beast|the companion)\b/i.test(p.text.key.trim())) {
+            if (p.text && /^(you|the target|the spirit|the steed|the defender|the familiar|the vestige|the beast|the companion)\b/i.test(p.text.raw.trim())) {
                 return p.text.text.trim();
             }
             const dist = /feet$/i.test(p.distance) ? p.distance : `${p.distance} feet`;
@@ -605,7 +609,7 @@ function renderAttack(b: Block): string {
     const hit = a.hit ? formatPayloadList(a.hit, b.ctx) : '';
     const hitOrMiss = a.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
     const crit = a.crit ? formatPayloadList(a.crit, b.ctx) : '';
-    const text = b.text ? b.text.text.trim() : '';
+    const text = blockText(b);
     return `_${classif} Attack Roll:_ ${a.bonus}, ${rangeOutput.replace(/\.+$/, '')}${targetDesc}.`
         + `${hit ? ` _Hit:_ ${hit}.` : ''}${hitOrMiss ? ` _Hit or Miss:_ ${capitalize(hitOrMiss)}.` : ''}`
         + `${outcomeText(a.miss, b.ctx, 'Miss')}${crit ? ` _Critical Hit:_ ${capitalize(crit)}.` : ''}${text ? ` ${trailingSentence(text)}` : ''}`;
@@ -617,7 +621,7 @@ function renderSave(b: Block): string {
     const targetDesc = formatTargetText(b.target, formatDistance(b.range), false, b.subject);
     const always = s.failureOrSuccess ? formatPayloadList(s.failureOrSuccess, b.ctx) : '';
     const fail = s.failure ? formatPayloadList(s.failure, b.ctx) : '';
-    const text = b.text ? b.text.text.trim() : '';
+    const text = blockText(b);
     return `_${ability} Saving Throw:_ DC ${s.dc}${targetDesc}.${always ? ` _Failure or Success:_ ${always}.` : ''}`
         + `${fail ? ` _Failure:_ ${capitalize(fail)}.` : ''}${outcomeText(s.success, b.ctx, 'Success')}${text ? ` ${trailingSentence(text)}` : ''}`.replace(/\.\./g, '.');
 }
@@ -638,14 +642,14 @@ function renderHealing(b: Block): string {
         if (p.kind !== 'conditionCleanse') return t;
         return `${defaultSubject !== 'You' ? `${defaultSubject.toLowerCase()} can` : 'you can'} ${t}`;
     }).filter(Boolean);
-    const text = b.text ? b.text.text.trim() : '';
+    const text = blockText(b);
     let main = `${subject} ${verb} ${heal}${texts.length > 0 ? `, and ${texts.join(', and ')}` : ''}.`;
     if (text) main += ` ${capitalize(text.replace(/\.$/, ''))}.`;
     return main;
 }
 
 function renderAutomatic(b: Block): string {
-    const text = b.text ? b.text.text.trim() : '';
+    const text = blockText(b);
     const t = b.target;
     const fromPayloads = !!b.automatic!.payloads && !text;
     const payloadText = b.automatic!.payloads ? formatPayloadList(b.automatic!.payloads, b.ctx) : '';
@@ -726,7 +730,7 @@ function renderAura(b: Block): string {
     if (shape.toLowerCase() === 'emanation' || /^self$/i.test(a.range)) location = isLine ? 'originating from you' : 'centered on you';
     else if (a.range) location = `centered on a point within ${a.range}`;
 
-    let auraText = b.text ? b.text.text.trim() : '';
+    let auraText = blockText(b);
     if (auraText) {
         auraText = auraText
             .replace(/^a\s+(\d+-foot(-radius|-diameter)?\s+(cube|sphere|cylinder|emanation|wall|line)\s+of\s+)/i, '')
@@ -755,7 +759,7 @@ export function renderBlock(b: Block): string {
     else if (b.healing) main = renderHealing(b);
     else if (b.automatic) main = renderAutomatic(b);
     else if (b.aura) main = renderAura(b);
-    else main = b.text ? b.text.text.trim() : '';
+    else main = blockText(b);
 
     const repeat = formatRepeat(b.repeat, b.pattern);
     const reliable = b.reliable ? ' (does not expend resource on failure)' : '';

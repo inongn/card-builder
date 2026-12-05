@@ -1,12 +1,14 @@
 /** Locale data composition shared by the app, the golden harness and tools. */
 import type { Translations } from './mechanic/ir';
 
+export interface MechanicEntry { text: string; source: string }
+
 /** The mechanic texts of one locale (`locales/<lang>/mechanic.json`). */
 export interface MechanicTable {
-    /** Free text (template key or evaluated text) -> translated template. */
-    texts?: Record<string, string>;
-    /** Block / option labels -> translated label. */
-    labels?: Record<string, string>;
+    /** Stable key of a free text (`<topNodeId>/<activityId>:<json path>`) -> translated template and the hash of the English source it translates. */
+    texts?: Record<string, MechanicEntry>;
+    /** Stable key of a block / option name or upcast label -> translated label. */
+    labels?: Record<string, MechanicEntry>;
     /** Exact English phrase -> translation, for strings the renderer has no template key for. */
     phrases?: Record<string, string>;
 }

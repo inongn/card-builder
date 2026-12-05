@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compileData, DEFAULT_ROOT } from '../data-compiler/index.js';
 import { extractEnglishLocale } from '../data-compiler/locale.js';
+import { sourceHash } from '../data-compiler/mechanicKeys.js';
 
 const ROOT = DEFAULT_ROOT;
 const SOURCE = 'en';
@@ -88,14 +89,27 @@ for (const lang of langs) {
     dr.missing = [...new Set([...dr.missing, ...untranslated])].sort();
     rs.push(dr);
 
-    // mechanic.json: texts and labels keyed by English text; `phrases` has no English counterpart
+    // mechanic.json: texts and labels keyed by the stable key of each free text (`<topNodeId>/<activityId>:<json path>`),
+    // each `{ text, source }` where `source` is the hash of the English text it translates. A site with no entry, an entry equal
+    // to its English text, or an entry whose source hash no longer matches the English text (edited since) is reported as missing
+    // (the last as `<key> [stale]`). `phrases` has no English counterpart.
     const mech = readJson(`locales/${lang}/mechanic.json`) ?? {};
-    const mt = diffKeys('mechanic.json texts', Object.keys(english.mechanic.texts), Object.keys((mech.texts ?? {}) as Json));
-    const ml = diffKeys('mechanic.json labels', Object.keys(english.mechanic.labels), Object.keys((mech.labels ?? {}) as Json));
+    const keyed = (kind: 'text' | 'label', file: string, entries: Json): Report => {
+        const sites = english.mechanic.sites.filter(s => s.kind === kind);
+        const r: Report = { file, missing: [], orphan: [] };
+        const known = new Set(sites.map(s => s.key));
+        for (const s of sites) {
+            const e = entries[s.key] as { text?: string; source?: string } | undefined;
+            if (!e || !e.text || e.text === s.raw.trim()) r.missing.push(s.key);
+            else if (e.source !== sourceHash(s.raw)) r.missing.push(`${s.key} [stale]`);
+        }
+        r.orphan = Object.keys(entries).filter(k => !known.has(k)).sort();
+        r.missing.sort();
+        return r;
+    };
+    const mt = keyed('text', 'mechanic.json texts', (mech.texts ?? {}) as Json);
+    const ml = keyed('label', 'mechanic.json labels', (mech.labels ?? {}) as Json);
     ml.note = `${Object.keys((mech.phrases ?? {}) as Json).length} phrase(s) (exact-match fragments, no English key)`;
-    const sameAsKey = (m: unknown): string[] => Object.entries((m ?? {}) as Record<string, string>).filter(([k, v]) => k === v).map(([k]) => k);
-    mt.missing = [...new Set([...mt.missing, ...sameAsKey(mech.texts)])].sort();
-    ml.missing = [...new Set([...ml.missing, ...sameAsKey(mech.labels)])].sort();
     rs.push(mt, ml);
 
     // terms.json

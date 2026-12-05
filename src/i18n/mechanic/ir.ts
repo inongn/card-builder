@@ -7,10 +7,10 @@
  * nothing in here is a template or a sentence.
  */
 
-/** A free-text field. `text` is the evaluated authored (English) value; `tr` is the
- *  evaluated translation of that text, present only when the describer was given a
- *  translation table and the text has an entry in it. */
-export interface Text { key: string; text: string; tr: string | null }
+/** A free-text field. `key` is its stable key (`<topNodeId>/<activityId>:<json path>`, empty when the data was not
+ *  stamped by the compiler); `raw` the authored template; `text` the evaluated authored (English) value; `tr` the
+ *  evaluated translation, present only when the describer was given a translation table with an entry for `key`. */
+export interface Text { key: string; raw: string; text: string; tr: string | null }
 
 /** A title. `tr` is a translation looked up by label/text key (null when none). */
 export interface TitleRef { raw: string; tr: string | null }
@@ -49,6 +49,8 @@ export interface ChoiceOption { name: TitleRef | null; text: Text | null; payloa
 export type Payload =
     | { kind: 'literal'; text: string }
     | { kind: 'text'; text: Text }
+    /** The activity's own summary/description (already localized by the describer's scope). */
+    | { kind: 'narrative'; source: 'summary' | 'description'; text: string }
     | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null }
     | { kind: 'healing'; dice: Dice | null; temp: boolean }
     | { kind: 'condition'; conditions: string[]; end: EndRule | null; location: Text | null; text: Text | null }
@@ -111,9 +113,9 @@ export interface Block {
     index: number;
     name: TitleRef | null;
     text: Text | null;
-    /** `block.text` is one of the `$(summary)` / `$(description)` references. */
-    textIsSummaryRef: boolean;
-    /** Evaluated `$mechanic.texts[block.text]` (exact key), translated mode only. */
+    /** Narrative clause: the activity's localized summary/description stands for the block text. */
+    narrative: { source: 'summary' | 'description'; text: string } | null;
+    /** Evaluated translation of `block.text` when the authored text has no surrounding whitespace, translated mode only. */
     textExact: string | null;
     trigger: Trigger | null;
     /** Evaluated `target.range || activity.range`. */
