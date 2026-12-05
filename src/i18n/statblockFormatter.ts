@@ -8,23 +8,52 @@
  */
 import { resolveActivity } from '../engine/sheet';
 import { formatActivityMechanic } from './mechanic';
-import { pattern, term, termMap } from './terms.ts';
+import { pattern, term, termMap } from './terms';
+
+type Obj = Record<string, unknown>;
+
+/** An Activity-like entry of a statblock's `actions`, `bonusActions` or `reactions`. */
+export interface StatblockEntry {
+  id?: string;
+  name?: string;
+  tags?: string[];
+  recharge?: string;
+  limit?: string | number;
+  range?: string;
+  mechanic?: unknown;
+  description?: string;
+}
+
+/** The owning statblock: the fields that decide the subject and form the expression scope. */
+export interface StatblockLike {
+  id?: string;
+  category?: string;
+  tags?: string | string[];
+  variables?: Record<string, unknown>;
+}
+
+export type StatblockSection = 'actions' | 'bonusActions' | 'reactions';
+
+/** Display-name lookup: a function `(id, field, fallback)` or a table keyed by id / raw name. */
+export type EntryTranslations = ((id: string | undefined, field: string, fallback: string) => string) | Record<string, { name?: string }> | null;
+
+type MechanicFormatter = (activity: Obj, characterData: Obj | null | undefined) => string;
 
 const NAME_PLACEHOLDER = '@@entry@@';
 
-const SECTION_TIME = {
+const SECTION_TIME: Record<StatblockSection, string> = {
   actions: 'action',
   bonusActions: 'bonus action',
   reactions: 'reaction',
 };
 
 /** Display label: name plus a structured "(Recharge 5-6)" / "(1/Day)" suffix. */
-export function statblockEntryLabel(entry, locale = 'en', translations = null) {
+export function statblockEntryLabel(entry: StatblockEntry | null | undefined, locale = 'en', translations: EntryTranslations = null): string {
   if (!entry) return '';
   const rawName = entry.name || entry.id || '';
   const transName = typeof translations === 'function'
     ? translations(entry.id, 'name', rawName)
-    : (translations?.[entry.id]?.name || translations?.[rawName]?.name);
+    : (translations?.[entry.id ?? '']?.name || translations?.[rawName]?.name);
   const name = (transName && transName !== rawName)
     ? transName
     : (term(locale, 'actionNames', entry.id) || term(locale, 'actionNames', rawName) || rawName);
@@ -52,8 +81,8 @@ export function statblockEntryLabel(entry, locale = 'en', translations = null) {
  * Player-transformed forms (Wild Shape, Titan Form) retain 'You' / 'Tú'.
  * Summons and companions use their appropriate creature name and 3rd-person phrasing.
  */
-export function getStatblockSubject(statblock, locale = 'en') {
-  const subject = (key) => term(locale, 'statblockSubjects', key);
+export function getStatblockSubject(statblock: StatblockLike | null | undefined, locale = 'en'): string | undefined {
+  const subject = (key: string) => term(locale, 'statblockSubjects', key);
   if (!statblock) return subject('you');
   const id = statblock.id || '';
   const tags = Array.isArray(statblock.tags) ? statblock.tags : (statblock.tags ? [statblock.tags] : []);
@@ -89,7 +118,13 @@ export function getStatblockSubject(statblock, locale = 'en') {
  * @param {string} section      'actions' | 'bonusActions' | 'reactions'
  * @param {Function} [formatter] Locale-aware `(activity, characterData) => string`.
  */
-export function formatStatblockEntry(entry, statblock, characterData, section = 'actions', formatter = (activity, character) => formatActivityMechanic(resolveActivity(activity, { character }), character)) {
+export function formatStatblockEntry(
+  entry: StatblockEntry | null | undefined,
+  statblock: StatblockLike | null | undefined,
+  characterData: Obj | null | undefined,
+  section: StatblockSection = 'actions',
+  formatter: MechanicFormatter = (activity, character) => formatActivityMechanic(resolveActivity(activity, { character }), character),
+): string {
   if (!entry) return '';
   if (!entry.mechanic) return entry.description || '';
 

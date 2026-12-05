@@ -6,8 +6,15 @@
  * Also gracefully supports decoding legacy Base64 or raw JSON.
  */
 
+import type { Recipe } from '../engine/recipe';
+
+/** Wire shape of a shared recipe: the engine `Recipe`, with entries kept opaque (decoded straight from user input). */
+export interface RecipeLike { inputs: Recipe['inputs']; slots: Recipe['slots'] }
+
+export interface RecipeMeta { name: string; level: number; image: string; classId: string; speciesId: string }
+
 const CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-const CHAR_MAP = new Map();
+const CHAR_MAP = new Map<string, bigint>();
 for (let i = 0; i < CHARSET.length; i++) {
     CHAR_MAP.set(CHARSET[i], BigInt(i));
 }
@@ -16,7 +23,7 @@ for (let i = 0; i < CHARSET.length; i++) {
  * Encode Uint8Array to strictly alphanumeric Base62 string.
  * Preserves leading zero bytes by prefixing '0'.
  */
-export function bytesToBase62(bytes) {
+export function bytesToBase62(bytes: Uint8Array | null | undefined): string {
     if (!bytes || bytes.length === 0) return '';
     let leadingZeros = 0;
     while (leadingZeros < bytes.length && bytes[leadingZeros] === 0) {
@@ -41,7 +48,7 @@ export function bytesToBase62(bytes) {
 /**
  * Decode Base62 string back to Uint8Array.
  */
-export function base62ToBytes(str) {
+export function base62ToBytes(str: string | null | undefined): Uint8Array<ArrayBuffer> {
     if (!str || str.length === 0) return new Uint8Array(0);
     let leadingZeros = 0;
     while (leadingZeros < str.length && str[leadingZeros] === '0') {
@@ -71,8 +78,22 @@ export function base62ToBytes(str) {
     return result;
 }
 
-async function getNodeZlib() {
-    if (typeof window === 'undefined' && typeof globalThis.process !== 'undefined' && globalThis.process?.versions?.node) {
+/** The slice of `node:zlib` used when CompressionStream is unavailable (tests, tools); the app tsconfig has no Node types. */
+interface NodeZlib {
+    deflateRawSync(bytes: Uint8Array): Uint8Array;
+    inflateRawSync(bytes: Uint8Array): Uint8Array;
+    inflateSync(bytes: Uint8Array): Uint8Array;
+    gunzipSync(bytes: Uint8Array): Uint8Array;
+}
+
+/** Node globals, read defensively since the same module runs in the browser. */
+const nodeGlobals = globalThis as unknown as {
+    process?: { versions?: { node?: string } };
+    Buffer?: { from(data: string, encoding: 'base64'): Uint8Array };
+};
+
+async function getNodeZlib(): Promise<NodeZlib | null> {
+    if (typeof window === 'undefined' && typeof nodeGlobals.process !== 'undefined' && nodeGlobals.process?.versions?.node) {
         try {
             const zlibPkg = 'node:' + 'zlib';
             return await import(/* @vite-ignore */ zlibPkg);
@@ -86,13 +107,13 @@ async function getNodeZlib() {
 /**
  * Compress Uint8Array using raw DEFLATE.
  */
-async function compressBytes(bytes) {
+async function compressBytes(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
     if (typeof CompressionStream !== 'undefined') {
         const cs = new CompressionStream('deflate-raw');
         const writer = cs.writable.getWriter();
         writer.write(bytes);
         writer.close();
-        const chunks = [];
+        const chunks: Uint8Array[] = [];
         const reader = cs.readable.getReader();
         while (true) {
             const { value, done } = await reader.read();
@@ -121,8 +142,8 @@ async function compressBytes(bytes) {
 /**
  * Decompress Uint8Array, trying raw DEFLATE, standard DEFLATE, and GZIP.
  */
-async function decompressBytes(bytes) {
-    const formats = ['deflate-raw', 'deflate', 'gzip'];
+async function decompressBytes(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+    const formats: CompressionFormat[] = ['deflate-raw', 'deflate', 'gzip'];
 
     for (const fmt of formats) {
         try {
@@ -131,7 +152,7 @@ async function decompressBytes(bytes) {
                 const writer = ds.writable.getWriter();
                 writer.write(bytes);
                 writer.close();
-                const chunks = [];
+                const chunks: Uint8Array[] = [];
                 const reader = ds.readable.getReader();
                 while (true) {
                     const { value, done } = await reader.read();
@@ -166,7 +187,7 @@ async function decompressBytes(bytes) {
 /**
  * Base64 string to Uint8Array helper (for fallback decoding).
  */
-function base64ToBytes(b64) {
+function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
     // Normalize URL-safe Base64
     let normalized = b64.replace(/-/g, '+').replace(/_/g, '/');
     while (normalized.length % 4 !== 0) {
@@ -178,8 +199,8 @@ function base64ToBytes(b64) {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return bytes;
     }
-    if (typeof globalThis.Buffer !== 'undefined') {
-        return new Uint8Array(globalThis.Buffer.from(normalized, 'base64'));
+    if (typeof nodeGlobals.Buffer !== 'undefined') {
+        return new Uint8Array(nodeGlobals.Buffer.from(normalized, 'base64'));
     }
     return new Uint8Array(0);
 }
@@ -189,12 +210,12 @@ function base64ToBytes(b64) {
  * @param {Object} recipeOrCharacter - Character recipe { inputs, slots } or character summary
  * @returns {Promise<string>} Strictly alphanumeric encoded string [0-9A-Za-z]
  */
-export async function encodeRecipe(recipeOrCharacter) {
+export async function encodeRecipe(recipeOrCharacter: (Partial<RecipeLike> & { recipe?: Partial<RecipeLike> }) | null | undefined): Promise<string> {
     if (!recipeOrCharacter) {
         throw new Error('Recipe or character object is required');
     }
 
-    const recipe = recipeOrCharacter.recipe || recipeOrCharacter;
+    const recipe: Partial<RecipeLike> = recipeOrCharacter.recipe || recipeOrCharacter;
     if (!recipe.inputs || !recipe.slots) {
         throw new Error('Recipe must contain inputs and slots arrays');
     }
@@ -216,7 +237,7 @@ export async function encodeRecipe(recipeOrCharacter) {
  * @param {string} encoded - Alphanumeric encoded string or JSON
  * @returns {Promise<{ inputs: Array, slots: Array }>}
  */
-export async function decodeRecipe(encoded) {
+export async function decodeRecipe(encoded: string): Promise<RecipeLike> {
     if (!encoded || typeof encoded !== 'string') {
         throw new Error('Encoded recipe string is required');
     }
@@ -277,7 +298,7 @@ export async function decodeRecipe(encoded) {
  * @param {string} str
  * @returns {Promise<boolean>}
  */
-export async function isRecipeStringValid(str) {
+export async function isRecipeStringValid(str: string): Promise<boolean> {
     try {
         const recipe = await decodeRecipe(str);
         return Boolean(recipe && Array.isArray(recipe.inputs) && Array.isArray(recipe.slots));
@@ -291,7 +312,7 @@ export async function isRecipeStringValid(str) {
  * @param {Object} recipe - { inputs: Array, slots: Array }
  * @returns {{ name: string, level: number, image: string, classId: string, speciesId: string }}
  */
-export function extractRecipeMeta(recipe) {
+export function extractRecipeMeta(recipe: Partial<RecipeLike> | null | undefined): RecipeMeta {
     const meta = {
         name: 'Unnamed Character',
         level: 1,
