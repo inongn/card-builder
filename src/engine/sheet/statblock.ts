@@ -1,4 +1,5 @@
 import { term } from '../../i18n/terms';
+import { checkBonus } from '../dnd5e';
 import { formatBonus } from '../expr';
 
 type Obj = Record<string, unknown>;
@@ -31,7 +32,7 @@ export function statblockStatRows(statblock: Obj, char?: Obj | null): StatRow[] 
         } else if (wild && char) {
             const attributes = (char.attributes ?? {}) as Obj;
             const charSave = Object.values((char.saves ?? {}) as Record<string, Obj>).find(sv => sv.stat === key);
-            if (((charSave?.proficiency as number | undefined) || 0) > 0) save += Number(attributes.prof || 0);
+            save = checkBonus(mod, Number(attributes.prof || 0), Number(charSave?.proficiency || 0));
         }
         if (bonuses && bonuses[key] !== undefined) save += Number(bonuses[key]) || 0;
         return { kind: 'score', stat, score, mod, save, modText: String(formatBonus(mod)), saveText: String(formatBonus(save)) };

@@ -13,6 +13,8 @@ export interface Ruleset {
     isSubclassTag(tag: unknown): boolean;
     /** The subclass name as shown in the character's identity. */
     cleanSubclassName<T>(name: T): T | string;
+    /** The default `bonus` expression of a Skill (`skills`) or Save (`saves`) node that has no `bonus` of its own. */
+    checkBonus(root: 'skills' | 'saves', id: string): string;
     /** Final pass over the built character, in place (D&D: distances rounded to multiples of 5 feet). */
     finalize(character: Record<string, unknown>): void;
 }

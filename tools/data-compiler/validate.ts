@@ -144,6 +144,13 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                 case 'Activity': checkActivity(node, p, nodeId); break;
                 case 'Statblock': checkStatblock(node, p, nodeId); break;
                 case 'Resource': checkFlag(node, 'hitDie', p, nodeId); break;
+                case 'Skill':
+                case 'Save':
+                    // The engine derives the `bonus` of a Skill/Save without one from its `stat` and `proficiency`.
+                    if (node.bonus === undefined && typeof node.stat !== 'string') {
+                        report('error', 'check-no-stat', f, p, nodeId, `${type} has neither a \`bonus\` nor a \`stat\` to derive it from`);
+                    }
+                    break;
                 default: break;
             }
 

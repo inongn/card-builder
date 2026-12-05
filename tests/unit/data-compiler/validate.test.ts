@@ -76,6 +76,13 @@ describe('diagnostics', () => {
         expect(errorsOf(ds, 'bad-spell-level').map(d => d.nodeId)).toEqual(['e']);
     });
 
+    it('requires a stat on a Skill or Save without a bonus', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Folder\nchildren:\n  - {id: s1, type: Skill, stat: dex}\n  - {id: s2, type: Skill}\n  - {id: s3, type: Save, bonus: 2}\n  - {id: s4, type: Save}\n',
+        });
+        expect(errorsOf(ds, 'check-no-stat').map(d => d.nodeId)).toEqual(['s2', 's4']);
+    });
+
     it('reports YAML parse failures with file:line', () => {
         const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren: [\n' });
         const e = errorsOf(ds, 'yaml-parse');

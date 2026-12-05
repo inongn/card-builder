@@ -7,6 +7,7 @@ import type { Prop } from './collect';
 import { applyLateEffect, conditionHolds } from './effects';
 import { evalOrText, own } from './expand';
 import { applyForms } from './forms';
+import { ruleset } from '../ruleset';
 import { slotMetadata, withVisibility } from './slots';
 import type { Character, Obj, Scope, TreeNode } from './types';
 import { DiagnosticSink } from './types';
@@ -81,7 +82,7 @@ export function computeCharacter(tree: TreeNode, diag: DiagnosticSink): ComputeO
             case 'Save': {
                 const root: CellRoot = n.type === 'Skill' ? 'skills' : 'saves';
                 const fields = n.type === 'Skill' ? ['stat', 'proficiency', 'name', 'bonus', 'adv', 'dis'] : ['stat', 'bonus', 'proficiency', 'adv', 'dis'];
-                queue.push({ group: 2, idx, run: () => { for (const f of fields) put(root, n.id, [f], n[f]); } });
+                queue.push({ group: 2, idx, run: () => { for (const f of fields) put(root, n.id, [f], f === 'bonus' && n.bonus === undefined ? ruleset().checkBonus(root, n.id) : n[f]); } });
                 break;
             }
             case 'Effect':

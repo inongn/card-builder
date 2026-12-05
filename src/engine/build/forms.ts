@@ -35,12 +35,6 @@ export function applyForms(char: Character, ctx: ExprContext, formProps: Prop[],
                     const [, skillKey, field] = target.split('.');
                     if (!trans.skills[skillKey]) trans.skills[skillKey] = {};
                     trans.skills[skillKey][field] = val;
-                    const skill = char.skills[skillKey] as Obj | undefined;
-                    if (field === 'stat' && skill) {
-                        const statMod = ((char.stats[val as string] as Obj | undefined)?.mod as number) || 0;
-                        const profBonus = ((char.attributes.prof as number) || 0) * ((skill.proficiency as number) || 0);
-                        trans.skills[skillKey].bonus = Math.floor(statMod + profBonus);
-                    }
                 } else if (target === 'attributes.resistances' || target === 'attributes.immunities') {
                     const list = target === 'attributes.resistances' ? trans.attributes.resistances : trans.attributes.immunities;
                     if (Array.isArray(val)) list.push(...val);

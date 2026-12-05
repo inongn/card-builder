@@ -11,7 +11,7 @@ repeatable: true
 size: "$(meta.level >= 6 ? 'Large' : 'Medium')"
 category: wildShape
 classification: Beast
-ac: "$(13 + Math.floor((stats.wis.score - 10) / 2))"
+ac: "$(13 + stats.wis.mod)"
 movement:
   walk: 30
   burrow: 20
@@ -35,7 +35,7 @@ actions:
       attack:
         classification: melee
         type: weapon
-        bonus: "$((meta.level >= 5 ? 3 : 2) + Math.floor((stats.wis.score - 10) / 2))"
+        bonus: "$((meta.level >= 5 ? 3 : 2) + stats.wis.mod)"
       target:
         type: single
         range: reach 5 feet
@@ -44,7 +44,7 @@ actions:
           dice:
             count: "$(meta.level >= 6 ? 2 : 1)"
             sides: 8
-            bonus: "$(Math.floor((stats.wis.score - 10) / 2))"
+            bonus: "$(stats.wis.mod)"
           damageType: slashing
 bonusActions:
   - id: eruptingBreach
@@ -64,7 +64,7 @@ bonusActions:
           dice:
             count: "$(meta.level >= 6 ? 2 : 1)"
             sides: 8
-            bonus: "$(Math.floor((stats.wis.score - 10) / 2))"
+            bonus: "$(stats.wis.mod)"
           damageType: bludgeoning
         - type: condition
           condition: prone

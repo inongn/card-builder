@@ -366,3 +366,7 @@ User-visible text, builder and codec corpora are unchanged. Engine-corpus change
   (the producer's synthetic warlock context sets the attribute instead of the Pact Magic resource).
 - **Engine core boundary** (recommendation 9). `engine/debug-all-activities.json.gz` no longer lists `attributes.proficiencies` of the empty character: the engine used to seed
   the eight flags, now only `data/base.yml` defines them (every real character already had them from the data).
+- **Skill and saving throw bonuses** (recommendation 5). The 24 `bonus: $(Math.floor(stats.X.mod + attributes.prof * ...proficiency))` lines of `data/base.yml` are gone: the
+  engine derives the `bonus` of a Skill or Save that has none from its `stat` and `proficiency` (`engine/dnd5e/checks.ts`). Character values are identical (no golden change).
+  The 45 `Math.floor((stats.wis.score - 10) / 2)` in the lunar statblocks became `stats.wis.mod`: `engine/samples/sample_druid_moon.json.gz` lists the statblock action
+  expressions (`attack.bonus`, `hit[].dice.bonus`) that way; the evaluated numbers and all text are unchanged.
