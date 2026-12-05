@@ -148,10 +148,11 @@ export const LocaleProvider = ({ children }) => {
     toggleLang,
     t,
     localize,
+    translations: dataTranslations,
     formatMechanic,
     formatRecovery,
     term
-  }), [lang, setLang, toggleLang, t, localize, formatMechanic, formatRecovery, term]);
+  }), [lang, setLang, toggleLang, t, localize, dataTranslations, formatMechanic, formatRecovery, term]);
 
   return (
     <LocaleContext.Provider value={value}>

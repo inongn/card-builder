@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeMechanic, formatActivityMechanic, formatActivityMechanicEs, renderEn } from '../../../../src/i18n/mechanic';
+import { describeMechanic, formatActivityMechanic, formatActivityMechanicEs, renderEn } from './resolved';
 import * as f from './fixtures';
 
 /** EN and ES must interpret the mechanic the same way (es-drift items 1-7, 13). */

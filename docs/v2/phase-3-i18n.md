@@ -45,9 +45,9 @@ Approved by the owner. Full design, inventory and migration rules: `docs/v2/mech
 ## Phase 3 follow-ups (after 3c)
 
 3c landed with these left open; each is assigned:
-- **Mechanic pre-evaluation in `resolveActivity`**: blocked on ES lookup by template text. Once 3d cluster 1 keys texts by stable id, the describer takes evaluated values from `resolveActivity` and stops evaluating templates. Owner: 3d.
-- **Character-slot upcast in `resolveActivity`** (the describer still does it): move with the item above.
+- **Done: mechanic pre-evaluation and character-slot upcast in `resolveActivity`.** The view carries the upcast, evaluated `mechanic`, `mechanicTexts` (translated texts evaluated, by stable key), `range`/`duration`/`extra` evaluated and `evaluated` (summary, description, first line, spell save/attack defaults). The describer reads it and evaluates nothing; callers resolve first (`useLocale().translations` feeds the ES texts).
 - **Pre-resolved builder view**: builder components evaluate library-option text lazily through `engine/sheet` helpers. Fold into Phase 5 (`features/builder`).
 - **`bakeLocals` in `build/compute.ts` and `build/effects.ts`**: still used for activity/statblock ids/tags and collection-targeted effect values. Removing it changes output; revisit with a structured scope in the engine, low priority.
-- **`localizeInfoboxValue` lang branch**: EN data names `acidResistance` "Acid Damage"-style; needs a term/data fix first. Fold into 3d (wording changes approved).
-- **Short-rest line ES text** is English (as today): add Spanish `restoreChargeOne/Many` patterns (visible ES improvement).
+- **Done: `localizeInfoboxValue` has no language branch.** The `*Resistance` / `*Immunity` effect names read like the infobox wording ("Acid Damage"), and the damage patterns are in `terms.json`.
+- **Done: short-rest line in Spanish** (`restoreChargeOne/Many/All`, resource name localized by id).
+- **Done: data-review B2.** Extra Attack options are lines pushed to `traits[id=extraAttack].extra`; `resolveTraits` lays them out with the `extraAttackExtra` pattern and localizes each by id.

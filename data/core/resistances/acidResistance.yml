@@ -5,4 +5,4 @@ operation: push
 value: Acid Damage
 target: attributes.resistances
 id: acidResistance
-name: Acid Resistance
+name: Acid Damage

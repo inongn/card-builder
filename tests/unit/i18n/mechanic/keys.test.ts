@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeMechanic, formatActivityMechanic, formatActivityMechanicEs } from '../../../../src/i18n/mechanic';
+import { describeMechanic, formatActivityMechanic, formatActivityMechanicEs } from './resolved';
 
 const base = { id: 'glow', name: 'Glow', time: 'action', range: '30 feet', summary: 'A soft light appears.', description: 'A soft light appears around the target for a while.' };
 const ch = { meta: { level: 5 }, attributes: {}, resources: [], activities: [] };

@@ -5,4 +5,4 @@ operation: push
 value: Fire Damage
 target: attributes.resistances
 id: fireResistance
-name: Fire Resistance
+name: Fire Damage

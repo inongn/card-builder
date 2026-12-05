@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Lightning Damage
 id: lightningImmunity
-name: Lightning Immunity
+name: Lightning Damage

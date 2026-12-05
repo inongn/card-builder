@@ -1642,6 +1642,26 @@
     "name": "Ataque adicional",
     "description": "Cuando lleves a cabo la acción de atacar en tu turno, podrás hacer dos ataques en lugar de uno."
   },
+  "extraAttackCantrip": {
+    "name": "Truco",
+    "description": "un truco"
+  },
+  "pactOfTheChainExtraAttack": {
+    "name": "Comandar Familiar",
+    "description": "una orden a tu familiar para que haga un ataque propio con su Reacción"
+  },
+  "extraAttackSteelDefender": {
+    "name": "Comandar Defensor de Acero",
+    "description": "una orden a tu Defensor de Acero para que realice una acción de su bloque de estadísticas"
+  },
+  "commandCompanionExtraAttack": {
+    "name": "Comandar Compañero Primigenio",
+    "description": "una orden a tu bestia Compañero Primigenio para que realice la acción de Golpe de la Bestia$(meta.level >= 11 ? ' dos veces' : '')"
+  },
+  "vestigeCompanionExtraAttack": {
+    "name": "Comandar Vestigio",
+    "description": "una orden a tu Vestigio para que realice una acción de su bloque de estadísticas"
+  },
   "extraProperties": {
     "name": "Propiedades Adicionales"
   },

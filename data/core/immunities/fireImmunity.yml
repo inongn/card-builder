@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Fire Damage
 id: fireImmunity
-name: Fire Immunity
+name: Fire Damage

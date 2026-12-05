@@ -5,4 +5,4 @@ operation: push
 value: Poison Damage
 target: attributes.resistances
 id: poisonResistance
-name: Poison Resistance
+name: Poison Damage

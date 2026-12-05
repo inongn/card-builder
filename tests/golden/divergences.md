@@ -158,3 +158,29 @@ Engine corpora: `.mechanic` subtrees of the converted sites (allowlisted as `sch
 - Kept as keyed text (cannot be said without losing meaning): faerieFire, Light cleric:82, aberrantSpiritSlaad, distractingStrike, greatOldOne:75,
   shadows:40, trickery:24, lucky, heatMetal, wildMagic, bless and other block-level multi-target texts, astralEntityCrystal:68, enfeeblingShot and
   rayOfEnfeeblement (damage dealt halved), searingSmite, bestowCurse, wardingBond, most trigger sentences with positional detail.
+
+### Phase 3 follow-up: Spanish short-rest line (no golden file changes)
+
+The short-rest activity's resource lines (`Restore a Rage charge.`) were English in ES. They now come from
+`restoreChargeOne/Many/All` in `locales/es/terms.json`, and the resource name is localized by id. The golden corpora do not
+cover this line (0 diffs); approved as an ES improvement. EN unchanged.
+ES before: `Restore 2 Rage charges.`  after: `Restaura 2 cargas de Furia.` (also `Restaura una carga de Furia.`, `Restaura todas las cargas de Furia.`).
+
+### Phase 3 follow-up: data-review B2, Extra Attack lines (baseline regenerated)
+
+Five effects (`extraAttackCantrip`, `pactOfTheChainExtraAttack`, `extraAttackSteelDefender`, `commandCompanionExtraAttack`,
+`vestigeCompanionExtraAttack`) replaced `per turn.` inside `traits[id=extraAttack].description`. They now push a structured line
+`{ id, name, description }` to `traits[id=extraAttack].extra`; `resolveTraits` lays the lines out with the `extraAttackExtra` pattern
+and localizes each by id (ES entries added to `locales/es/data.json`). Two effects on one character now both show (the second used to do nothing).
+
+- Engine corpus (9 files: 6 samples, 3 fuzz; every level that has the trait): `character.traits[extraAttack].description` is the base sentence and
+  `character.traits[extraAttack].extra` is the new array of lines.
+  Before: `description: "You can attack twice per turn, and you can replace one attack with a cantrip."`
+  After:  `description: "You can attack twice per turn."`, `extra: [{ id: extraAttackCantrip, name: Cantrip, description: a cantrip }]`.
+- Formatter corpus, EN (6 samples): the golden EN localizer overrides the built trait text with the unmodified English `data.json` description,
+  so the baseline never showed the replaced sentence; the sheet (whose EN localizer is the identity) did.
+  Before (golden EN): `You can attack twice per turn.`  After: `You can attack twice per turn, and you can replace one attack with a cantrip.`
+  The text the app shows in EN is byte-identical to before.
+- Formatter corpus, ES (6 samples), visible improvement: the ES trait text used to ignore the replacement entirely; now it names the options.
+  Before: `Cuando lleves a cabo la acción de atacar en tu turno, podrás hacer dos ataques en lugar de uno.`
+  After:  `... dos ataques en lugar de uno. Puedes reemplazar uno de esos ataques con un truco.`

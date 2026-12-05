@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 const lc = (s: string) => s.toLowerCase();
-import { formatActivityMechanic, formatActivityMechanicEs } from '../../../../src/i18n/mechanic';
+import { formatActivityMechanic, formatActivityMechanicEs } from './resolved';
 
 const ch = { meta: { level: 5 }, attributes: {}, resources: [], activities: [] };
 const act = (payloads: unknown, extra: Record<string, unknown> = {}) => ({

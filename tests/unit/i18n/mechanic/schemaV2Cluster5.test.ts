@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatActivityMechanic, formatActivityMechanicEs } from '../../../../src/i18n/mechanic';
+import { formatActivityMechanic, formatActivityMechanicEs } from './resolved';
 
 // Cluster 5 of mechanic schema v2: structured triggers and choice prompts (both languages).
 const ch = { meta: { level: 5 }, attributes: {}, resources: [], activities: [] };

@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Acid Damage
 id: acidImmunity
-name: Acid Immunity
+name: Acid Damage

@@ -121,8 +121,11 @@
     "rechargeAfter": "{name} (Recarga {value})",
     "recharge": "{name} (Recarga {value})",
     "damageImmunity": "Daño {type}",
-    "restoreChargeOne": "Restore a {name} charge.",
-    "restoreChargeMany": "Restore {quantity} {name} charges."
+    "damageResistance": "{Type}",
+    "restoreChargeOne": "Restaura una carga de {name}.",
+    "restoreChargeMany": "Restaura {quantity} cargas de {name}.",
+    "restoreChargeAll": "Restaura todas las cargas de {name}.",
+    "extraAttackExtra": "{base}. Puedes reemplazar uno de esos ataques con {options}."
   },
   "subclassAffixes": {
     "prefixes": [
