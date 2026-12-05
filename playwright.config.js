@@ -23,7 +23,10 @@ export default defineConfig({
     trace: 'off',
   },
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    // VISUAL_SERVER=dev runs the same suite against `vite` (dev server) instead of build + preview.
+    command: process.env.VISUAL_SERVER === 'dev'
+      ? `npx vite --port ${PORT} --strictPort`
+      : `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/card-builder/`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
