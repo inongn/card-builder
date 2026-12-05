@@ -1,7 +1,7 @@
 .play-content {
   display: grid;
   grid-template-columns: 1.8fr 1fr;
-  gap: var(--gap-md);
+  gap: var(--space-3);
   position: relative;
   height: 100%;
 }
@@ -10,7 +10,7 @@
 .play-content-aside {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-sm);
+  gap: var(--space-2);
   overflow-y: scroll;
   scrollbar-width: none;
 }
@@ -28,9 +28,9 @@
   .play-content {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--gap-md);
+    gap: var(--space-3);
     overflow: visible;
-    margin-bottom: var(--gap-md);
+    margin-bottom: var(--space-3);
   }
 }
 
