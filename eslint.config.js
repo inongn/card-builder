@@ -90,4 +90,11 @@ export default defineConfig([
       globals: globals.node,
     },
   },
+  {
+    // Tests interoperate with the untyped legacy engine (the golden oracle).
+    files: ['tests/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
 ])

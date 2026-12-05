@@ -29,11 +29,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm test
+
       # - name: Golden check
       #   run: npm run golden:check
-      #
-      # - name: Test
-      #   run: npm test
 
       - name: Build
         run: npm run build
