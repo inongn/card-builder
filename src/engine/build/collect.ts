@@ -20,7 +20,7 @@ export interface Prop {
 }
 
 const TYPELESS_SKIPPED = new Set(['Folder', 'Slot', 'Reference']);
-const toList = (t: unknown): unknown[] => (Array.isArray(t) ? t : t ? [t] : []);
+const toList = (t: unknown): unknown[] => (Array.isArray(t) ? [...t] : t ? [t] : []);
 
 /** Collects every applicable node of the tree, in tree order, with merged conditions kept as a list. */
 export function collectProps(root: TreeNode): Prop[] {

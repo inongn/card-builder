@@ -71,6 +71,18 @@ export function syncVisibility(node: TreeNode, ctx: ExprContext, parentVisible =
     for (const child of node.children) syncVisibility(child, ctx, node.visible);
 }
 
+/** Copy of a subtree with `visible` set (the tree itself is left untouched). */
+export function withVisibility(node: TreeNode, ctx: ExprContext, parentVisible = true): TreeNode {
+    const copy: TreeNode = { ...node };
+    if (!parentVisible) copy.visible = false;
+    else if (node.condition) {
+        const r = legacyEvaluate(node.condition, ctx);
+        copy.visible = r.ok && !!r.value && !(typeof r.value === 'string' && r.value.includes('$('));
+    } else copy.visible = true;
+    copy.children = node.children.map(c => withVisibility(c, ctx, copy.visible));
+    return copy;
+}
+
 // ---------------------------------------------------------------------------
 // Validation / pruning (legacy collectInherentIds + validateAndPruneSlotsRecursive)
 // ---------------------------------------------------------------------------

@@ -17,6 +17,9 @@ export function evalOrText(val: unknown, ctx: ExprContext, scope: Scope | undefi
     return bakeLocals(val, scope ?? {}, ctx);
 }
 
+/** Library data is frozen: values copied into derived structures must be owned. */
+export const own = <T,>(v: T): T => (v && typeof v === 'object' ? structuredClone(v) : v);
+
 export interface ExpandEnv {
     lib: Library;
     prev: ExprContext;
@@ -59,10 +62,10 @@ function expandChildren(env: ExpandEnv, children: readonly (LibNode | Obj)[], in
         // Evaluate variables first so they can be used by both References and Slots.
         const nodeVariables: Scope = { ...inherited };
         if (child.variables) {
-            for (const [key, val] of Object.entries(child.variables as Obj)) nodeVariables[key] = evalOrText(val, prev, undefined, diag, child.id, `variables.${key}`);
+            for (const [key, val] of Object.entries(child.variables as Obj)) nodeVariables[key] = own(evalOrText(val, prev, undefined, diag, child.id, `variables.${key}`));
         } else if (Object.keys(inherited).length > 0) {
             for (const [key, val] of Object.entries(inherited)) {
-                if (typeof val === 'string' && val.includes('$')) nodeVariables[key] = evalOrText(val, prev, undefined, diag, child.id, `variables.${key}`);
+                if (typeof val === 'string' && val.includes('$')) nodeVariables[key] = own(evalOrText(val, prev, undefined, diag, child.id, `variables.${key}`));
             }
         }
 
@@ -71,7 +74,7 @@ function expandChildren(env: ExpandEnv, children: readonly (LibNode | Obj)[], in
         const applied: Obj = {};
         if (child.overwrite) {
             for (const [key, val] of Object.entries(child.overwrite as Obj)) {
-                applied[key] = typeof val === 'string' && val.includes('$') ? evalOrText(val, prev, nodeVariables, diag, child.id, `overwrite.${key}`) : val;
+                applied[key] = typeof val === 'string' && val.includes('$') ? evalOrText(val, prev, nodeVariables, diag, child.id, `overwrite.${key}`) : own(val);
             }
             // Slot/Reference overwrites are for the content they fill or resolve, not the node itself.
             if (child.type !== 'Slot' && child.type !== 'Reference') {

@@ -361,6 +361,9 @@ export class CellStore {
         const cell = this.roots[root].get(key);
         if (!cell) return undefined;
         if (cell.state === 1) {
+            // A contribution's own condition may read the cell it contributes to: it sees the draft so far
+            // (e.g. "set proficiency to 0.5 when proficiency < 0.5"). Any other read of a cell under construction is a cycle.
+            if (this.env.stack[this.env.stack.length - 1] === `${root}.${key}`) return makeView(cell.box[key], this.env);
             this.env.diag.add({ severity: 'error', code: 'cycle', message: `Dependency cycle: ${[...this.env.stack, `${root}.${key}`].join(' -> ')}`, path: `${root}.${key}` });
             return undefined;
         }
