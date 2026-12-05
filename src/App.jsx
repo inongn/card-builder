@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense, lazy } from 'react';
 import { PropertyLibrary, CharacterBuilder } from './engine/RpgEngine.js';
-import jsyaml from 'js-yaml';
 import 'mdui/mdui.css';
 import 'mdui';
 import { setColorScheme } from 'mdui/functions/setColorScheme.js';
@@ -292,10 +291,8 @@ export default function App() {
     useEffect(() => {
         if (!library || !builder) return;
         if (import.meta.hot) {
-            import.meta.hot.on('yaml-update', async (data) => {
-                const { path, content } = data;
-                const id = path.split('/').pop().replace('.yml', '').replace('.yaml', '');
-                library.reloadProperty(id, content, path);
+            import.meta.hot.on('aspida:data-update', async (data) => {
+                for (const node of data.nodes) library.replaceProperty(node);
                 const recipe = builder.getRecipe();
                 await builder.initialize();
                 builder.applyRecipe(recipe);

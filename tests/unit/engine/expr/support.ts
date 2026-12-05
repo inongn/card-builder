@@ -1,8 +1,6 @@
 // Test support: data string collection and legacy sample characters. Not part of the engine.
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { compileData } from '../../../../tools/data-compiler/index.js';
 import { PropertyLibrary } from '../../../../src/engine/PropertyLibrary.js';
 import { CharacterBuilder } from '../../../../src/engine/CharacterBuilder.js';
 import { SAMPLE_CHARACTERS } from '../../../../src/data/sampleCharacters.js';
@@ -20,9 +18,7 @@ export interface DataString {
 }
 
 export function loadDb(): Record<string, unknown>[] {
-    const file = resolve(ROOT, 'public/db.json');
-    if (!existsSync(file)) execFileSync('node', ['scripts/bundleData.js'], { cwd: ROOT });
-    return JSON.parse(readFileSync(file, 'utf8'));
+    return JSON.parse(JSON.stringify(compileData({ root: ROOT }).db));
 }
 
 /** Every string containing `$(` or `local.`, with the node it came from. */

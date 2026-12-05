@@ -175,12 +175,9 @@ describe('nested $( shapes found in data/', () => {
         const keys = new Set(nested.map(s => s.nodeId));
         expect([...keys].sort()).toEqual(['base', 'circleOfPreservation', 'lightDomain', 'spirits']);
     });
-    it('the champion description (unbalanced paren in data) is malformed, like legacy leaving it unresolved', () => {
-        const s = collectDataStrings(loadDb()).find(x => x.nodeId === 'champion' && x.text.includes('Math.floor(attributes.movement.walk / 2) feet'))!;
-        expect(parseTemplate(s.text).malformed).toBe(true);
-        const r = evaluate(s.text, ctx);
-        expect(!r.ok && r.reason).toBe('syntax');
-        expect(String(legacy.evaluate(s.text))).toContain('$(');
+    it('no template string in data is malformed (champion paren fixed in data)', () => {
+        const bad = collectDataStrings(loadDb()).filter(x => parseTemplate(x.text).malformed).map(x => x.nodeId);
+        expect(bad).toEqual([]);
     });
 });
 

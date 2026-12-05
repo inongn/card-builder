@@ -1,10 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { compileData } from '../tools/data-compiler/index.ts';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
-const db = JSON.parse(readFileSync(resolve(root, 'public/db.json'), 'utf8'));
+const db = compileData({ root }).db;
 
 const { PropertyLibrary } = await import('../src/engine/PropertyLibrary.js');
 const { CharacterBuilder } = await import('../src/engine/CharacterBuilder.js');

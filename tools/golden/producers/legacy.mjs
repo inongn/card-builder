@@ -74,15 +74,10 @@ export async function init({ fresh = true } = {}) {
     Object.defineProperty(globalThis, 'localStorage', {
         value: { getItem: () => null, setItem() {}, removeItem() {} }, configurable: true, writable: true
     });
-    if (fresh) {
-        const { bundle } = await import(pathToFileURL(path.join(ROOT, 'scripts/bundleData.js')).href);
-        const log = console.log;
-        console.log = () => {};
-        try { bundle(); } finally { console.log = log; }
-    }
     const engine = await import(src('engine/RpgEngine.js'));
     const lib = new engine.PropertyLibrary();
-    const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/db.json'), 'utf8'));
+    const { compileData } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/index.ts')).href);
+    const { db } = compileData({ root: ROOT });
     for (const p of db) if (p.id) lib.addParsedProperty(p);
     const builder = new engine.CharacterBuilder(lib);
     await builder.initialize();
