@@ -106,7 +106,7 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }: ExportR
                 <div className="recipe-dialog__hero">
                     <div className="recipe-dialog__avatar">
                         {heroImage ? (
-                            <img src={heroImage} alt={charName} />
+                            <img src={heroImage} alt={charName} className="recipe-dialog__avatar-img" />
                         ) : (
                             <div className="recipe-dialog__avatar-fallback">{initials}</div>
                         )}

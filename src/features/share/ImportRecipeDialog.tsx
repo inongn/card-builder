@@ -175,7 +175,7 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }: ImportRecipeDial
                         <div className="recipe-preview-card__body">
                             <div className="recipe-dialog__avatar">
                                 {heroImage ? (
-                                    <img src={heroImage} alt={preview.name} />
+                                    <img src={heroImage} alt={preview.name} className="recipe-dialog__avatar-img" />
                                 ) : (
                                     <div className="recipe-dialog__avatar-fallback">{initials}</div>
                                 )}
