@@ -134,10 +134,29 @@
       "^Patron (the )?",
       "^(the )?Patron of (the )?"
     ],
-    "words": ["Domain", "Patron", "Sorcery"]
+    "words": [
+      "Domain",
+      "Patron",
+      "Sorcery"
+    ]
   },
   "infobox": {
     "thievesTools": "Thieves' Tools",
     "deathSaves": "Death Saves"
+  },
+  "standardActions": {
+    "dash": "Dash",
+    "disengage": "Disengage",
+    "dodge": "Dodge",
+    "hide": "Hide",
+    "search": "Search",
+    "help": "Help",
+    "influence": "Influence",
+    "study": "Study",
+    "utilize": "Utilize",
+    "magic": "Magic",
+    "attack": "Attack",
+    "unarmedStrike": "Unarmed Strike",
+    "opportunityAttack": "Opportunity Attack"
   }
 }

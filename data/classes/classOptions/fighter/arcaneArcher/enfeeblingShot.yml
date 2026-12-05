@@ -29,4 +29,5 @@ mechanic:
     damageType: necrotic
   failure:
     - type: text
-      text: the damage of its weapon attacks is halved until the start of your next turn
+      text: the damage of its weapon attacks is halved
+      duration: start_of_your_next_turn

@@ -48,7 +48,8 @@ children:
         type: self
       payloads:
         - type: text
-          text: gain a 1d$(attributes.psiDice) to your AC until the start of your next turn.
+          text: gain 1d$(attributes.psiDice) to your AC
+          duration: start_of_your_next_turn
     condition: $(meta.level >= 3)
   - id: foresightPropel
     type: Effect

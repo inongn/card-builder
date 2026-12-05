@@ -11,7 +11,7 @@
 import { formatBonus } from '../../engine/expr';
 import { evaluateDisplay } from '../../engine/sheet/evaluate';
 import type {
-    Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, EndRule, Extra, MechanicIR, Outcome, Payload,
+    Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,
 } from './ir';
 
@@ -26,7 +26,7 @@ export interface DescribeOptions { translations?: Translations | null }
 /** Canonical order of payloads within a clause. */
 export const PAYLOAD_ORDER: Record<string, number> = {
     damage: 1, damageReduction: 2, healing: 3, movement: 4, teleport: 5, condition: 6,
-    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, text: 11, narrative: 11, action: 12,
+    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, text: 11, narrative: 11, cast: 11, action: 12,
 };
 
 // --- Upcast utilities -------------------------------------------------------------------
@@ -239,7 +239,25 @@ export function describeMechanic(
     const narrativeText = (source: unknown): string => ev(source === 'description' ? '$(description)' : '$(summary)');
 
     // --- Payloads ---
+    const duration = (d: Raw): DurationIR | null => {
+        if (!d) return null;
+        if (typeof d === 'string') return { kind: 'code', code: d };
+        if (d.for) return { kind: 'for', amount: String(ev(d.for.amount)), unit: String(d.for.unit) };
+        if (d.while) return { kind: 'while', state: String(d.while) };
+        return null;
+    };
     const describePayload = (p: Raw, saveDc: string): Payload => {
+        const core = describePayloadCore(p, saveDc);
+        const d = p && typeof p === 'object' ? duration(p.duration) : null;
+        return d ? { ...core, duration: d } : core;
+    };
+    const spellOf = (id: string) => ({
+        id, en: id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()),
+        tr: translated ? (translations?.[id]?.name ?? null) : null,
+    });
+    /** `familiar` stays lower case (a common noun); `steelDefender` becomes "Steel Defender". */
+    const actorName = (id: string): string => { const h = spellOf(id).en; return /\s/.test(h) ? h : h.toLowerCase(); };
+    const describePayloadCore = (p: Raw, saveDc: string): Payload => {
         if (typeof p === 'string') return { kind: 'literal', text: ev(p) };
         const type = p.type || 'text';
         const e = () => end(p.end, saveDc);
@@ -307,11 +325,23 @@ export function describeMechanic(
             case 'action': {
                 const f = p.attackFilter;
                 const light = p.actionType === 'attack' && !!f && f.classification === 'light';
+                const structured = !!(p.action || p.options || p.all || p.attackName);
                 return {
                     kind: 'action', text: fld(p, 'text'), actionType: p.actionType ?? null, light,
                     noAbilityMod: f?.abilityModifier === false, weapons: light ? weaponsOf() : [],
+                    spec: structured ? {
+                        action: p.action ?? null, options: p.options ?? null, all: p.all ?? null,
+                        count: p.count !== undefined ? String(ev(p.count)) : null,
+                        actor: p.actor && p.actor !== 'you' ? { ...spellOf(String(p.actor)), en: actorName(String(p.actor)) } : null,
+                        attackName: p.attackName ?? null, free: !!p.free,
+                    } : null,
                 };
             }
+            case 'cast':
+                return {
+                    kind: 'cast', spell: spellOf(String(p.spell)), noSlot: !!p.noSlot, noMaterial: !!p.noMaterial,
+                    castingTime: p.castingTime ?? null, text: fld(p, 'text'),
+                };
             case 'transform': case 'summon':
                 return { kind: type, statblock: p.statblock };
             case 'choice':
@@ -336,7 +366,10 @@ export function describeMechanic(
     /** Sorts payloads into canonical order and merges forced movement of the same direction. */
     const describeList = (list: Raw, saveDc: string): PayloadList | null => {
         if (!list) return null;
-        const rank = (p: Raw) => PAYLOAD_ORDER[(p && typeof p === 'object' ? p.type : undefined) || 'text'] ?? PAYLOAD_ORDER.text;
+        // A structured action ("take the Dash action") reads like a text clause and keeps its authored position.
+        const rank = (p: Raw) => (p && typeof p === 'object' && p.type === 'action' && (p.action || p.options || p.all || p.attackName)
+            ? PAYLOAD_ORDER.text
+            : PAYLOAD_ORDER[(p && typeof p === 'object' ? p.type : undefined) || 'text'] ?? PAYLOAD_ORDER.text);
         const sorted = [...asList(list)].sort((a, b) => rank(a) - rank(b));
         const merged: Raw[] = [];
         let push = 0;

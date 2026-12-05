@@ -46,7 +46,32 @@ export interface Weapon { name: string; tr: string | null }
 
 export interface ChoiceOption { name: TitleRef | null; text: Text | null; payloads: Payload[] | null }
 
-export type Payload =
+/** How long a payload's effect lasts (`duration` on any payload): an end/start-of-turn code, a fixed span, or a state. */
+export type DurationIR =
+    | { kind: 'code'; code: string }
+    | { kind: 'for'; amount: string; unit: string }
+    | { kind: 'while'; state: string };
+
+/** Structured standard-action / named-attack clause of an `action` payload. */
+export interface ActionSpec {
+    /** Standard action id (`dash`, `unarmedStrike`, ...). */
+    action: string | null;
+    /** One of these actions. */
+    options: string[] | null;
+    /** All of these actions. */
+    all: string[] | null;
+    /** Evaluated count ("two Rend attacks"), null when absent. */
+    count: string | null;
+    /** Who takes the action: null = the acting creature; otherwise `target`, `ally` or a companion (`en`/`tr`: display names). */
+    actor: { id: string; en: string; tr: string | null } | null;
+    /** Display name of a named attack. */
+    attackName: string | null;
+    free: boolean;
+}
+
+export type Payload = PayloadCore & { duration?: DurationIR | null };
+
+type PayloadCore =
     | { kind: 'literal'; text: string }
     | { kind: 'text'; text: Text }
     /** The activity's own summary/description (already localized by the describer's scope). */
@@ -70,7 +95,11 @@ export type Payload =
     | { kind: 'conditionCleanse'; all: boolean; conditions: string[]; count: string | null }
     | {
         kind: 'action'; text: Text | null; actionType: string | null; light: boolean; noAbilityMod: boolean;
-        weapons: Weapon[];
+        weapons: Weapon[]; spec: ActionSpec | null;
+    }
+    | {
+        kind: 'cast'; spell: { id: string; en: string; tr: string | null }; noSlot: boolean; noMaterial: boolean;
+        castingTime: string | null; text: Text | null;
     }
     | { kind: 'transform' | 'summon'; statblock: string | readonly string[] | undefined }
     | { kind: 'choice'; text: Text | null; options: ChoiceOption[] }

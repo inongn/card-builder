@@ -1,11 +1,13 @@
 /** English renderer: grammar and word order only. Everything it needs is in the IR. */
 import type {
-    Block, ClauseCtx, EndRule, MechanicIR, Outcome, Payload, PayloadList, Subject, Target, Trigger, UpcastLabel,
+    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
 import { capitalize, diceText, lowerFirst, trailingSentence } from './util';
 
 const ABILITY_NAMES = termMap('en', 'abilities');
+const ACTION_NAMES = termMap('en', 'standardActions');
+const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 /** Trigger events: `subject: null` is an impersonal "When <phrase>". */
 const TRIGGER_EVENT_PHRASES: Record<string, { subject: string | null; phrase: string }> = {
@@ -289,7 +291,77 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
     return `gains a +${abs} bonus to ${statName}${speedSuffix}${endStr}`;
 }
 
+// --- Duration, action and cast clauses (schema v2) ---------------------------------------------
+
+const DURATION_CODES: Record<string, string> = {
+    end_of_your_next_turn: 'until the end of your next turn',
+    end_of_its_next_turn: 'until the end of its next turn',
+    end_of_next_turn: 'until the end of next turn',
+    start_of_your_next_turn: 'until the start of your next turn',
+    start_of_its_next_turn: 'until the start of its next turn',
+    end_of_current_turn: 'until the end of the current turn',
+    '1_minute': 'for 1 minute',
+    take_damage: 'until it takes damage',
+    break_line_of_sight: 'until it breaks line of sight',
+};
+const WHILE_STATES: Record<string, string> = { raging: 'while Raging', concentrating: 'while concentrating', active: 'while active' };
+
+/** "until the start of your next turn" / "for 1 minute" / "while Raging". */
+function durationPhrase(d: DurationIR): string {
+    if (d.kind === 'code') return DURATION_CODES[d.code] ?? d.code.replace(/_/g, ' ');
+    if (d.kind === 'while') return WHILE_STATES[d.state] ?? `while ${d.state}`;
+    if (d.unit === 'turn' && d.amount === '1') return 'for the turn';
+    return `for ${d.amount} ${d.unit}${d.amount === '1' ? '' : 's'}`;
+}
+
+/** Attaches a duration to a clause: `while active` leads ("while active, cast ..."), the others trail. */
+function withDuration(clause: string, d: DurationIR | null | undefined): string {
+    if (!d || !clause) return clause;
+    const ph = durationPhrase(d);
+    return d.kind === 'while' && d.state === 'active' ? `${ph}, ${clause}` : `${clause} ${ph}`;
+}
+
+/** 0-10 as a word; anything else (numbers, evaluated expressions) verbatim. */
+const countWord = (c: string): string => (/^\d+$/.test(c.trim()) && Number(c) <= 10 ? NUM_WORDS[Number(c)] : c);
+const isOne = (c: string): boolean => c.trim() === '1';
+
+function actionNames(list: string[]): string[] { return list.map(a => ACTION_NAMES[a] ?? a); }
+
+function actionSpec(s: ActionSpec): string {
+    let clause: string;
+    const count = s.count ?? '1';
+    if (s.attackName) clause = `make ${countWord(count)} ${s.attackName} attack${isOne(count) ? '' : 's'}`;
+    else if (s.action === 'unarmedStrike') clause = `make ${countWord(count)} Unarmed Strike${isOne(count) ? '' : 's'}`;
+    else if (s.action === 'opportunityAttack') clause = 'make an Opportunity Attack';
+    else if (s.options) clause = `take the ${listJoin(actionNames(s.options), 'or')} action`;
+    else if (s.all) clause = `take both the ${listJoin(actionNames(s.all), 'and')} actions`;
+    else clause = `take the ${ACTION_NAMES[s.action ?? ''] ?? s.action} action`;
+    if (s.free) clause += ' at no action cost';
+    if (s.actor) {
+        if (s.actor.id === 'target') return `have the target ${clause}`;
+        if (s.actor.id === 'ally') return `have an ally ${clause}`;
+        return `command your ${s.actor.en} to ${clause}`;
+    }
+    return clause;
+}
+
+const CASTING_TIMES: Record<string, string> = { action: 'an Action', bonus_action: 'a Bonus Action', free_action: 'a free action', reaction: 'a Reaction' };
+
+function castClause(p: Extract<Payload, { kind: 'cast' }>): string {
+    let s = `cast ${p.spell.en}`;
+    if (p.castingTime) s += ` as ${CASTING_TIMES[p.castingTime] ?? p.castingTime}`;
+    if (p.noSlot && p.noMaterial) s += ' without expending a spell slot or requiring Material components';
+    else if (p.noSlot) s += ' without expending a spell slot';
+    else if (p.noMaterial) s += ' without Material components';
+    return s;
+}
+
 function formatPayload(p: Payload, ctx: ClauseCtx): string {
+    const f = formatPayloadCore(p, ctx);
+    return p.duration ? withDuration(f, p.duration) : f;
+}
+
+function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
     switch (p.kind) {
         case 'literal': return p.text;
         case 'narrative':
@@ -371,8 +443,10 @@ function formatPayload(p: Payload, ctx: ClauseCtx): string {
             const count = p.count === null || p.count === '1' ? 'one' : p.count;
             return `end ${count} condition on the target: ${listJoin(c, 'or')}`;
         }
+        case 'cast': return p.text ? p.text.text : castClause(p);
         case 'action': {
             if (p.text) return p.text.text;
+            if (p.spec) return actionSpec(p.spec);
             if (p.actionType === 'offHandAttack') return 'take an Off-Hand Attack';
             const noMod = p.noAbilityMod ? '. You do not add your ability modifier to the damage' : '';
             if (p.actionType === 'attack') {
@@ -421,7 +495,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
     let damageStr = '';
     const predicates: string[] = [];
     const others: string[] = [];
-    let actionStr = '';
+    const actionStrs: string[] = [];
     const verbs = (s: string, from: string[], to: string[]) => from.reduce((acc, f, i) => acc.replace(new RegExp(`^${f}\\b`, 'i'), to[i]), s);
 
     for (const p of list) {
@@ -452,8 +526,10 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
                         : verbs(f, ['have', 'add', 'subtract', 'reroll', 'apply'], ['has', 'adds', 'subtracts', 'rerolls', 'applies']));
                 } else others.push(f);
             }
+        } else if (p.kind === 'action' && p.spec) {
+            if (f) others.push(f);
         } else if (p.kind === 'action') {
-            actionStr = f;
+            if (f) actionStrs.push(f);
         } else if (p.kind === 'defense') {
             if (f) predicates.push(f.replace(/^gain\b/i, selfYou ? 'gain' : 'has'));
         } else if (p.kind === 'damageReduction') {
@@ -496,7 +572,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         }
         clauses.push(cleaned);
     }
-    if (actionStr) clauses.push(actionStr);
+    clauses.push(...actionStrs);
 
     if (clauses.length === 0) return '';
     if (clauses.length === 1) return clauses[0];
@@ -602,7 +678,8 @@ function outcomeText(o: Outcome | null, ctx: ClauseCtx, label: string): string {
 function renderAttack(b: Block): string {
     const a = b.attack!;
     const rawClassif = a.classification;
-    const classif = (rawClassif === 'melee_or_ranged' || rawClassif === 'melee or ranged') ? 'Melee or Ranged' : capitalize(rawClassif);
+    const classif = (rawClassif === 'melee_or_ranged' || rawClassif === 'melee or ranged') ? 'Melee or Ranged'
+        : (rawClassif === 'finesse' ? 'Melee' : capitalize(rawClassif)); // a finesse attack is a Melee Attack Roll
     const formattedRange = formatDistance(b.range);
     const targetDesc = formatTargetText(b.target, formattedRange, true, b.subject);
     const rangeOutput = formattedRange.startsWith('reach') || formattedRange.startsWith('range') ? formattedRange : `range ${formattedRange}`;

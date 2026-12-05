@@ -51,4 +51,6 @@ bonusActions:
         type: self
       payloads:
         - type: action
-          text: take the Disengage or Hide action
+          options:
+            - disengage
+            - hide

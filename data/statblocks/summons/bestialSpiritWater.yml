@@ -34,7 +34,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 2) / 2)) Rend attacks
+          action: attack
+          attackName: Rend
+          count: $(Math.floor((local.maxLevel || 2) / 2))
   - id: rend
     name: Rend
     tags:

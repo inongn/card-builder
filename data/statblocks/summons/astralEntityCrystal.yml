@@ -31,7 +31,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Crystal Strike attacks
+          action: attack
+          attackName: Crystal Strike
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: crystalStrike
     name: Crystal Strike
     tags:

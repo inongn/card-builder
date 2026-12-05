@@ -15,4 +15,5 @@ mechanic:
     type: self
   payloads:
     - type: text
-      text: take the Disengage action and add 1d$(attributes.superiorityDie) to your AC until the start of your next turn
+      text: take the Disengage action and add 1d$(attributes.superiorityDie) to your AC
+      duration: start_of_your_next_turn

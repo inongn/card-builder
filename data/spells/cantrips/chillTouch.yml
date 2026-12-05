@@ -29,4 +29,5 @@ mechanic:
         bonus: 0
       damageType: necrotic
     - type: text
-      text: the target cannot regain hit points until the end of your next turn
+      text: the target cannot regain hit points
+      duration: end_of_your_next_turn

@@ -68,7 +68,11 @@ children:
       target:
         type: self
       payloads:
-        text: take the Dash, Disengage, or Hide action
+        type: action
+        options:
+          - dash
+          - disengage
+          - hide
   - id: steadyAim
     type: Activity
     name: Steady Aim

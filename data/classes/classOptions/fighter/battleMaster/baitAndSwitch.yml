@@ -15,4 +15,5 @@ mechanic:
     type: self
   payloads:
     - type: text
-      text: swap places with a willing creature; choose yourself or that creature to gain 1d$(attributes.superiorityDie) to AC until the start of your next turn
+      text: swap places with a willing creature; choose yourself or that creature to gain 1d$(attributes.superiorityDie) to AC
+      duration: start_of_your_next_turn

@@ -121,7 +121,8 @@ children:
             range: self
           failure:
             type: text
-            text: you gain the benefits of the Invisible condition against the target until the start of your next turn
+            text: you gain the benefits of the Invisible condition against the target
+            duration: start_of_your_next_turn
         - pattern: save
           name: Slime Pits' Haze
           save:
@@ -135,5 +136,6 @@ children:
             range: self
           failure:
             type: text
-            text: the target has your choice of the Charmed or Poisoned condition until the start of your next turn
+            text: the target has your choice of the Charmed or Poisoned condition
+            duration: start_of_your_next_turn
     condition: $(meta.level >= 6)

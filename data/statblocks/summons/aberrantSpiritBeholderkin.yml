@@ -29,7 +29,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 4) / 2)) Eye Ray attacks
+          action: attack
+          attackName: Eye Ray
+          count: $(Math.floor((local.maxLevel || 4) / 2))
   - id: eyeRay
     name: Eye Ray
     tags:

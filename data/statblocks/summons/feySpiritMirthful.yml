@@ -31,7 +31,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Fey Blade attacks
+          action: attack
+          attackName: Fey Blade
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: feyBlade
     name: Fey Blade
     tags:

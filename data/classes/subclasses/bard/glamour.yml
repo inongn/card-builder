@@ -88,10 +88,15 @@ children:
           target:
             type: self
           payloads:
-            - type: text
-              text: cast Command without expending a spell slot
-            - type: text
-              text: while active, cast Command as a Bonus Action without expending a spell slot
+            - type: cast
+              spell: command
+              noSlot: true
+            - type: cast
+              spell: command
+              castingTime: bonus_action
+              noSlot: true
+              duration:
+                while: active
             - type: text
               text: any creature Charmed by you automatically fails its save against this Command
     condition: $(meta.level >= 6)

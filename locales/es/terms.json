@@ -134,7 +134,11 @@
       "^Patr[oó]n de(l| la| los| las)?\\s+",
       "^Dominio de(l| la| los| las)?\\s+"
     ],
-    "words": ["Dominio", "Patr[oó]n", "Hechicer[íi]a"]
+    "words": [
+      "Dominio",
+      "Patr[oó]n",
+      "Hechicer[íi]a"
+    ]
   },
   "limitWords": {
     "/day": "/Día",
@@ -339,5 +343,31 @@
   "infobox": {
     "thievesTools": "Herramientas de ladrón",
     "deathSaves": "Tirada de salvación contra muerte"
+  },
+  "standardActions": {
+    "dash": "Correr",
+    "disengage": "Desengancharse",
+    "dodge": "Esquivar",
+    "hide": "Esconderse",
+    "search": "Buscar",
+    "help": "Ayudar",
+    "influence": "Influir",
+    "study": "Estudiar",
+    "utilize": "Utilizar",
+    "magic": "Magia",
+    "attack": "Atacar",
+    "unarmedStrike": "Golpe Sin Armas",
+    "opportunityAttack": "Ataque de Oportunidad"
+  },
+  "attackNouns": {
+    "bestialStrike": [
+      "Ataque Bestial",
+      "Ataques Bestiales"
+    ]
+  },
+  "actors": {
+    "familiar": "familiar",
+    "target": "objetivo",
+    "ally": "aliado"
   }
 }

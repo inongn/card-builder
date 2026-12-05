@@ -35,7 +35,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Ephemeral Ray attacks
+          action: attack
+          attackName: Ephemeral Ray
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: ephemeralRay
     name: Ephemeral Ray
     tags:

@@ -125,7 +125,6 @@ children:
       target:
         type: self
       payloads:
-        - type: action
-          actionType: castSpell
-          text: cast Misty Step
+        - type: cast
+          spell: mistyStep
     condition: $(meta.level >= 6)

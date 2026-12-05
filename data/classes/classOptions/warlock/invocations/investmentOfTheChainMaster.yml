@@ -23,8 +23,9 @@ children:
         range: $(range)
         filter: familiar
       payloads:
-        type: text
-        text: command your familiar to take the Attack action
+        type: action
+        action: attack
+        actor: familiar
   - id: familiarResistance
     type: Activity
     duration: instantaneous

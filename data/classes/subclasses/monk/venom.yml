@@ -30,7 +30,8 @@ children:
             inherit: trigger
           payloads:
             - type: text
-              text: target's Speed is halved until the start of your next turn
+              text: target's Speed is halved
+              duration: start_of_your_next_turn
             - type: text
               text: target can't take Reactions, and can take either an action or a Bonus Action on its turn, not both
         - pattern: automatic

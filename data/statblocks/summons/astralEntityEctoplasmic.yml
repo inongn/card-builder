@@ -34,7 +34,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Ectoplasmic Splash attacks
+          action: attack
+          attackName: Ectoplasmic Splash
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: ectoplasmicSplash
     name: Ectoplasmic Splash
     tags:
@@ -57,4 +59,5 @@ actions:
           damageType: psychic
       hitOrMiss:
         - type: text
-          text: each creature in a 5-foot Emanation originating from and including the target has its Speed reduced by 5 feet until the end of its next turn
+          text: each creature in a 5-foot Emanation originating from and including the target has its Speed reduced by 5 feet
+          duration: end_of_its_next_turn
