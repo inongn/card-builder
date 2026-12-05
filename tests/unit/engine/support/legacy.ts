@@ -1,6 +1,6 @@
 // Test support: legacy engine as oracle, data walkers, sample characters.
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { compileData } from '../../../../tools/data-compiler/index.js';
 import { PropertyLibrary } from '../../../../src/engine/PropertyLibrary.js';
 import { CharacterBuilder } from '../../../../src/engine/CharacterBuilder.js';
 import { ExpressionEvaluator } from '../../../../src/engine/ExpressionEvaluator.js';
@@ -9,7 +9,7 @@ import { SAMPLE_CHARACTERS } from '../../../../src/data/sampleCharacters.js';
 export type Json = Record<string, unknown>;
 
 export const db: Json[] = JSON.parse(
-  readFileSync(resolve(__dirname, '../../../../public/db.json'), 'utf8'),
+  JSON.stringify(compileData({ root: resolve(__dirname, '../../../..') }).db),
 ) as Json[];
 
 export function makeLegacyLibrary(): any {
