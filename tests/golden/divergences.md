@@ -1,0 +1,52 @@
+# Golden corpus: divergences
+
+The files under `tests/golden/` are the output of the **legacy** implementation (`src/`), captured
+before the rewrite. `npm run golden:check` recomputes everything with the active producer
+(`tools/golden/producer.mjs`) and fails on any difference.
+
+```
+npm run golden:check                         # everything
+npm run golden:check -- --corpus formatter   # engine | formatter | builder | codec
+npm run golden:check -- --only wizard        # files whose path contains the substring
+npm run golden:generate                      # rewrite the baseline (see rules below)
+```
+
+## Rules
+
+1. The new implementation must reproduce the baseline exactly. Do not run `golden:generate`
+   to make a failing check pass.
+2. A difference is either a bug in the new code (fix it) or an **intended** change. Intended
+   changes are the only thing that may go in this process; there are two expected kinds:
+   the owner decisions in `docs/REARCHITECTURE.md` section 7, and places where the old engine
+   was wrong through its string-rewriting evaluation (E1/E2).
+3. For an intended change, add an entry to `tests/golden/allowed-diffs.json` in the same
+   commit as the code change, and add a section below that explains the cause. Reviewers
+   read this file, not the allowlist.
+4. Entries should be as narrow as possible: one file pattern and one path pattern. Allowed
+   differences are still printed by `golden:check` as `ALLOWED`, never silently.
+
+## allowed-diffs.json
+
+An array of objects:
+
+```json
+[
+  {
+    "file": "engine/samples/sample_wizard_*.json.gz",
+    "pathRegex": "^levels\\.\\d+\\.character\\.attributes\\.somefield$",
+    "reason": "Section 7, decision D2: field renamed in data"
+  }
+]
+```
+
+- `file`: path relative to `tests/golden/`; `*` is a wildcard.
+- `pathRegex`: JavaScript regular expression tested against the JSON path of each differing
+  value. Paths look like `levels.8.character.activities[3].description` (dots for keys,
+  `[n]` for array indexes).
+- `reason`: required, one line. Point at the section below or at the owner decision.
+
+The file starts empty (`[]`). `golden:check` warns about entries that matched nothing.
+
+## Known divergences
+
+None yet.

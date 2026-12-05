@@ -1,0 +1,27 @@
+{
+  "producer": "legacy",
+  "node": "v26.7.0",
+  "note": "codec baseline strings depend on the zlib build bundled with this Node version",
+  "corpora": {
+    "engine": {
+      "files": 145,
+      "rawBytes": 23385467,
+      "gzBytes": 3146168
+    },
+    "formatter": {
+      "files": 85,
+      "rawBytes": 5895014,
+      "gzBytes": 605334
+    },
+    "builder": {
+      "files": 144,
+      "rawBytes": 11444288,
+      "gzBytes": 634405
+    },
+    "codec": {
+      "files": 1,
+      "rawBytes": 6301320,
+      "gzBytes": 1069121
+    }
+  }
+}
