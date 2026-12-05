@@ -106,8 +106,9 @@ export async function gotoApp(page, opts) {
   await settle(page, opts);
 }
 
+/** Elements marked data-visual-mask (the build info: commit hash) are painted over in every screenshot. */
 export async function shot(page, name) {
-  await expect(page).toHaveScreenshot(`${name}.png`);
+  await expect(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('[data-visual-mask]')] });
 }
 
 /** Resize the viewport to the full document height (cap 16000px), screenshot, restore. */

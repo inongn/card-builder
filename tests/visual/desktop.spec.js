@@ -98,9 +98,6 @@ test.describe('desktop light en', () => {
     await gotoApp(page, { theme: true });
     await openCharacter(page, FIGHTER);
     await openDebug(page);
-    await shot(page, 'debug-first-tab');
-    await page.locator('mdui-tab[value="tools"]').click();
-    await settle(page);
-    await shot(page, 'debug-tools');
+    await shot(page, 'debug-drawer');
   });
 });

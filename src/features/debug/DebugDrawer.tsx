@@ -1,378 +1,98 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dialog } from 'mdui/components/dialog.js';
 import type { NavigationDrawer } from 'mdui/components/navigation-drawer.js';
-import type { TextField } from 'mdui/components/text-field.js';
-import jsyaml from 'js-yaml';
 import * as actions from '../../app/actions';
-import { useCharacter, usePropertyTree, useSession } from '../../app/characterSession';
+import { useCharacter, useSession } from '../../app/characterSession';
 import { closeDebug, useDialogs } from '../../app/dialogs';
-import { usePreference } from '../../app/preferences';
-import { requireLibrary } from '../../app/runtime';
-import { useCharacterList, useSampleCount } from '../../app/samples';
-import { useFlash } from '../../ui/useFlash';
-import PropertyExplorer from './PropertyExplorer';
-import { highlightSearchMatch, highlightYAML } from './yamlHighlight';
 import { useElementEvent } from '../../ui/useElementEvent';
+import { useFlash } from '../../ui/useFlash';
 
 import 'mdui/components/navigation-drawer.js';
-import 'mdui/components/tabs.js';
-import 'mdui/components/tab.js';
 import 'mdui/components/button.js';
 import 'mdui/components/button-icon.js';
-import 'mdui/components/divider.js';
-import 'mdui/components/icon.js';
-import 'mdui/components/text-field.js';
-import 'mdui/components/list.js';
-import 'mdui/components/list-item.js';
-import 'mdui/components/card.js';
 import 'mdui/components/dialog.js';
+import 'mdui/components/icon.js';
+import 'mdui/components/segmented-button-group.js';
+import 'mdui/components/segmented-button.js';
 
-// ============================================================================
-// ENHANCED CODE VIEWER SUB-COMPONENT
-// ============================================================================
+type Subject = 'recipe' | 'character';
 
-const EnhancedCodeViewer = ({ code, filename }: { code: string; filename: string }) => {
-    const [search, setSearch] = useState('');
-    const [copied, flashCopied] = useFlash(false, 2000);
-
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(code);
-            flashCopied(true);
-        } catch (err) {
-            console.error('Failed to copy code: ', err);
-        }
-    };
-
-    const handleDownload = () => {
-        const blob = new Blob([code], { type: 'text/yaml' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    };
-
-    // Parse lines and highlight
-    const { lineNumbers, highlightedHtml } = useMemo(() => {
-        if (!code) return { lineNumbers: [], highlightedHtml: '' };
-
-        const lines = code.split('\n');
-        const highlighted = highlightYAML(code);
-        const searched = highlightSearchMatch(highlighted, search);
-
-        return {
-            lineNumbers: Array.from({ length: lines.length }, (_, i) => i + 1),
-            highlightedHtml: searched
-        };
-    }, [code, search]);
-
-    return (
-        <div className="debug-code-viewer">
-            <div className="debug-code-toolbar">
-                <mdui-text-field
-                    label="Search inside code..."
-                    value={search}
-                    variant="outlined"
-                    onInput={(e) => setSearch((e.target as TextField).value)}
-                    clearable
-                    className="debug-search-field"
-                >
-                    <mdui-icon slot="icon" name="search"></mdui-icon>
-                </mdui-text-field>
-                <div className="debug-code-toolbar-actions">
-                    <mdui-button-icon
-                        icon={copied ? "check" : "content_copy"}
-                        onClick={handleCopy}
-                        title={copied ? "Copied!" : "Copy to Clipboard"}
-                        className={copied ? 'debug-copy-icon--copied' : ''}
-                    ></mdui-button-icon>
-                    <mdui-button-icon
-                        icon="download"
-                        onClick={handleDownload}
-                        title="Download YAML file"
-                    ></mdui-button-icon>
-                </div>
-            </div>
-            <div className="debug-code-content-wrapper">
-                <div className="debug-code-gutter">
-                    {lineNumbers.map(ln => (
-                        <span key={ln} className="debug-code-line-number">{ln}</span>
-                    ))}
-                </div>
-
-                <pre className="debug-code-pre" dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
-            </div>
-        </div>
-    );
-};
-
-// ============================================================================
-// MAIN DEBUG DRAWER COMPONENT
-// ============================================================================
-
-const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
-
+/** Developer console: the session's recipe and character as JSON for bug reports, plus the few dev-only settings. */
 export default function DebugDrawer() {
     const open = useDialogs(s => s.debugOpen);
-    const characterData = useCharacter();
+    const character = useCharacter();
     const recipe = useSession(s => s.recipe);
-    const propertyTree = usePropertyTree();
-    const library = requireLibrary();
-    const sampleCharactersEnabled = usePreference(p => p.sampleCharactersEnabled);
-    const useActivitySheet = usePreference(p => p.useActivitySheet);
-    const savedCharacters = useCharacterList();
-    const onClose = closeDebug;
-    const handleToggleSampleCharacters = actions.toggleSampleCharacters;
-    const onClearCharacters = actions.clearSavedCharacters;
-    const onToggleActivitySheet = () => actions.setUseActivitySheet(!useActivitySheet);
-    const onLoadDebugAllActivities = () => { actions.loadDebugAllActivities(); closeDebug(); };
     const drawerRef = useRef<NavigationDrawer>(null);
     const confirmRef = useRef<Dialog>(null);
-    const sampleCount = useSampleCount();
-    const [activeTab, setActiveTab] = useState<'character' | 'recipe' | 'tree' | 'properties' | 'tools'>('character');
-    const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+    const [subject, setSubject] = useState<Subject>('recipe');
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [copied, flashCopied] = useFlash(false, 2000);
 
-    // Sync drawer open state
     useEffect(() => {
-        if (drawerRef.current) {
-            drawerRef.current.open = open;
-        }
+        if (drawerRef.current) drawerRef.current.open = open;
     }, [open]);
-
     // The drawer closes itself on backdrop click or Escape; keep the open state in step
-    useElementEvent(drawerRef, 'close', onClose);
+    useElementEvent(drawerRef, 'close', closeDebug);
 
-    // The drawer pads the layout's main area while it is open; hand that padding back if the drawer goes away
     useEffect(() => {
-        const main = drawerRef.current?.parentElement?.querySelector<HTMLElement>(':scope > mdui-layout-main');
-        return () => {
-            if (main) main.style.paddingRight = '';
-        };
-    }, []);
+        if (confirmRef.current) confirmRef.current.open = confirmOpen;
+    }, [confirmOpen]);
+    useElementEvent(confirmRef, 'close', () => setConfirmOpen(false));
 
-    // Confirm-reset dialog: open state mirrors React state; the dialog may also close itself
-    useEffect(() => {
-        if (confirmRef.current) confirmRef.current.open = confirmClearOpen;
-    }, [confirmClearOpen]);
-    useElementEvent(confirmRef, 'close', () => setConfirmClearOpen(false));
+    const json = useMemo(
+        () => (open ? JSON.stringify(subject === 'recipe' ? recipe : character, null, 2) : ''),
+        [open, subject, recipe, character],
+    );
 
-    // Generate debug content strings (only computed when open)
-    const charYaml = useMemo(() => {
-        if (!open || !characterData) return '# No character data loaded';
+    const copy = async () => {
         try {
-            return jsyaml.dump(characterData, { indent: 2, lineWidth: -1 });
-        } catch (e) {
-            return `# Error stringifying character: ${errorMessage(e)}`;
+            await navigator.clipboard.writeText(json);
+            flashCopied(true);
+        } catch (err) {
+            console.error('Failed to copy:', err);
         }
-    }, [open, characterData]);
-
-    const recipeYaml = useMemo(() => {
-        if (!open) return '# No builder initialized';
-        try {
-            return jsyaml.dump(recipe, { indent: 2, lineWidth: -1 });
-        } catch (e) {
-            return `# Error stringifying recipe: ${errorMessage(e)}`;
-        }
-    }, [open, recipe]);
-
-    const treeYaml = useMemo(() => {
-        if (!open || !propertyTree) return '# No property tree available';
-        try {
-            return jsyaml.dump(propertyTree, { indent: 2, lineWidth: -1 });
-        } catch (e) {
-            return `# Error stringifying property tree: ${errorMessage(e)}`;
-        }
-    }, [open, propertyTree]);
-
-    // Developer stats metrics
-    const stats = useMemo(() => {
-        if (!open || !library) return null;
-        return {
-            propertiesCount: library.properties.size,
-            rawFilesCount: library.rawStore.size,
-            keys: Array.from(library.rawStore.keys()).sort()
-        };
-    }, [open, library]);
-
-    // Handle Clearing All Saved Characters
-    const handleClearAllCharacters = () => {
-        onClearCharacters();
-        setConfirmClearOpen(false);
-    };
-
-    // Handle Exporting Saved Characters
-    const handleExportAllCharacters = () => {
-        const blob = new Blob([JSON.stringify(savedCharacters, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `characters_export_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
     };
 
     return (
-        <mdui-navigation-drawer
-            ref={drawerRef}
-            placement="right"
-            className="debug-drawer-panel"
-        >
-            <div className="debug-yaml-container">
-                {/* Header */}
-                <div className="debug-drawer__header spread">
-                    <div className="cluster">
-                        <mdui-icon name="bug_report" className="icon-accent"></mdui-icon>
-                        <h2 className="debug-drawer__title">Developer Console</h2>
+        <mdui-navigation-drawer ref={drawerRef} modal placement="right" className="debug-drawer-panel">
+            <div className="debug-drawer">
+                <header className="debug-header">
+                    <h2 className="debug-title">Debug</h2>
+                    <mdui-button-icon icon="close" onClick={closeDebug}></mdui-button-icon>
+                </header>
+
+                <section className="debug-section">
+                    <div className="debug-row">
+                        <mdui-segmented-button-group selects="single" value={subject}>
+                            <mdui-segmented-button value="recipe" onClick={() => setSubject('recipe')}>Recipe</mdui-segmented-button>
+                            <mdui-segmented-button value="character" onClick={() => setSubject('character')}>Character</mdui-segmented-button>
+                        </mdui-segmented-button-group>
+                        <mdui-button variant="tonal" icon={copied ? 'check' : 'content_copy'} onClick={copy}>
+                            {copied ? 'Copied' : 'Copy'}
+                        </mdui-button>
                     </div>
-                    <mdui-button-icon icon="close" onClick={onClose}></mdui-button-icon>
-                </div>
+                    <pre className="debug-json">{json}</pre>
+                </section>
 
+                <section className="debug-section">
+                    <mdui-button variant="outlined" icon="delete_forever" onClick={() => setConfirmOpen(true)}>
+                        Clear saved characters
+                    </mdui-button>
+                </section>
 
-                {/* Tabs */}
-                <mdui-tabs value={activeTab} className="debug-tabs">
-                    <mdui-tab value="character" onClick={() => setActiveTab('character')}>Character</mdui-tab>
-                    <mdui-tab value="recipe" onClick={() => setActiveTab('recipe')}>Recipe</mdui-tab>
-                    <mdui-tab value="tree" onClick={() => setActiveTab('tree')}>Tree</mdui-tab>
-                    <mdui-tab value="properties" onClick={() => setActiveTab('properties')}>Properties</mdui-tab>
-                    <mdui-tab value="tools" onClick={() => setActiveTab('tools')}>Tools</mdui-tab>
-                </mdui-tabs>
-
-                {/* Content Area */}
-                <div className="debug-drawer__content">
-
-                    {activeTab === 'character' && (
-                        <EnhancedCodeViewer code={charYaml} filename="character.yml" />
-                    )}
-
-                    {activeTab === 'recipe' && (
-                        <EnhancedCodeViewer code={recipeYaml} filename="recipe.yml" />
-                    )}
-
-                    {activeTab === 'tree' && (
-                        <EnhancedCodeViewer code={treeYaml} filename="property_tree.yml" />
-                    )}
-
-                    {activeTab === 'properties' && (
-                        <PropertyExplorer library={library} />
-                    )}
-
-                    {activeTab === 'tools' && (
-                        <div className="debug-settings-list">
-                            {/* Activity Sheet Toggle */}
-                            <mdui-card variant="outlined" className="debug-section-card">
-                                <div className="debug-section-title">Activity Sheet View</div>
-                                <div className="debug-section-desc">
-                                    Replace standard activity cards in the play screen with a single-line activity sheet formatted dynamically from the mechanic schema.
-                                </div>
-                                <mdui-button
-                                    variant={useActivitySheet ? 'filled' : 'outlined'}
-                                    icon={useActivitySheet ? 'view_headline' : 'view_agenda'}
-                                    onClick={onToggleActivitySheet}
-                                >
-                                    {useActivitySheet ? 'Single Line Activity Sheet (Active)' : 'Standard Activity Cards (Active)'}
-                                </mdui-button>
-                            </mdui-card>
-
-                            {/* Debug All Activities */}
-                            <mdui-card variant="outlined" className="debug-section-card">
-                                <div className="debug-section-title">Debug All Activities</div>
-                                <div className="debug-section-desc">
-                                    Load a debug character containing all {library ? Array.from(library.properties.values()).filter(p => p && p.type === 'Activity').length : 0} activities from the property library into your character view.
-                                </div>
-                                <mdui-button
-                                    variant="filled"
-                                    icon="auto_stories"
-                                    onClick={onLoadDebugAllActivities}
-                                >
-                                    Load Debug Character (All Activities)
-                                </mdui-button>
-                            </mdui-card>
-
-                            {/* Samples Control */}
-                            <mdui-card variant="outlined" className="debug-section-card">
-                                <div className="debug-section-title">Sample Characters</div>
-                                <div className="debug-section-desc">
-                                    Load sample Spellcasters, Fighters, and Druids into your dashboard database for testing and building references.
-                                </div>
-                                <mdui-button
-                                    variant={sampleCharactersEnabled ? 'tonal' : 'filled'}
-                                    icon={sampleCharactersEnabled ? 'group_remove' : 'group_add'}
-                                    onClick={handleToggleSampleCharacters}
-                                >
-                                    {sampleCharactersEnabled ? 'Remove Samples' : 'Load Samples'}{sampleCount === null ? '' : ` (${sampleCount})`}
-                                </mdui-button>
-                            </mdui-card>
-
-                            {/* Database Operations */}
-                            <mdui-card variant="outlined" className="debug-section-card">
-                                <div className="debug-section-title">Database Management</div>
-                                <div className="debug-section-desc">
-                                    Manage character profiles stored in the local browser database.
-                                </div>
-                                <div className="debug-action-row">
-                                    <mdui-button
-                                        variant="tonal"
-                                        icon="download"
-                                        onClick={handleExportAllCharacters}
-                                        disabled={!savedCharacters || savedCharacters.length === 0}
-                                    >
-                                        Export Characters ({savedCharacters?.length || 0})
-                                    </mdui-button>
-                                    <mdui-button
-                                        variant="outlined"
-                                        icon="delete_forever"
-                                        onClick={() => setConfirmClearOpen(true)}
-                                        className="btn-error"
-                                    >
-                                        Clear Database
-                                    </mdui-button>
-                                </div>
-                            </mdui-card>
-
-                            {/* Engine Metrics */}
-                            {stats && (
-                                <mdui-card variant="outlined" className="debug-section-card">
-                                    <div className="debug-section-title">Property Library Stats</div>
-                                    <div className="debug-stat-grid">
-                                        <div className="debug-stat-cell">
-                                            <span className="debug-stat-cell__label">Loaded Properties</span>
-                                            <span className="debug-stat-cell__value debug-stat-cell__value--primary">{stats.propertiesCount}</span>
-                                        </div>
-                                        <div className="debug-stat-cell">
-                                            <span className="debug-stat-cell__label">Raw YAML Source Files</span>
-                                            <span className="debug-stat-cell__value debug-stat-cell__value--secondary">{stats.rawFilesCount}</span>
-                                        </div>
-                                    </div>
-                                    <div className="stack-sm">
-                                        <span className="debug-paths-heading">Active Property File Paths:</span>
-                                        <div className="debug-paths-list">
-                                            {stats.keys.map((k, idx) => (
-                                                <div key={k}>{idx + 1}. {k}</div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </mdui-card>
-                            )}
-                        </div>
-                    )}
-                </div>
+                <footer className="debug-build" data-visual-mask>
+                    v{__APP_VERSION__} · {__APP_COMMIT__}
+                </footer>
             </div>
 
-            {/* Clear Database Confirmation Dialog */}
             <mdui-dialog
                 ref={confirmRef}
-                headline="Confirm Database Reset"
-                description="Are you absolutely sure you want to delete all saved characters? This action is permanent and cannot be undone."
+                headline="Clear saved characters?"
+                description="This deletes every saved character and cannot be undone."
             >
-                <mdui-button slot="action" variant="text" onClick={() => setConfirmClearOpen(false)}>Cancel</mdui-button>
-                <mdui-button slot="action" variant="filled" onClick={handleClearAllCharacters} className="btn-error">
-                    Reset Database
+                <mdui-button slot="action" variant="text" onClick={() => setConfirmOpen(false)}>Cancel</mdui-button>
+                <mdui-button slot="action" variant="filled" onClick={() => { actions.clearSavedCharacters(); setConfirmOpen(false); }}>
+                    Clear
                 </mdui-button>
             </mdui-dialog>
         </mdui-navigation-drawer>
