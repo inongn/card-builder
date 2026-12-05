@@ -41,3 +41,13 @@ Approved by the owner. Full design, inventory and migration rules: `docs/v2/mech
 
 - **3d-prep** (no dependency): schema additions in `data/schema/activityMechanic.schema.json` (all new fields optional, so current data still validates) and `tools/codemods/mechanic-v2/`, a dry-run codemod that classifies every text site and proposes a structured replacement only where re-rendering it through the EN rules reproduces the exact English. Output: a report per cluster. No data or renderer change.
 - **3d-migrate** (after 3a): per cluster, in this order — narrative + id keying; duration, action, cast; rollModifier, damageReduction, restriction; damage timing, speed, light, sense; triggers, choice prompts. Each cluster commit changes schema, describer IR, both renderers and data together. EN formatter corpus identical; ES diffs recorded in `allowed-diffs.json` as `schema-v2: <cluster>` after review.
+
+## Phase 3 follow-ups (after 3c)
+
+3c landed with these left open; each is assigned:
+- **Mechanic pre-evaluation in `resolveActivity`**: blocked on ES lookup by template text. Once 3d cluster 1 keys texts by stable id, the describer takes evaluated values from `resolveActivity` and stops evaluating templates. Owner: 3d.
+- **Character-slot upcast in `resolveActivity`** (the describer still does it): move with the item above.
+- **Pre-resolved builder view**: builder components evaluate library-option text lazily through `engine/sheet` helpers. Fold into Phase 5 (`features/builder`).
+- **`bakeLocals` in `build/compute.ts` and `build/effects.ts`**: still used for activity/statblock ids/tags and collection-targeted effect values. Removing it changes output; revisit with a structured scope in the engine, low priority.
+- **`localizeInfoboxValue` lang branch**: EN data names `acidResistance` "Acid Damage"-style; needs a term/data fix first. Fold into 3d (wording changes approved).
+- **Short-rest line ES text** is English (as today): add Spanish `restoreChargeOne/Many` patterns (visible ES improvement).
