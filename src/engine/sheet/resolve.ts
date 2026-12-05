@@ -235,11 +235,6 @@ export function resolveSheet(character: Obj, opts: Omit<ResolveOptions, 'charact
     };
 }
 
-/** Library option (slot choice / folder card) text evaluated against the character, for the builder. */
-export function resolveOptionText(character: Obj | null | undefined, text: unknown): unknown {
-    return evaluateDisplay(text, character as ExprContext | null | undefined);
-}
-
 /** Single-line plain text of a localized summary/description (`$(...)` evaluated, whitespace collapsed). */
 export function resolveOptionSummary(character: Obj | null | undefined, localizedText: unknown): string {
     const text = String(localizedText ?? '');

@@ -49,18 +49,3 @@ export function getBackgroundArtwork(backgroundId: string | null | undefined): s
     const b = cleanId(backgroundId);
     return b ? getAssetUrl(`/background/${b}.webp`) : null;
 }
-
-export function getComboArtwork(
-    speciesId: string | null | undefined,
-    classId: string | null | undefined,
-    backgroundId: string | null | undefined,
-    subclassId: string | null | undefined,
-): string | null {
-    // Priority order: subclass -> class -> species -> background
-    return (
-        getSubclassArtwork(subclassId) ||
-        getClassArtwork(classId) ||
-        getSpeciesArtwork(speciesId) ||
-        getBackgroundArtwork(backgroundId)
-    );
-}
