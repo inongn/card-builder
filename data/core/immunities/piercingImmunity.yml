@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Piercing Damage
 id: piercingImmunity
-name: Piercing Immunity
+name: Piercing Damage

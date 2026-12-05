@@ -120,7 +120,8 @@
     "rechargeShortOrLongRest": "{name} (Recharges after a Short or Long Rest)",
     "rechargeAfter": "{name} (Recharges {value})",
     "recharge": "{name} (Recharge {value})",
-    "damageImmunity": "{type} damage",
+    "damageImmunity": "{Type} Damage",
+    "damageResistance": "{Type} Damage",
     "restoreChargeOne": "Restore a {name} charge.",
     "restoreChargeMany": "Restore {quantity} {name} charges."
   },

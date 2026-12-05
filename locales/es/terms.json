@@ -121,6 +121,7 @@
     "rechargeAfter": "{name} (Recarga {value})",
     "recharge": "{name} (Recarga {value})",
     "damageImmunity": "Daño {type}",
+    "damageResistance": "{Type}",
     "restoreChargeOne": "Restore a {name} charge.",
     "restoreChargeMany": "Restore {quantity} {name} charges."
   },

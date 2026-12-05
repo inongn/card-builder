@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Force Damage
 id: forceImmunity
-name: Force Immunity
+name: Force Damage

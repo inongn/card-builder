@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Radiant Damage
 id: radiantImmunity
-name: Radiant Immunity
+name: Radiant Damage

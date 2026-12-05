@@ -101,7 +101,8 @@ function cleanPrefix(str) {
  * Localizes an item from the passive infobox (tools, resistances, immunities, advantages).
  */
 export function localizeInfoboxValue(val, category, localize, lang) {
-    if (!val || lang !== 'es' || !localize) return val;
+    if (!val) return val;
+    const lookup = localize ?? (() => undefined);
     if (typeof val !== 'string') return val;
 
     const trimmed = val.trim();
@@ -109,7 +110,7 @@ export function localizeInfoboxValue(val, category, localize, lang) {
     const camel = toCamelCase(trimmed);
 
     if (category === 'tools') {
-        const toolData = localize(camel, 'name') || localize(lower, 'name');
+        const toolData = lookup(camel, 'name') || lookup(lower, 'name');
         if (toolData && toolData !== camel) return toolData;
         if (camel === 'thievesTools') return term(lang, 'infobox', 'thievesTools', trimmed);
         return trimmed;
@@ -117,37 +118,38 @@ export function localizeInfoboxValue(val, category, localize, lang) {
 
     if (category === 'resistances') {
         const type = lower.replace(/\s+damage$/i, '').trim();
-        const resEntry = localize(`${type}Resistance`, 'name');
+        const resEntry = lookup(`${type}Resistance`, 'name');
         if (resEntry && resEntry !== `${type}Resistance`) return cleanPrefix(resEntry);
-        return term(lang, 'damageTypes', type, trimmed);
+        const dmg = term(lang, 'damageTypes', type);
+        return dmg ? pattern(lang, 'damageResistance', { Type: dmg }) : trimmed;
     }
 
     if (category === 'immunities') {
         const isDamage = lower.endsWith(' damage');
         if (isDamage) {
             const type = lower.replace(/\s+damage$/i, '').trim();
-            const immEntry = localize(`${type}Immunity`, 'name');
+            const immEntry = lookup(`${type}Immunity`, 'name');
             if (immEntry && immEntry !== `${type}Immunity`) return cleanPrefix(immEntry);
             const dmg = term(lang, 'damageTypes', type);
-            if (dmg) return pattern(lang, 'damageImmunity', { type: dmg.toLowerCase() });
+            if (dmg) return pattern(lang, 'damageImmunity', { type: dmg.toLowerCase(), Type: dmg });
         }
         const condType = lower.replace(/^(state\s+|cond\s+)/i, '').trim();
         const cond = term(lang, 'conditions', condType);
         if (cond) return cond;
-        const immCondEntry = localize(`${toCamelCase(condType)}Immunity`, 'name');
+        const immCondEntry = lookup(`${toCamelCase(condType)}Immunity`, 'name');
         if (immCondEntry && immCondEntry !== `${toCamelCase(condType)}Immunity`) return cleanPrefix(immCondEntry);
         return trimmed;
     }
 
     if (category === 'advantages') {
         if (lower === 'death saves' || lower === 'deathsaves') {
-            const ds = localize('deathSaveAdvantage', 'name');
+            const ds = lookup('deathSaveAdvantage', 'name');
             if (ds && ds !== 'deathSaveAdvantage') return cleanPrefix(ds);
             return term(lang, 'infobox', 'deathSaves', 'Death saves');
         }
         const advCond = term(lang, 'conditions', lower);
         if (advCond) return advCond;
-        const advEntry = localize(`${camel}Advantage`, 'name');
+        const advEntry = lookup(`${camel}Advantage`, 'name');
         if (advEntry && advEntry !== `${camel}Advantage`) return cleanPrefix(advEntry);
         return trimmed;
     }
