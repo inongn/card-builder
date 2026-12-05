@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 /**
  * Icon and colour of the closed vocabularies a sheet draws as icons: action types, damage types, spell slots,
  * class resources. Keys are matched case- and whitespace-insensitively inside activity time/range/duration text.
@@ -163,3 +165,13 @@ export function splitTerms(text: string): TermPart[] {
     if (last < text.length) parts.push({ type: 'text', content: text.slice(last) });
     return parts;
 }
+
+/**
+ * Class and colour of a term's icon. The colour is one of the `--color-*` tokens named by the term table, so it is an
+ * inline style, except the accent: that is the `icon-accent` class, which the print stylesheet can recolour.
+ */
+export const termIconProps = (info: IconInfo | null | undefined, sizeClass: string): { className: string; style?: CSSProperties } => {
+    if (!info) return { className: sizeClass };
+    if (info.color === 'accent') return { className: `${sizeClass} icon-accent` };
+    return { className: sizeClass, style: { color: `var(--color-${info.color})` } };
+};

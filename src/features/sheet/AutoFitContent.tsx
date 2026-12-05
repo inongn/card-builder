@@ -25,12 +25,15 @@ export const AutoFitContent = ({ children, maxFontSize = 1, minFontSize = 0.45, 
 
         let frameId = 0;
 
+        // The size goes through a custom property (`.auto-fit-inner` reads it), so a stylesheet can override it without !important
+        const setSize = (size: number) => inner.style.setProperty('--auto-fit-size', `${size}${unit}`);
+
         const fit = () => {
             const containerHeight = container.offsetHeight;
             if (containerHeight <= 0) return;
 
             // Fast path: test maxFontSize
-            inner.style.fontSize = `${maxFontSize}${unit}`;
+            setSize(maxFontSize);
             if (inner.scrollHeight <= containerHeight + 1) {
                 return; // Fits at max font size, done in 1 check!
             }
@@ -43,7 +46,7 @@ export const AutoFitContent = ({ children, maxFontSize = 1, minFontSize = 0.45, 
             for (let i = 0; i < 7; i++) {
                 if (high - low < precision) break;
                 const mid = (low + high) / 2;
-                inner.style.fontSize = `${mid}${unit}`;
+                setSize(mid);
                 if (inner.scrollHeight <= containerHeight + 1) {
                     best = mid;
                     low = mid;
@@ -52,7 +55,7 @@ export const AutoFitContent = ({ children, maxFontSize = 1, minFontSize = 0.45, 
                 }
             }
 
-            inner.style.fontSize = `${best}${unit}`;
+            setSize(best);
         };
 
         const resizeObserver = new ResizeObserver(() => {

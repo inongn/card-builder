@@ -1,28 +1,38 @@
-/* Advantage/Disadvantage indicator badge */
+/* Character sheet pieces shared by play and print (src/features/sheet/*): advantage badge, statblock card, play main card, dice roller, HP field,
+   resource dots, activity sheet, auto-fit text. Paper overrides are in features/print/print.css (layer `print`), keyed on the `--print` modifiers.
+   Custom properties: --adv-dis-indicator-weight; --statblock-card-marker-size; --main-card-skill-columns, --main-card-saves-columns,
+   --main-card-qty-min-width, --main-card-recovery-min-width (on .main-card); --dice-roller-gap, --dice-roller-shadow, --dice-roller-icon-size, --dice-roller-hover-alpha
+   (on .dice-roller); --hp-input-max-width, --hp-input-size; --resource-dot-transform-duration; --activity-sheet-line-height (on .activity-sheet-container). Set at runtime: --resource-dots-per-row (CharacterSheet), --auto-fit-size (AutoFitContent). */
+
+/* ── Advantage / disadvantage badge ────────────────────────────────── */
 
 .adv-dis-indicator {
+  --adv-dis-indicator-weight: 800;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--space-1);
   height: var(--space-4);
-  font-size: var(--mdui-typescale-label-medium-size, 0.7rem);
-  font-weight: 800;
-  border-radius: var(--mdui-shape-corner-extra-small);
   margin-right: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--mdui-shape-corner-extra-small);
+  font-size: var(--mdui-typescale-label-medium-size);
+  font-weight: var(--adv-dis-indicator-weight);
 }
 
-.adv-dis-indicator.adv {
+.adv-dis-indicator--adv {
   background-color: var(--color-action);
 }
 
-.adv-dis-indicator.dis {
+.adv-dis-indicator--dis {
   background-color: var(--color-fire);
 }
 
-.adv-dis-indicator.min {
+.adv-dis-indicator--min {
   background-color: var(--color-bonus);
 }
+
+/* ── Activity group (heading + list), also used by PlayScreen for allies and forms ── */
 
 .aside-card-group {
   display: flex;
@@ -30,81 +40,69 @@
   gap: var(--space-1);
 }
 
-/* Outer container used on both static and collapsible card variants */
+/* ── Statblock card: collapsible in play, fixed-size `--static` on paper ── */
 
-.card-container {
+.statblock-card {
+  --statblock-card-marker-size: 0.7em;
+
   display: flex;
   flex-direction: column;
   padding: var(--space-3);
   overflow: visible;
 }
 
-/* Non-mdui-card background for collapse items with mdui-list-item hover/active/ripple behavior */
-
-.pseudo-card {
+/* A collapse item that looks like a card, with mdui-list-item hover/pressed state layers */
+.statblock-card--collapsible {
   position: relative;
   overflow: hidden;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  background: rgb(var(--mdui-color-surface-container-lowest));
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
-  border-radius: var(--mdui-shape-corner-large);
-  transition: background-color var(--mdui-motion-duration-short1, 150ms) var(--mdui-motion-easing-standard, ease),
-    border-color var(--mdui-motion-duration-short1, 150ms) var(--mdui-motion-easing-standard, ease),
-    box-shadow var(--mdui-motion-duration-short4, 200ms) var(--mdui-motion-easing-linear, linear);
-}
-
-.pseudo-card>* {
-  position: relative;
-  z-index: 3;
-}
-
-/* Material Design State Layer overlay for Hover & Pressed states */
-
-.pseudo-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
   background-color: rgb(var(--mdui-color-surface-container-lowest));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--mdui-motion-duration-short1, 150ms) var(--mdui-motion-easing-standard, ease);
-  border-radius: inherit;
-  z-index: 1;
+  border: var(--border-subtle);
+  border-radius: var(--mdui-shape-corner-large);
+  transition:
+    background-color var(--mdui-motion-duration-short1) var(--mdui-motion-easing-standard),
+    border-color var(--mdui-motion-duration-short1) var(--mdui-motion-easing-standard),
+    box-shadow var(--mdui-motion-duration-short4) var(--mdui-motion-easing-linear);
+
+  &[active] {
+    background-color: rgb(var(--mdui-color-secondary-container));
+    border-color: rgb(var(--mdui-color-primary));
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    border-radius: inherit;
+    background-color: rgb(var(--mdui-color-surface-container-lowest));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mdui-motion-duration-short1) var(--mdui-motion-easing-standard);
+  }
+
+  &:hover::before {
+    opacity: var(--mdui-state-layer-hover);
+  }
+
+  &:active::before {
+    opacity: var(--mdui-state-layer-pressed);
+  }
+
+  &[active]::before {
+    background-color: rgb(var(--mdui-color-on-secondary-container));
+  }
 }
 
-/* Hover state */
-
-.pseudo-card:hover::before {
-  opacity: var(--mdui-state-layer-hover, 0.08);
+.statblock-card--collapsible > * {
+  position: relative;
+  z-index: var(--z-above-overlay);
 }
 
-/* Pressed state */
-
-.pseudo-card:active::before {
-  opacity: var(--mdui-state-layer-pressed, 0.12);
-}
-
-/* Active / Selected state (matching mdui-list-item[active]) */
-
-.pseudo-card.active,
-.pseudo-card[active],
-.pseudo-card.selected {
-  /* !important: has to beat the fill held with !important on .inner-card, .pseudo-card below */
-  background-color: rgb(var(--mdui-color-secondary-container)) !important;
-  border-color: rgb(var(--mdui-color-primary)) !important;
-}
-
-.pseudo-card.active::before,
-.pseudo-card[active]::before,
-.pseudo-card.selected::before {
-  background-color: rgb(var(--mdui-color-on-secondary-container));
-}
-
-/* Card header: name + action meta */
-
-.card-header {
+/* Name left, size and type right */
+.statblock-card__header {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: var(--space-3);
@@ -112,102 +110,72 @@
   cursor: pointer;
 }
 
-.card-title {
+.statblock-card__title {
   grid-column: span 5;
-  font-size: var(--mdui-typescale-title-medium-size, 1.25rem);
+  font-size: var(--mdui-typescale-title-medium-size);
 }
 
-.card-meta {
+.statblock-card__meta {
   grid-column: span 1;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
 }
 
-.card-subtitle-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.card-subtitle {
-  font-size: var(--mdui-typescale-body-small-size, 0.8rem);
-  font-weight: 500;
-  font-style: italic;
-  color: var(--mdui-color-on-surface-variant);
-  opacity: 0.85;
-}
-
-/* Card description prose */
-
-.card-content {
+.statblock-card__body {
   display: flex;
   flex-direction: column;
+  font-size: var(--mdui-typescale-body-medium-size);
+  text-align: left;
+  opacity: var(--alpha-90);
 }
 
-.card-content ul {
+/* Rendered Markdown lists */
+.statblock-card__body ul {
   margin: var(--space-1) 0;
   padding-left: var(--space-2);
 }
 
-.card-content ul>li::marker {
+.statblock-card__body ul > li::marker {
   content: " ○ ";
-  font-size: 0.7em;
+  font-size: var(--statblock-card-marker-size);
 }
 
-.card-description {
-  font-size: var(--mdui-typescale-body-medium-size, 0.95rem);
-  opacity: 0.9;
-  text-align: left;
-}
-
-.statblock-stats-row {
+.statblock-card__stats {
   display: flex;
   justify-content: space-between;
   text-align: center;
 }
 
-.statblock-section-header {
+.statblock-card__section {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-size: var(--font-size-3xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--mdui-color-primary, #b00020);
 }
 
-.statblock-section-header span {
+.statblock-card__section-title {
   white-space: nowrap;
 }
 
-.statblock-section-header mdui-divider {
+.statblock-card__divider--fill {
   flex: 1;
 }
 
+/* ── Play main card ────────────────────────────────────────────────── */
+
 .main-card {
+  --main-card-skill-columns: 30px 18px 20px auto;
+  --main-card-saves-columns: 20px 20px auto;
+  --main-card-qty-min-width: 18px;
+  --main-card-recovery-min-width: 30px;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-}
-
-.main-card-subtitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35em;
-
-}
-
-.main-card-subtitle .subtitle-line {
-  display: inline-flex;
-  align-items: center;
-}
-
-.main-card-subtitle .subtitle-separator {
-  display: inline;
 }
 
 .main-card-row {
@@ -221,6 +189,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+@media (--narrow) {
+  .main-card-column {
+    grid-column: span 6;
+  }
 }
 
 .main-card-box {
@@ -248,30 +222,40 @@
   flex-direction: column;
 }
 
-.main-card-list.resource-list {
-  grid-column: span 6;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
 .inner-card {
   padding: var(--space-1);
   min-height: min-content;
+  background-color: rgb(var(--mdui-color-surface-container-lowest));
+  border: var(--border-subtle);
+  border-radius: var(--mdui-shape-corner-large);
 }
 
 .info-card {
   flex: 1;
 }
 
-/* List items within sheets */
+.card-subtitle-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-subtitle {
+  font-size: var(--mdui-typescale-body-small-size);
+  font-weight: var(--font-weight-medium);
+  font-style: italic;
+  opacity: var(--alpha-85);
+}
+
+/* Rows of the main card */
 
 .list-item {
-  padding: var(--space-1) var(--space-2);
   display: grid;
   align-items: center;
-  font-size: var(--mdui-typescale-body-medium-size, 0.9rem);
   gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--mdui-typescale-body-medium-size);
 }
 
 .saves-list {
@@ -280,33 +264,57 @@
   grid-auto-flow: column;
 }
 
-.list-item.skill-list-item {
-  grid-template-columns: 30px 18px 20px auto;
-  gap: var(--space-2);
+.skill-list-item {
+  grid-template-columns: var(--main-card-skill-columns);
 }
 
-.list-item.saves-list-item {
-  grid-template-columns: 20px 20px auto;
+.saves-list-item {
+  grid-template-columns: var(--main-card-saves-columns);
   gap: var(--space-1);
 }
 
-.list-item.resource-list-item {
+.resource-list-item {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.resource-name {
-  font-weight: 500;
+.info-list-item {
+  grid-template-columns: auto 1fr;
+  justify-items: end;
+  gap: var(--space-3);
 }
 
+.trait-list-item {
+  display: block;
+  line-height: var(--line-height-tight);
+}
+
+.trait-list-item__name,
+.trait-list-item__description {
+  display: inline;
+}
+
+.trait-list-item__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.trait-list-item__name::after {
+  content: '. ';
+}
+
+.resource-name {
+  font-weight: var(--font-weight-medium);
+}
+
+/* Shown on paper only (print.css) */
 .resource-qty {
   display: none;
-  font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface-variant));
-  text-align: center;
-  min-width: 18px;
   flex-shrink: 0;
+  min-width: var(--main-card-qty-min-width);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .resource-right {
@@ -318,244 +326,189 @@
 }
 
 .resource-recovery {
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: rgb(var(--mdui-color-on-surface-variant));
-  white-space: nowrap;
-  text-align: center;
-  min-width: 30px;
-  flex-shrink: 0;
   display: inline-block;
+  flex-shrink: 0;
+  min-width: var(--main-card-recovery-min-width);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  white-space: nowrap;
+  color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .resource-dots {
   display: grid;
+  grid-template-columns: repeat(var(--resource-dots-per-row, 1), auto);
   justify-items: end;
   direction: rtl;
   gap: var(--space-1);
-  /* --dots-per-row is set per resource by the component */
-  grid-template-columns: repeat(var(--dots-per-row, 1), auto);
 }
 
-.list-item.info-list-item {
-  grid-template-columns: auto 1fr;
-  justify-items: end;
-  gap: var(--space-3);
-}
-
-.list-item.trait-list-item {
-  display: block;
-  line-height: 1.2;
-}
-
-.list-item.trait-list-item .trait-name,
-.list-item.trait-list-item .trait-description {
-  display: inline;
-}
-
-.list-item.trait-list-item .trait-name {
-  font-weight: 600;
-}
-
-.list-item.trait-list-item .trait-name::after {
-  content: '. ';
-}
-
-.list-item.weapon-item {
-  grid-template-columns: 30px 20px auto auto;
-}
-
-@media (max-width: 890px) {
-  .main-card-subtitle {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-  .main-card-subtitle .subtitle-separator {
-    display: none;
-  }
-  .main-card-column {
-    grid-column: span 6;
-  }
-}
-
-.inner-card,
-.pseudo-card,
-.activity-sheet-item {
-  /* !important: keeps the fill on paper too, where print.css (a later layer) would repaint mdui-card */
-  background-color: rgb(var(--mdui-color-surface-container-lowest)) !important;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
-  border-radius: var(--mdui-shape-corner-large);
-}
-
-/* Dice Roller Clickable Element */
-
-.dice-roller {
-  align-items: center;
-  gap: 3px;
-  padding: 0px 2px;
-  border-radius: var(--mdui-shape-corner-extra-small, 4px);
-  background-color: rgba(var(--mdui-color-primary), 0.1);
-  color: rgb(var(--mdui-color-primary));
-  border: 1px dashed rgba(var(--mdui-color-primary), 0.35);
-  cursor: pointer;
-  transition: all 150ms ease;
-  font-weight: bold;
-  user-select: none;
-  display: inline-flex;
-  /* Ensures align-items and gap work reliably */
-
-  /* Shave off height in the line layout */
-  margin-top: -4px;
-  margin-bottom: -4px;
-}
-
-.dice-roller:hover {
-  background-color: rgba(var(--mdui-color-primary), 0.22);
-  border-color: rgb(var(--mdui-color-primary));
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-.dice-roller:active {
-  transform: scale(0.96);
-}
-
-.dice-roller .dice-icon {
-  font-size: 0.9em;
-  opacity: 0.8;
-  margin-left: 2px;
-}
-
-/* HP Section Form Inputs */
-
-.hp-input {
-  width: 100%;
-  max-width: 70px;
-  background: transparent;
-  border: none;
-  border-bottom: 2px dashed rgb(var(--mdui-color-outline));
-  color: rgb(var(--mdui-color-on-surface));
-  font-family: inherit;
-  font-size: 1.4rem;
-  font-weight: 700;
-  text-align: center;
-  padding: 2px 0;
-  outline: none;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.hp-input:hover {
-  border-bottom-color: rgb(var(--mdui-color-primary));
-}
-
-.hp-input:focus {
-  border-bottom-style: solid;
-  border-bottom-color: rgb(var(--mdui-color-primary));
-  background-color: rgba(var(--mdui-color-primary), 0.08);
-}
-
-/* Hide numeric spinner arrows on HP input */
-
-.hp-input::-webkit-outer-spin-button,
-.hp-input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.hp-input[type=number] {
-  -moz-appearance: textfield;
-}
-
-/* Interactive Resource Dots */
+/* Interactive resource dots */
 
 .resource-dot-interactive {
+  --resource-dot-transform-duration: 120ms;
+
   cursor: pointer;
-  transition: transform 120ms ease, opacity 150ms ease, color 150ms ease;
   user-select: none;
+  transition:
+    transform var(--resource-dot-transform-duration) ease,
+    opacity var(--mdui-motion-duration-short3) ease,
+    color var(--mdui-motion-duration-short3) ease;
+
+  &:hover {
+    transform: rotate(45deg) scale(1.3);
+    color: rgb(var(--mdui-color-primary));
+  }
 }
 
-.resource-dot-interactive:hover {
-  transform: rotate(45deg) scale(1.3);
+.resource-dot-interactive.is-used {
+  opacity: var(--alpha-30);
+}
+
+.resource-dot-interactive.is-used:hover {
+  opacity: var(--alpha-75);
+}
+
+/* ── Dice roller (clickable formula) ───────────────────────────────── */
+
+.dice-roller {
+  --dice-roller-gap: 3px;
+  --dice-roller-shadow: 0 2px 6px rgba(var(--black), var(--alpha-15));
+  --dice-roller-icon-size: 0.9em;
+  --dice-roller-hover-alpha: 0.22;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dice-roller-gap);
+  /* Shave off height in the line layout */
+  margin-top: calc(var(--space-1) * -1);
+  margin-bottom: calc(var(--space-1) * -1);
+  padding: 0 var(--space-0-5);
+  border: var(--border-width-hairline) dashed rgba(var(--mdui-color-primary), var(--alpha-35));
+  border-radius: var(--mdui-shape-corner-extra-small);
+  background-color: rgba(var(--mdui-color-primary), var(--alpha-10));
   color: rgb(var(--mdui-color-primary));
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--mdui-motion-duration-short3) ease;
+
+  &:hover {
+    background-color: rgba(var(--mdui-color-primary), var(--dice-roller-hover-alpha));
+    border-color: rgb(var(--mdui-color-primary));
+    box-shadow: var(--dice-roller-shadow);
+    transform: translateY(calc(var(--space-px) * -1));
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
 }
 
-.resource-dot-interactive.used {
-  opacity: 0.3;
+.dice-roller__icon {
+  margin-left: var(--space-0-5);
+  font-size: var(--dice-roller-icon-size);
+  opacity: var(--alpha-80);
 }
 
-.resource-dot-interactive.used:hover {
-  opacity: 0.75;
+/* ── HP field ──────────────────────────────────────────────────────── */
+
+.hp-input {
+  --hp-input-max-width: 70px;
+  --hp-input-size: 1.4rem;
+
+  width: 100%;
+  max-width: var(--hp-input-max-width);
+  padding: var(--space-0-5) 0;
+  border: none;
+  border-bottom: var(--border-width-thick) dashed rgb(var(--mdui-color-outline));
+  outline: none;
+  background: transparent;
+  color: rgb(var(--mdui-color-on-surface));
+  font-family: inherit;
+  font-size: var(--hp-input-size);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  transition:
+    border-color var(--mdui-motion-duration-short3) ease,
+    background-color var(--mdui-motion-duration-short3) ease;
+
+  &:hover {
+    border-bottom-color: rgb(var(--mdui-color-primary));
+  }
+
+  &:focus {
+    border-bottom-style: solid;
+    border-bottom-color: rgb(var(--mdui-color-primary));
+    background-color: rgba(var(--mdui-color-primary), var(--alpha-8));
+  }
 }
 
-/* Activity Sheet Single-Line Mechanics View */
+/* ── Activity sheet: one line per activity under its category heading ── */
 
 .activity-sheet-container {
+  --activity-sheet-line-height: 1.45;
+
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-4);
   width: 100%;
 }
 
 .activity-sheet-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-1-5);
+  contain: content;
+  -webkit-overflow-scrolling: touch;
 }
 
 .activity-sheet-item {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 8px 12px;
-  background-color: var(--card-bg, rgba(var(--mdui-color-surface-container), 0.7));
-  border: 1px solid rgba(var(--mdui-color-outline-variant), 0.5);
-  border-radius: var(--mdui-shape-corner-medium, 12px);
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
+  gap: var(--space-2-5);
+  padding: var(--space-2) var(--space-3);
+  background-color: rgb(var(--mdui-color-surface-container-lowest));
+  border: var(--border-width-hairline) solid rgba(var(--mdui-color-outline-variant), var(--alpha-50));
+  border-radius: var(--mdui-shape-corner-medium);
+  transition: border-color var(--mdui-motion-duration-short3) ease;
 
-.activity-sheet-item:hover {
-  background-color: var(--card-bg-hover, rgba(var(--mdui-color-surface-container-high), 0.9));
-  border-color: rgba(var(--mdui-color-primary), 0.4);
+  &:hover {
+    border-color: rgba(var(--mdui-color-primary), var(--alpha-40));
+  }
 }
 
 .activity-sheet-icon {
   float: left;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: var(--space-0-5);
 }
 
 .activity-sheet-content {
   flex: 1;
-  font-size: 0.9rem;
-  line-height: 1.45;
+  font-size: var(--font-size-lg);
+  line-height: var(--activity-sheet-line-height);
   color: rgb(var(--mdui-color-on-surface));
 }
 
-.activity-sheet-line p {
-  margin: 0;
-}
-
+/* Rendered Markdown inside a line */
 .activity-sheet-line em {
   font-style: italic;
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .activity-sheet-line strong {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .activity-sheet-extra {
-  margin-left: 14px;
-  margin-top: 2px;
+  margin-left: var(--space-3-5);
+  margin-top: var(--space-0-5);
 }
 
-.activity-sheet-list {
-  contain: content;
-  -webkit-overflow-scrolling: touch;
-}
+/* ── Auto-fit text: scales down until it fits (see AutoFitContent, which sets --auto-fit-size) ── */
 
-/* Scales its text down until it fits (see AutoFitContent); the font size is set from script. */
 .auto-fit-container {
   flex: 1;
   min-height: 0;
@@ -566,7 +519,9 @@
 }
 
 .auto-fit-inner {
+  /* not flex, or scrollHeight would not report the content height */
+  display: block;
   height: auto;
   width: 100%;
-  display: block; /* not flex, or scrollHeight would not report the content height */
+  font-size: var(--auto-fit-size);
 }

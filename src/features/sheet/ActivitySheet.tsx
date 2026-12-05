@@ -19,17 +19,20 @@ export interface ActivitySheetItemProps {
     printMode?: boolean;
 }
 
+/** A block's class, plus its `--print` modifier on paper. */
+const withPrint = (block: string, printMode: boolean) => (printMode ? `${block} ${block}--print` : block);
+
 function ActivitySheetLine({ activity, char, printMode }: { activity: Activity; char: Character; printMode: boolean }) {
     const { name, text, resource } = useActivityLine(activity, char);
     return (
-        <div className="activity-sheet-item">
+        <div className={withPrint('activity-sheet-item', printMode)}>
             {resource && (
-                <span className="activity-sheet-icon">
+                <span className={withPrint('activity-sheet-icon', printMode)}>
                     <TermIcons text={resource} />
                 </span>
             )}
-            <span className="activity-sheet-content">
-                <ActivityMarkdown text={text} name={name} interactive={!printMode} lineClass="activity-sheet-line" extraClass="activity-sheet-extra" />
+            <span className={withPrint('activity-sheet-content', printMode)}>
+                <ActivityMarkdown text={text} name={name} interactive={!printMode} lineClass={withPrint('activity-sheet-line', printMode)} extraClass="activity-sheet-extra" />
             </span>
         </div>
     );
@@ -55,14 +58,14 @@ export const ActivitySheet = memo(({ groupedActivities, characterData, printMode
     );
 
     return (
-        <div className="activity-sheet-container">
+        <div className={withPrint('activity-sheet-container', printMode)}>
             {CATEGORY_ORDER.map(key => {
                 const activities = groups[key] || [];
                 if (activities.length === 0) return null;
                 return (
                     <div key={key} className="aside-card-group">
-                        <div className="title-primary">{t(CATEGORY_LABEL_KEYS[key])}</div>
-                        <div className="activity-sheet-list">
+                        <div className={printMode ? 'title-primary print-heading' : 'title-primary'}>{t(CATEGORY_LABEL_KEYS[key])}</div>
+                        <div className={withPrint('activity-sheet-list', printMode)}>
                             {activities.map((item, idx) => (
                                 <ActivitySheetItem key={`${String(item.id || 'act')}-${idx}`} activity={item} char={characterData} printMode={printMode} />
                             ))}
