@@ -1,89 +1,66 @@
-/* ==========================================================================
-   PRINT STYLESHEET
-   Everything that styles the print screen and printed output lives here.
+/* Print screen and printed output (src/features/print/*). Everything here is in the `print` layer, so it wins over the app styles without !important.
+   Tokens: styles/tokens/print.css. Physical units (in) live in --print-* properties only.
+   Page tree: .print-page-wrapper > .print-page (> .print-grid | .print-columns), each with a `--portrait` modifier for portrait.
+   Custom properties: --print-page-width/-height/-ratio (on the wrapper), --print-page-transform (set by PrintScreen, the preview scale),
+   --print-panel-gap (on .print-panel), --print-activity-slot-offset, --print-icon-line-height, --print-stat-hp-pad, --print-stat-label-line-height,
+   --print-stat-blank-height (on .print-sidebar), --print-row-skill-columns, --print-row-save-columns (on .print-list), --print-item-gap,
+   --print-qty-min-width, --print-recovery-min-width (on .print-item), --print-statblock-section-gap (on .statblock-card__fit).
+   Sections: visibility, pages, statblock pages, shared print primitives, activity sheet on paper, sidebar, portrait columns, global @media print. */
 
-   Tokens live in styles/tokens.css. Everything here is in the `print` layer, so it wins over app styles without
-   !important; the few exceptions beat inline styles (each is commented) or are in print-overrides.css.
+/* ── Visibility ────────────────────────────────────────────────────── */
 
-   2. Visibility helpers
-   3. Page sheets & wrappers (preview + print)
-   4. Card pages (card grid, legacy card overrides, statblocks)
-   5. Shared print primitives (headings, rows, text)
-   6. Activity-sheet slots
-   7. Compact sheet            (cps-*)
-   8. Ultra-compact portrait   (ucp-*)
-   9. Global @media print rules
-   ========================================================================== */
-
-
-/* ==========================================================================
-   2. VISIBILITY HELPERS
-   ========================================================================== */
-
+/* Hidden on screen, shown by the @media print block below */
 .show-on-print {
   display: none;
-  /* intentional: hidden outside print */
 }
 
-.print-mode .show-on-print {
-  display: flex;
-}
+/* ── Pages: a wrapper reserves the page's aspect ratio in the preview; the page inside is absolutely positioned at full size
+      and scaled through --print-page-transform. In print both collapse to exact page dimensions. ── */
 
-.print-mode .hide-on-print {
-  display: none;
-}
+.print-page-wrapper {
+  --print-page-width: var(--print-landscape-w);
+  --print-page-height: var(--print-landscape-h);
+  --print-page-ratio: 11 / 8.5;
 
-
-/* ==========================================================================
-   3. PAGE SHEETS & WRAPPERS
-   A wrapper reserves the page's aspect ratio in the preview; the page inside
-   is absolutely positioned at full size and scaled through `--page-transform`, which the print components set inline.
-   In print, both collapse to exact page dimensions.
-   ========================================================================== */
-
-/* Orientation → page dimensions */
-.print-mode .print-page-wrapper,
-.print-mode .print-page,
-.print-mode .cps-page {
-  --page-w: var(--print-landscape-w);
-  --page-h: var(--print-landscape-h);
-  --page-ratio: 11 / 8.5;
-}
-
-.print-mode .ucp-page-wrapper,
-.print-mode .ucp-page {
-  --page-w: var(--print-portrait-w);
-  --page-h: var(--print-portrait-h);
-  --page-ratio: 8.5 / 11;
-}
-
-.print-mode :is(.print-page-wrapper, .ucp-page-wrapper) {
-  width: 100%;
-  max-width: var(--page-w);
-  margin: 0 auto var(--space-5) auto;
-  aspect-ratio: var(--page-ratio);
   position: relative;
+  width: 100%;
+  max-width: var(--print-page-width);
+  margin: 0 auto var(--space-5) auto;
+  aspect-ratio: var(--print-page-ratio);
 }
 
-.print-mode :is(.print-page, .cps-page, .ucp-page) {
-  width: var(--page-w);
-  height: var(--page-h);
-  padding: var(--print-page-margin);
-  box-sizing: border-box;
-  overflow: hidden;
+.print-page-wrapper--portrait {
+  --print-page-width: var(--print-portrait-w);
+  --print-page-height: var(--print-portrait-h);
+  --print-page-ratio: 8.5 / 11;
+}
+
+.print-page {
   position: absolute;
   top: 0;
   left: 0;
+  width: var(--print-page-width);
+  height: var(--print-page-height);
+  box-sizing: border-box;
+  padding: var(--print-page-margin);
+  overflow: hidden;
   transform-origin: top left;
-  transform: var(--page-transform, none);
+  transform: var(--print-page-transform, none);
   background: var(--print-paper);
   box-shadow: var(--print-preview-shadow);
 }
 
+.print-page--portrait {
+  display: flex;
+  flex-direction: column;
+  color: var(--print-ink);
+  line-height: var(--line-height-tight);
+}
+
 @media print {
-  .print-mode :is(.print-page-wrapper, .ucp-page-wrapper) {
-    width: var(--page-w);
-    height: var(--page-h);
+  .print-page-wrapper {
+    width: var(--print-page-width);
+    height: var(--print-page-height);
     max-width: none;
     margin: 0;
     aspect-ratio: auto;
@@ -91,563 +68,64 @@
     break-after: page;
   }
 
-  .print-mode :is(.print-page-wrapper, .ucp-page-wrapper):last-child {
+  .print-page-wrapper:last-child {
     break-after: auto;
   }
 
-  .print-mode :is(.print-page, .cps-page, .ucp-page) {
+  .print-page {
     position: relative;
-    transform: none;
     margin: 0;
-    box-shadow: none;
-    background: var(--print-paper);
     overflow: hidden;
+    transform: none;
+    background: var(--print-paper);
+    box-shadow: none;
   }
 }
 
+/* ── Grids of a page: statblocks (3 x 2), activity halves (2 x 1), portrait statblocks (2 x 3) ── */
 
-/* ==========================================================================
-   4. CARD PAGES
-   Grid of statblock cards. Card components get flattened into plain
-   bordered boxes on paper.
-   ========================================================================== */
-
-.print-mode .print-grid {
+.print-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-}
-
-.print-mode .action-card-print-slot {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.print-mode .card-container,
-.print-mode mdui-card {
   width: 100%;
   height: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-  background: var(--print-paper);
-  color: black;
-  border: 1px solid var(--print-rule);
-  box-shadow: none;
-  border-radius: var(--print-radius-card);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
 }
 
-/* Static cards are square-cornered on paper */
-.print-mode .static-card {
-  border-style: solid;
-  border-radius: 0;
-}
-
-.print-mode .card-header {
-  flex-shrink: 0;
-  display: grid;
-  text-align: left;
-}
-
-.print-mode .card-content {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.print-mode .card-description,
-.print-mode .card-content {
-  font-size: var(--print-fs-body);
-  font-family: var(--print-font);
-  font-variation-settings: var(--print-font-width);
-}
-
-.print-mode .icon-accent,
-.print-mode mdui-icon[style*="var(--color-accent)"] {
-  color: var(--print-ink-subtle) !important; /* beats the inline colour */
-}
-
-.print-mode .text-secondary {
-  color: var(--print-ink-emphasis);
-}
-
-/* Compact sheet: lists print as static values */
-.print-mode .saves-list {
-  display: flex;
-  flex-direction: column;
-  grid-template-rows: none;
-  grid-auto-flow: row;
-}
-
-.print-mode .resource-qty {
-  display: inline-block;
-  font-weight: 700;
-  font-size: var(--print-fs-card-lg);
-  color: var(--print-ink);
-  text-align: center;
-  min-width: 18px;
-  flex-shrink: 0;
-}
-
-.print-mode .resource-recovery {
-  display: inline-block;
-  font-weight: 700;
-  font-size: var(--print-fs-card);
-  color: var(--print-ink-muted);
-  text-align: center;
-  min-width: 40px;
-  flex-shrink: 0;
-}
-
-
-/* ==========================================================================
-   5. SHARED PRINT PRIMITIVES
-   One definition for each repeated visual element, shared by the activity
-   sheet (activity-*) and compact sheet (cps-*) so they match side by side.
-   ========================================================================== */
-
-/* Section heading: small caps label with a hairline underneath */
-.print-mode .cps-heading,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .title-primary {
-  font-size: var(--print-fs-heading);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: var(--print-tracking-heading);
-  color: var(--print-ink-muted);
-  margin-bottom: 1px;
-  padding: 0 0 1px;
-  border-bottom: 1px solid var(--print-rule);
-}
-
-.print-mode .cps-heading {
-  margin-top: var(--print-gap-2);
-}
-
-/* Item / row: plain line separated by a hairline, no card chrome */
-.print-mode .cps-item,
-.print-mode .cps-skill-row,
-.print-mode .cps-save-row,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item {
-  border-bottom: 1px solid var(--print-rule-soft);
-}
-
-.print-mode .cps-item:last-child,
-.print-mode .cps-skill-row:last-child,
-.print-mode .cps-save-row:last-child,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item:last-child {
-  border-bottom: none;
-}
-
-/* Body text */
-.print-mode .cps-content,
-.print-mode .cps-skill-row,
-.print-mode .cps-save-row,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-content {
-  font-family: var(--print-font);
-  font-variation-settings: var(--print-font-width);
-  font-size: var(--print-fs-body);
-  line-height: var(--print-lh-body);
-  color: var(--print-ink);
-}
-
-/* Inline emphasis inside item text */
-.print-mode .cps-line strong,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-line strong {
-  font-weight: 700;
-  color: var(--print-ink);
-}
-
-.print-mode .cps-line em,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-line em {
-  font-style: italic;
-  color: var(--print-ink-emphasis);
-}
-
-/* Resource / activity icons: small, keep their colour */
-.print-mode .cps-icon mdui-icon,
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-icon mdui-icon {
-  font-size: var(--print-icon-size);
-}
-
-/* Resource quantity & recovery badges */
-.print-mode :is(.cps-resource-qty, .cps-resource-recovery) {
-  display: inline-block;
-  flex-shrink: 0;
-  font-weight: 700;
-  font-size: var(--print-fs-body);
-  text-align: center;
-  white-space: nowrap;
-}
-
-.print-mode .cps-resource-qty {
-  min-width: 12px;
-  color: var(--print-ink);
-}
-
-.print-mode .cps-resource-recovery {
-  min-width: 18px;
-  color: var(--print-ink-muted);
-}
-
-
-/* ==========================================================================
-   6. ACTIVITY-SHEET SLOTS
-   Containers that hold <ActivitySheet printMode>. `.cps-activity-slot` is
-   used by the compact and ultra-compact sheets (measured for spillover).
-   ========================================================================== */
-
-/* Half-page frame (also used by the compact sheet's left panel) */
-.print-mode :is(.activity-sheet-print-slot, .compact-charsheet-print-slot) {
-  grid-row: 1 / span 1;
-  height: 100%;
-  overflow: hidden;
-  /* never scroll — clip at the page edge */
-  border: 1px solid var(--print-rule);
-  border-radius: 0;
-  padding: var(--print-slot-pad);
-  background: var(--print-paper);
-  color: black;
-  box-sizing: border-box;
-}
-
-.print-mode .cps-activity-slot {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  margin-top: 3px;
-  display: flex;
-  flex-direction: column;
-}
-
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--print-gap-3);
-}
-
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .aside-card-group {
-  margin-bottom: 0;
-}
-
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item {
-  display: block;
-  padding: var(--print-row-pad);
-  margin-bottom: 0;
-  gap: var(--print-gap-3);
-  border-top: none;
-  border-right: none;
-  border-left: none;
-  border-radius: 0;
-  transition: none;
-  /* no web hover transition */
-}
-
-/* No hover highlight on paper */
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item:hover {
-  border-color: transparent;
-  border-bottom-color: var(--print-rule-soft);
-}
-
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-icon {
-  margin-top: 0;
-  margin-right: var(--print-gap-3);
-  line-height: 0.9;
-}
-
-/* Neutralise accent-coloured text only — icon colours are left alone */
-.print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) :is(.activity-sheet-content, .activity-sheet-line, .activity-sheet-line span, .activity-sheet-line p) {
-  color: var(--print-ink);
-}
-
-/* Two-column page layout: sheet slot | activity slot */
-.print-mode .print-grid.activity-sheet-2x1-grid {
-  display: grid;
+.print-grid--halves {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: 1fr;
   gap: 0;
+}
+
+.print-grid--portrait {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+/* Half-page frame: the sidebar panel on the left, activity sheets on the right and on overflow pages. Never scrolls, clips at the page edge. */
+.print-half {
+  grid-row: 1 / span 1;
+  box-sizing: border-box;
   height: 100%;
-  width: 100%;
+  padding: var(--print-slot-pad);
   overflow: hidden;
+  border: var(--border-width-hairline) solid var(--print-rule);
+  border-radius: 0;
+  background: var(--print-paper);
+  color: rgb(var(--black));
 }
 
-
-/* ==========================================================================
-   7. COMPACT SHEET  (cps-*)
-   Dense two-column character sheet: 1fr identity/stats | 2fr activities.
-   ========================================================================== */
-
-.print-mode .cps-page {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 0.2in;
-  align-items: start;
-  color: var(--print-ink);
-  break-inside: avoid;
-}
-
-/* Columns */
-.print-mode :is(.cps-left-col, .cps-right-col) {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  height: 100%;
-}
-
-.print-mode .cps-right-col {
-  border-left: 1px solid var(--print-rule-soft);
-  padding-left: 0.15in;
-}
-
-/* Left half-page panel on activity-sheet pages */
-.print-mode .compact-charsheet-print-slot {
+.print-half--sidebar {
   grid-column: 1;
 }
 
-.print-mode .cps-two-col-panel {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 0.1in;
-  height: 100%;
-  overflow: hidden;
-  align-items: start;
-}
-
-.print-mode .cps-two-col-panel .cps-right-col {
-  padding-left: 0.1in;
-}
-
-/* Identity */
-.print-mode .cps-name-block {
-  margin-bottom: var(--print-gap-2);
-}
-
-.print-mode .cps-char-name {
-  font-size: var(--print-fs-title);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--print-ink);
-}
-
-.print-mode .cps-char-sub {
-  font-size: var(--print-fs-body);
-  color: var(--print-ink-muted);
-  font-style: italic;
-  margin-top: 1px;
-}
-
-.print-mode .cps-char-sub2 {
-  color: var(--print-ink-subtle);
-}
-
-/* Combat & HP boxes */
-.print-mode .cps-combat-row,
-.print-mode .cps-hp-row {
-  display: grid;
-  gap: var(--print-gap-2);
-  margin-bottom: var(--print-gap-1);
-}
-
-.print-mode .cps-combat-row {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.print-mode .cps-hp-row {
-  grid-template-columns: auto 1fr 1fr;
-}
-
-.print-mode :is(.cps-stat-box, .cps-hp-box, .cps-hp-input-box) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border: 1px solid var(--print-rule);
-  border-radius: var(--print-radius);
-  background: var(--print-paper);
-}
-
-.print-mode .cps-stat-box {
-  justify-content: center;
-  padding: 1px var(--print-gap-1);
-}
-
-.print-mode .cps-hp-box {
-  justify-content: center;
-  padding: 3px var(--print-gap-3);
-}
-
-.print-mode .cps-hp-input-box {
-  justify-content: flex-start;
-  padding: var(--print-gap-1) var(--print-gap-2);
-}
-
-.print-mode .cps-stat-label {
-  font-size: var(--print-fs-label);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--print-tracking-label);
-  color: var(--print-ink-subtle);
-  line-height: 1.1;
-}
-
-.print-mode .cps-stat-value {
-  font-size: var(--print-fs-stat);
-  font-weight: 700;
-  color: var(--print-ink);
-  line-height: 1.2;
-  display: flex;
-  align-items: center;
-  gap: var(--print-gap-1);
-}
-
-.print-mode .cps-hp-blank {
-  width: 100%;
-  height: 20px;
-  border-bottom: 1px solid var(--print-rule-strong);
-  margin-bottom: var(--print-gap-1);
-}
-
-/* Skill & save lists */
-.print-mode :is(.cps-skill-list, .cps-saves-list, .cps-sheet-list) {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin-bottom: var(--print-gap-1);
-}
-
-.print-mode :is(.cps-skill-row, .cps-save-row) {
-  display: grid;
-  align-items: center;
-  gap: var(--print-gap-2);
-  padding: 1px var(--print-gap-1);
-  line-height: var(--print-lh-tight);
-}
-
-.print-mode .cps-skill-row {
-  grid-template-columns: 18px 8px 14px 1fr;
-}
-
-.print-mode .cps-save-row {
-  grid-template-columns: 10px 15px 1fr;
-}
-
-.print-mode .cps-skill-stat {
-  color: var(--print-ink-subtle);
-  font-size: var(--print-fs-label);
-  font-weight: 600;
-  letter-spacing: var(--print-tracking-label);
-}
-
-.print-mode .cps-skill-bonus {
-  font-weight: 700;
-  color: var(--print-ink);
-  text-align: right;
-}
-
-.print-mode .cps-skill-name {
-  display: flex;
-  align-items: center;
-  gap: var(--print-gap-1);
-}
-
-.print-mode .cps-skill-name .adv-dis-indicator {
-  height: var(--space-3);
-}
-
-.print-mode .cps-prof-icon {
-  font-size: var(--print-icon-size-sm);
-  color: var(--print-ink-muted);
-}
-
-/* Item rows (activities / resources / traits / info) */
-.print-mode .cps-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-  padding: var(--print-row-pad);
-  background: transparent;
-  transition: none;
-}
-
-.print-mode .cps-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.print-mode .cps-content {
-  flex: 1;
-}
-
-.print-mode .cps-line {
-  display: flex;
-  align-items: baseline;
-  gap: var(--print-gap-2);
-  flex-wrap: wrap;
-}
-
-.print-mode .cps-line p {
-  margin: 0;
-}
-
-.print-mode .cps-extra {
-  margin-left: 10px;
-  margin-top: 1px;
-  font-size: var(--print-fs-body);
-  color: var(--print-ink-emphasis);
-  font-style: italic;
-}
-
-/* Resource item: name left, quantity + recovery right */
-.print-mode .cps-resource-item .cps-content {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--print-gap-3);
-  width: 100%;
-}
-
-.print-mode .cps-resource-right {
-  margin-left: auto;
-  display: flex;
-  align-items: baseline;
-  gap: var(--print-gap-1);
-  flex-shrink: 0;
-}
-
-
-/* ==========================================================================
-   8. ULTRA-COMPACT PORTRAIT  (ucp-*)
-   Portrait page: compact-sheet sidebar + two activity-sheet columns.
-   Pages and wrappers share the orientation rules in section 3.
-   ========================================================================== */
-
-.print-mode .ucp-page {
-  display: flex;
-  flex-direction: column;
-  color: var(--print-ink);
-  line-height: 1.2;
-}
-
-.ucp-body {
+/* Portrait page: sidebar + two activity columns (or two columns on an overflow page) */
+.print-columns {
   display: grid;
   grid-template-columns: 1fr 2fr 1.5fr;
   gap: var(--space-2);
@@ -656,103 +134,454 @@
   overflow: hidden;
 }
 
-.ucp-body-overflow {
+.print-columns--overflow {
   grid-template-columns: 1fr 1fr;
 }
 
-.ucp-col {
+.print-column {
   min-width: 0;
   overflow: hidden;
 }
 
-/* Activity columns (and overflow-page columns) stack their slot */
-.ucp-col-2,
-.ucp-col-3,
-.ucp-body-overflow .ucp-col {
+.print-column--stack {
   display: flex;
   flex-direction: column;
 }
 
-/* Statblock pages: 2×3 grid in portrait */
-.print-mode .print-grid.ucp-statblock-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+/* A column that holds an activity sheet; PrintScreen measures its overflow */
+.print-activity-slot {
+  --print-activity-slot-offset: 3px;
+
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
-  height: auto;
+  margin-top: var(--print-activity-slot-offset);
+  overflow: hidden;
 }
 
-/* Statblock card auto-fit and print styling */
-.print-mode .statblock-card .statblock-content-wrapper {
-  flex: 1;
+/* ── Statblock cards flattened to bordered boxes on paper ──────────── */
+
+.print-statblock-slot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   min-height: 0;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
 }
 
-.print-mode .statblock-card .auto-fit-container {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+.statblock-card--static {
   display: flex;
   flex-direction: column;
-}
-
-.print-mode .statblock-card .auto-fit-inner {
-  display: block;
-  height: auto;
   width: 100%;
-  line-height: 1.25;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--print-rule);
+  border-radius: 0;
+  background: var(--print-paper);
+  color: rgb(var(--black));
+  box-shadow: none;
 }
 
-.print-mode .statblock-card .auto-fit-inner,
-.print-mode .statblock-card .auto-fit-inner *,
-.print-mode .statblock-card .auto-fit-inner .card-content,
-.print-mode .statblock-card .auto-fit-inner .card-description {
-  font-size: inherit !important; /* beats the inline size the auto-fit sets */
+.statblock-card--static .statblock-card__header {
+  flex-shrink: 0;
+  text-align: left;
 }
 
-.print-mode .statblock-card .auto-fit-inner .card-content {
+.statblock-card--static .text-secondary {
+  color: var(--print-ink-emphasis);
+}
+
+/* The auto-fit text keeps the size the page sets (its own fitting result is not applied on paper) */
+.statblock-card__fit {
+  --print-statblock-section-gap: 3px;
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(--print-font);
+  font-size: var(--print-fs-body);
+  font-variation-settings: var(--print-font-width);
+}
+
+.statblock-card__fit .auto-fit-inner {
+  font-size: inherit;
+  line-height: var(--print-lh-tight);
+}
+
+.statblock-card__fit .statblock-card__body {
   display: block;
-  flex: none;
-  min-height: auto;
-  height: auto;
-  overflow: visible;
-  padding: 0;
-}
-
-.print-mode .statblock-card .statblock-section-header {
-  font-size: 0.85em;
-  margin-top: 3px;
-  margin-bottom: 2px;
-}
-
-.print-mode .statblock-card mdui-divider {
-  margin: 2px 0;
-}
-
-.print-mode .auto-fit-inner .card-description {
   font-size: inherit;
 }
 
+.statblock-card__fit .statblock-card__section {
+  margin-top: var(--print-statblock-section-gap);
+  margin-bottom: var(--space-0-5);
+  font-size: inherit;
+}
 
+.statblock-card--static .statblock-card__divider {
+  margin: var(--space-0-5) 0;
+}
 
-/* ==========================================================================
-   9. GLOBAL @media print
-   ========================================================================== */
+/* Accent-coloured icons print in grey ink; other icon colours are kept */
+.print-mode .icon-accent {
+  color: var(--print-ink-subtle);
+}
+
+/* ── Shared primitives: a section heading, rows separated by a hairline, body text ── */
+
+/* Section heading: small caps label with a hairline underneath */
+.print-heading {
+  margin-bottom: var(--space-px);
+  padding: 0 0 var(--space-px);
+  border-bottom: var(--border-width-hairline) solid var(--print-rule);
+  font-size: var(--print-fs-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--print-tracking-heading);
+  text-transform: uppercase;
+  color: var(--print-ink-muted);
+}
+
+.print-heading--section {
+  margin-top: var(--print-gap-2);
+}
+
+/* Row: a plain line separated by a hairline, no card chrome */
+.print-item,
+.print-row,
+.activity-sheet-item--print {
+  border-bottom: var(--border-width-hairline) solid var(--print-rule-soft);
+}
+
+.print-item:last-child,
+.print-row:last-child,
+.activity-sheet-item--print:last-child {
+  border-bottom: none;
+}
+
+/* Body text */
+.print-item__content,
+.print-row,
+.activity-sheet-content--print {
+  font-family: var(--print-font);
+  font-size: var(--print-fs-body);
+  font-variation-settings: var(--print-font-width);
+  line-height: var(--print-lh-body);
+  color: var(--print-ink);
+}
+
+/* Resource and activity icons: small, keep their colour */
+.print-item__icon mdui-icon,
+.activity-sheet-icon--print mdui-icon {
+  font-size: var(--print-icon-size);
+}
+
+/* ── Activity sheet on paper (ActivitySheet printMode) ─────────────── */
+
+.activity-sheet-container--print {
+  gap: var(--print-gap-3);
+}
+
+.activity-sheet-list--print {
+  gap: 0;
+}
+
+.activity-sheet-item--print {
+  display: block;
+  padding: var(--print-row-pad);
+  border-top: none;
+  border-right: none;
+  border-left: none;
+  border-radius: 0;
+  background: transparent;
+  /* no web hover transition */
+  transition: none;
+}
+
+/* No hover highlight on paper */
+.activity-sheet-item--print:hover {
+  border-color: transparent;
+  border-bottom-color: var(--print-rule-soft);
+}
+
+.activity-sheet-icon--print {
+  --print-icon-line-height: 0.9;
+
+  margin-top: 0;
+  margin-right: var(--print-gap-3);
+  line-height: var(--print-icon-line-height);
+}
+
+.activity-sheet-line--print em {
+  color: var(--print-ink-emphasis);
+}
+
+/* ── Sidebar: identity, combat and HP boxes, skills, saves, info, traits ── */
+
+.print-sidebar,
+.print-panel__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Panel on the first landscape page: sidebar 1fr | activities 2fr */
+.print-panel {
+  --print-panel-gap: 0.1in;
+
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--print-panel-gap);
+  align-items: start;
+  height: 100%;
+  overflow: hidden;
+}
+
+.print-panel__main {
+  padding-left: var(--print-panel-gap);
+  border-left: var(--border-width-hairline) solid var(--print-rule-soft);
+}
+
+.print-sidebar {
+  --print-stat-hp-pad: 3px;
+  --print-stat-label-line-height: 1.1;
+  --print-stat-blank-height: 20px;
+}
+
+.print-sidebar__identity {
+  margin-bottom: var(--print-gap-2);
+}
+
+.print-sidebar__name {
+  font-size: var(--print-fs-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--print-ink);
+}
+
+.print-sidebar__subtitle {
+  margin-top: var(--space-px);
+  font-size: var(--print-fs-body);
+  font-style: italic;
+  color: var(--print-ink-muted);
+}
+
+.print-sidebar__subtitle-extra {
+  color: var(--print-ink-subtle);
+}
+
+/* Combat and HP boxes */
+.print-sidebar__combat,
+.print-sidebar__hp {
+  display: grid;
+  gap: var(--print-gap-2);
+  margin-bottom: var(--print-gap-1);
+}
+
+.print-sidebar__combat {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.print-sidebar__hp {
+  grid-template-columns: auto 1fr 1fr;
+}
+
+.print-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: var(--border-width-hairline) solid var(--print-rule);
+  border-radius: var(--print-radius);
+  background: var(--print-paper);
+}
+
+.print-stat--combat {
+  justify-content: center;
+  padding: var(--space-px) var(--print-gap-1);
+}
+
+.print-stat--hp {
+  justify-content: center;
+  padding: var(--print-stat-hp-pad) var(--print-gap-3);
+}
+
+.print-stat--input {
+  justify-content: flex-start;
+  padding: var(--print-gap-1) var(--print-gap-2);
+}
+
+.print-stat__label {
+  font-size: var(--print-fs-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--print-tracking-label);
+  line-height: var(--print-stat-label-line-height);
+  text-transform: uppercase;
+  color: var(--print-ink-subtle);
+}
+
+.print-stat__value {
+  display: flex;
+  align-items: center;
+  gap: var(--print-gap-1);
+  font-size: var(--print-fs-stat);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--print-ink);
+}
+
+.print-stat__blank {
+  width: 100%;
+  height: var(--print-stat-blank-height);
+  margin-bottom: var(--print-gap-1);
+  border-bottom: var(--border-width-hairline) solid var(--print-rule-strong);
+}
+
+/* Skill and save lists */
+.print-list {
+  --print-row-skill-columns: 18px 8px 14px 1fr;
+  --print-row-save-columns: 10px 15px 1fr;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: var(--print-gap-1);
+}
+
+.print-row {
+  display: grid;
+  align-items: center;
+  gap: var(--print-gap-2);
+  padding: var(--space-px) var(--print-gap-1);
+  line-height: var(--print-lh-tight);
+}
+
+.print-row--skill {
+  grid-template-columns: var(--print-row-skill-columns);
+}
+
+.print-row--save {
+  grid-template-columns: var(--print-row-save-columns);
+}
+
+.print-row__stat {
+  font-size: var(--print-fs-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--print-tracking-label);
+  color: var(--print-ink-subtle);
+}
+
+.print-row__bonus {
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+  color: var(--print-ink);
+}
+
+.print-row__name {
+  display: flex;
+  align-items: center;
+  gap: var(--print-gap-1);
+}
+
+.print-row__name .adv-dis-indicator {
+  height: var(--space-3);
+}
+
+.print-row__icon {
+  font-size: var(--print-icon-size-sm);
+  color: var(--print-ink-muted);
+}
+
+/* Item rows (resources, traits, info) */
+.print-item {
+  --print-item-gap: 5px;
+  --print-qty-min-width: 12px;
+  --print-recovery-min-width: 18px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--print-item-gap);
+  padding: var(--print-row-pad);
+  background: transparent;
+  transition: none;
+}
+
+.print-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: var(--space-px);
+}
+
+.print-item__content {
+  flex: 1;
+}
+
+.print-item__line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--print-gap-2);
+}
+
+/* Resource: name left, quantity and recovery right */
+.print-item--resource .print-item__content {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--print-gap-3);
+  width: 100%;
+}
+
+.print-item__figures {
+  display: flex;
+  align-items: baseline;
+  gap: var(--print-gap-1);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.print-item__qty,
+.print-item__recovery {
+  display: inline-block;
+  flex-shrink: 0;
+  font-size: var(--print-fs-body);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.print-item__qty {
+  min-width: var(--print-qty-min-width);
+  color: var(--print-ink);
+}
+
+.print-item__recovery {
+  min-width: var(--print-recovery-min-width);
+  color: var(--print-ink-muted);
+}
+
+/* ── Global @media print: printing the play screen or the print screen ── */
 
 /* Suppress interactive play styling in print output */
 @media print {
   .dice-roller {
-    background: none;
-    border: none;
     padding: 0;
+    border: none;
+    background: none;
     color: inherit;
     box-shadow: none;
   }
 
-  .dice-roller .dice-icon {
+  .dice-roller__icon {
     display: none;
   }
 
@@ -775,19 +604,19 @@
   html,
   body,
   mdui-layout,
-  .app-main-layout,
-  .main-content {
+  .app-main-layout {
+    display: block;
+    width: 100%;
     height: auto;
     margin: 0;
     padding: 0;
     overflow: visible;
     background: var(--print-paper);
-    display: block;
-    width: 100%;
   }
 
-  /* mdui sets inline padding on the layout's main area (for the rail and drawers); only !important beats inline styles */
+  /* mdui sets inline padding on the layout's main area (for the rail and drawers); only !important beats an inline style */
   .app-main-layout {
+    /* stylelint-disable-next-line declaration-no-important */
     padding: 0 !important;
   }
 
@@ -795,7 +624,6 @@
   mdui-navigation-rail,
   mdui-navigation-drawer,
   mdui-top-app-bar,
-  .header-nav,
   mdui-fab,
   .hide-on-print {
     display: none;
@@ -806,14 +634,14 @@
   }
 
   .print-screen {
-    padding: 0;
-    margin: 0;
     display: block;
     width: 100%;
-    transform: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
     border: none;
     background: none;
-    overflow: visible;
+    transform: none;
   }
 
   .print-content {

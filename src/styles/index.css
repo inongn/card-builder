@@ -1,6 +1,5 @@
-/* Cascade order: vendor styles lose to the app, and print rules win over both without needing !important. `override` sits ahead of `app` only for
-   the few print !important declarations that must beat the app's own !important. */
-@layer vendor, override, app, print;
+/* Cascade order: vendor styles lose to the app, and print rules win over both without needing !important. */
+@layer vendor, app, print;
 
 @import './fonts.css';
 
@@ -13,4 +12,3 @@
 @import '../features/share/dialogs.css' layer(app);
 @import '../features/debug/debug.css' layer(app);
 @import '../features/print/print.css' layer(print);
-@import '../features/print/print-overrides.css' layer(override);
