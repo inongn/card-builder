@@ -54,7 +54,8 @@
   --tracking-wide: 0.05em;
   --tracking-wider: 0.08em;
 
-  --font-mono: ui-monospace, sfmono-regular, menlo, monaco, consolas, monospace;
+  --font-sans: 'Google Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Stacking */
   --z-raised: 1;
