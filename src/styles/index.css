@@ -2,6 +2,8 @@
    the few print !important declarations that must beat the app's own !important. */
 @layer vendor, override, app, print;
 
+@import './fonts.css';
+
 @import './tokens.css';
 @import './base.css' layer(app);
 @import '../features/sheet/sheet.css' layer(app);
