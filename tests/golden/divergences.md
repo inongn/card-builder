@@ -283,3 +283,24 @@ zlib / gzip payloads, unversioned and `{ recipe }`-wrapped payloads are rejected
 - 9 `invalid` cases are added (`legacy_*`: the removed formats for an empty recipe); all decode to `ok: false`. The earlier `invalid` cases are unchanged.
 - The producer's unhandled-rejection guard for zlib errors is gone: the decoder now handles the stream rejections itself.
 - Engine, formatter and builder corpora: identical. `takeLegacySamples` / the legacy branch of `ensureSampleState` are app-level (unit tests only).
+
+## Mechanic renderer gaps closed, trigger subject/filters, flat areas, Activity description cleanup (ui-polish)
+
+Formatter corpus (`activities[n].en|es.base` and `upcast.*`, 226 changed golden files in total), by category, all intended:
+
+- **Areas are flat sizes.** Cone, cube, square, emanation, line and wall print the side/length, not a radius: "15-foot-radius Emanation" -> "15-foot Emanation"
+  (Thunderwave, Spirit Guardians, Aura of Vitality, Turn Undead, ...), "15-foot-radius Cone" -> "15-foot Cone" (Burning Hands, Fear, Flamethrower),
+  "20-foot-radius Cube" -> "20-foot Cube" (Faerie Fire, Hypnotic Pattern). ES: "emanación de 15 pies de radio" -> "emanación de 15 pies". Spheres and cylinders keep "-radius".
+- **Trigger attack filter.** "When you hit a creature with an attack" -> "... with a melee weapon or Unarmed Strike" (Divine Smite), "... with a ranged weapon attack"
+  (Bursting Shot, Curving Shot, the Arcane Archer shots); Parry "When you are hit by a melee attack".
+- **Trigger spell filter.** "When you cast a spell" -> "When you cast an Enchantment or Illusion spell" (Beguiling Magic), "an Abjuration spell" (Arcane Ward),
+  "a Necromancy spell" (Grim Harvest), "Divine Smite" (Inspiring Smite), "a Necromancy or Transmutation spell" (Biofeedback).
+- **Trigger save filter / subject.** "When you make a saving throw" -> "... a Dexterity saving throw" (Interpose Shield); Guarded Mind names Intelligence, Wisdom or Charisma;
+  Riposte "When you miss with an attack" -> "When a creature misses you with a melee attack" (`subject: creature`).
+- **Wording.** Damage reduction "reduce damage taken by" -> "reduce the damage taken by"; "Same type damage" -> "damage of the same type" (Redirect Attacks).
+- **Blade Ward** is now the structured `rollModifier` (`who: attackersAgainst`, penalty 1d4): "Attack rolls against you are reduced by 1d4" (ES "Las tiradas de ataque contra ti se reducen en 1d4"),
+  replacing the prose copy of the description.
+- Engine corpus (all 144 files plus debug-all-activities): Activities lose `description` entirely (91 Activities in `data/`; the 438 prose descriptions were already removed earlier),
+  13 of them gain the moved `summary` (core actions, rests, Fast Crafting); `mechanic` gains `attackFilter` (58) and `subject` (7) on the touched triggers, and Blade Ward's payload changes
+  (185 occurrences). Nothing else differs.
+- Builder and codec corpora: no text changes.

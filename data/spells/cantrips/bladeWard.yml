@@ -15,6 +15,9 @@ duration: concentration, up to 1 minute
 summary: You ward yourself against weapon attacks.
 mechanic:
   pattern: automatic
+  target:
+    type: self
+    range: $(range)
   payloads:
     - type: rollModifier
       mode: penalty
