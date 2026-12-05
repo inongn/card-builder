@@ -11,16 +11,6 @@ children:
     condition: $(meta.level >= 7)
     overwrite:
       quantity: $(progression(0, 0, 0, 0, 0, 0, 2, 2))
-  - type: Reference
-    reference: level3SpellSlot
-    condition: $(meta.level >= 13)
-    overwrite:
-      quantity: $(progression(0, 0, 0, 0, 0, 0, 0, 0))
-  - type: Reference
-    reference: level4SpellSlot
-    condition: $(meta.level >= 19)
-    overwrite:
-      quantity: $(progression(0, 0, 0, 0, 0, 0, 0, 0))
   - type: Attribute
     value: $(progression(0, 0, 1, 1, 1, 1, 2, 2))
   - id: maxSpellLevel

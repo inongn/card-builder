@@ -226,3 +226,7 @@ and re-stamped with the new English source hash.
   `mechanic.*` strings and activity descriptions (`dice.count`, `target.range`, `payloads.value`, `text`, ...). Every old/new pair
   evaluates identically (same value and same type through `legacyEvaluate`) at levels 1-8 (checked for all 120 pairs).
 - Formatter corpus (evaluated text, EN and ES), builder and codec corpora: identical.
+
+## Third-caster dead slot References removed (PM, after the level-8 cleanup)
+
+`data/core/spellcasting/oneThirdCaster.yml`: the level 3 and 4 spell-slot References (gated at levels 13 and 19, unreachable under the level-8 cap) are deleted. The only output change is the positional key of the file's anonymous Attribute: `attributes.child_4` → `attributes.child_2` (same value; nothing reads it) in sample_fighter_eldritchKnight, sample_monk_mysticArts, sample_rogue_arcaneTrickster, fuzz_05, fuzz_24.
