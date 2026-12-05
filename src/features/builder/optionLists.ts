@@ -7,7 +7,8 @@ import { canMatchChoicesToSlots, getSlotAllowedMap } from './slotMatching';
 import type { GetSlotOptions } from './slotMatching';
 import { categorizeNode } from './steps';
 
-type Opt = Record<string, any>;
+/** A library option as the builder lists it: an open-shaped data node. */
+export type Opt = Record<string, any>;
 export type GetProperty = ((id: string) => Opt | null | undefined) | undefined;
 type Translate = (key: string, fallback?: string) => string;
 

@@ -1,10 +1,20 @@
-import React from 'react';
+import type { Character } from '../../engine/build';
 import { useLocale } from '../../i18n';
+import type { StepItem } from './nodes';
 import { OptionCard } from './OptionCard';
 import { sectionOptions } from './optionLists';
+import type { Opt } from './optionLists';
+
+export interface OptionGridProps {
+    options: Opt[];
+    displaySlotItem: StepItem;
+    limitReached: boolean;
+    characterData: Character;
+    onSelect: (option: Opt) => void;
+}
 
 /** The option cards of a step with section headers (spell levels, feat kinds, equipment kinds...). */
-export const OptionGrid = ({ options, displaySlotItem, limitReached, characterData, onSelect }) => {
+export const OptionGrid = ({ options, displaySlotItem, limitReached, characterData, onSelect }: OptionGridProps) => {
     const { t } = useLocale();
     const isMerged = displaySlotItem.type === 'MergedCategory';
     const isGroup = displaySlotItem.type === 'Group';
@@ -19,8 +29,8 @@ export const OptionGrid = ({ options, displaySlotItem, limitReached, characterDa
                 const isSelected = isMerged
                     ? option.isSelected
                     : (isGroup
-                        ? displaySlotItem.items.some(i => i.node.filled?.id === option.id)
-                        : displaySlotItem.node.filled?.id === option.id);
+                        ? (displaySlotItem.items ?? []).some(i => i.node.filled?.id === option.id)
+                        : displaySlotItem.node?.filled?.id === option.id);
 
                 const isDisabled = isMerged
                     ? option.isDisabled

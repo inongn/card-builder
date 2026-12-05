@@ -12,7 +12,26 @@
  * - Class Options (Invocations, metamagic, fighting styles, orders, etc.)
  */
 
-export const AUTO_PICK_PRESETS = {
+export type PresetStat = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
+
+/** Preferred armor and weapons (property ids, best first). */
+export interface PresetEquipment { armor?: string[]; armament?: string[] }
+
+/** Recommendations for one class, or an override for one of its subclasses (every field is optional there). */
+export interface AutoPickPreset {
+    stats?: { priority: PresetStat[]; allocated: Record<PresetStat, number> };
+    skills?: string[];
+    expertise?: string[];
+    feats?: string[];
+    tools?: string[];
+    equipment?: PresetEquipment;
+    spellcasting?: string[];
+    /** Preferred choices per class option slot, keyed by slot id. */
+    classOptions?: Record<string, string[]>;
+    subclasses?: Record<string, AutoPickPreset>;
+}
+
+export const AUTO_PICK_PRESETS: Record<string, AutoPickPreset> = {
     barbarian: {
         stats: {
             priority: ['str', 'con', 'dex', 'wis', 'int', 'cha'],
@@ -740,17 +759,33 @@ export const AUTO_PICK_PRESETS = {
 /**
  * Normalizes a class or subclass key into lowercase alphanumeric.
  */
-export function normalizeKey(str) {
+export function normalizeKey(str: string | null | undefined): string {
     if (!str) return '';
     return str.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** The character fields the lookup reads: the built character's meta, or a bare `{ class, subclass }`. */
+interface PresetSource {
+    meta?: { class?: unknown; sub?: unknown };
+    class?: unknown;
+    subclass?: unknown;
+}
+
+const nameFrom = (value: unknown): string => {
+    if (typeof value === 'string') return value;
+    if (value && typeof value === 'object') {
+        const { id, name } = value as { id?: unknown; name?: unknown };
+        return String(id || name || '');
+    }
+    return '';
+};
+
 /**
  * Finds the preset configuration for a character based on class and subclass.
  */
-export function getPresetForCharacter(characterData) {
-    const rawClass = characterData?.meta?.class || characterData?.class?.id || characterData?.class?.name || (typeof characterData?.class === 'string' ? characterData.class : '') || '';
-    const rawSub = characterData?.meta?.sub || characterData?.subclass?.id || characterData?.subclass?.name || (typeof characterData?.subclass === 'string' ? characterData.subclass : '') || '';
+export function getPresetForCharacter(characterData: PresetSource | null | undefined): AutoPickPreset | null {
+    const rawClass = String(characterData?.meta?.class || '') || nameFrom(characterData?.class);
+    const rawSub = String(characterData?.meta?.sub || '') || nameFrom(characterData?.subclass);
 
     const cleanClass = normalizeKey(rawClass);
     if (!cleanClass) return null;
@@ -769,7 +804,7 @@ export function getPresetForCharacter(characterData) {
 
     // Resolve subclass overrides
     const cleanSub = normalizeKey(rawSub);
-    let subPreset = null;
+    let subPreset: AutoPickPreset | undefined;
 
     if (cleanSub && basePreset.subclasses) {
         // Direct key match
@@ -787,7 +822,7 @@ export function getPresetForCharacter(characterData) {
     }
 
     // Merge basePreset and subPreset
-    const merged = {
+    const merged: AutoPickPreset = {
         ...basePreset,
         stats: subPreset?.stats || basePreset.stats,
         feats: subPreset?.feats ? [...subPreset.feats, ...(basePreset.feats || [])] : basePreset.feats,

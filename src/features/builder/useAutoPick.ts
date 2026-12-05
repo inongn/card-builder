@@ -1,11 +1,21 @@
 import React from 'react';
+import type { Character } from '../../engine/build';
 import { autoPickStep, computeAutoPickAbilities, computeAutoPickChoices, hasAutoPickSetup } from './autoPick';
 import { builderActions } from './builderActions';
+import { ABILITIES } from './nodes';
+import type { StepItem } from './nodes';
+import type { Opt } from './optionLists';
+import type { AbilityNodesMap } from './useBuilderModel';
 
-const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+interface AutoPickInput {
+    displaySlotItem: StepItem | null;
+    characterData: Character;
+    options: Opt[];
+    abilityNodesMap: AbilityNodesMap;
+}
 
 /** Auto-pick for the displayed item: whether a preset applies and the action that applies it. */
-export function useAutoPick({ displaySlotItem, characterData, options, abilityNodesMap }) {
+export function useAutoPick({ displaySlotItem, characterData, options, abilityNodesMap }: AutoPickInput): { isAutoPickEligible: boolean; handleAutoPick: () => void } {
     const isAutoPickEligible = React.useMemo(
         () => (displaySlotItem ? hasAutoPickSetup(displaySlotItem, characterData, options) : false),
         [displaySlotItem, characterData, options],
@@ -19,7 +29,7 @@ export function useAutoPick({ displaySlotItem, characterData, options, abilityNo
         if (displaySlotItem.type === 'Abilities') {
             const pools = computeAutoPickAbilities(characterData);
             ABILITIES.forEach(stat => {
-                for (const pool of ['allocated', 'origin', 'asi']) {
+                for (const pool of ['allocated', 'origin', 'asi'] as const) {
                     const input = abilityNodesMap[pool]?.[stat];
                     if (input?.logicalPath) builderActions.setInput(input.logicalPath, pools[pool][stat]);
                 }

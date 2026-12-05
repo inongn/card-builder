@@ -1,10 +1,32 @@
-import React from 'react';
+import type React from 'react';
+import type { Character, TreeNode } from '../../engine/build';
+import { INHERITED_ICON_BUTTON } from './iconButtonVariant';
+import type { StepStat } from './steps';
 import { StepTree } from './StepTree';
+import type { SelectableItem } from './StepTree';
 import 'mdui/components/collapse.js';
 import 'mdui/components/collapse-item.js';
 import 'mdui/components/badge.js';
 import 'mdui/components/button-icon.js';
 import 'mdui/components/icon.js';
+
+export interface StepNavCategory {
+    key: string;
+    icon: string;
+    label: string;
+}
+
+export interface StepNavProps {
+    categories: StepNavCategory[];
+    availableCategories: string[];
+    categoryStats: Record<string, StepStat>;
+    selectedCategory: string | null;
+    setSelectedCategory: (category: string | null) => void;
+    propertyTree: TreeNode | null;
+    characterData: Character;
+    selectedItemId: string | null;
+    onSelectItem: (item: SelectableItem) => void;
+}
 
 /** Left panel: the vertical stepper of categories, each expanding into the tree of its steps. */
 export const StepNav = ({
@@ -17,14 +39,14 @@ export const StepNav = ({
     characterData,
     selectedItemId,
     onSelectItem,
-}) => (
+}: StepNavProps) => (
     <div className="builder-aside">
         <mdui-collapse
             accordion
             value={selectedCategory || ''}
-            onChange={(e) => {
+            onChange={(e: React.SyntheticEvent<HTMLElement>) => {
                 if (e.target === e.currentTarget) {
-                    const newVal = e.target.value;
+                    const newVal = (e.target as HTMLElement & { value?: string }).value;
                     setSelectedCategory(newVal || null);
                 }
             }}
@@ -35,9 +57,9 @@ export const StepNav = ({
                 const stats = categoryStats[cat.key] || { pending: 0, isComplete: false };
                 const isActive = selectedCategory === cat.key;
 
-                let stepIndicatorContent = index + 1;
+                let stepIndicatorContent: React.ReactNode = index + 1;
                 if (stats.isComplete) {
-                    stepIndicatorContent = <mdui-icon name="check" class="icon-small"></mdui-icon>;
+                    stepIndicatorContent = <mdui-icon name="check" className="icon-small"></mdui-icon>;
                 } else if (stats.pending > 0) {
                     stepIndicatorContent = '!';
                 }
@@ -61,7 +83,7 @@ export const StepNav = ({
                                     )}
                                 </div>
                                 {isAvailable && (
-                                    <mdui-button-icon icon={isActive ? "keyboard_arrow_up" : "keyboard_arrow_down"} variant="text" size="small"></mdui-button-icon>
+                                    <mdui-button-icon icon={isActive ? "keyboard_arrow_up" : "keyboard_arrow_down"} variant={INHERITED_ICON_BUTTON}></mdui-button-icon>
                                 )}
                             </div>
                         </div>

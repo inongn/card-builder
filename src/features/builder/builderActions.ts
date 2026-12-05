@@ -2,6 +2,7 @@ import { characterSession } from '../../app/characterSession';
 import type { SlotFill } from '../../app/characterSession';
 import { runtime } from '../../app/runtime';
 import type { LogicalPath } from '../../engine/recipe';
+import type { Opt } from './optionLists';
 import type { SlotFillRequest } from './slotMatching';
 
 /**
@@ -18,6 +19,6 @@ export const builderActions = {
         characterSession.batchFill(batch);
     },
     setInput: (path: LogicalPath, value: unknown): void => characterSession.setInput(path, value),
-    getSlotOptions: (slot: unknown): Array<Record<string, unknown>> => characterSession.getSlotOptions(slot),
-    getProperty: (id: string): Record<string, unknown> | null | undefined => runtime.library?.getProperty(id),
+    getSlotOptions: (slot: unknown): Opt[] => characterSession.getSlotOptions(slot),
+    getProperty: (id: string): Opt | null | undefined => runtime.library?.getProperty(id),
 };

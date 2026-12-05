@@ -1,23 +1,31 @@
 import React from 'react';
+import type { Character } from '../../engine/build';
 import 'mdui/components/icon.js';
 
-// Portrait presets for character creation (preset selection only)
-export const PortraitPicker = ({ localValue, onUpdate, characterData }) => {
-    const [portraits, setPortraits] = React.useState([]);
+/** One entry of `portraits/metadata.json`. */
+interface PortraitMeta {
+    filename: string;
+    species?: string;
+}
 
-    const species = characterData?.meta?.species || '';
+// Portrait presets for character creation (preset selection only)
+export const PortraitPicker = ({ localValue, onUpdate, characterData }: { localValue: unknown; onUpdate: (url: string) => void; characterData: Character }) => {
+    const [portraits, setPortraits] = React.useState<PortraitMeta[]>([]);
+
+    const species = String(characterData?.meta?.species || '');
 
     React.useEffect(() => {
         const base = import.meta.env.BASE_URL || '/';
         const url = (base.endsWith('/') ? base : base + '/') + 'portraits/metadata.json';
         fetch(url)
             .then(r => r.json())
-            .then(data => {
+            .then((data: unknown) => {
                 if (!Array.isArray(data)) return;
                 const speciesName = species.trim().toLowerCase();
+                const all = data as PortraitMeta[];
                 const filtered = (speciesName
-                    ? data.filter(p => (p.species || '').toLowerCase() === speciesName)
-                    : data).map(p => ({
+                    ? all.filter(p => (p.species || '').toLowerCase() === speciesName)
+                    : all).map(p => ({
                         ...p,
                         filename: p.filename.replace(/\.(jpg|jpeg|png)$/i, '.webp')
                     }));
@@ -36,7 +44,7 @@ export const PortraitPicker = ({ localValue, onUpdate, characterData }) => {
     return (
         <div className="input-pane-body image-upload-pane">
             <div className="image-presets-section">
-                <div className="section-title" style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: '8px' }}>
+                <div className="section-title">
                     {species ? `${species} Portraits` : 'Select Portrait'}
                 </div>
                 <div className="preset-grid">
@@ -56,9 +64,8 @@ export const PortraitPicker = ({ localValue, onUpdate, characterData }) => {
                                     loading="lazy"
                                     decoding="async"
                                     className="preset-item__img"
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                 />
-                                {isActive && <mdui-icon name="check_circle" class="icon-primary" style={{ fontSize: '1.5rem', position: 'absolute' }}></mdui-icon>}
+                                {isActive && <mdui-icon name="check_circle" className="icon-primary preset-item__check"></mdui-icon>}
                             </div>
                         );
                     })}

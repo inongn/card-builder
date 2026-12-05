@@ -1,10 +1,27 @@
 import React from 'react';
+import type { Character, TreeNode } from '../../engine/build';
 import { useLocale } from '../../i18n';
+import { abilityInputLabel } from './abilityLabels';
 import { builderActions } from './builderActions';
+import { INHERITED_ICON_BUTTON } from './iconButtonVariant';
 import { collectRenderableNodes, getItemUniqueId } from './nodes';
+import type { RenderableItem, StepItem } from './nodes';
 import { STEP_DEFINITIONS, MERGED_CATEGORIES, categorizeNode } from './steps';
+import type { StepKey } from './steps';
 import 'mdui/components/button-icon.js';
 import 'mdui/components/icon.js';
+
+/** What a row of the tree selects: a step item, or a bare slot or input. */
+export type SelectableItem = StepItem | RenderableItem;
+
+export interface StepTreeProps {
+    tree: TreeNode | null;
+    char: Character;
+    filterCategory: string;
+    /** Unique id (`getItemUniqueId`) of the open step item. */
+    selectedSlotPath: string | null;
+    onSelectSlot?: (item: SelectableItem) => void;
+}
 
 /** The tree of steps shown under one category of the step navigation. */
 export function StepTree({
@@ -13,37 +30,28 @@ export function StepTree({
     filterCategory,
     selectedSlotPath,
     onSelectSlot
-}) {
+}: StepTreeProps) {
     const { t, localize } = useLocale();
 
     if (!tree) return null;
 
     const renderableNodes = collectRenderableNodes(tree, char);
 
-    const STAT_NAMES = {
-        str: t('stats.str', 'Strength'),
-        dex: t('stats.dex', 'Dexterity'),
-        con: t('stats.con', 'Constitution'),
-        int: t('stats.int', 'Intelligence'),
-        wis: t('stats.wis', 'Wisdom'),
-        cha: t('stats.cha', 'Charisma')
+    /** Display name of the picked option: translated when it has an id. */
+    const filledName = (filled: TreeNode['filled']): string => {
+        const name = (filled?.displayName || filled?.name || '') as string;
+        return filled?.id ? (localize(filled.id, 'name', name) ?? '') : name;
     };
 
-    const renderInputCard = (item) => {
+    const renderInputCard = (item: RenderableItem) => {
         const { node } = item;
         const isActive = selectedSlotPath === getItemUniqueId(item);
-        const isAbilityInput = node.name.match(/^(allocated|origin|asi)_/);
+        const isAbilityInput = /^(allocated|origin|asi)_/.test(node.name);
 
-        let label = node.displayName || node.name;
-        if (isAbilityInput) {
-            const [prefix, stat] = node.name.split('_');
-            const prefixLabel = prefix === 'allocated' ? t('builder.allocated', 'Allocated') : prefix === 'origin' ? t('builder.origin', 'Origin') : t('builder.asi', 'ASI');
-            label = `${STAT_NAMES[stat.toLowerCase()] || stat.toUpperCase()} (${prefixLabel})`;
-        } else {
-            label = localize(node.id, 'name', label);
-        }
+        const defaultLabel = node.displayName || node.name;
+        const label = isAbilityInput ? abilityInputLabel(node.name, t) : localize(node.id, 'name', defaultLabel);
 
-        const value = node.value ?? node.default ?? '';
+        const value = (node.value ?? node.default ?? '') as string | number;
 
         const handleCardClick = () => {
             if (onSelectSlot) {
@@ -67,11 +75,9 @@ export function StepTree({
         );
     };
 
-    const renderSlot = (item) => {
+    const renderSlot = (item: RenderableItem) => {
         const { node } = item;
-        const filledValue = node.filled?.id
-            ? localize(node.filled.id, 'name', node.filled?.displayName || node.filled?.name)
-            : (node.filled?.displayName || node.filled?.name || '');
+        const filledValue = filledName(node.filled);
         const isActive = selectedSlotPath === getItemUniqueId(item);
         const label = localize(node.id, 'name', node.displayName || node.name);
 
@@ -81,7 +87,7 @@ export function StepTree({
             }
         };
 
-        const handleClearClick = (e) => {
+        const handleClearClick = (e: React.SyntheticEvent) => {
             e.stopPropagation();
             builderActions.clearSlot(item.logicalPath);
         };
@@ -96,7 +102,7 @@ export function StepTree({
                 <mdui-button-icon
                     icon="clear"
                     onClick={handleClearClick}
-                    variant="text"
+                    variant={INHERITED_ICON_BUTTON}
                     slot="end-icon"
                 ></mdui-button-icon>
 
@@ -108,14 +114,11 @@ export function StepTree({
         );
     };
 
-    const renderGroupedSlotCard = (groupName, groupItems) => {
-        const groupItem = { type: 'Group', id: groupName, items: groupItems, category: filterCategory };
+    const renderGroupedSlotCard = (groupName: string, groupItems: RenderableItem[]) => {
+        const groupItem: StepItem = { type: 'Group', id: groupName, items: groupItems, category: filterCategory };
         const pathStr = `group-${groupName}`;
         const isActive = selectedSlotPath === getItemUniqueId(groupItem);
-        const filledValues = groupItems.map(item => {
-            const f = item.node.filled;
-            return f?.id ? localize(f.id, 'name', f.displayName || f.name) : (f?.displayName || f?.name);
-        }).filter(Boolean);
+        const filledValues = groupItems.map(item => filledName(item.node.filled)).filter(Boolean);
         const totalCount = groupItems.length;
         const filledCount = filledValues.length;
 
@@ -125,7 +128,7 @@ export function StepTree({
             }
         };
 
-        const handleClearAll = (e) => {
+        const handleClearAll = (e: React.SyntheticEvent) => {
             e.stopPropagation();
             groupItems.forEach(item => {
                 if (item.node.filled) {
@@ -149,7 +152,7 @@ export function StepTree({
                 <mdui-button-icon
                     icon="clear"
                     onClick={handleClearAll}
-                    variant="text"
+                    variant={INHERITED_ICON_BUTTON}
                     slot="end-icon"
                 ></mdui-button-icon>
                 {localizedGroupName}
@@ -160,13 +163,10 @@ export function StepTree({
         );
     };
 
-    const renderSingleMergedCard = (cardId, title, slotItems, categoryKey, stepKey) => {
+    const renderSingleMergedCard = (cardId: string, title: string, slotItems: RenderableItem[], categoryKey: string, stepKey: string) => {
         const localizedTitle = stepKey ? t(`builder.steps.${stepKey}`, title) : title;
-        const mergedItem = { type: 'MergedCategory', category: categoryKey, step: stepKey, id: cardId, title: localizedTitle, items: slotItems };
-        const filledValues = slotItems.map(item => {
-            const f = item.node.filled;
-            return f?.id ? localize(f.id, 'name', f.displayName || f.name) : (f?.displayName || f?.name);
-        }).filter(Boolean);
+        const mergedItem: StepItem = { type: 'MergedCategory', category: categoryKey, step: stepKey, id: cardId, title: localizedTitle, items: slotItems };
+        const filledValues = slotItems.map(item => filledName(item.node.filled)).filter(Boolean);
         const totalCount = slotItems.length;
         const filledCount = filledValues.length;
 
@@ -178,7 +178,7 @@ export function StepTree({
             }
         };
 
-        const handleClearAll = (e) => {
+        const handleClearAll = (e: React.SyntheticEvent) => {
             e.stopPropagation();
             slotItems.forEach(item => {
                 if (item.node.filled) {
@@ -197,7 +197,7 @@ export function StepTree({
                     <mdui-button-icon
                         icon="clear"
                         onClick={handleClearAll}
-                        variant="text"
+                        variant={INHERITED_ICON_BUTTON}
                         slot="end-icon"
                     ></mdui-button-icon>
                 )}
@@ -209,12 +209,12 @@ export function StepTree({
         );
     };
 
-    const renderAllyCard = (allyType, allyItems) => {
+    const renderAllyCard = (allyType: string, allyItems: RenderableItem[]) => {
         if (!allyItems || allyItems.length === 0) return null;
 
-        const defaultTitle = STEP_DEFINITIONS[allyType]?.title || allyType;
+        const defaultTitle = STEP_DEFINITIONS[allyType as StepKey]?.title || allyType;
         const title = t(`builder.steps.${allyType}`, defaultTitle);
-        const allyItem = {
+        const allyItem: StepItem = {
             type: 'Ally',
             allyType: allyType,
             id: `ally-${allyType}`,
@@ -241,7 +241,7 @@ export function StepTree({
             }
         };
 
-        const handleClearAll = (e) => {
+        const handleClearAll = (e: React.SyntheticEvent) => {
             e.stopPropagation();
             allyItems.forEach(item => {
                 if (item.type === 'Input') {
@@ -262,7 +262,7 @@ export function StepTree({
                     <mdui-button-icon
                         icon="clear"
                         onClick={handleClearAll}
-                        variant="text"
+                        variant={INHERITED_ICON_BUTTON}
                         slot="end-icon"
                     ></mdui-button-icon>
                 )}
@@ -274,8 +274,8 @@ export function StepTree({
         );
     };
 
-    const groupSlots = (items) => {
-        const groups = {};
+    const groupSlots = (items: RenderableItem[]) => {
+        const groups: Record<string, RenderableItem[]> = {};
         items.forEach(item => {
             if (item.type === 'Slot' && item.node.slotIndex !== undefined) {
                 const baseName = (item.node.displayName || item.node.name).replace(/ #\d+$/, '');
@@ -290,7 +290,7 @@ export function StepTree({
     };
 
     const renderSmartAbilitiesCard = () => {
-        const abilitiesItem = { type: 'Abilities', category: 'abilities', step: 'stats' };
+        const abilitiesItem: StepItem = { type: 'Abilities', category: 'abilities', step: 'stats' };
         const isActive = selectedSlotPath === getItemUniqueId(abilitiesItem);
         return (
             <mdui-list-item
@@ -307,7 +307,7 @@ export function StepTree({
         );
     };
 
-    const categorizedNodes = {};
+    const categorizedNodes: Record<string, RenderableItem[]> = {};
 
     renderableNodes.forEach(item => {
         const stepKey = categorizeNode(item);
@@ -341,7 +341,7 @@ export function StepTree({
                         if (baseNames.size > 1) {
                             return renderSingleMergedCard(`merged-classOptions`, t('builder.steps.classOptions', 'Class Options'), slotItems, stepDef.category, 'classOptions');
                         }
-                    } else if (MERGED_CATEGORIES.includes(stepKey)) {
+                    } else if ((MERGED_CATEGORIES as readonly string[]).includes(stepKey)) {
                         const slotItems = itemsForStep.filter(i => i.type === 'Slot');
                         if (slotItems.length === 0) return null;
                         return renderSingleMergedCard(`merged-${stepKey}`, t(`builder.steps.${stepKey}`, stepDef.title), slotItems, stepDef.category, stepKey);
