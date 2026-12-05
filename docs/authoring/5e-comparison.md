@@ -1,6 +1,6 @@
 # 2024 rules vs our data: feature-by-feature comparison
 
-Scope: D&D 2024 (5.5e) up to level 8, compared with `data/` at commit `745dc16`. Source for the rules text: https://dnd2024.wikidot.com/ (fetched 2026-12-05, cached outside the repo; pages carry a `Source:` line). Our side was read from YAML, `tests/golden/formatter/debug-all-activities.json.gz` (rendered English text of all 549 activities) and the engine docs in `docs/v2/`.
+Scope: D&D 2024 (5.5e) up to level 8, compared with `data/` at commit `745dc16` (rows marked "Fixed" were corrected afterwards in the bug-fix pass; counts below are updated). Source for the rules text: https://dnd2024.wikidot.com/ (fetched 2026-12-05, cached outside the repo; pages carry a `Source:` line). Our side was read from YAML, `tests/golden/formatter/debug-all-activities.json.gz` (rendered English text of all 549 activities) and the engine docs in `docs/v2/`.
 
 How this was checked:
 - **Audited** (class tables, species, backgrounds, spells, feats): wiki text read against our YAML and rendered text. Spells, backgrounds, always-prepared subclass spell lists and class progression numbers were also diffed by script.
@@ -12,13 +12,13 @@ How this was checked:
 
 | Classification | Count | Meaning |
 |---|---|---|
-| faithful | 76 | matches the wiki text/numbers (audited) |
+| faithful | 94 | matches the wiki text/numbers (audited) |
 | parity | 167 | name, level and structure match; wording not line-audited |
-| simplified | 42 | same intent, rules text dropped (see note) |
-| restructured | 69 | same rules, different shape (activity / effect / slot / resource) |
+| simplified | 51 | same intent, rules text dropped (see note) |
+| restructured | 80 | same rules, different shape (activity / effect / slot / resource) |
 | homebrew | 8 | differs on purpose (or looks like it) |
-| drift | 13 | looks unintentional (wrong number, outdated rule) |
-| missing | 26 | in the rules at level <= 8 but not in data |
+| drift | 0 | looks unintentional (wrong number, outdated rule) |
+| missing | 1 | in the rules at level <= 8 but not in data |
 | extra | 20 | in data, not in the 2024 PHB / wiki |
 | **total rows** | 421 | |
 
@@ -67,9 +67,9 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Jack of All Trades | 2 | restructured | 18 `*HalfProficiency` References, one per skill. | `data/classes/bard.yml` |
 | Bard Subclass | 3 | faithful |  | `data/classes/bard.yml` |
 | ASI | 4 | restructured | Feat Slots 4, 8. | `data/classes/bard.yml` |
-| Font of Inspiration | 5 | missing | No short-rest refresh and no slot-for-use conversion; Bardic Inspiration Resource has no recharge info beyond default. | `data/classes/bard.yml` |
+| Font of Inspiration | 5 | restructured | Fixed: Activity `fontOfInspiration` (spend a slot, regain a use; text payload) and `bardicInspiration` `sr` is `all` from level 5. No restore-resource payload exists, so the effect is text. | `data/classes/bard.yml` |
 | Countercharm | 7 | faithful | Reaction Activity, trigger `fail_save` + text filter; reroll with advantage payloads. | `data/classes/bard.yml` |
-| Musical instrument proficiencies (3) | 1 | missing | Core trait: three instruments. Only skills/armor/weapons exist. | `data/classes/bard.yml` |
+| Musical instrument proficiencies (3) | 1 | faithful | Fixed: `musicalInstrument` Reference is on the class. | `data/classes/bard.yml` |
 
 ### Cleric
 
@@ -89,14 +89,14 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Spellcasting | 1 | drift | Prepared-spell progression is `2,4,6,7,9,10,11,12`; official table is 4,5,6,7,9,10,11,12 (looks copied from the Sorcerer). Cantrips 2 -> 3 at 4 OK. | `data/classes/druid.yml` |
+| Spellcasting | 1 | faithful | Fixed: prepared spells `4,5,6,7,9,10,11,12`; Wild Companion (Find Familiar for a slot or Wild Shape use, Fey) added. | `data/classes/druid.yml` |
 | Druidic | 1 | simplified | Speak with Animals Reference only; Druidic language/hidden messages dropped. | `data/classes/druid.yml` |
 | Primal Order | 1 | faithful | Slot: Magician / Warden. | `data/classes/classOptions/druid/primalOrder/` |
 | Wild Shape | 2 | homebrew | Replaced by statblock templates (Beast of Land / Sea / Sky) with Wis-derived stats, "Bestial Strike" attack and Temporary HP = level; resource renamed "Channel Nature"; uses 2,2,2,2,3,3,3 match RAW. See homebrew doc. | `data/statblocks/wildShape/wildShape.yml` |
 | Wild Companion | 2 | simplified | Reference to Find Familiar; "spell slot or Wild Shape use", "Fey", "vanishes at Long Rest" dropped. | `data/classes/druid.yml` |
 | Druid Subclass | 3 | faithful |  | `data/classes/druid.yml` |
 | ASI | 4 | restructured | Feat Slots. | `data/classes/druid.yml` |
-| Wild Resurgence | 5 | missing | No node. | `data/classes/druid.yml` |
+| Wild Resurgence | 5 | restructured | Fixed: Activities `wildResurgenceWildShape` / `wildResurgenceSpellSlot` plus Resource `wildResurgence`; effect text only (no restore payload). | `data/classes/druid.yml` |
 | Elemental Fury | 7 | faithful | Slot: Potent Spellcasting / Primal Strike (Primal Strike also pushes a Multiattack onto Wild Shape statblocks at L5). | `data/classes/classOptions/druid/elementalFury/` |
 
 ### Monk
@@ -107,7 +107,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Unarmored Defense | 1 | faithful | Effect AC 10+Dex+Wis. | `data/classes/monk.yml` |
 | Monk's Focus | 2 | faithful | Focus Points = level (2..8); Flurry of Blows, Patient Defense, Step of the Wind are Activities costing `1 focusPoints`. | `data/classes/monk.yml` |
 | Unarmored Movement | 2 | simplified | +10/+15 unconditional (armor/shield condition dropped). | `data/classes/monk.yml` |
-| Uncanny Metabolism | 2 | missing | No node. | `data/classes/monk.yml` |
+| Uncanny Metabolism | 2 | restructured | Fixed: Activity + Resource `uncannyMetabolism` (healing on Initiative, text for Focus Points). | `data/classes/monk.yml` |
 | Deflect Attacks | 3 | restructured | Reaction + separate "Redirect Attacks" Activity (the focus-point rider). | `data/classes/monk.yml` |
 | Monk Subclass | 3 | faithful |  | `data/classes/monk.yml` |
 | Slow Fall | 4 | faithful | Reaction, 5 x level. | `data/classes/monk.yml` |
@@ -121,7 +121,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Lay On Hands | 1 | restructured | Resource = level charges, 5 HP per charge (RAW pool = 5 x level HP); poison-removal option dropped. | `data/classes/paladin.yml` |
-| Spellcasting | 1 | drift | Half-caster slots start at level 2 (`progression(0,2,3,3,4,4,4,4)`); 2024 Paladins have 2 slots at level 1. Prepared 2,3,4,5,6,6,7,7 correct. | `data/core/spellcasting/halfCaster.yml` |
+| Spellcasting | 1 | faithful | Fixed: `halfCaster` level 1 has 2 slots. Paladin also gets free Divine Smite (`paladinsSmite`) and Find Steed (`faithfulSteed`) casts. | `data/core/spellcasting/halfCaster.yml` |
 | Weapon Mastery | 1 | simplified | Flag only. | `data/classes/paladin.yml` |
 | Fighting Style / Blessed Warrior | 2 | faithful | Slot `fightingStyle OR blessedWarrior`. | `data/classes/classOptions/fightingStyles/blessedWarrior.yml` |
 | Paladin's Smite | 2 | simplified | Reference to Divine Smite; free cast once per long rest dropped. | `data/classes/paladin.yml` |
@@ -136,7 +136,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Spellcasting | 1 | drift | Same half-caster level-1 slot gap as Paladin. | `data/core/spellcasting/halfCaster.yml` |
+| Spellcasting | 1 | faithful | Fixed: `halfCaster` level 1 has 2 slots. Free Hunter's Mark casts come from `favoredEnemy`. | `data/core/spellcasting/halfCaster.yml` |
 | Favored Enemy | 1 | restructured | Resource (2,2,2,2,3,3,3,3) + Effect retargeting Hunter's Mark's `resource`. | `data/classes/ranger.yml` |
 | Weapon Mastery | 1 | simplified | Flag only. | `data/classes/ranger.yml` |
 | Deft Explorer | 2 | simplified | Expertise Slot only; two languages dropped. | `data/classes/ranger.yml` |
@@ -152,7 +152,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 |---|---|---|---|---|
 | Expertise | 1 | faithful | 2 at 1, 2 more at 6. | `data/classes/rogue.yml` |
 | Sneak Attack | 1 | simplified | Dice 1,1,2,2,3,3,4,4 correct; trigger is text "hit with Advantage"; ally-adjacent alternative, weapon-type restriction and once-per-turn are not encoded. | `data/classes/rogue.yml` |
-| Thieves' Cant | 1 | missing | Language trait absent. | `data/classes/rogue.yml` |
+| Thieves' Cant | 1 | simplified | Fixed as Trait `thievesCant` (languages are not modelled, so the extra language is text). | `data/classes/rogue.yml` |
 | Weapon Mastery | 1 | simplified | Flag only. | `data/classes/rogue.yml` |
 | Cunning Action | 2 | faithful | Bonus Activity with `options: [dash, disengage, hide]`. | `data/classes/rogue.yml` |
 | Rogue Subclass / Steady Aim | 3 | faithful | Steady Aim Activity (advantage, Speed 0 as text). | `data/classes/rogue.yml` |
@@ -172,7 +172,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Metamagic | 2 | restructured | Slot of 2; each option an Activity costing `N sorceryPoints` (all 10 PHB options present). | `data/classes/classOptions/sorcerer/metamagic/` |
 | Sorcerer Subclass | 3 | faithful |  | `data/classes/sorcerer.yml` |
 | ASI | 4 | restructured |  | `data/classes/sorcerer.yml` |
-| Sorcerous Restoration | 5 | missing | No node. | `data/classes/sorcerer.yml` |
+| Sorcerous Restoration | 5 | restructured | Fixed: Activity + Resource `sorcerousRestoration`, plus `convertSlotToPoints`, `createSpellSlot`, `sorceryIncarnate`. | `data/classes/sorcerer.yml` |
 | Sorcery Incarnate | 7 | simplified | Only the "two Metamagic options" clause appears in the Innate Sorcery text; the 2-SP activation is absent. | `data/classes/sorcerer.yml` |
 
 ### Warlock
@@ -181,7 +181,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 |---|---|---|---|---|
 | Pact Magic | 1 | restructured | Not slots: Resource `pactMagicSpellSlot` (1 then 2 per short rest), `maxSpellLevel = ceil(level/2)`; prepared 2..9 and cantrips 2/3 correct. | `data/classes/warlock.yml` |
 | Eldritch Invocations | 1 | faithful | Slot `eldritchInvocation OR classOptions`, count 1,3,3,3,5,5,6,6 (matches). | `data/classes/classOptions/warlock/invocations/` |
-| Magical Cunning | 2 | missing | No node. | `data/classes/warlock.yml` |
+| Magical Cunning | 2 | restructured | Fixed: Activity + Resource `magicalCunning` (text payload). | `data/classes/warlock.yml` |
 | Warlock Subclass | 3 | faithful |  | `data/classes/warlock.yml` |
 | ASI | 4 | restructured |  | `data/classes/warlock.yml` |
 
@@ -190,22 +190,22 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Spellcasting | 1 | faithful | Cantrips 3 -> 4, prepared 4,5,6,7,9,10,11,12. | `data/classes/wizard.yml` |
-| Ritual Adept | 1 | missing | No node; no spellbook concept. | `data/classes/wizard.yml` |
-| Arcane Recovery | 1 | missing | No node. | `data/classes/wizard.yml` |
+| Ritual Adept | 1 | simplified | Fixed as Trait `ritualAdept`; there is still no spellbook concept. | `data/classes/wizard.yml` |
+| Arcane Recovery | 1 | restructured | Fixed: Activity + Resource `arcaneRecovery` (level/2 combined slot level in text). The engine no longer drops it by id. | `data/classes/wizard.yml` |
 | Scholar | 2 | faithful | Slot of 1 expertise among 7 knowledge skills. | `data/classes/wizard.yml` |
 | Wizard Subclass | 3 | faithful |  | `data/classes/wizard.yml` |
 | ASI | 4 | restructured |  | `data/classes/wizard.yml` |
-| Memorize Spell | 5 | missing | No node. | `data/classes/wizard.yml` |
+| Memorize Spell | 5 | simplified | Fixed as Trait `memorizeSpell` (level 5+); no spellbook. | `data/classes/wizard.yml` |
 
 ### Artificer (Eberron: Forge of the Artificer)
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Spellcasting | 1 | drift | Uses `halfCaster` (level-1 slot gap). Prepared 2,3,4,5,6,6,7,7 correct; cantrips 2. | `data/core/spellcasting/halfCaster.yml` |
+| Spellcasting | 1 | faithful | Fixed: `halfCaster` level 1 has 2 slots. | `data/core/spellcasting/halfCaster.yml` |
 | Tinker's Magic | 1 | simplified | Mending Reference; item-creation list absent. | `data/classes/artificer.yml` |
 | Replicate Magic Item | 2 | homebrew | Recast as a Slot of spells (2, then 3 at 6 = the "Magic Items" column) with `resource: limited`; plans, the Magic Item Plans table and item rules are not modelled. | `data/classes/artificer.yml` |
 | Artificer Subclass | 3 | faithful |  | `data/classes/artificer.yml` |
-| Magic Item Tinker | 6 | missing | No node. | `data/classes/artificer.yml` |
+| Magic Item Tinker | 6 | simplified | Fixed: Activity `magicItemTinker` with the three options as text; the item economy (what is created, charges) is narrative. | `data/classes/artificer.yml` |
 | Flash of Genius | 7 | faithful | Reaction + Resource max(1,INT). | `data/classes/artificer.yml` |
 
 ### Psion (not on the wiki)
@@ -368,7 +368,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 |---|---|---|---|---|
 | Combat Inspiration | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/bard/valor.yml` |
 | Martial Training | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/bard/valor.yml` |
-| Extra Attack | 6 | drift | Granted at 5; official feature is level 6 (also Bladesinger). | `data/classes/subclasses/bard/valor.yml` |
+| Extra Attack | 6 | faithful | Fixed: granted at 6. | `data/classes/subclasses/bard/valor.yml` |
 
 ### Cleric subclasses
 
@@ -386,7 +386,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Blessings of Knowledge | 3 | restructured | Three Slots (tool, skills, expertise). Source: Forgotten Realms - Heroes of Faerun. | `data/classes/subclasses/cleric/knowledge.yml` |
-| Knowledge Domain Spells | 3 | drift | Level 7 list lacks Arcane Eye (spell exists in data). | `data/classes/subclasses/cleric/knowledge.yml` |
+| Knowledge Domain Spells | 3 | faithful | Fixed: Arcane Eye added to the level 7 list. | `data/classes/subclasses/cleric/knowledge.yml` |
 | Mind Magic | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/cleric/knowledge.yml` |
 | Unfettered Mind | 6 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/cleric/knowledge.yml` |
 
@@ -412,10 +412,10 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Blessing of the Trickster | 3 | missing | Trickster's Transposition (L6) has no node. | `data/classes/subclasses/cleric/trickery.yml` |
+| Blessing of the Trickster | 3 | restructured | Trickster's Transposition is merged into Invoke Duplicity (Move text, level 6+); this row was mislabelled missing. | `data/classes/subclasses/cleric/trickery.yml` |
 | Trickery Domain Spells | 3 | parity | Always-prepared list present (verified against wiki table). | `data/classes/subclasses/cleric/trickery.yml` |
 | Invoke Duplicity | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/cleric/trickery.yml` |
-| Trickster’s Transposition | 6 | missing | Trickster's Transposition (L6) has no node. | `data/classes/subclasses/cleric/trickery.yml` |
+| Trickster’s Transposition | 6 | restructured | Merged into Invoke Duplicity (Move text, level 6+); this row was mislabelled missing. | `data/classes/subclasses/cleric/trickery.yml` |
 
 **War Domain**
 
@@ -440,7 +440,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 |---|---|---|---|---|
 | Circle of the Land Spells | 3 | restructured | Land type is a Slot; circle spells are classOptions per terrain. | `data/classes/subclasses/druid/circleOfTheLand.yml` |
 | Land’s Aid | 3 | restructured | Land type is a Slot; circle spells are classOptions per terrain. | `data/classes/subclasses/druid/circleOfTheLand.yml` |
-| Natural Recovery | 6 | missing | No node (Land's Aid and Land Type slot present). | `data/classes/subclasses/druid/circleOfTheLand.yml` |
+| Natural Recovery | 6 | restructured | Fixed: Activities + Resources `naturalRecoveryCast` / `naturalRecoveryRestore`. | `data/classes/subclasses/druid/circleOfTheLand.yml` |
 
 **Circle of the Moon**
 
@@ -546,8 +546,8 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Spellcasting | 3 | parity | Always-prepared list present (verified against wiki table). Source: Arcana Unleashed. | `data/classes/subclasses/monk/mysticArts.yml` |
-| Mystic Fighting Style | 6 | missing | Mystic Fighting Style / Mystic Focus (L6) have no node (third-party source). | `data/classes/subclasses/monk/mysticArts.yml` |
-| Mystic Focus | 6 | missing | Mystic Fighting Style / Mystic Focus (L6) have no node (third-party source). | `data/classes/subclasses/monk/mysticArts.yml` |
+| Mystic Fighting Style | 6 | restructured | Already covered by the `extraAttackCantrip` Reference; this row was mislabelled missing. | `data/classes/subclasses/monk/mysticArts.yml` |
+| Mystic Focus | 6 | restructured | Fixed: Activities `mysticFocusPoints` / `mysticFocusSlots` (text payloads). | `data/classes/subclasses/monk/mysticArts.yml` |
 
 **Warrior of the Open Hand**
 
@@ -760,8 +760,8 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Psionic Spells | 3 | parity | Always-prepared list present (verified against wiki table). | `data/classes/subclasses/sorcerer/aberrant.yml` |
-| Telepathic Speech | 3 | missing | No node. | `data/classes/subclasses/sorcerer/aberrant.yml` |
-| Psionic Sorcery | 6 | missing | No node (needs Sorcery Points casting). | `data/classes/subclasses/sorcerer/aberrant.yml` |
+| Telepathic Speech | 3 | faithful | Fixed: Activity `telepathicSpeech`. | `data/classes/subclasses/sorcerer/aberrant.yml` |
+| Psionic Sorcery | 6 | simplified | Fixed as Trait `psionicSorcery`; casting by Sorcery Points is not modelled. | `data/classes/subclasses/sorcerer/aberrant.yml` |
 | Psychic Defenses | 6 | faithful | References (id typo `pyschicDefenses`). | `data/classes/subclasses/sorcerer/aberrant.yml` |
 
 **Clockwork Sorcery**
@@ -817,7 +817,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Celestial Spells | 3 | parity | Always-prepared list present (verified against wiki table). | `data/classes/subclasses/warlock/celestialPatron.yml` |
-| Healing Light | 3 | drift | Dice count `Math.min(1, CHA)` (should be max): at most 1 die, negative with CHA < 0; renders "-1d6". | `data/classes/subclasses/warlock/celestialPatron.yml` |
+| Healing Light | 3 | faithful | Fixed: `Math.max(1, CHA)`. | `data/classes/subclasses/warlock/celestialPatron.yml` |
 | Radiant Soul | 6 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/warlock/celestialPatron.yml` |
 
 **Fiend Patron**
@@ -859,7 +859,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Abjuration Savant | 3 | missing | No spellbook in the schema. | `data/classes/subclasses/wizard/abjurer.yml` |
+| Abjuration Savant | 3 | simplified | Fixed as Trait `abjurationSavant`; no spellbook. | `data/classes/subclasses/wizard/abjurer.yml` |
 | Arcane ward | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/wizard/abjurer.yml` |
 | Projected Ward | 6 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/wizard/abjurer.yml` |
 
@@ -867,15 +867,15 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Bladesong | 3 | drift | Bonuses use `Math.min(1, INT)` (should be max(1, INT)); Extra Attack at 5 instead of 6. Source: Forgotten Realms - Heroes of Faerun. | `data/classes/subclasses/wizard/bladesinger.yml` |
+| Bladesong | 3 | faithful | Fixed: `Math.max(1, INT)`; Extra Attack at 6. Source: Forgotten Realms - Heroes of Faerun. | `data/classes/subclasses/wizard/bladesinger.yml` |
 | Training in War and Song | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/wizard/bladesinger.yml` |
-| Extra Attack | 6 | drift | Granted at 5; official is level 6. | `data/classes/subclasses/wizard/bladesinger.yml` |
+| Extra Attack | 6 | faithful | Fixed: granted at 6. | `data/classes/subclasses/wizard/bladesinger.yml` |
 
 **Diviner**
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Divination Savant | 3 | missing | No spellbook in the schema. | `data/classes/subclasses/wizard/diviner.yml` |
+| Divination Savant | 3 | simplified | Fixed as Trait `divinationSavant`; no spellbook. | `data/classes/subclasses/wizard/diviner.yml` |
 | Portent | 3 | simplified | Text payload only; dice are not rolled/tracked. | `data/classes/subclasses/wizard/diviner.yml` |
 | Expert Divination | 6 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/wizard/diviner.yml` |
 
@@ -883,7 +883,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Evocation Savant | 3 | missing | No spellbook in the schema. | `data/classes/subclasses/wizard/evoker.yml` |
+| Evocation Savant | 3 | simplified | Fixed as Trait `evocationSavant`; no spellbook. | `data/classes/subclasses/wizard/evoker.yml` |
 | Potent Cantrip | 3 | restructured | Two Effects force `halfDamage` on cantrip miss/success. | `data/classes/subclasses/wizard/evoker.yml` |
 | Sculpt Spells | 6 | parity | Always-prepared list present (verified against wiki table). | `data/classes/subclasses/wizard/evoker.yml` |
 
@@ -891,7 +891,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Illusion Savant | 3 | missing | No spellbook. | `data/classes/subclasses/wizard/illusionist.yml` |
+| Illusion Savant | 3 | simplified | Fixed as Trait `illusionSavant`; no spellbook. | `data/classes/subclasses/wizard/illusionist.yml` |
 | Improved Illusions | 3 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/wizard/illusionist.yml` |
 | Phantasmal Creatures | 6 | restructured | Summon Beast / Summon Fey References. | `data/classes/subclasses/wizard/illusionist.yml` |
 
@@ -931,7 +931,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Acolyte | 1 | faithful | Skills, feat, ability trio match the wiki (checked by script). | `data/backgrounds/acolyte.yml` |
-| Artisan | 1 | drift | Feat is `skilled`; the 2024 Artisan background grants Crafter (feat exists in data). | `data/backgrounds/artisan.yml` |
+| Artisan | 1 | faithful | Fixed: grants Crafter. | `data/backgrounds/artisan.yml` |
 | Charlatan | 1 | faithful | Skills, feat, ability trio match the wiki (checked by script). | `data/backgrounds/charlatan.yml` |
 | Criminal | 1 | faithful | Skills, feat, ability trio match the wiki (checked by script). | `data/backgrounds/criminal.yml` |
 | Entertainer | 1 | faithful | Skills, feat, ability trio match; the "choose one instrument/gaming set" is a Reference to the whole category, not a Slot. | `data/backgrounds/entertainer.yml` |
@@ -963,8 +963,8 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Archery -> "Archer" | 2 | homebrew | Fighting Style renamed; +2 ranged attack Effect. | `data/feats/fightingStyles/archery.yml` |
 | Defense -> "Defender" | 2 | simplified | Renamed; +1 AC unconditional (RAW: while wearing armor). | `data/feats/fightingStyles/defense.yml` |
 | Great Weapon / Interception / Protection / Thrown / Two-Weapon / Unarmed | 2 | homebrew | Six more renamed styles (Great Weapon Fighter, Interceptor, Protector, ...). | `data/feats/fightingStyles/` |
-| Dueling | 2 | missing | No file. | `data/feats/fightingStyles/` |
-| Blind Fighting | 2 | missing | No file. | `data/feats/fightingStyles/` |
+| Dueling | 2 | faithful | Fixed: `dueling.yml` (+2 melee damage, one-handed, no off-hand weapon). Named "Duelist". | `data/feats/fightingStyles/` |
+| Blind Fighting | 2 | faithful | Fixed: `blindFighting.yml` (Blindsight 10). Named "Blind Fighter". | `data/feats/fightingStyles/` |
 | Arcane / Blessed / Druidic Warrior | 2 | faithful | Blessed and Druidic are PHB options; Arcane Warrior is an extra fighter analogue (wiki: Arcana Unleashed tab). | `data/classes/classOptions/fightingStyles/` |
 
 ## Spells
@@ -972,12 +972,12 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | 236 spells with a wiki page (levels 0-4) | 0 | faithful | Level, casting time, range, duration, school and class list all agree except the rows below (script-checked). | `data/spells/` |
-| Flame Blade | 2 | drift | Casting time `action`; 2024 is Bonus Action. | `data/spells/level2Spells/flameBlade.yml` |
-| Flaming Sphere | 2 | drift | School tagged conjuration; 2024 is Evocation. | `data/spells/level2Spells/flamingSphere.yml` |
-| Mind Sliver | 0 | drift | Duration `instantaneous`; 2024 is 1 round (the penalty lasts a round). | `data/spells/cantrips/mindSliver.yml` |
+| Flame Blade | 2 | faithful | Fixed: Bonus Action. | `data/spells/level2Spells/flameBlade.yml` |
+| Flaming Sphere | 2 | faithful | Fixed: Evocation. | `data/spells/level2Spells/flamingSphere.yml` |
+| Mind Sliver | 0 | faithful | Fixed: duration 1 round. | `data/spells/cantrips/mindSliver.yml` |
 | Armor of Agathys / Arms of Hadar / Hunger of Hadar | 1 | homebrew | Renamed Eldritch Armor / Eldritch Arms / Eldritch Hunger (wiki keeps the FR names). | `data/spells/level1Spells/armorOfAgathys.yml` |
 | Melf's / Tasha's / Leomund's / Mordenkainen's ... (12 spells) | 2 | faithful | Ours uses the 2024 de-possessived names (Acid Arrow, Hideous Laughter, Tiny Hut, Black Tentacles ...). | `data/spells/` |
-| Blinding Smite, Staggering Smite, Lightning Arrow, Conjure Barrage, Giant Insect | 3 | missing | PHB spells of level <= 4 with no file; Giant Insect is referenced by Demonic Sorcery (dangling). | `data/spells/` |
+| Blinding Smite, Staggering Smite, Lightning Arrow, Conjure Barrage, Giant Insect | 3 | faithful | Fixed: all five spells added (Giant Insect with three statblocks). The level 3+ Paladin/Ranger spells are out of reach below level 9 for those classes. | `data/spells/` |
 | ~25 psion spells (Ego Whip, Mind Whip, Psychic Lance, Intellect Fortress, Life Siphon, Telekinetic Fling...) | 0 | extra | Psion list from UA; no wiki page. | `data/spells/` |
 | Summon spells (Beast, Fey, Undead, Aberration, Construct, Elemental, Astral Entity) | 2 | restructured | Spell Activity is a narrative payload; the creature is a Statblock child (`data/statblocks/summons`). | `data/spells/level2Spells/summonBeast.yml` |
 | Find Familiar / Find Steed | 1 | restructured | Range/duration empty; companion statblocks drive the mechanics. | `data/spells/level1Spells/findFamiliar.yml` |

@@ -95,8 +95,8 @@ that matches, apply the decision, copy the structure. The last section
       - heavyArmorTraining
       - shieldTraining
   ```
-- Edge: `simpleWeaponProficiency` is on the compiler's known-issue list (it
-  resolves to a warning); do not "fix" it by creating a duplicate.
+- `simpleWeaponProficiency` is a real node (`data/core/proficiencies/`); do not
+  create a duplicate.
 
 ### P5. Skill proficiency: choose N from a list
 
@@ -1277,7 +1277,7 @@ that matches, apply the decision, copy the structure. The last section
       - calligraphersTools
       - magicInitiateCleric
   ```
-  `calligraphersTools` is a known-issue unresolved reference.
+  (The Acolyte and Sage tool is `calligraphersSupplies`.)
 
 ### P75. Feat
 
