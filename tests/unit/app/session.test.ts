@@ -82,15 +82,6 @@ describe('characterSession', () => {
     expect(filled(s, 1)).toBeUndefined();
   });
 
-  it('showCharacter overrides the displayed character until the next action', async () => {
-    const s = await session();
-    const custom = { ...s.getState().character, meta: { name: 'Debug' } };
-    s.showCharacter(custom);
-    expect(s.getState().character).toBe(custom);
-    s.fillSlot(pick(0), 'optA');
-    expect(s.getState().character).not.toBe(custom);
-  });
-
   it('refresh rebuilds the current recipe', async () => {
     const s = await session();
     s.fillSlot(pick(0), 'optA');

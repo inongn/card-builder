@@ -34,8 +34,6 @@ export interface CharacterSession {
     reset(): void;
     /** Rebuilds the current recipe (dev data HMR). */
     refresh(): void;
-    /** Shows a character that is not derived from the recipe (debug view); the next action replaces it. */
-    showCharacter(character: Character): void;
     /** Options a slot of the current tree may be filled with. */
     getSlotOptions(slot: unknown): Array<Record<string, unknown>>;
 }
@@ -112,9 +110,6 @@ export function createCharacterSession(): CharacterSession {
         },
         refresh() {
             rebuild(current());
-        },
-        showCharacter(character) {
-            store.setState(prev => ({ ...prev, character, revision: prev.revision + 1 }));
         },
         getSlotOptions(slot) {
             const { character, tree } = store.getState();

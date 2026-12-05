@@ -1,4 +1,3 @@
-import type { Character } from '../engine/build';
 import type { Recipe } from '../engine/recipe';
 import { decodeRecipe } from './recipeCodec';
 import { characterSession } from './characterSession';
@@ -8,7 +7,6 @@ import { navigate, navigation, patchNavigation } from './navigation';
 import type { View } from './navigation';
 import { preferences } from './preferences';
 import { characterRepository } from './repositories';
-import { requireLibrary } from './runtime';
 import { samples } from './samples';
 
 /** Starts an empty character in the builder. */
@@ -84,32 +82,4 @@ export function loadSampleCharacters(): Promise<void> {
 
 export function setUseActivitySheet(value: boolean): void {
     preferences.setUseActivitySheet(value);
-}
-
-/** Debug: shows every Activity in the library on a wizard shell. */
-export function loadDebugAllActivities(): void {
-    const library = requireLibrary();
-    const activities: Record<string, unknown>[] = [];
-    for (const [id, prop] of library.properties) {
-        if (prop && prop.type === 'Activity') {
-            activities.push({
-                ...prop,
-                id: prop.id || id,
-                name: prop.name || prop.id || id,
-                time: prop.time || 'free action',
-                range: prop.range || 'self',
-                duration: prop.duration || 'instantaneous',
-                tags: prop.tags || [],
-            });
-        }
-    }
-    const debugChar = {
-        ...characterSession.getState().character,
-        meta: { name: 'All Activities (Debug)', class: 'Wizard', sub: 'Archmage', species: 'Elf', level: 20 },
-        activities,
-    } as unknown as Character;
-    characterSession.showCharacter(debugChar);
-    patchNavigation({ loadedCharacterId: 'debug_all_activities' });
-    preferences.setUseActivitySheet(true);
-    navigate('play');
 }
