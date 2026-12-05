@@ -31,7 +31,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 4) / 2)) Claw attacks
+          action: attack
+          attackName: Claw
+          count: $(Math.floor((local.maxLevel || 4) / 2))
   - id: claw
     name: Claw
     tags:

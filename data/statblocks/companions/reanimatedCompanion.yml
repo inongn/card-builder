@@ -47,4 +47,5 @@ actions:
             bonus: $(stats.int.mod)
           damageType: necrotic
         - type: text
-          text: the target can't take Opportunity Attacks until the start of its next turn
+          text: the target can't take Opportunity Attacks
+          duration: start_of_its_next_turn

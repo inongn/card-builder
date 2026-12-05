@@ -39,7 +39,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Deathly Touch attacks
+          action: attack
+          attackName: Deathly Touch
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: deathlyTouch
     name: Deathly Touch
     tags:

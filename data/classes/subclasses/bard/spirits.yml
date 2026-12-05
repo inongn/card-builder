@@ -72,7 +72,8 @@ children:
             range: 30 feet
           payloads:
             - type: text
-              text: until the end of your next turn, any creature that hits the target with a melee attack roll takes 1d$(attributes.bardicDie) Force damage
+              text: any creature that hits the target with a melee attack roll takes 1d$(attributes.bardicDie) Force damage
+              duration: end_of_your_next_turn
         - pattern: automatic
           name: Renegade
           target:

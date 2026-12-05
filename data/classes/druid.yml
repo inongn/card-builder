@@ -120,4 +120,6 @@ children:
           type: self
         payloads:
           - type: action
-            text: make two Bestial Strike attacks
+            action: attack
+            attackName: Bestial Strike
+            count: 2

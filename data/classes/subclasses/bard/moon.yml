@@ -82,8 +82,10 @@ children:
           target:
             type: self
           payloads:
+            - type: cast
+              spell: moonbeam
             - type: text
-              text: cast Moonbeam and glow faintly shedding Dim Light in a 5-foot radius
+              text: glow faintly shedding Dim Light in a 5-foot radius
         - pattern: healing
           trigger:
             event: fail_save

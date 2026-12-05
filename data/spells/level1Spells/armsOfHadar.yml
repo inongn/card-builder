@@ -36,7 +36,8 @@ mechanic:
         sides: 6
       damageType: necrotic
     - type: text
-      text: the target can't take reactions until the start of its next turn
+      text: the target can't take reactions
+      duration: start_of_its_next_turn
   success:
     halfDamage: true
   upcast:

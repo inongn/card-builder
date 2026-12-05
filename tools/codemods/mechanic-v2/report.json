@@ -126,20 +126,11 @@
     "activityId": "enfeeblingShot",
     "path": "mechanic.failure[0].text",
     "kind": "payload-text",
-    "original": "the damage of its weapon attacks is halved until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.failure[0]",
-      "with": {
-        "type": "text",
-        "text": "the damage of its weapon attacks is halved",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the damage of its weapon attacks is halved",
+    "cluster": "damageReduction",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "enfeeblingShot:mechanic.failure[0].text"
   },
   {
@@ -208,18 +199,9 @@
     "activityId": "shadowShot",
     "path": "mechanic.failure[0].text",
     "kind": "payload-text",
-    "original": "the target is unable to see anything farther than 5 feet away until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.failure[0]",
-      "with": {
-        "type": "text",
-        "text": "the target is unable to see anything farther than 5 feet away",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the target is unable to see anything farther than 5 feet away",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "shadowShot:mechanic.failure[0].text"
@@ -269,18 +251,9 @@
     "activityId": "baitAndSwitch",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
-    "original": "swap places with a willing creature; choose yourself or that creature to gain 1d$(attributes.superiorityDie) to AC until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "text",
-        "text": "swap places with a willing creature; choose yourself or that creature to gain 1d$(attributes.superiorityDie) to AC",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "swap places with a willing creature; choose yourself or that creature to gain 1d$(attributes.superiorityDie) to AC",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "baitAndSwitch:mechanic.payloads[0].text"
@@ -383,20 +356,11 @@
     "activityId": "evasiveFootwork",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
-    "original": "take the Disengage action and add 1d$(attributes.superiorityDie) to your AC until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "text",
-        "text": "take the Disengage action and add 1d$(attributes.superiorityDie) to your AC",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "take the Disengage action and add 1d$(attributes.superiorityDie) to your AC",
+    "cluster": "action",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "evasiveFootwork:mechanic.payloads[0].text"
   },
   {
@@ -556,11 +520,11 @@
     "activityId": "bolsteringPrecognition",
     "path": "mechanic.payloads[0].text",
     "kind": "typed-payload-text",
-    "original": "add 1d$(attributes.psiDice) to the next D20 Test the target makes until the end of your next turn",
-    "cluster": "duration",
+    "original": "add 1d$(attributes.psiDice) to the next D20 Test the target makes",
+    "cluster": "narrative-residual",
     "proposal": null,
     "nearMiss": null,
-    "reason": "compound or unsupported wording",
+    "reason": null,
     "key": "bolsteringPrecognition:mechanic.payloads[0].text"
   },
   {
@@ -830,29 +794,7 @@
   },
   {
     "file": "data/classes/classOptions/warlock/invocations/investmentOfTheChainMaster.yml",
-    "line": 27,
-    "activityId": "commandFamiliar",
-    "path": "mechanic.payloads.text",
-    "kind": "payload-text",
-    "original": "command your familiar to take the Attack action",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "actor": "familiar"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "commandFamiliar:mechanic.payloads.text"
-  },
-  {
-    "file": "data/classes/classOptions/warlock/invocations/investmentOfTheChainMaster.yml",
-    "line": 41,
+    "line": 42,
     "activityId": "familiarResistance",
     "path": "mechanic.target.filter",
     "kind": "target-filter",
@@ -865,7 +807,7 @@
   },
   {
     "file": "data/classes/classOptions/warlock/invocations/investmentOfTheChainMaster.yml",
-    "line": 44,
+    "line": 45,
     "activityId": "familiarResistance",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
@@ -916,123 +858,8 @@
     "key": "wildShapeActivity:mechanic.payloads[1].text"
   },
   {
-    "file": "data/classes/druid.yml",
-    "line": 123,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make two Bestial Strike attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Bestial Strike",
-        "count": 2
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "druid/multiattack:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/monk.yml",
-    "line": 72,
-    "activityId": "bonusUnarmedStrike",
-    "path": "mechanic.payloads.text",
-    "kind": "payload-text",
-    "original": "make one Unarmed Strike",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads",
-      "with": {
-        "type": "action",
-        "action": "unarmedStrike",
-        "count": 1
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "bonusUnarmedStrike:mechanic.payloads.text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 101,
-    "activityId": "flurryOfBlows",
-    "path": "mechanic.payloads.text",
-    "kind": "payload-text",
-    "original": "make $(meta.level >= 10 ? 'three' : 'two') Unarmed Strikes",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads",
-      "with": {
-        "type": "action",
-        "action": "unarmedStrike",
-        "count": "$(meta.level >= 10 ? 'three' : 'two')"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "flurryOfBlows:mechanic.payloads.text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 117,
-    "activityId": "patientDefense",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "take both the Disengage and Dodge actions",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "all": [
-          "disengage",
-          "dodge"
-        ]
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "patientDefense:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 133,
-    "activityId": "stepOfTheWind",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "take both the Disengage and Dash actions",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "all": [
-          "disengage",
-          "dash"
-        ]
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "stepOfTheWind:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 135,
+    "line": 141,
     "activityId": "stepOfTheWind",
     "path": "mechanic.payloads[1].text",
     "kind": "payload-text",
@@ -1064,7 +891,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 161,
+    "line": 167,
     "activityId": "deflectAttacks",
     "path": "mechanic.blocks[0].payloads.text",
     "kind": "payload-text",
@@ -1086,7 +913,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 179,
+    "line": 185,
     "activityId": "redirectAttacks",
     "path": "mechanic.blocks[0].trigger.text",
     "kind": "trigger-text",
@@ -1099,7 +926,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 224,
+    "line": 230,
     "activityId": "slowFall",
     "path": "mechanic.payloads.text",
     "kind": "payload-text",
@@ -1121,7 +948,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 253,
+    "line": 259,
     "activityId": "stunningStrike",
     "path": "mechanic.success[0].text",
     "kind": "payload-text",
@@ -1226,24 +1053,7 @@
   },
   {
     "file": "data/classes/rogue.yml",
-    "line": 71,
-    "activityId": "cunningAction",
-    "path": "mechanic.payloads.text",
-    "kind": "typed-payload-text",
-    "original": "take the Dash, Disengage, or Hide action",
-    "cluster": "action",
-    "proposal": null,
-    "nearMiss": {
-      "cluster": "action",
-      "rendered": "take the Dash, Disengage, or Hide action",
-      "reason": "first-letter-case"
-    },
-    "reason": "compound or unsupported wording",
-    "key": "cunningAction:mechanic.payloads.text"
-  },
-  {
-    "file": "data/classes/rogue.yml",
-    "line": 87,
+    "line": 91,
     "activityId": "steadyAim",
     "path": "mechanic.payloads[0].text",
     "kind": "typed-payload-text",
@@ -1256,7 +1066,7 @@
   },
   {
     "file": "data/classes/rogue.yml",
-    "line": 108,
+    "line": 112,
     "activityId": "cunningStrike",
     "path": "mechanic.text",
     "kind": "mechanic-text",
@@ -1269,7 +1079,7 @@
   },
   {
     "file": "data/classes/rogue.yml",
-    "line": 177,
+    "line": 181,
     "activityId": "uncannyDodge",
     "path": "mechanic.payloads.text",
     "kind": "typed-payload-text",
@@ -1756,55 +1566,7 @@
   },
   {
     "file": "data/classes/subclasses/bard/glamour.yml",
-    "line": 92,
-    "activityId": "mantleOfMajesty",
-    "path": "mechanic.blocks[0].payloads[0].text",
-    "kind": "payload-text",
-    "original": "cast Command without expending a spell slot",
-    "cluster": "cast",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads[0]",
-      "with": {
-        "type": "cast",
-        "spell": "command",
-        "noSlot": true
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mantleOfMajesty:mechanic.blocks[0].payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/bard/glamour.yml",
-    "line": 94,
-    "activityId": "mantleOfMajesty",
-    "path": "mechanic.blocks[0].payloads[1].text",
-    "kind": "payload-text",
-    "original": "while active, cast Command as a Bonus Action without expending a spell slot",
-    "cluster": "cast",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads[1]",
-      "with": {
-        "type": "cast",
-        "spell": "command",
-        "castingTime": "bonus_action",
-        "noSlot": true,
-        "duration": {
-          "while": "active"
-        }
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mantleOfMajesty:mechanic.blocks[0].payloads[1].text"
-  },
-  {
-    "file": "data/classes/subclasses/bard/glamour.yml",
-    "line": 96,
+    "line": 101,
     "activityId": "mantleOfMajesty",
     "path": "mechanic.blocks[0].payloads[2].text",
     "kind": "payload-text",
@@ -1872,20 +1634,20 @@
   },
   {
     "file": "data/classes/subclasses/bard/moon.yml",
-    "line": 86,
+    "line": 88,
     "activityId": "blessingOfMoonlight",
-    "path": "mechanic.blocks[0].payloads[0].text",
+    "path": "mechanic.blocks[0].payloads[1].text",
     "kind": "payload-text",
-    "original": "cast Moonbeam and glow faintly shedding Dim Light in a 5-foot radius",
-    "cluster": "cast",
+    "original": "glow faintly shedding Dim Light in a 5-foot radius",
+    "cluster": "light",
     "proposal": null,
     "nearMiss": null,
     "reason": "compound or unsupported wording",
-    "key": "blessingOfMoonlight:mechanic.blocks[0].payloads[0].text"
+    "key": "blessingOfMoonlight:mechanic.blocks[0].payloads[1].text"
   },
   {
     "file": "data/classes/subclasses/bard/moon.yml",
-    "line": 90,
+    "line": 92,
     "activityId": "blessingOfMoonlight",
     "path": "mechanic.blocks[1].trigger.text",
     "kind": "trigger-text",
@@ -1915,16 +1677,16 @@
     "activityId": "spiritChanneling",
     "path": "mechanic.blocks[2].payloads[0].text",
     "kind": "payload-text",
-    "original": "until the end of your next turn, any creature that hits the target with a melee attack roll takes 1d$(attributes.bardicDie) Force damage",
-    "cluster": "duration",
+    "original": "any creature that hits the target with a melee attack roll takes 1d$(attributes.bardicDie) Force damage",
+    "cluster": "narrative-residual",
     "proposal": null,
     "nearMiss": null,
-    "reason": "compound or unsupported wording",
+    "reason": null,
     "key": "spiritChanneling:mechanic.blocks[2].payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/bard/spirits.yml",
-    "line": 83,
+    "line": 84,
     "activityId": "spiritChanneling",
     "path": "mechanic.blocks[3].payloads[0].text",
     "kind": "payload-text",
@@ -1937,7 +1699,7 @@
   },
   {
     "file": "data/classes/subclasses/bard/spirits.yml",
-    "line": 94,
+    "line": 95,
     "activityId": "spiritChanneling",
     "path": "mechanic.blocks[4].payloads[0].text",
     "kind": "typed-payload-text",
@@ -1971,7 +1733,7 @@
   },
   {
     "file": "data/classes/subclasses/bard/spirits.yml",
-    "line": 111,
+    "line": 112,
     "activityId": "spiritChanneling",
     "path": "mechanic.blocks[5].payloads[0].text",
     "kind": "typed-payload-text",
@@ -2314,30 +2076,7 @@
   },
   {
     "file": "data/classes/subclasses/druid/circleOfTheTitan.yml",
-    "line": 40,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make two Rend attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Rend",
-        "count": 2
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "circleOfTheTitan/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/druid/circleOfTheTitan.yml",
-    "line": 60,
+    "line": 62,
     "activityId": "shockWave",
     "path": "mechanic.trigger.text",
     "kind": "trigger-text",
@@ -2621,25 +2360,16 @@
     "activityId": "envenomWeapon",
     "path": "mechanic.blocks[0].payloads[0].text",
     "kind": "payload-text",
-    "original": "target's Speed is halved until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads[0]",
-      "with": {
-        "type": "text",
-        "text": "target's Speed is halved",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "target's Speed is halved",
+    "cluster": "damageReduction",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "envenomWeapon:mechanic.blocks[0].payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 35,
+    "line": 36,
     "activityId": "envenomWeapon",
     "path": "mechanic.blocks[0].payloads[1].text",
     "kind": "payload-text",
@@ -2652,7 +2382,7 @@
   },
   {
     "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 90,
+    "line": 91,
     "activityId": "toxicTouch",
     "path": "mechanic.failure[1].text",
     "kind": "typed-payload-text",
@@ -2665,7 +2395,7 @@
   },
   {
     "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 104,
+    "line": 105,
     "activityId": "toxicTouch",
     "path": "mechanic.failure[1].options[2].payloads[0].text",
     "kind": "payload-text",
@@ -2695,25 +2425,16 @@
     "activityId": "elementalSmite",
     "path": "mechanic.blocks[1].payloads[0].text",
     "kind": "payload-text",
-    "original": "teleport to an unoccupied space within 30 feet and gain Resistance to Bludgeoning, Piercing, and Slashing damage, and Immunity to the Grappled, Prone, and Restrained conditions until the end of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[1].payloads[0]",
-      "with": {
-        "type": "text",
-        "text": "teleport to an unoccupied space within 30 feet and gain Resistance to Bludgeoning, Piercing, and Slashing damage, and Immunity to the Grappled, Prone, and Restrained conditions",
-        "duration": "end_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "teleport to an unoccupied space within 30 feet and gain Resistance to Bludgeoning, Piercing, and Slashing damage, and Immunity to the Grappled, Prone, and Restrained conditions",
+    "cluster": "defense",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "elementalSmite:mechanic.blocks[1].payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/paladin/oathOfGenies.yml",
-    "line": 87,
+    "line": 88,
     "activityId": "elementalSmite",
     "path": "mechanic.blocks[2].payloads[1].text",
     "kind": "payload-text",
@@ -2743,23 +2464,9 @@
     "activityId": "conjureUndead",
     "path": "mechanic.payloads.text",
     "kind": "payload-text",
-    "original": "summon $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Undead (Skeleton or Zombie) within 30 feet that obey your verbal commands for 1 minute",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads",
-      "with": {
-        "type": "text",
-        "text": "summon $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Undead (Skeleton or Zombie) within 30 feet that obey your verbal commands",
-        "duration": {
-          "for": {
-            "amount": 1,
-            "unit": "minute"
-          }
-        }
-      },
-      "dropped": []
-    },
+    "original": "summon $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Undead (Skeleton or Zombie) within 30 feet that obey your verbal commands",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "conjureUndead:mechanic.payloads.text"
@@ -2826,16 +2533,16 @@
     "activityId": "instantSlip",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
-    "original": "gain a 1d$(attributes.psiDice) to your AC until the start of your next turn.",
-    "cluster": "duration",
+    "original": "gain 1d$(attributes.psiDice) to your AC",
+    "cluster": "narrative-residual",
     "proposal": null,
     "nearMiss": null,
-    "reason": "compound or unsupported wording",
+    "reason": null,
     "key": "instantSlip:mechanic.payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/psion/seer.yml",
-    "line": 86,
+    "line": 87,
     "activityId": "temporalGlitch",
     "path": "mechanic.payloads[0].text",
     "kind": "typed-payload-text",
@@ -3151,40 +2858,22 @@
     "activityId": "abyssalRealm",
     "path": "mechanic.blocks[1].failure.text",
     "kind": "payload-text",
-    "original": "you gain the benefits of the Invisible condition against the target until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[1].failure",
-      "with": {
-        "type": "text",
-        "text": "you gain the benefits of the Invisible condition against the target",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "you gain the benefits of the Invisible condition against the target",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "abyssalRealm:mechanic.blocks[1].failure.text"
   },
   {
     "file": "data/classes/subclasses/sorcerer/demonic.yml",
-    "line": 138,
+    "line": 139,
     "activityId": "abyssalRealm",
     "path": "mechanic.blocks[2].failure.text",
     "kind": "payload-text",
-    "original": "the target has your choice of the Charmed or Poisoned condition until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[2].failure",
-      "with": {
-        "type": "text",
-        "text": "the target has your choice of the Charmed or Poisoned condition",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the target has your choice of the Charmed or Poisoned condition",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "abyssalRealm:mechanic.blocks[2].failure.text"
@@ -3266,29 +2955,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "bendLuck:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/warlock/archfeyPatron.yml",
-    "line": 130,
-    "activityId": "mistyEscape",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "cast Misty Step",
-    "cluster": "cast",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "cast",
-        "spell": "mistyStep"
-      },
-      "dropped": [
-        "actionType"
-      ]
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mistyEscape:mechanic.payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/warlock/celestialPatron.yml",
@@ -3862,30 +3528,7 @@
   },
   {
     "file": "data/species/orc.yml",
-    "line": 35,
-    "activityId": "adrenalineRush",
-    "path": "mechanic.blocks[1].payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "take the Dash action",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[1].payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "dash"
-      },
-      "dropped": [
-        "actionType"
-      ]
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "adrenalineRush:mechanic.blocks[1].payloads[0].text"
-  },
-  {
-    "file": "data/species/orc.yml",
-    "line": 61,
+    "line": 60,
     "activityId": "relentlessEndurance",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
@@ -3907,134 +3550,17 @@
     "key": "relentlessEndurance:mechanic.payloads[0].text"
   },
   {
-    "file": "data/spells/cantrips/bladeWard.yml",
-    "line": 20,
-    "activityId": "bladeWard",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(description)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "description"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "bladeWard:mechanic.text"
-  },
-  {
     "file": "data/spells/cantrips/chillTouch.yml",
     "line": 32,
     "activityId": "chillTouch",
     "path": "mechanic.hit[1].text",
     "kind": "payload-text",
-    "original": "the target cannot regain hit points until the end of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.hit[1]",
-      "with": {
-        "type": "text",
-        "text": "the target cannot regain hit points",
-        "duration": "end_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the target cannot regain hit points",
+    "cluster": "restriction",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "chillTouch:mechanic.hit[1].text"
-  },
-  {
-    "file": "data/spells/cantrips/dancingLights.yml",
-    "line": 25,
-    "activityId": "dancingLights",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "dancingLights:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/druidcraft.yml",
-    "line": 27,
-    "activityId": "druidcraft",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "druidcraft:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/elementalism.yml",
-    "line": 32,
-    "activityId": "elementalism",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "elementalism:mechanic.text"
   },
   {
     "file": "data/spells/cantrips/friends.yml",
@@ -4061,168 +3587,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "guidance:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/light.yml",
-    "line": 25,
-    "activityId": "lightSpell",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "lightSpell:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/mageHand.yml",
-    "line": 30,
-    "activityId": "mageHand",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mageHand:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/mending.yml",
-    "line": 25,
-    "activityId": "mending",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mending:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/message.yml",
-    "line": 26,
-    "activityId": "message",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "message:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/minorIllusion.yml",
-    "line": 30,
-    "activityId": "minorIllusion",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "minorIllusion:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/prestidigitation.yml",
-    "line": 36,
-    "activityId": "prestidigitation",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "prestidigitation:mechanic.text"
   },
   {
     "file": "data/spells/cantrips/produceFlame.yml",
@@ -4282,20 +3646,15 @@
     "activityId": "shockingGrasp",
     "path": "mechanic.hit[1].text",
     "kind": "payload-text",
-    "original": "the target cannot make Opportunity Attacks until the start of its next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.hit[1]",
-      "with": {
-        "type": "text",
-        "text": "the target cannot make Opportunity Attacks",
-        "duration": "start_of_its_next_turn"
-      },
-      "dropped": []
+    "original": "the target cannot make Opportunity Attacks",
+    "cluster": "action",
+    "proposal": null,
+    "nearMiss": {
+      "cluster": "restriction",
+      "rendered": "the target can't make Opportunity Attacks",
+      "reason": "wording"
     },
-    "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "shockingGrasp:mechanic.hit[1].text"
   },
   {
@@ -4338,33 +3697,6 @@
     "key": "starryWisp:mechanic.hit[1].text"
   },
   {
-    "file": "data/spells/cantrips/thaumaturgy.yml",
-    "line": 31,
-    "activityId": "thaumaturgy",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "thaumaturgy:mechanic.text"
-  },
-  {
     "file": "data/spells/cantrips/tollTheDead.yml",
     "line": 34,
     "activityId": "tollTheDead",
@@ -4389,33 +3721,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "trueStrike:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/alarm.yml",
-    "line": 27,
-    "activityId": "alarm",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "alarm:mechanic.text"
   },
   {
     "file": "data/spells/level1Spells/animalFriendship.yml",
@@ -4449,20 +3754,11 @@
     "activityId": "armsOfHadar",
     "path": "mechanic.failure[1].text",
     "kind": "payload-text",
-    "original": "the target can't take reactions until the start of its next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.failure[1]",
-      "with": {
-        "type": "text",
-        "text": "the target can't take reactions",
-        "duration": "start_of_its_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the target can't take reactions",
+    "cluster": "restriction",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "armsOfHadar:mechanic.failure[1].text"
   },
   {
@@ -4531,62 +3827,8 @@
     "key": "compelledDuel:mechanic.failure.text"
   },
   {
-    "file": "data/spells/level1Spells/comprehendLanguages.yml",
-    "line": 25,
-    "activityId": "comprehendLanguages",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "comprehendLanguages:mechanic.text"
-  },
-  {
     "file": "data/spells/level1Spells/createOrDestroyWater.yml",
-    "line": 28,
-    "activityId": "createOrDestroyWater",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "createOrDestroyWater:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/createOrDestroyWater.yml",
-    "line": 32,
+    "line": 34,
     "activityId": "createOrDestroyWater",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -4596,114 +3838,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "createOrDestroyWater:mechanic.upcast.display.label"
-  },
-  {
-    "file": "data/spells/level1Spells/detectEvilAndGood.yml",
-    "line": 23,
-    "activityId": "detectEvilAndGood",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "detectEvilAndGood:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/detectMagic.yml",
-    "line": 32,
-    "activityId": "detectMagic",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "detectMagic:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/detectPoisonAndDisease.yml",
-    "line": 26,
-    "activityId": "detectPoisonAndDisease",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "detectPoisonAndDisease:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/disguiseSelf.yml",
-    "line": 28,
-    "activityId": "disguiseSelf",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "disguiseSelf:mechanic.text"
   },
   {
     "file": "data/spells/level1Spells/dissonantWhispers.yml",
@@ -4771,33 +3905,6 @@
     "key": "entangle:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level1Spells/expeditiousRetreat.yml",
-    "line": 23,
-    "activityId": "expeditiousRetreat",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "expeditiousRetreat:mechanic.text"
-  },
-  {
     "file": "data/spells/level1Spells/faerieFire.yml",
     "line": 36,
     "activityId": "faerieFire",
@@ -4822,33 +3929,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "featherFall:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/findFamiliar.yml",
-    "line": 30,
-    "activityId": "findFamiliar",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "findFamiliar:mechanic.text"
   },
   {
     "file": "data/spells/level1Spells/fogCloud.yml",
@@ -4982,87 +4062,6 @@
     "key": "huntersMark:mechanic.blocks[1].payloads[0].text"
   },
   {
-    "file": "data/spells/level1Spells/identify.yml",
-    "line": 25,
-    "activityId": "identify",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "identify:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/illusoryScript.yml",
-    "line": 26,
-    "activityId": "illusoryScript",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "illusoryScript:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/jump.yml",
-    "line": 27,
-    "activityId": "jump",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "jump:mechanic.text"
-  },
-  {
     "file": "data/spells/level1Spells/lifeSiphon.yml",
     "line": 37,
     "activityId": "lifeSiphon",
@@ -5074,60 +4073,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "lifeSiphon:mechanic.hit[1].text"
-  },
-  {
-    "file": "data/spells/level1Spells/protectionFromEvilAndGood.yml",
-    "line": 23,
-    "activityId": "protectionFromEvilAndGood",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "protectionFromEvilAndGood:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/purifyFoodAndDrink.yml",
-    "line": 24,
-    "activityId": "purifyFoodAndDrink",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "purifyFoodAndDrink:mechanic.text"
   },
   {
     "file": "data/spells/level1Spells/sanctuary.yml",
@@ -5182,33 +4127,6 @@
     "key": "shield:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level1Spells/silentImage.yml",
-    "line": 28,
-    "activityId": "silentImage",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "silentImage:mechanic.text"
-  },
-  {
     "file": "data/spells/level1Spells/sleep.yml",
     "line": 34,
     "activityId": "sleep",
@@ -5220,87 +4138,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "sleep:mechanic.failure.text"
-  },
-  {
-    "file": "data/spells/level1Spells/speakWithAnimals.yml",
-    "line": 27,
-    "activityId": "speakWithAnimals",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "speakWithAnimals:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/tensersFloatingDisk.yml",
-    "line": 26,
-    "activityId": "tensersFloatingDisk",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "tensersFloatingDisk:mechanic.text"
-  },
-  {
-    "file": "data/spells/level1Spells/unseenServant.yml",
-    "line": 27,
-    "activityId": "unseenServant",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "unseenServant:mechanic.text"
   },
   {
     "file": "data/spells/level1Spells/witchBolt.yml",
@@ -5329,60 +4166,6 @@
     "key": "aid:mechanic.text"
   },
   {
-    "file": "data/spells/level2Spells/alterSelf.yml",
-    "line": 28,
-    "activityId": "alterSelf",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "alterSelf:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/animalMessenger.yml",
-    "line": 31,
-    "activityId": "animalMessenger",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "animalMessenger:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/animalMessenger.yml",
     "line": 29,
     "activityId": "animalMessenger",
@@ -5397,7 +4180,7 @@
   },
   {
     "file": "data/spells/level2Spells/animalMessenger.yml",
-    "line": 35,
+    "line": 37,
     "activityId": "animalMessenger",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -5407,33 +4190,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "animalMessenger:mechanic.upcast.display.label"
-  },
-  {
-    "file": "data/spells/level2Spells/arcaneLock.yml",
-    "line": 20,
-    "activityId": "arcaneLock",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "arcaneLock:mechanic.text"
   },
   {
     "file": "data/spells/level2Spells/arcaneVigor.yml",
@@ -5460,60 +4216,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "arcaneVigor:mechanic.upcast.display.label"
-  },
-  {
-    "file": "data/spells/level2Spells/augury.yml",
-    "line": 36,
-    "activityId": "augury",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "augury:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/beastSense.yml",
-    "line": 22,
-    "activityId": "beastSense",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "beastSense:mechanic.text"
   },
   {
     "file": "data/spells/level2Spells/beastSense.yml",
@@ -5555,62 +4257,8 @@
     "key": "cloudOfDaggers:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level2Spells/continualFlame.yml",
-    "line": 22,
-    "activityId": "continualFlame",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "continualFlame:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/cordonOfArrows.yml",
-    "line": 27,
-    "activityId": "cordonOfArrows",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "cordonOfArrows:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/cordonOfArrows.yml",
-    "line": 31,
+    "line": 33,
     "activityId": "cordonOfArrows",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -5648,33 +4296,6 @@
     "key": "crownOfMadness:mechanic.failure[1].text"
   },
   {
-    "file": "data/spells/level2Spells/darkness.yml",
-    "line": 29,
-    "activityId": "darkness",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "darkness:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/detectThoughts.yml",
     "line": 37,
     "activityId": "detectThoughts",
@@ -5702,34 +4323,7 @@
   },
   {
     "file": "data/spells/level2Spells/ectoplasmicTrail.yml",
-    "line": 28,
-    "activityId": "ectoplasmicTrail",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "ectoplasmicTrail:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/ectoplasmicTrail.yml",
-    "line": 32,
+    "line": 34,
     "activityId": "ectoplasmicTrail",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -5793,60 +4387,6 @@
     "key": "enthrall:mechanic.failure.text"
   },
   {
-    "file": "data/spells/level2Spells/findSteed.yml",
-    "line": 36,
-    "activityId": "findSteed",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "findSteed:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/findTraps.yml",
-    "line": 24,
-    "activityId": "findTraps",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "findTraps:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/flameBlade.yml",
     "line": 30,
     "activityId": "flameBlade",
@@ -5873,33 +4413,6 @@
     "key": "flamingSphere:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level2Spells/gentleRepose.yml",
-    "line": 24,
-    "activityId": "gentleRepose",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "gentleRepose:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/gustOfWind.yml",
     "line": 35,
     "activityId": "gustOfWind",
@@ -5918,20 +4431,11 @@
     "activityId": "heatMetal",
     "path": "mechanic.payloads[1].text",
     "kind": "payload-text",
-    "original": "the target drops the metal object or has Disadvantage on attack rolls and ability checks until the start of your next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[1]",
-      "with": {
-        "type": "text",
-        "text": "the target drops the metal object or has Disadvantage on attack rolls and ability checks",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the target drops the metal object or has Disadvantage on attack rolls and ability checks",
+    "cluster": "rollModifier",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "heatMetal:mechanic.payloads[1].text"
   },
   {
@@ -5946,33 +4450,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "holdPerson:mechanic.target.filter"
-  },
-  {
-    "file": "data/spells/level2Spells/knock.yml",
-    "line": 29,
-    "activityId": "knock",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "knock:mechanic.text"
   },
   {
     "file": "data/spells/level2Spells/lesserRestoration.yml",
@@ -5999,87 +4476,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "levitate:mechanic.failure.text"
-  },
-  {
-    "file": "data/spells/level2Spells/locateAnimalsOrPlants.yml",
-    "line": 24,
-    "activityId": "locateAnimalsOrPlants",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "locateAnimalsOrPlants:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/locateObject.yml",
-    "line": 30,
-    "activityId": "locateObject",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "locateObject:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/magicMouth.yml",
-    "line": 28,
-    "activityId": "magicMouth",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "magicMouth:mechanic.text"
   },
   {
     "file": "data/spells/level2Spells/magicWeapon.yml",
@@ -6172,33 +4568,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "moonbeam:mechanic.blocks[0].text"
-  },
-  {
-    "file": "data/spells/level2Spells/nystulsMagicAura.yml",
-    "line": 23,
-    "activityId": "nystulsMagicAura",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "nystulsMagicAura:mechanic.text"
   },
   {
     "file": "data/spells/level2Spells/passWithoutTrace.yml",
@@ -6305,60 +4674,6 @@
     "key": "rayOfEnfeeblement:mechanic.hit.text"
   },
   {
-    "file": "data/spells/level2Spells/ropeTrick.yml",
-    "line": 22,
-    "activityId": "ropeTrick",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "ropeTrick:mechanic.text"
-  },
-  {
-    "file": "data/spells/level2Spells/seeInvisibility.yml",
-    "line": 24,
-    "activityId": "seeInvisibility",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "seeInvisibility:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/shiningSmite.yml",
     "line": 35,
     "activityId": "shiningSmite",
@@ -6450,33 +4765,6 @@
     "key": "suggestion:mechanic.failure[1].text"
   },
   {
-    "file": "data/spells/level2Spells/summonBeast.yml",
-    "line": 29,
-    "activityId": "summonBeast",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonBeast:mechanic.text"
-  },
-  {
     "file": "data/spells/level2Spells/tashasMindWhip.yml",
     "line": 38,
     "activityId": "tashasMindWhip",
@@ -6543,34 +4831,7 @@
   },
   {
     "file": "data/spells/level3Spells/animateDead.yml",
-    "line": 33,
-    "activityId": "animateDead",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "animateDead:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/animateDead.yml",
-    "line": 37,
+    "line": 39,
     "activityId": "animateDead",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -6660,33 +4921,6 @@
     "key": "blink:mechanic.text"
   },
   {
-    "file": "data/spells/level3Spells/clairvoyance.yml",
-    "line": 25,
-    "activityId": "clairvoyance",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "clairvoyance:mechanic.text"
-  },
-  {
     "file": "data/spells/level3Spells/conjureAnimals.yml",
     "line": 40,
     "activityId": "conjureAnimals",
@@ -6711,33 +4945,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "counterspell:mechanic.failure.text"
-  },
-  {
-    "file": "data/spells/level3Spells/createFoodAndWater.yml",
-    "line": 19,
-    "activityId": "createFoodAndWater",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "createFoodAndWater:mechanic.text"
   },
   {
     "file": "data/spells/level3Spells/crusadersMantle.yml",
@@ -6844,33 +5051,6 @@
     "key": "fear:mechanic.failure[1].text"
   },
   {
-    "file": "data/spells/level3Spells/feignDeath.yml",
-    "line": 27,
-    "activityId": "feignDeath",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "feignDeath:mechanic.text"
-  },
-  {
     "file": "data/spells/level3Spells/fly.yml",
     "line": 26,
     "activityId": "fly",
@@ -6898,34 +5078,7 @@
   },
   {
     "file": "data/spells/level3Spells/glyphOfWarding.yml",
-    "line": 46,
-    "activityId": "glyphOfWarding",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "glyphOfWarding:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/glyphOfWarding.yml",
-    "line": 50,
+    "line": 52,
     "activityId": "glyphOfWarding",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -6989,33 +5142,6 @@
     "key": "hypnoticPattern:mechanic.failure.end.text"
   },
   {
-    "file": "data/spells/level3Spells/leomundsTinyHut.yml",
-    "line": 28,
-    "activityId": "leomundsTinyHut",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "leomundsTinyHut:mechanic.text"
-  },
-  {
     "file": "data/spells/level3Spells/magicCircle.yml",
     "line": 47,
     "activityId": "magicCircle",
@@ -7056,34 +5182,7 @@
   },
   {
     "file": "data/spells/level3Spells/majorImage.yml",
-    "line": 32,
-    "activityId": "majorImage",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "majorImage:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/majorImage.yml",
-    "line": 36,
+    "line": 38,
     "activityId": "majorImage",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -7093,114 +5192,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "majorImage:mechanic.upcast.display.label"
-  },
-  {
-    "file": "data/spells/level3Spells/meldIntoStone.yml",
-    "line": 26,
-    "activityId": "meldIntoStone",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "meldIntoStone:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/nondetection.yml",
-    "line": 22,
-    "activityId": "nondetection",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "nondetection:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/phantomSteed.yml",
-    "line": 23,
-    "activityId": "phantomSteed",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "phantomSteed:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/plantGrowth.yml",
-    "line": 26,
-    "activityId": "plantGrowth",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "plantGrowth:mechanic.text"
   },
   {
     "file": "data/spells/level3Spells/protectionFromEnergy.yml",
@@ -7242,33 +5233,6 @@
     "key": "revivify:mechanic.text"
   },
   {
-    "file": "data/spells/level3Spells/sending.yml",
-    "line": 24,
-    "activityId": "sending",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "sending:mechanic.text"
-  },
-  {
     "file": "data/spells/level3Spells/sleetStorm.yml",
     "line": 31,
     "activityId": "sleetStorm",
@@ -7293,60 +5257,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "slow:mechanic.failure[1].text"
-  },
-  {
-    "file": "data/spells/level3Spells/speakWithDead.yml",
-    "line": 23,
-    "activityId": "speakWithDead",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "speakWithDead:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/speakWithPlants.yml",
-    "line": 28,
-    "activityId": "speakWithPlants",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "speakWithPlants:mechanic.text"
   },
   {
     "file": "data/spells/level3Spells/spiritGuardians.yml",
@@ -7386,114 +5296,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "stinkingCloud:mechanic.blocks[1].failure[1].text"
-  },
-  {
-    "file": "data/spells/level3Spells/summonAstralEntity.yml",
-    "line": 28,
-    "activityId": "summonAstralEntity",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonAstralEntity:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/summonFey.yml",
-    "line": 31,
-    "activityId": "summonFey",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonFey:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/summonUndead.yml",
-    "line": 29,
-    "activityId": "summonUndead",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonUndead:mechanic.text"
-  },
-  {
-    "file": "data/spells/level3Spells/tongues.yml",
-    "line": 24,
-    "activityId": "tongues",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "tongues:mechanic.text"
   },
   {
     "file": "data/spells/level3Spells/vampiricTouch.yml",
@@ -7546,33 +5348,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "windWall:mechanic.blocks[0].text"
-  },
-  {
-    "file": "data/spells/level4Spells/arcaneEye.yml",
-    "line": 24,
-    "activityId": "arcaneEye",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "arcaneEye:mechanic.text"
   },
   {
     "file": "data/spells/level4Spells/auraOfLife.yml",
@@ -7692,33 +5467,6 @@
     "key": "conjureWoodlandBeings:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level4Spells/controlWater.yml",
-    "line": 38,
-    "activityId": "controlWater",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "controlWater:mechanic.text"
-  },
-  {
     "file": "data/spells/level4Spells/deathWard.yml",
     "line": 22,
     "activityId": "deathWard",
@@ -7743,33 +5491,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "dimensionDoor:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/divination.yml",
-    "line": 22,
-    "activityId": "divination",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "divination:mechanic.text"
   },
   {
     "file": "data/spells/level4Spells/dominateBeast.yml",
@@ -7809,33 +5530,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "evardsBlackTentacles:mechanic.blocks[0].text"
-  },
-  {
-    "file": "data/spells/level4Spells/fabricate.yml",
-    "line": 25,
-    "activityId": "fabricate",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "fabricate:mechanic.text"
   },
   {
     "file": "data/spells/level4Spells/fireShield.yml",
@@ -7890,33 +5584,6 @@
     "key": "graspingVine:mechanic.upcast.display.label"
   },
   {
-    "file": "data/spells/level4Spells/hallucinatoryTerrain.yml",
-    "line": 30,
-    "activityId": "hallucinatoryTerrain",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "hallucinatoryTerrain:mechanic.text"
-  },
-  {
     "file": "data/spells/level4Spells/iceStorm.yml",
     "line": 50,
     "activityId": "iceStorm",
@@ -7928,33 +5595,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "iceStorm:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/leomundsSecretChest.yml",
-    "line": 24,
-    "activityId": "leomundsSecretChest",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "leomundsSecretChest:mechanic.text"
   },
   {
     "file": "data/spells/level4Spells/lifeInversionField.yml",
@@ -7983,89 +5623,8 @@
     "key": "lifeInversionField:mechanic.upcast.display.label"
   },
   {
-    "file": "data/spells/level4Spells/locateCreature.yml",
-    "line": 30,
-    "activityId": "locateCreature",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "locateCreature:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/mordenkainensFaithfulHound.yml",
-    "line": 29,
-    "activityId": "mordenkainensFaithfulHound",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mordenkainensFaithfulHound:mechanic.text"
-  },
-  {
     "file": "data/spells/level4Spells/mordenkainensPrivateSanctum.yml",
-    "line": 43,
-    "activityId": "mordenkainensPrivateSanctum",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "mordenkainensPrivateSanctum:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/mordenkainensPrivateSanctum.yml",
-    "line": 47,
+    "line": 49,
     "activityId": "mordenkainensPrivateSanctum",
     "path": "mechanic.upcast.display.label",
     "kind": "upcast-label",
@@ -8101,114 +5660,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "polymorph:mechanic.failure.text"
-  },
-  {
-    "file": "data/spells/level4Spells/stoneShape.yml",
-    "line": 22,
-    "activityId": "stoneShape",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "stoneShape:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/summonAberration.yml",
-    "line": 30,
-    "activityId": "summonAberration",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonAberration:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/summonConstruct.yml",
-    "line": 29,
-    "activityId": "summonConstruct",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonConstruct:mechanic.text"
-  },
-  {
-    "file": "data/spells/level4Spells/summonElemental.yml",
-    "line": 31,
-    "activityId": "summonElemental",
-    "path": "mechanic.text",
-    "kind": "mechanic-text",
-    "original": "$(summary)",
-    "cluster": "narrative-summary",
-    "proposal": {
-      "op": "patchBlock",
-      "at": "mechanic.text",
-      "remove": [
-        "text"
-      ],
-      "add": {
-        "payloads": [
-          {
-            "type": "narrative",
-            "source": "summary"
-          }
-        ]
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "summonElemental:mechanic.text"
   },
   {
     "file": "data/spells/level4Spells/vitriolicSphere.yml",
@@ -8255,20 +5706,11 @@
     "activityId": "dreadfulSwipe",
     "path": "mechanic.hit[1].text",
     "kind": "payload-text",
-    "original": "the target can't take Opportunity Attacks until the start of its next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.hit[1]",
-      "with": {
-        "type": "text",
-        "text": "the target can't take Opportunity Attacks",
-        "duration": "start_of_its_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "the target can't take Opportunity Attacks",
+    "cluster": "restriction",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "dreadfulSwipe:mechanic.hit[1].text"
   },
   {
@@ -8337,77 +5779,8 @@
     "key": "undeadVestige/divinePower:mechanic.text"
   },
   {
-    "file": "data/statblocks/summons/aberrantSpiritBeholderkin.yml",
-    "line": 32,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Eye Ray attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Eye Ray",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "aberrantSpiritBeholderkin/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/aberrantSpiritMindFlayer.yml",
-    "line": 34,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Psychic Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Psychic Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "aberrantSpiritMindFlayer/multiattack:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/statblocks/summons/aberrantSpiritSlaad.yml",
-    "line": 34,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Claw attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Claw",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "aberrantSpiritSlaad/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/aberrantSpiritSlaad.yml",
-    "line": 56,
+    "line": 58,
     "activityId": "claw",
     "path": "mechanic.hit[1].text",
     "kind": "payload-text",
@@ -8420,30 +5793,7 @@
   },
   {
     "file": "data/statblocks/summons/astralEntityCrystal.yml",
-    "line": 34,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Crystal Strike attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Crystal Strike",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "astralEntityCrystal/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/astralEntityCrystal.yml",
-    "line": 62,
+    "line": 64,
     "activityId": "shardSwarm",
     "path": "mechanic.trigger.text",
     "kind": "trigger-text",
@@ -8456,7 +5806,7 @@
   },
   {
     "file": "data/statblocks/summons/astralEntityCrystal.yml",
-    "line": 66,
+    "line": 68,
     "activityId": "shardSwarm",
     "path": "mechanic.payloads[0].text",
     "kind": "typed-payload-text",
@@ -8469,167 +5819,20 @@
   },
   {
     "file": "data/statblocks/summons/astralEntityEctoplasmic.yml",
-    "line": 37,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Ectoplasmic Splash attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Ectoplasmic Splash",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "astralEntityEctoplasmic/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/astralEntityEctoplasmic.yml",
-    "line": 60,
+    "line": 62,
     "activityId": "ectoplasmicSplash",
     "path": "mechanic.hitOrMiss[0].text",
     "kind": "payload-text",
-    "original": "each creature in a 5-foot Emanation originating from and including the target has its Speed reduced by 5 feet until the end of its next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.hitOrMiss[0]",
-      "with": {
-        "type": "text",
-        "text": "each creature in a 5-foot Emanation originating from and including the target has its Speed reduced by 5 feet",
-        "duration": "end_of_its_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "each creature in a 5-foot Emanation originating from and including the target has its Speed reduced by 5 feet",
+    "cluster": "speed",
+    "proposal": null,
     "nearMiss": null,
-    "reason": null,
+    "reason": "compound or unsupported wording",
     "key": "ectoplasmicSplash:mechanic.hitOrMiss[0].text"
   },
   {
-    "file": "data/statblocks/summons/astralEntityGhostly.yml",
-    "line": 38,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Ephemeral Ray attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Ephemeral Ray",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "astralEntityGhostly/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/bestialSpiritAir.yml",
-    "line": 35,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 2) / 2)) Rend attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Rend",
-        "count": "$(Math.floor((local.maxLevel || 2) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "bestialSpiritAir/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/bestialSpiritLand.yml",
-    "line": 35,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 2) / 2)) Rend attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Rend",
-        "count": "$(Math.floor((local.maxLevel || 2) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "bestialSpiritLand/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/bestialSpiritWater.yml",
-    "line": 37,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 2) / 2)) Rend attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Rend",
-        "count": "$(Math.floor((local.maxLevel || 2) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "bestialSpiritWater/multiattack:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/statblocks/summons/constructSpiritClay.yml",
-    "line": 39,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "constructSpiritClay/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/constructSpiritClay.yml",
-    "line": 67,
+    "line": 69,
     "activityId": "berserkLashing",
     "path": "mechanic.trigger.text",
     "kind": "trigger-text",
@@ -8642,7 +5845,7 @@
   },
   {
     "file": "data/statblocks/summons/constructSpiritClay.yml",
-    "line": 70,
+    "line": 72,
     "activityId": "berserkLashing",
     "path": "mechanic.payloads[0].text",
     "kind": "typed-payload-text",
@@ -8654,169 +5857,8 @@
     "key": "berserkLashing:mechanic.payloads[0].text"
   },
   {
-    "file": "data/statblocks/summons/constructSpiritMetal.yml",
-    "line": 42,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "constructSpiritMetal/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/constructSpiritStone.yml",
-    "line": 42,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "constructSpiritStone/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/elementalSpiritAir.yml",
-    "line": 44,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "elementalSpiritAir/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/elementalSpiritEarth.yml",
-    "line": 41,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "elementalSpiritEarth/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/elementalSpiritFire.yml",
-    "line": 41,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "elementalSpiritFire/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/elementalSpiritWater.yml",
-    "line": 43,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Slam",
-        "count": "$(Math.floor((local.maxLevel || 4) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "elementalSpiritWater/multiattack:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/statblocks/summons/feySpiritFuming.yml",
-    "line": 34,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Fey Blade attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Fey Blade",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "feySpiritFuming/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/feySpiritFuming.yml",
-    "line": 69,
+    "line": 71,
     "activityId": "feyStep",
     "path": "mechanic.payloads[1].end.text",
     "kind": "end-text",
@@ -8828,54 +5870,8 @@
     "key": "feySpiritFuming/feyStep:mechanic.payloads[1].end.text"
   },
   {
-    "file": "data/statblocks/summons/feySpiritMirthful.yml",
-    "line": 34,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Fey Blade attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Fey Blade",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "feySpiritMirthful/multiattack:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/statblocks/summons/feySpiritTricksy.yml",
-    "line": 34,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Fey Blade attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Fey Blade",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "feySpiritTricksy/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/feySpiritTricksy.yml",
-    "line": 75,
+    "line": 77,
     "activityId": "feyStep",
     "path": "mechanic.blocks[1].text",
     "kind": "aura-text",
@@ -8887,95 +5883,17 @@
     "key": "feySpiritTricksy/feyStep:mechanic.blocks[1].text"
   },
   {
-    "file": "data/statblocks/summons/undeadSpiritGhostly.yml",
-    "line": 42,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Deathly Touch attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Deathly Touch",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "undeadSpiritGhostly/multiattack:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/statblocks/summons/undeadSpiritPutrid.yml",
-    "line": 41,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Rotting Claw attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Rotting Claw",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "undeadSpiritPutrid/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/summons/undeadSpiritPutrid.yml",
-    "line": 63,
+    "line": 65,
     "activityId": "rottingClaw",
     "path": "mechanic.hit[1].text",
     "kind": "payload-text",
-    "original": "if the target has the Poisoned condition, it has the Paralyzed condition until the end of its next turn",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.hit[1]",
-      "with": {
-        "type": "text",
-        "text": "if the target has the Poisoned condition, it has the Paralyzed condition",
-        "duration": "end_of_its_next_turn"
-      },
-      "dropped": []
-    },
+    "original": "if the target has the Poisoned condition, it has the Paralyzed condition",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "rottingClaw:mechanic.hit[1].text"
-  },
-  {
-    "file": "data/statblocks/summons/undeadSpiritSkeletal.yml",
-    "line": 38,
-    "activityId": "multiattack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "make $(Math.floor((local.maxLevel || 3) / 2)) Grave Bolt attacks",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "action": "attack",
-        "attackName": "Grave Bolt",
-        "count": "$(Math.floor((local.maxLevel || 3) / 2))"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "undeadSpiritSkeletal/multiattack:mechanic.payloads[0].text"
   },
   {
     "file": "data/statblocks/wildShape/lunar/apex.yml",
@@ -9035,23 +5953,9 @@
     "activityId": "inkCloud",
     "path": "mechanic.payloads[1].text",
     "kind": "payload-text",
-    "original": "the area is Heavily Obscured for 1 minute",
-    "cluster": "duration",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[1]",
-      "with": {
-        "type": "text",
-        "text": "the area is Heavily Obscured",
-        "duration": {
-          "for": {
-            "amount": 1,
-            "unit": "minute"
-          }
-        }
-      },
-      "dropped": []
-    },
+    "original": "the area is Heavily Obscured",
+    "cluster": "narrative-residual",
+    "proposal": null,
     "nearMiss": null,
     "reason": null,
     "key": "inkCloud:mechanic.payloads[1].text"
@@ -9159,30 +6063,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "wildShapeHeavyMauler/multiattack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/statblocks/wildShape/lunar/prowler.yml",
-    "line": 54,
-    "activityId": "nimbleEscape",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "take the Disengage or Hide action",
-    "cluster": "action",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "action",
-        "options": [
-          "disengage",
-          "hide"
-        ]
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "nimbleEscape:mechanic.payloads[0].text"
   },
   {
     "file": "data/statblocks/wildShape/lunar/raptor.yml",

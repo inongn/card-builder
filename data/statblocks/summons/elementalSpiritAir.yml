@@ -41,7 +41,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 4) / 2)) Slam attacks
+          action: attack
+          attackName: Slam
+          count: $(Math.floor((local.maxLevel || 4) / 2))
   - id: slam
     name: Slam
     tags:

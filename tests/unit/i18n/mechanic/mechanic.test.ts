@@ -69,7 +69,7 @@ describe('describeMechanic: language-free IR', () => {
 
     it('translations add `tr` to free text without changing the English value', () => {
         const b = single(ir(f.auraSuccession.mechanic.blocks[0] && { ...f.auraSuccession, mechanic: f.auraSuccession.mechanic.blocks[0] }, f.character, f.es));
-        expect(b.text).toEqual({ key: 'a bright light', text: 'a bright light', tr: 'una luz brillante' });
+        expect(b.text).toEqual({ key: 'aura/aura:mechanic.blocks[0].text', raw: 'a bright light', text: 'a bright light', tr: 'una luz brillante' });
     });
 
     it('is JSON-serialisable plain data', () => {

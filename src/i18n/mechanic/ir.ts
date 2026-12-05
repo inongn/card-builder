@@ -7,10 +7,10 @@
  * nothing in here is a template or a sentence.
  */
 
-/** A free-text field. `text` is the evaluated authored (English) value; `tr` is the
- *  evaluated translation of that text, present only when the describer was given a
- *  translation table and the text has an entry in it. */
-export interface Text { key: string; text: string; tr: string | null }
+/** A free-text field. `key` is its stable key (`<topNodeId>/<activityId>:<json path>`, empty when the data was not
+ *  stamped by the compiler); `raw` the authored template; `text` the evaluated authored (English) value; `tr` the
+ *  evaluated translation, present only when the describer was given a translation table with an entry for `key`. */
+export interface Text { key: string; raw: string; text: string; tr: string | null }
 
 /** A title. `tr` is a translation looked up by label/text key (null when none). */
 export interface TitleRef { raw: string; tr: string | null }
@@ -46,9 +46,36 @@ export interface Weapon { name: string; tr: string | null }
 
 export interface ChoiceOption { name: TitleRef | null; text: Text | null; payloads: Payload[] | null }
 
-export type Payload =
+/** How long a payload's effect lasts (`duration` on any payload): an end/start-of-turn code, a fixed span, or a state. */
+export type DurationIR =
+    | { kind: 'code'; code: string }
+    | { kind: 'for'; amount: string; unit: string }
+    | { kind: 'while'; state: string };
+
+/** Structured standard-action / named-attack clause of an `action` payload. */
+export interface ActionSpec {
+    /** Standard action id (`dash`, `unarmedStrike`, ...). */
+    action: string | null;
+    /** One of these actions. */
+    options: string[] | null;
+    /** All of these actions. */
+    all: string[] | null;
+    /** Evaluated count ("two Rend attacks"), null when absent. */
+    count: string | null;
+    /** Who takes the action: null = the acting creature; otherwise `target`, `ally` or a companion (`en`/`tr`: display names). */
+    actor: { id: string; en: string; tr: string | null } | null;
+    /** Display name of a named attack. */
+    attackName: string | null;
+    free: boolean;
+}
+
+export type Payload = PayloadCore & { duration?: DurationIR | null };
+
+type PayloadCore =
     | { kind: 'literal'; text: string }
     | { kind: 'text'; text: Text }
+    /** The activity's own summary/description (already localized by the describer's scope). */
+    | { kind: 'narrative'; source: 'summary' | 'description'; text: string }
     | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null }
     | { kind: 'healing'; dice: Dice | null; temp: boolean }
     | { kind: 'condition'; conditions: string[]; end: EndRule | null; location: Text | null; text: Text | null }
@@ -68,7 +95,11 @@ export type Payload =
     | { kind: 'conditionCleanse'; all: boolean; conditions: string[]; count: string | null }
     | {
         kind: 'action'; text: Text | null; actionType: string | null; light: boolean; noAbilityMod: boolean;
-        weapons: Weapon[];
+        weapons: Weapon[]; spec: ActionSpec | null;
+    }
+    | {
+        kind: 'cast'; spell: { id: string; en: string; tr: string | null }; noSlot: boolean; noMaterial: boolean;
+        castingTime: string | null; text: Text | null;
     }
     | { kind: 'transform' | 'summon'; statblock: string | readonly string[] | undefined }
     | { kind: 'choice'; text: Text | null; options: ChoiceOption[] }
@@ -111,9 +142,9 @@ export interface Block {
     index: number;
     name: TitleRef | null;
     text: Text | null;
-    /** `block.text` is one of the `$(summary)` / `$(description)` references. */
-    textIsSummaryRef: boolean;
-    /** Evaluated `$mechanic.texts[block.text]` (exact key), translated mode only. */
+    /** Narrative clause: the activity's localized summary/description stands for the block text. */
+    narrative: { source: 'summary' | 'description'; text: string } | null;
+    /** Evaluated translation of `block.text` when the authored text has no surrounding whitespace, translated mode only. */
     textExact: string | null;
     trigger: Trigger | null;
     /** Evaluated `target.range || activity.range`. */

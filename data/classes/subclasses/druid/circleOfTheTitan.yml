@@ -37,7 +37,9 @@ children:
           type: self
         payloads:
           - type: action
-            text: make two Rend attacks
+            action: attack
+            attackName: Rend
+            count: 2
   - id: elementalRendEffect
     type: Effect
     target: statblocks[tags=titanFormTemplate].traits

@@ -28,4 +28,5 @@ mechanic:
       dice:
         count: 1
         sides: $(attributes.psiDice)
-      text: "add 1d$(attributes.psiDice) to the next D20 Test the target makes until the end of your next turn"
+      text: "add 1d$(attributes.psiDice) to the next D20 Test the target makes"
+      duration: end_of_your_next_turn

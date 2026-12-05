@@ -29,4 +29,5 @@ mechanic:
         sides: 8
       damageType: lightning
     - type: text
-      text: the target cannot make Opportunity Attacks until the start of its next turn
+      text: the target cannot make Opportunity Attacks
+      duration: start_of_its_next_turn

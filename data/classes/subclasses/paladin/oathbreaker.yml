@@ -43,7 +43,11 @@ children:
         type: self
       payloads:
         type: text
-        text: summon $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Undead (Skeleton or Zombie) within 30 feet that obey your verbal commands for 1 minute
+        text: summon $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Undead (Skeleton or Zombie) within 30 feet that obey your verbal commands
+        duration:
+          for:
+            amount: 1
+            unit: minute
   - type: Reference
     target:
       - skeleton

@@ -35,7 +35,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Grave Bolt attacks
+          action: attack
+          attackName: Grave Bolt
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: graveBolt
     name: Grave Bolt
     tags:

@@ -11,7 +11,7 @@
 import { formatBonus } from '../../engine/expr';
 import { evaluateDisplay } from '../../engine/sheet/evaluate';
 import type {
-    Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, EndRule, Extra, MechanicIR, Outcome, Payload,
+    Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,
 } from './ir';
 
@@ -26,7 +26,7 @@ export interface DescribeOptions { translations?: Translations | null }
 /** Canonical order of payloads within a clause. */
 export const PAYLOAD_ORDER: Record<string, number> = {
     damage: 1, damageReduction: 2, healing: 3, movement: 4, teleport: 5, condition: 6,
-    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, text: 11, action: 12,
+    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, text: 11, narrative: 11, cast: 11, action: 12,
 };
 
 // --- Upcast utilities -------------------------------------------------------------------
@@ -117,8 +117,8 @@ export function describeMechanic(
     const characterData: Raw = characterIn;
     const translations = (opts.translations ?? null) as Raw;
     const translated = translations !== null;
-    const mechTexts: Record<string, string> = translations?.$mechanic?.texts || {};
-    const mechLabels: Record<string, string> = translations?.$mechanic?.labels || {};
+    const mechTexts: Record<string, { text: string }> = translations?.$mechanic?.texts || {};
+    const mechLabels: Record<string, { text: string }> = translations?.$mechanic?.labels || {};
     const phrases: Record<string, string> | undefined = translations?.$mechanic?.phrases;
 
     const evaluator = { evaluate: (expr: unknown, scope?: Raw) => evaluateDisplay(expr, characterData || {}, scope) };
@@ -156,25 +156,18 @@ export function describeMechanic(
         return s;
     };
 
-    // Translation lookups: exact by template key, then by evaluated text (locales/<lang>/mechanic.json).
-    const lookupText = (english: unknown): string | null => {
-        if (!translated || !english) return null;
-        const key = String(english).trim();
-        if (mechTexts[key]) return mechTexts[key];
-        if (mechTexts[english as string]) return mechTexts[english as string];
-        const resolved = ev(english).trim();
-        return mechTexts[resolved] || null;
+    // Translation lookups: by the stable key of the field (`<topNodeId>/<activityId>:<json path>`), which the data
+    // compiler stamps into each text-owning object as `$k` (see tools/data-compiler/mechanicKeys.ts).
+    const keyOf = (o: Raw, field: string): string => (o && typeof o === 'object' && typeof o.$k === 'string' ? `${o.$k}.${field}` : '');
+    const lookupText = (key: string): string | null => (translated && key ? (mechTexts[key]?.text || null) : null);
+    const lookupLabel = (key: string): string | null => (translated && key ? (mechLabels[key]?.text || null) : null);
+    const txt = (raw: unknown, key = ''): Text => {
+        const s = raw === undefined || raw === null ? '' : String(raw);
+        const tpl = lookupText(key);
+        return { key, raw: s, text: ev(raw), tr: tpl ? ev(tpl) : null };
     };
-    const lookupLabel = (english: unknown): string | null => {
-        if (!translated || !english) return null;
-        return mechLabels[ev(english)] || mechLabels[String(english).trim()] || null;
-    };
-    const txt = (raw: unknown): Text => {
-        const key = raw === undefined || raw === null ? '' : String(raw);
-        const tpl = lookupText(raw);
-        return { key, text: ev(raw), tr: tpl ? ev(tpl) : null };
-    };
-    const txtOrNull = (raw: unknown): Text | null => (raw ? txt(raw) : null);
+    /** The text in `owner[field]`, or null when absent. */
+    const fld = (owner: Raw, field: string): Text | null => (owner?.[field] ? txt(owner[field], keyOf(owner, field)) : null);
 
     // --- Values ---
     const num = (v: unknown): number => (typeof v === 'number' ? v : Number(v));
@@ -223,7 +216,7 @@ export function describeMechanic(
         if (typeof e === 'string') {
             return { kind: 'code', code: e, evaluated: ev(e), dc: e === 'action_check' ? saveDc : '' };
         }
-        return e.text ? { kind: 'text', text: txt(e.text) } : null;
+        return e.text ? { kind: 'text', text: txt(e.text, keyOf(e, 'text')) } : null;
     };
 
     const weaponsOf = (): Weapon[] => {
@@ -238,22 +231,43 @@ export function describeMechanic(
         });
     };
 
-    const title = (raw: unknown): TitleRef | null => {
-        if (!raw) return null;
-        return { raw: String(raw), tr: lookupLabel(raw) || lookupText(raw) };
+    const title = (owner: Raw): TitleRef | null => {
+        if (!owner?.name) return null;
+        const key = keyOf(owner, 'name');
+        return { raw: String(owner.name), tr: lookupLabel(key) || lookupText(key) };
     };
+    const narrativeText = (source: unknown): string => ev(source === 'description' ? '$(description)' : '$(summary)');
 
     // --- Payloads ---
+    const duration = (d: Raw): DurationIR | null => {
+        if (!d) return null;
+        if (typeof d === 'string') return { kind: 'code', code: d };
+        if (d.for) return { kind: 'for', amount: String(ev(d.for.amount)), unit: String(d.for.unit) };
+        if (d.while) return { kind: 'while', state: String(d.while) };
+        return null;
+    };
     const describePayload = (p: Raw, saveDc: string): Payload => {
+        const core = describePayloadCore(p, saveDc);
+        const d = p && typeof p === 'object' ? duration(p.duration) : null;
+        return d ? { ...core, duration: d } : core;
+    };
+    const spellOf = (id: string) => ({
+        id, en: id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()),
+        tr: translated ? (translations?.[id]?.name ?? null) : null,
+    });
+    /** `familiar` stays lower case (a common noun); `steelDefender` becomes "Steel Defender". */
+    const actorName = (id: string): string => { const h = spellOf(id).en; return /\s/.test(h) ? h : h.toLowerCase(); };
+    const describePayloadCore = (p: Raw, saveDc: string): Payload => {
         if (typeof p === 'string') return { kind: 'literal', text: ev(p) };
         const type = p.type || 'text';
         const e = () => end(p.end, saveDc);
         const strs = (v: Raw): string[] => asList(v).map(x => ev(x));
         switch (type) {
-            case 'text': return { kind: 'text', text: txt(p.text) };
+            case 'text': return { kind: 'text', text: txt(p.text, keyOf(p, 'text')) };
+            case 'narrative': return { kind: 'narrative', source: p.source === 'description' ? 'description' : 'summary', text: narrativeText(p.source) };
             case 'damage':
                 return {
-                    kind: 'damage', dice: dice(p.dice, p.min), text: txtOrNull(p.text),
+                    kind: 'damage', dice: dice(p.dice, p.min), text: fld(p, 'text'),
                     types: p.damageType ? strs(p.damageType) : [],
                 };
             case 'healing': {
@@ -263,44 +277,44 @@ export function describeMechanic(
             case 'condition':
                 return {
                     kind: 'condition', conditions: strs(p.condition), end: e(),
-                    location: txtOrNull(p.location), text: txtOrNull(p.text),
+                    location: fld(p, 'location'), text: fld(p, 'text'),
                 };
             case 'rollModifier': {
                 const rolls = Array.isArray(p.targetRolls) ? p.targetRolls : (p.targetRolls ? [p.targetRolls] : []);
                 const sf = p.saveFilter;
                 return {
-                    kind: 'rollModifier', text: txtOrNull(p.text), modifier: p.modifierType || 'advantage',
+                    kind: 'rollModifier', text: fld(p, 'text'), modifier: p.modifierType || 'advantage',
                     rolls: rolls.map((r: Raw) => ({ raw: r, ev: ev(r) })), hasTargetRolls: !!p.targetRolls, end: e(),
-                    saveAbilities: sf?.ability ? strs(sf.ability) : null, saveText: txtOrNull(sf?.text),
+                    saveAbilities: sf?.ability ? strs(sf.ability) : null, saveText: fld(sf, 'text'),
                     dice: dice(p.dice || p.formula),
                 };
             }
             case 'movement':
                 return {
-                    kind: 'movement', text: txtOrNull(p.text), direction: p.direction || 'push',
+                    kind: 'movement', text: fld(p, 'text'), direction: p.direction || 'push',
                     distance: p.distance ? ev(p.distance) : null, forced: p.movementType === 'forced',
                     provokes: p.provokesOpportunityAttacks !== false,
                 };
             case 'statModifier':
                 return {
                     kind: 'statModifier', stat: (p.stat || 'speed').toLowerCase(), value: ev(p.value),
-                    operation: p.operation ?? null, hover: !!p.hover, text: txtOrNull(p.text), end: e(),
+                    operation: p.operation ?? null, hover: !!p.hover, text: fld(p, 'text'), end: e(),
                 };
             case 'defense':
                 return {
                     kind: 'defense', defense: ev(p.defense || 'resistance').toLowerCase(),
                     damageTypes: p.damageTypes ? strs(p.damageTypes) : null,
-                    conditions: p.conditions ? strs(p.conditions) : null, end: e(), text: txtOrNull(p.text),
+                    conditions: p.conditions ? strs(p.conditions) : null, end: e(), text: fld(p, 'text'),
                 };
             case 'damageReduction':
                 return {
-                    kind: 'damageReduction', text: txtOrNull(p.text), dice: p.dice ? dice(p.dice) : null,
+                    kind: 'damageReduction', text: fld(p, 'text'), dice: p.dice ? dice(p.dice) : null,
                     flat: !p.dice && p.flat ? ev(p.flat) : null,
                     damageTypes: p.damageTypes ? strs(p.damageTypes) : null, halve: !!p.halve,
                 };
             case 'teleport':
                 return {
-                    kind: 'teleport', text: txtOrNull(p.text), distance: String(ev(p.distance || '30')).trim(),
+                    kind: 'teleport', text: fld(p, 'text'), distance: String(ev(p.distance || '30')).trim(),
                     target: p.target ?? null,
                 };
             case 'conditionCleanse':
@@ -311,19 +325,31 @@ export function describeMechanic(
             case 'action': {
                 const f = p.attackFilter;
                 const light = p.actionType === 'attack' && !!f && f.classification === 'light';
+                const structured = !!(p.action || p.options || p.all || p.attackName);
                 return {
-                    kind: 'action', text: txtOrNull(p.text), actionType: p.actionType ?? null, light,
+                    kind: 'action', text: fld(p, 'text'), actionType: p.actionType ?? null, light,
                     noAbilityMod: f?.abilityModifier === false, weapons: light ? weaponsOf() : [],
+                    spec: structured ? {
+                        action: p.action ?? null, options: p.options ?? null, all: p.all ?? null,
+                        count: p.count !== undefined ? String(ev(p.count)) : null,
+                        actor: p.actor && p.actor !== 'you' ? { ...spellOf(String(p.actor)), en: actorName(String(p.actor)) } : null,
+                        attackName: p.attackName ?? null, free: !!p.free,
+                    } : null,
                 };
             }
+            case 'cast':
+                return {
+                    kind: 'cast', spell: spellOf(String(p.spell)), noSlot: !!p.noSlot, noMaterial: !!p.noMaterial,
+                    castingTime: p.castingTime ?? null, text: fld(p, 'text'),
+                };
             case 'transform': case 'summon':
                 return { kind: type, statblock: p.statblock };
             case 'choice':
                 return {
-                    kind: 'choice', text: txtOrNull(p.text),
+                    kind: 'choice', text: fld(p, 'text'),
                     options: (Array.isArray(p.options) ? p.options : []).map((o: Raw): ChoiceOption => ({
-                        name: o.name ? { raw: ev(o.name), tr: optionName(o.name) } : null,
-                        text: txtOrNull(o.text),
+                        name: o.name ? { raw: ev(o.name), tr: optionName(o) } : null,
+                        text: fld(o, 'text'),
                         payloads: o.payloads && !o.text ? describeList(o.payloads, saveDc) : null,
                     })),
                 };
@@ -331,15 +357,19 @@ export function describeMechanic(
                 return { kind: 'other', type };
         }
     };
-    const optionName = (name: unknown): string | null => {
-        const t = lookupLabel(name) || lookupText(name);
+    const optionName = (o: Raw): string | null => {
+        const key = keyOf(o, 'name');
+        const t = lookupLabel(key) || lookupText(key);
         return t ? ev(t) : null;
     };
 
     /** Sorts payloads into canonical order and merges forced movement of the same direction. */
     const describeList = (list: Raw, saveDc: string): PayloadList | null => {
         if (!list) return null;
-        const rank = (p: Raw) => PAYLOAD_ORDER[(p && typeof p === 'object' ? p.type : undefined) || 'text'] ?? PAYLOAD_ORDER.text;
+        // A structured action ("take the Dash action") reads like a text clause and keeps its authored position.
+        const rank = (p: Raw) => (p && typeof p === 'object' && p.type === 'action' && (p.action || p.options || p.all || p.attackName)
+            ? PAYLOAD_ORDER.text
+            : PAYLOAD_ORDER[(p && typeof p === 'object' ? p.type : undefined) || 'text'] ?? PAYLOAD_ORDER.text);
         const sorted = [...asList(list)].sort((a, b) => rank(a) - rank(b));
         const merged: Raw[] = [];
         let push = 0;
@@ -369,7 +399,7 @@ export function describeMechanic(
         if (!structured) return { kind: 'list', list: describeList(o, saveDc) ?? [] };
         return {
             kind: 'structured', halfDamage: !!o.halfDamage,
-            payloads: o.payloads ? describeList(o.payloads, saveDc) : null, text: txtOrNull(o.text),
+            payloads: o.payloads ? describeList(o.payloads, saveDc) : null, text: fld(o, 'text'),
         };
     };
 
@@ -377,7 +407,7 @@ export function describeMechanic(
     const describeTarget = (t: Raw): Target | null => {
         if (!t) return null;
         return {
-            text: txtOrNull(t.text),
+            text: fld(t, 'text'),
             filter: t.filter ? asList(t.filter).map(f => ev(f)).filter(Boolean) : null,
             aoe: t.aoe ? { shape: ev(t.aoe.shape || 'sphere'), size: ev(t.aoe.size || '') } : null,
             inherit: t.inherit ?? null,
@@ -387,10 +417,10 @@ export function describeMechanic(
         };
     };
 
-    const describeTrigger = (t: Raw): Trigger | null => {
+    const describeTrigger = (t: Raw, owner: Raw): Trigger | null => {
         if (!t) return null;
-        if (typeof t === 'string') return { kind: 'text', text: txt(t) };
-        if (t.text) return { kind: 'text', text: txt(t.text) };
+        if (typeof t === 'string') return { kind: 'text', text: txt(t, keyOf(owner, 'trigger')) };
+        if (t.text) return { kind: 'text', text: txt(t.text, keyOf(t, 'text')) };
         if (t.event) {
             return {
                 kind: 'events', events: asList(t.event), attackFilter: t.attackFilter ?? null,
@@ -418,14 +448,22 @@ export function describeMechanic(
         };
         const list = (l: Raw) => describeList(l, saveDc);
 
+        // A narrative payload stands for the activity's localized summary/description as the block text.
+        const listed: Raw[] | null = block.payloads === undefined || block.payloads === null ? null : asList(block.payloads);
+        const narrativeP = listed?.find(p => p && typeof p === 'object' && p.type === 'narrative');
+        const narrative = narrativeP ? { source: (narrativeP.source === 'description' ? 'description' : 'summary') as 'summary' | 'description', text: narrativeText(narrativeP.source) } : null;
+        const rest: Raw[] | null = narrative ? listed!.filter(p => p !== narrativeP) : listed;
+        const blockPayloads = rest && rest.length > 0 ? rest : (narrative ? undefined : block.payloads);
+
         const rawRepeat = typeof block.repeat === 'string' ? block.repeat : block.repeat?.action;
         const b: Block = {
             pattern, index,
-            name: title(block.name),
-            text: txtOrNull(block.text),
-            textIsSummaryRef: ['$(summary)', 'summary', '$(description)', 'description'].includes(block.text),
-            textExact: translated && block.text && mechTexts[block.text] ? ev(mechTexts[block.text]) : null,
-            trigger: describeTrigger(block.trigger),
+            name: title(block),
+            text: fld(block, 'text'),
+            narrative,
+            textExact: translated && block.text && block.text === String(block.text).trim() && lookupText(keyOf(block, 'text'))
+                ? ev(lookupText(keyOf(block, 'text'))) : null,
+            trigger: describeTrigger(block.trigger, block),
             range,
             explicitRange: target?.range ? ev(target.range).trim() : '',
             inheritedRange: index === 0 ? ev(activity.range || '').trim() : '',
@@ -455,10 +493,10 @@ export function describeMechanic(
             b.healing = {
                 dice: dice(block.healing.dice), temp: block.healing.type === 'tempHitPoints',
                 pool: !!block.healing.pool,
-                payloads: block.payloads ? asList(block.payloads).filter(Boolean).map(p => describePayload(p, saveDc)) : [],
+                payloads: blockPayloads ? asList(blockPayloads).filter(Boolean).map(p => describePayload(p, saveDc)) : [],
             };
         } else if (pattern === 'automatic') {
-            b.automatic = { payloads: list(block.payloads) };
+            b.automatic = { payloads: list(blockPayloads) };
         } else if (pattern === 'aura') {
             const mv = block.move;
             b.aura = {
@@ -473,7 +511,7 @@ export function describeMechanic(
     // --- Upcast label ---
     const describeUpcastLabel = (spec: Raw, mech: Raw): UpcastLabel => {
         if (spec.display?.label) {
-            return { kind: 'custom', label: spec.display.label, tr: lookupLabel(spec.display.label) };
+            return { kind: 'custom', label: spec.display.label, tr: lookupLabel(keyOf(spec.display, 'label')) };
         }
         const parts: UpcastPart[] = [];
         for (const { path, add } of (spec.modifications || [])) {
@@ -570,8 +608,8 @@ export function describeMechanic(
     let body: Body;
     if (effective.mode || Array.isArray(effective.blocks)) {
         const blocks: Raw[] = Array.isArray(effective.blocks) ? effective.blocks : [];
-        const trigger = describeTrigger(effective.trigger);
-        const text = effective.text ? txt(String(effective.text)) : null;
+        const trigger = describeTrigger(effective.trigger, effective);
+        const text = effective.text ? txt(String(effective.text), keyOf(effective, 'text')) : null;
         body = effective.mode === 'choice'
             ? { kind: 'choice', blocks: blocks.map(b => describeBlock(b, 0)), trigger, text, reaction }
             : { kind: 'succession', blocks: blocks.map((b, i) => describeBlock(b, i)), trigger, text };

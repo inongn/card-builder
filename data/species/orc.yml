@@ -31,8 +31,7 @@ children:
             type: self
           payloads:
             - type: action
-              actionType: general
-              text: take the Dash action
+              action: dash
   - id: adrenalineRush
     type: Resource
     name: Adrenaline Rush

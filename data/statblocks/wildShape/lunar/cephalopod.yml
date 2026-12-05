@@ -61,4 +61,8 @@ reactions:
           provokesOpportunityAttacks: false
           text: release ink that fills a 10-foot Cube, and move up to your Swim Speed without provoking Opportunity Attacks
         - type: text
-          text: the area is Heavily Obscured for 1 minute
+          text: the area is Heavily Obscured
+          duration:
+            for:
+              amount: 1
+              unit: minute

@@ -20,4 +20,6 @@ mechanic:
   target:
     type: self
     range: $(range)
-  text: $(summary)
+  payloads:
+    - type: narrative
+      source: summary

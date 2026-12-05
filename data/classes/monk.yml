@@ -68,8 +68,9 @@ children:
       target:
         type: self
       payloads:
-        type: text
-        text: make one Unarmed Strike
+        type: action
+        action: unarmedStrike
+        count: 1
   - id: unarmoredDefense
     type: Effect
     target: attributes.ac
@@ -97,8 +98,9 @@ children:
       target:
         type: self
       payloads:
-        type: text
-        text: 'make $(meta.level >= 10 ? ''three'' : ''two'') Unarmed Strikes'
+        type: action
+        action: unarmedStrike
+        count: '$(meta.level >= 10 ? 3 : 2)'
     condition: $(meta.level >= 2)
   - id: patientDefense
     type: Activity
@@ -113,8 +115,10 @@ children:
       target:
         type: self
       payloads:
-        - type: text
-          text: 'take both the Disengage and Dodge actions'
+        - type: action
+          all:
+            - disengage
+            - dodge
     condition: $(meta.level >= 2)
   - id: stepOfTheWind
     type: Activity
@@ -129,8 +133,10 @@ children:
       target:
         type: self
       payloads:
-        - type: text
-          text: 'take both the Disengage and Dash actions'
+        - type: action
+          all:
+            - disengage
+            - dash
         - type: text
           text: 'your jump distance is doubled for the turn'
     condition: $(meta.level >= 2)

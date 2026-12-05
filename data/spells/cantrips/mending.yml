@@ -22,4 +22,6 @@ mechanic:
   pattern: automatic
   target:
     type: touch
-  text: $(summary)
+  payloads:
+    - type: narrative
+      source: summary

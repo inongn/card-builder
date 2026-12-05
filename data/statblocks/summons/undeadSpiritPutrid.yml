@@ -38,7 +38,9 @@ actions:
         type: self
       payloads:
         - type: action
-          text: make $(Math.floor((local.maxLevel || 3) / 2)) Rotting Claw attacks
+          action: attack
+          attackName: Rotting Claw
+          count: $(Math.floor((local.maxLevel || 3) / 2))
   - id: rottingClaw
     name: Rotting Claw
     tags:
@@ -60,4 +62,5 @@ actions:
             bonus: $(3 + (local.maxLevel || 3))
           damageType: slashing
         - type: text
-          text: if the target has the Poisoned condition, it has the Paralyzed condition until the end of its next turn
+          text: if the target has the Poisoned condition, it has the Paralyzed condition
+          duration: end_of_its_next_turn

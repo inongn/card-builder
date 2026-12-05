@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { emitDb, serializeDb } from './emit.js';
 import { KNOWN_ISSUES } from './known-issues.js';
 import { loadAll, type LoadCache } from './load.js';
+import { stampMechanicKeys } from './mechanicKeys.js';
 import { validate } from './validate.js';
 import type { CompileResult, Diagnostic } from './types.js';
 
@@ -33,9 +34,12 @@ function applyKnownIssues(diagnostics: Diagnostic[]): void {
 export function compileData(opts: CompileOptions = {}): CompileResult {
     const root = opts.root ?? DEFAULT_ROOT;
     const files = loadAll(root, opts.cache);
-    const db = emitDb(files);
     const { diagnostics, activityResources } = validate(files, root);
     applyKnownIssues(diagnostics);
+    // The emitted nodes are stamped with the stable keys of their mechanic texts (`$k`) on a copy: the loaded files
+    // (cached, schema-validated) stay as authored.
+    const db = emitDb(files).map(n => structuredClone(n));
+    stampMechanicKeys(db);
     return { db, diagnostics, files, activityResources };
 }
 
