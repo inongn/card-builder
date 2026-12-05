@@ -1,9 +1,14 @@
+/* Cascade order: vendor styles lose to the app, and print rules win over both without needing !important. `override` sits ahead of `app` only for
+   the few print !important declarations that must beat the app's own !important. */
+@layer vendor, override, app, print;
+
 @import './tokens.css';
-@import './base.css';
-@import '../features/sheet/sheet.css';
-@import '../features/play/play.css';
-@import '../features/builder/builder.css';
-@import './dashboard.css';
-@import './dialogs.css';
-@import './debug.css';
-@import '../features/print/print.css';
+@import './base.css' layer(app);
+@import '../features/sheet/sheet.css' layer(app);
+@import '../features/play/play.css' layer(app);
+@import '../features/builder/builder.css' layer(app);
+@import './dashboard.css' layer(app);
+@import './dialogs.css' layer(app);
+@import './debug.css' layer(app);
+@import '../features/print/print.css' layer(print);
+@import '../features/print/print-overrides.css' layer(override);

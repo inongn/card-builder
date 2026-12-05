@@ -115,11 +115,11 @@ mdui-top-app-bar {}
 }
 
 .icon-small {
-  font-size: 1.1rem !important;
+  font-size: 1.1rem;
 }
 
 .icon-xsmall {
-  font-size: .9rem !important;
+  font-size: .9rem;
 }
 
 .icon-large {
