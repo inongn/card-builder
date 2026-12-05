@@ -108,8 +108,8 @@
 
 /* ==========================================================================
    4. CARD PAGES
-   Grid of cards (character sheet, activity cards, statblocks). Card
-   components get flattened into plain bordered boxes on paper.
+   Grid of statblock cards. Card components get flattened into plain
+   bordered boxes on paper.
    ========================================================================== */
 
 .print-mode .print-grid {
@@ -121,11 +121,6 @@
   overflow: hidden;
 }
 
-.print-mode .main-card-print-slot {
-  grid-column: span 2;
-  grid-row: span 2;
-}
-
 .print-mode .action-card-print-slot {
   height: 100%;
   min-height: 0;
@@ -134,16 +129,7 @@
   flex-direction: column;
 }
 
-.print-mode .main-card {
-  padding: var(--gap-md);
-}
-
-.print-mode .main-card-column {
-  grid-column: span 3;
-}
-
 .print-mode .card-container,
-.print-mode .main-card,
 .print-mode mdui-card {
   width: 100%;
   height: 100%;
@@ -160,15 +146,10 @@
   overflow: hidden;
 }
 
-/* Static cards and the main card are square-cornered on paper */
-.print-mode .static-card,
-.print-mode .main-card {
+/* Static cards are square-cornered on paper */
+.print-mode .static-card {
   border-style: solid;
   border-radius: 0;
-}
-
-.print-mode .inner-card {
-  height: min-content;
 }
 
 .print-mode .card-header {
@@ -201,20 +182,7 @@
   color: var(--print-ink-emphasis);
 }
 
-/* Subtitle row shown only on paper */
-.print-mode .print-subtitle-container {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  gap: var(--gap-sm);
-}
-
-/* Character-sheet card: play-only widgets are replaced by static values */
-.print-mode .stat-box-row,
-.print-mode .resource-dots {
-  display: none;
-}
-
+/* Compact sheet: lists print as static values */
 .print-mode .saves-list {
   display: flex;
   flex-direction: column;
@@ -240,12 +208,6 @@
   text-align: center;
   min-width: 40px;
   flex-shrink: 0;
-}
-
-.print-mode .trait-list-item {
-  font-size: var(--print-fs-card);
-  line-height: var(--print-lh-body);
-  color: var(--print-ink);
 }
 
 
@@ -414,7 +376,7 @@
   color: var(--print-ink);
 }
 
-/* Two-column page layout: card slot | activity slot */
+/* Two-column page layout: sheet slot | activity slot */
 .print-mode .print-grid.activity-sheet-2x1-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -422,13 +384,6 @@
   gap: 0;
   height: 100%;
   width: 100%;
-  overflow: hidden;
-}
-
-.print-mode .activity-sheet-2x1-grid .main-card-print-slot {
-  grid-column: 1 / span 1;
-  grid-row: 1 / span 1;
-  height: 100%;
   overflow: hidden;
 }
 

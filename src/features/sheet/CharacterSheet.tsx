@@ -10,7 +10,6 @@ import { evaluateHpFormula, usePlayState } from './playState';
 import { getIconInfo } from './termIcons';
 import { useSheetView } from './useSheetView';
 import { dotsPerRowStyle } from './cardProps';
-import type { CardVariant } from './cardProps';
 
 import 'mdui/components/card.js';
 import 'mdui/components/icon.js';
@@ -64,19 +63,14 @@ interface SheetAttributes {
 export interface CharacterSheetProps {
     char: Character | null | undefined;
     className?: string;
-    /** `static` is the printed card: no play widgets. */
-    variant?: CardVariant;
-    /** `false` renders the play-only widgets (HP fields, roll buttons, resource dots) inert or hidden. */
-    interactive?: boolean;
     /** The card's root element (a regular prop since React 19). */
     ref?: Ref<HTMLDivElement>;
 }
 
-export const CharacterSheet = memo(({ char, className, variant, interactive = true, ref }: CharacterSheetProps) => {
+export const CharacterSheet = memo(({ char, className, ref }: CharacterSheetProps) => {
     const { t } = useLocale();
     const view = useSheetView(char, { classFallback: t('characterSheet.unknownClass') });
     const { playState, updatePlayState, toggleResourceDot } = usePlayState(char);
-    const isPlayMode = variant !== 'static' && interactive !== false;
 
     if (!char || !view) return null;
     const { identity, stats, skills, saves, resources, info, traits } = view;
@@ -119,7 +113,7 @@ export const CharacterSheet = memo(({ char, className, variant, interactive = tr
                     <mdui-card variant="filled" className="inner-card main-card-box stat-box" key={stat.key}>
                         <div className="text-secondary">{stat.abbr}</div>
                         <div className="important-number">
-                            <DiceRoller formula={signed(stat.mod)} label={`${stat.abbr} check`} interactive={isPlayMode} showIcon={false}>
+                            <DiceRoller formula={signed(stat.mod)} label={`${stat.abbr} check`} showIcon={false}>
                                 {signed(stat.mod)}
                             </DiceRoller>
                         </div>
@@ -138,7 +132,7 @@ export const CharacterSheet = memo(({ char, className, variant, interactive = tr
                                 <div className="text-secondary">{skill.statAbbr}</div>
                                 <mdui-icon name={skill.icon} className="icon-small"></mdui-icon>
                                 <div className="text-secondary">
-                                    <DiceRoller formula={signed(skill.bonus)} label={`${skill.name} check`} interactive={isPlayMode} showIcon={false} rollOptions={skill.rollOptions}>
+                                    <DiceRoller formula={signed(skill.bonus)} label={`${skill.name} check`} showIcon={false} rollOptions={skill.rollOptions}>
                                         {signed(skill.bonus)}
                                     </DiceRoller>
                                 </div>
@@ -159,7 +153,7 @@ export const CharacterSheet = memo(({ char, className, variant, interactive = tr
                                     <div className="list-item saves-list-item" key={save.key}>
                                         <mdui-icon name={save.icon} className="icon-small"></mdui-icon>
                                         <div className="text-secondary">
-                                            <DiceRoller formula={signed(save.bonus)} label={`${saveName} save`} interactive={isPlayMode} showIcon={false} rollOptions={save.rollOptions}>
+                                            <DiceRoller formula={signed(save.bonus)} label={`${saveName} save`} showIcon={false} rollOptions={save.rollOptions}>
                                                 {signed(save.bonus)}
                                             </DiceRoller>
                                         </div>
@@ -184,15 +178,15 @@ export const CharacterSheet = memo(({ char, className, variant, interactive = tr
                         </div>
                         <div className="main-card-box-hp-row">
                             <div className="important-number">
-                                {isPlayMode ? <HpInput value={playState.currentHp} placeholder={attributes.hp} onChange={(currentHp) => updatePlayState({ currentHp })} /> : null}
+                                <HpInput value={playState.currentHp} placeholder={attributes.hp} onChange={(currentHp) => updatePlayState({ currentHp })} />
                             </div>
                             <div className="important-number">{attributes.hp}
-                                <div className="text-secondary">(<DiceRoller formula={`1d${attributes.hitDie} + ${conMod}`} label="Hit Die roll" interactive={isPlayMode} showIcon={false}>
+                                <div className="text-secondary">(<DiceRoller formula={`1d${attributes.hitDie} + ${conMod}`} label="Hit Die roll" showIcon={false}>
                                     d{attributes.hitDie}{conMod >= 0 ? `+${conMod}` : conMod}
                                 </DiceRoller>)</div>
                             </div>
                             <div className="important-number">
-                                {isPlayMode ? <HpInput value={playState.tempHp} placeholder="0" onChange={(tempHp) => updatePlayState({ tempHp })} /> : null}
+                                <HpInput value={playState.tempHp} placeholder="0" onChange={(tempHp) => updatePlayState({ tempHp })} />
                             </div>
                         </div>
                     </mdui-card>
@@ -203,7 +197,7 @@ export const CharacterSheet = memo(({ char, className, variant, interactive = tr
                             <div className="important-number">
                                 {attributes.initiativeAdvantage && <AdvantageIndicator type="adv" />}
                                 {attributes.initiativeDisadvantage && <AdvantageIndicator type="dis" />}
-                                <DiceRoller formula={signed(attributes.initiative)} label="Initiative roll" interactive={isPlayMode} showIcon={false}>
+                                <DiceRoller formula={signed(attributes.initiative)} label="Initiative roll" showIcon={false}>
                                     {signed(attributes.initiative)}
                                 </DiceRoller>
                             </div>
@@ -233,18 +227,16 @@ export const CharacterSheet = memo(({ char, className, variant, interactive = tr
                                             <mdui-icon name={iconInfo?.icon || 'circle'} className="icon-small" style={{ color: `var(--color-${iconInfo?.color})` }}></mdui-icon>
                                             <div className="text-primary resource-name">{res.name}</div>
                                             <div className="resource-right">
-                                                {isPlayMode && (
-                                                    <div className="resource-dots hide-on-print" style={dotsPerRowStyle(resourceDotsPerRow(res.quantity))}>
-                                                        {Array(res.quantity).fill(0).map((_, j) => (
-                                                            <mdui-icon
-                                                                key={j}
-                                                                name={j < usedCount ? 'square' : 'crop_square'}
-                                                                className={`icon-small icon-rotated resource-dot-interactive ${j < usedCount ? 'used' : ''}`}
-                                                                onClick={() => toggleResourceDot(res.key, j)}
-                                                            ></mdui-icon>
-                                                        ))}
-                                                    </div>
-                                                )}
+                                                <div className="resource-dots hide-on-print" style={dotsPerRowStyle(resourceDotsPerRow(res.quantity))}>
+                                                    {Array(res.quantity).fill(0).map((_, j) => (
+                                                        <mdui-icon
+                                                            key={j}
+                                                            name={j < usedCount ? 'square' : 'crop_square'}
+                                                            className={`icon-small icon-rotated resource-dot-interactive ${j < usedCount ? 'used' : ''}`}
+                                                            onClick={() => toggleResourceDot(res.key, j)}
+                                                        ></mdui-icon>
+                                                    ))}
+                                                </div>
                                                 <div className="text-secondary resource-qty show-on-print">{res.quantity}</div>
                                                 <div className="text-secondary resource-recovery">{res.recovery}</div>
                                             </div>

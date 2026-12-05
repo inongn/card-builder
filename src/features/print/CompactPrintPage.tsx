@@ -8,6 +8,7 @@ import { getIconInfo } from '../sheet/termIcons';
 
 import { ActivitySheet } from '../sheet/ActivitySheet';
 import { AdvantageIndicator } from '../sheet/AdvantageIndicator';
+import { StatblockCard } from '../sheet/StatblockCard';
 import { useSheetView } from '../sheet/useSheetView';
 import 'mdui/components/icon.js';
 
@@ -281,3 +282,39 @@ export const CompactActivityPrintPage = memo(({
         </div>
     );
 });
+
+type Grouped = GroupedActivities<Obj> | null;
+
+/** A landscape continuation page: two activity-sheet columns, the spillover of the pages before it. */
+export const CompactOverflowPage = memo(({ char, style, leftRef, rightRef, leftActivities, rightActivities }: {
+    char: Character;
+    style?: CSSProperties;
+    leftRef: Ref<HTMLDivElement>;
+    rightRef: Ref<HTMLDivElement>;
+    leftActivities: Grouped;
+    rightActivities: Grouped;
+}) => (
+    <div className="print-page" style={style}>
+        <div className="print-grid activity-sheet-2x1-grid">
+            <div className="activity-sheet-print-slot" ref={leftRef}>
+                {leftActivities && <ActivitySheet groupedActivities={leftActivities} characterData={char} printMode={true} />}
+            </div>
+            <div className="activity-sheet-print-slot" ref={rightRef}>
+                {rightActivities && <ActivitySheet groupedActivities={rightActivities} characterData={char} printMode={true} />}
+            </div>
+        </div>
+    </div>
+));
+
+/** A landscape page of up to six statblock cards (3 x 2). */
+export const CompactStatblockPage = memo(({ statblocks, style, char }: { statblocks: Obj[]; style?: CSSProperties; char: Character }) => (
+    <div className="print-page" style={style}>
+        <div className="print-grid">
+            {statblocks.map((card, i) => (
+                <div key={i} className="action-card-print-slot">
+                    <StatblockCard statblock={card} variant="static" char={char} />
+                </div>
+            ))}
+        </div>
+    </div>
+));
