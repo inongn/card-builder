@@ -15,6 +15,7 @@
     "data:check": "tsx tools/data-compiler/cli.ts check",
     "i18n:check": "tsx tools/i18n-check/cli.ts",
     "data:emit": "tsx tools/data-compiler/cli.ts emit",
+    "budget": "node tools/check-budget.mjs",
     "visual:update": "playwright test --update-snapshots --trace off",
     "visual:check": "playwright test --trace off"
   },
@@ -32,7 +33,6 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "ajv": "^8.20.0",
-    "esbuild": "^0.27.2",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
@@ -40,7 +40,6 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
-    "sharp": "^0.35.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
