@@ -49,6 +49,10 @@ Real messages (reproduced with a scratch file):
 | `duplicate-node`, `duplicate-top-level-id` | Two nodes with the same `(type, id)` in one file, or two files with the same top-level id | Rename; remember different types can share an id on purpose |
 | `[id] node has no type (missing-type)` (warning) | Typeless node | Add `type` (two existing files have this problem) |
 | `statblock-entry`, `statblock-duplicate-entry` | A Statblock action fails the entry schema, or duplicate ids across `actions`, `bonusActions`, `reactions` | Entries need `id`, `name` and a `mechanic` or `description` |
+| `bad-min-level` | `minLevel` is not a positive integer | Write `minLevel: 3` |
+| `spell-level-missing`, `bad-spell-level`, `spell-level-mismatch` | A spell Activity lacks `spellLevel`, has a non-integer one, or it disagrees with its `cantrip`/`levelNSpell` tag or `levelNSpellSlot` resource | Add `spellLevel: N` after `type: Activity` and align the tag and resource |
+| `check-no-stat` | A Skill or Save without `stat` (its bonus is derived from it) | Add `stat: <ability id>` |
+| `bad-flag`, `bad-collects`, `bad-statblock-group`, `bad-statblock-subject` | `coreAction`/`hitDie` not boolean, `collects` not `sr`, `group` not `companions`/`wildshapes`, `subject` not a string | Use the documented value |
 | `yaml-parse` | YAML syntax | Quote strings that contain `: `, `#` or begin with `$(`/`{` |
 
 Silent failures that `data:check` cannot see (review for these by hand or

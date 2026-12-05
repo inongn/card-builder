@@ -185,7 +185,7 @@ do so again."
 
 Reasoning: an Activity that grants an action (P52), a free action, a
 Resource with `sr: all` (P16). Starts at level 2: both Activity and
-Resource carry `condition: $(meta.level >= 2)`, and the Resource
+Resource carry `minLevel: 2`, and the Resource
 `progression` starts with 0 (P12). The "except the Magic action" text is
 part of the renderer string for `actionType: general`.
 
@@ -197,7 +197,7 @@ part of the renderer string for `actionType: general`.
   time: free action
   duration: Instantaneous
   resource: actionSurge
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: automatic
     target: {type: self}
@@ -207,7 +207,7 @@ part of the renderer string for `actionType: general`.
       count: 1
 - id: actionSurge
   type: Resource
-  condition: $(meta.level >= 2)
+  minLevel: 2
   name: Action Surge
   quantity: $(progression(0, 1, 1, 1, 1, 1, 1, 1))
   sr: all
@@ -239,7 +239,7 @@ add`).
   resource: secondWind
   time: free action
   name: Tactical Mind
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: automatic
     trigger:
@@ -268,7 +268,7 @@ Source: "You gain a Fighter subclass of your choice."
 ```yaml
 - id: fighterSubclass
   name: Fighter Subclass
-  condition: $(meta.level >= 3)
+  minLevel: 3
   type: Slot
   target: fighterSubclass
 ```
@@ -288,7 +288,7 @@ your choice." Fighters also get them at 6 and 8.
   type: Slot
   quantity: 1
   target: feat
-  condition: $(meta.level >= 4)
+  minLevel: 4
 ```
 
 (P7), repeated for `level6feat` and `level8feat`. Level 4 is the same
@@ -304,7 +304,7 @@ action on your turn."
 - type: Reference
   target:
     - extraAttack
-  condition: $(meta.level >= 5)
+  minLevel: 5
 ```
 
 (P49). `extraAttack` is a shared Trait in
@@ -334,7 +334,7 @@ multiple of 5, written as an expression.
       movementType: allow
       distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
       provokesOpportunityAttacks: false
-  condition: $(meta.level >= 5)
+  minLevel: 5
 ```
 
 Rendering (appended to Second Wind): `You move up to 15 feet without
@@ -542,7 +542,7 @@ payload (P82), the level condition, the shared resource.
     payloads:
       - type: text
         text: discern certain strengths and weaknesses of a creature. You know whether the creature has Immunities, Resistances, or Vulnerabilities and what they are
-  condition: $(meta.level >= 7)
+  minLevel: 7
 ```
 
 Rendering: `**Know Your Enemy.** You discern certain strengths and weaknesses
