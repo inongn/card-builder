@@ -1,15 +1,15 @@
 /**
  * Mechanic describer: every interpretation decision about an activity's mechanic, made
- * once and without reference to a language. Evaluates expressions, applies upcast,
- * orders and merges payloads, resolves targets/triggers and returns plain data
- * (`MechanicIR`) for the renderers in `./render`.
+ * once and without reference to a language. Orders and merges payloads, resolves
+ * targets/triggers and returns plain data (`MechanicIR`) for the renderers in `./render`.
  *
- * No React/DOM here. Pass `opts.translations` (the ES `data.json`) to additionally resolve
- * the translated form of each free-text field into `Text.tr` and to evaluate in the
- * translated activity's scope; without it the IR is the authored (English) one.
+ * It reads an activity already resolved by `resolveActivity` (engine/sheet): templates evaluated,
+ * upcast applied, translated texts evaluated into `activity.mechanicTexts` by stable key. It evaluates
+ * nothing itself. No React/DOM here. Pass `opts.translations` (the ES `data.json`) for the translated
+ * labels and names; without it the IR is the authored (English) one.
  */
 import { formatBonus } from '../../engine/expr';
-import { evaluateDisplay } from '../../engine/sheet/evaluate';
+import { resolveUpcastPath, resourceIdOf } from '../../engine/sheet/upcast';
 import type {
     Block, Body, ChoiceOption, ChoicePromptIR, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,
@@ -32,69 +32,6 @@ export const PAYLOAD_ORDER: Record<string, number> = {
     damage: 1, damageReduction: 2, healing: 3, movement: 4, teleport: 5, condition: 6,
     conditionCleanse: 7, defense: 8, statModifier: 9, light: 9.9, rollModifier: 10, restriction: 10.5, text: 11, narrative: 11, cast: 11, sense: 11, action: 12,
 };
-
-// --- Upcast utilities -------------------------------------------------------------------
-
-function pathParts(path: string): string[] {
-    const parts: string[] = [];
-    for (const seg of path.split('.')) {
-        const m = seg.match(/^([^[]+)(?:\[(\d+)\])?$/);
-        if (m) {
-            parts.push(m[1]);
-            if (m[2] !== undefined) parts.push(m[2]);
-        } else parts.push(seg);
-    }
-    return parts;
-}
-
-/** Resolves a dotted/bracketed path (`blocks[1].failure.dice.count`) against an object. */
-export function resolveUpcastPath(obj: Raw, path: string): Raw {
-    if (!obj || !path) return undefined;
-    let cur = obj;
-    for (const p of pathParts(path)) {
-        if (cur === null || cur === undefined || typeof cur !== 'object') return undefined;
-        cur = cur[p];
-    }
-    return cur;
-}
-
-function setUpcastPath(obj: Raw, path: string, value: unknown): void {
-    const parts = pathParts(path);
-    let cur = obj;
-    for (let i = 0; i < parts.length - 1; i++) {
-        if (cur === null || cur === undefined || typeof cur !== 'object') return;
-        cur = cur[parts[i]];
-    }
-    if (cur !== null && cur !== undefined && typeof cur === 'object') cur[parts[parts.length - 1]] = value;
-}
-
-/** Deep-clones a mechanic and applies `steps` upcast steps; returns the input when nothing applies. */
-export function applyUpcast(mechanic: Raw, spec: Raw, steps: number): Raw {
-    if (!mechanic || !spec || steps <= 0) return mechanic;
-    const mods = spec.modifications;
-    if (!mods || mods.length === 0) return mechanic;
-    const cloned = JSON.parse(JSON.stringify(mechanic));
-    for (const { path, add } of mods) {
-        const current = resolveUpcastPath(cloned, path);
-        const addNum = typeof add === 'number' ? add : Number(add);
-        if (typeof current === 'number' && !isNaN(addNum)) setUpcastPath(cloned, path, current + addNum * steps);
-    }
-    return cloned;
-}
-
-function resourceIdOf(activity: Raw): string {
-    const raw = activity?.resource || '';
-    return Array.isArray(raw) ? raw[0] : (typeof raw === 'string' ? raw : '');
-}
-
-/** Upcast steps a Warlock gets from Pact Magic slots, 0 for everyone else. */
-export function computeWarlockUpcastSteps(activity: Raw, characterData: Raw): number {
-    if (!characterData?.resources?.some((r: Raw) => r.id === 'pactMagicSpellSlot')) return 0;
-    const base = resourceIdOf(activity).match(/^level(\d+)SpellSlot$/);
-    if (!base) return 0;
-    const pact = Math.min(5, Math.ceil((characterData?.meta?.level || 1) / 2));
-    return Math.max(0, pact - parseInt(base[1], 10));
-}
 
 /** Highest spell slot level of the character (0 without slots). */
 export function computeMaxSlotLevel(characterData: Raw): number {
@@ -121,54 +58,25 @@ export function describeMechanic(
     const characterData: Raw = characterIn;
     const translations = (opts.translations ?? null) as Raw;
     const translated = translations !== null;
-    const mechTexts: Record<string, { text: string }> = translations?.$mechanic?.texts || {};
+    const mechTexts: Record<string, string> = activity.mechanicTexts || {};
     const mechLabels: Record<string, { text: string }> = translations?.$mechanic?.labels || {};
     const phrases: Record<string, string> | undefined = translations?.$mechanic?.phrases;
 
-    const evaluator = { evaluate: (expr: unknown, scope?: Raw) => evaluateDisplay(expr, characterData || {}, scope) };
     const activityId = activity.id || '';
     const transEntry = translations?.[activityId] || (activity.name ? translations?.[activity.name] : null);
-    const summary = transEntry?.summary || activity.summary || '';
-    const description = transEntry?.description || activity.description || '';
-    const scope = {
-        range: activity.range || '',
-        duration: activity.duration || '',
-        summary,
-        description,
-        ...(activity.variables || {}),
-    };
-
-    /** Resolves `$(…)` tokens and the `range`/`summary`/`description` aliases. */
-    const ev = (val: unknown): string => {
-        if (val === null || val === undefined) return '';
-        let s = String(val);
-        const range = String(activity.range || '');
-        if (s === '$(range)' || s === 'range') return range;
-        if (s.includes('$(range)')) s = s.replace(/\$\(range\)/g, range);
-        if (s === '$(summary)' || s === 'summary') return String(summary || description || '');
-        if (s.includes('$(summary)')) s = s.replace(/\$\(summary\)/g, String(summary || description || ''));
-        if (s === '$(description)' || s === 'description') return String(description || summary || '').trim();
-        if (s.includes('$(description)')) s = s.replace(/\$\(description\)/g, String(description || summary || '').trim());
-        if (s.includes('$')) {
-            try {
-                const res = evaluator.evaluate(s, scope);
-                return res !== null && res !== undefined ? String(res) : s;
-            } catch {
-                return s;
-            }
-        }
-        return s;
-    };
+    // Already evaluated by `resolveActivity` (the localized texts the narrative payload and the fallback line stand for).
+    const resolved = activity.evaluated || { summary: '', description: '', line: '', spellSave: '', spellAttack: '' };
+    const ev = (val: unknown): string => (val === null || val === undefined ? '' : String(val));
 
     // Translation lookups: by the stable key of the field (`<topNodeId>/<activityId>:<json path>`), which the data
     // compiler stamps into each text-owning object as `$k` (see tools/data-compiler/mechanicKeys.ts).
     const keyOf = (o: Raw, field: string): string => (o && typeof o === 'object' && typeof o.$k === 'string' ? `${o.$k}.${field}` : '');
-    const lookupText = (key: string): string | null => (translated && key ? (mechTexts[key]?.text || null) : null);
+    const lookupText = (key: string): string | null => (translated && key ? (mechTexts[key] || null) : null);
     const lookupLabel = (key: string): string | null => (translated && key ? (mechLabels[key]?.text || null) : null);
     const txt = (raw: unknown, key = ''): Text => {
         const s = raw === undefined || raw === null ? '' : String(raw);
         const tpl = lookupText(key);
-        return { key, raw: s, text: ev(raw), tr: tpl ? ev(tpl) : null };
+        return { key, raw: s, text: ev(raw), tr: tpl };
     };
     /** The text in `owner[field]`, or null when absent. */
     const fld = (owner: Raw, field: string): Text | null => (owner?.[field] ? txt(owner[field], keyOf(owner, field)) : null);
@@ -185,12 +93,12 @@ export function describeMechanic(
         if (typeof v !== 'object') return null;
         const cnt = v.count !== undefined ? ev(v.count) : '';
         const sds = v.sides !== undefined ? ev(v.sides) : '';
-        const rawBns = (v.bonus !== undefined && v.bonus !== null) ? evaluator.evaluate(v.bonus, scope) : 0;
+        const rawBns = (v.bonus !== undefined && v.bonus !== null) ? v.bonus : 0;
         const numBns = num(rawBns);
         const bns = !isNaN(numBns) ? (numBns !== 0 ? formatBonus(numBns) : '') : (v.bonus ? ev(v.bonus) : '');
         let min: string | number | null = null;
-        const minPerDie = v.min !== undefined ? evaluator.evaluate(v.min, scope) : null;
-        const minTotal = payloadMin !== undefined ? evaluator.evaluate(payloadMin, scope) : null;
+        const minPerDie = v.min !== undefined ? v.min : null;
+        const minTotal = payloadMin !== undefined ? payloadMin : null;
         if (minPerDie !== null && minPerDie !== undefined && minPerDie !== '') {
             min = ((Number(cnt) || 1) * (Number(minPerDie) || 0)) + (numBns || 0);
         } else if (minTotal !== null && minTotal !== undefined && minTotal !== '') {
@@ -240,7 +148,7 @@ export function describeMechanic(
         const key = keyOf(owner, 'name');
         return { raw: String(owner.name), tr: lookupLabel(key) || lookupText(key) };
     };
-    const narrativeText = (source: unknown): string => ev(source === 'description' ? '$(description)' : '$(summary)');
+    const narrativeText = (source: unknown): string => (source === 'description' ? resolved.description : resolved.summary);
 
     // --- Payloads ---
     const duration = (d: Raw): DurationIR | null => {
@@ -397,7 +305,7 @@ export function describeMechanic(
     const optionName = (o: Raw): string | null => {
         const key = keyOf(o, 'name');
         const t = lookupLabel(key) || lookupText(key);
-        return t ? ev(t) : null;
+        return t || null;
     };
 
     /** Sorts payloads into canonical order and merges forced movement of the same direction. */
@@ -475,9 +383,9 @@ export function describeMechanic(
         const pattern: string | undefined = block.pattern;
         const target = block.target;
         const range = ev(target?.range || activity.range || '').trim();
-        const dcRaw = block.save ? ev(block.save.dc || '$(attributes.spellcasting.save)') : '';
+        const dcRaw = block.save ? ev(block.save.dc || resolved.spellSave) : '';
         const isSave = pattern === 'save';
-        const saveDc = isSave && dcRaw ? ev(dcRaw) : ev('$(attributes.spellcasting.save)');
+        const saveDc = isSave && dcRaw ? dcRaw : resolved.spellSave;
         const targetSelf = !target?.aoe && (target?.type === 'self'
             || (typeof target?.range === 'string' && target.range.toLowerCase() === 'self'));
         const multiSave = !!(isSave && target && (
@@ -502,7 +410,7 @@ export function describeMechanic(
             text: fld(block, 'text'),
             narrative,
             textExact: translated && block.text && block.text === String(block.text).trim() && lookupText(keyOf(block, 'text'))
-                ? ev(lookupText(keyOf(block, 'text'))) : null,
+                ? lookupText(keyOf(block, 'text')) : null,
             trigger: describeTrigger(block.trigger, block),
             range,
             explicitRange: target?.range ? ev(target.range).trim() : '',
@@ -515,8 +423,8 @@ export function describeMechanic(
         };
 
         if (pattern === 'attack' && block.attack) {
-            const bonusRaw = block.attack.bonus || '$(attributes.spellcasting.attack)';
-            const nb = num(evaluator.evaluate(bonusRaw, scope));
+            const bonusRaw = block.attack.bonus || resolved.spellAttack;
+            const nb = num(bonusRaw);
             b.attack = {
                 classification: ev(block.attack.classification || 'melee'),
                 bonus: !isNaN(nb) ? String(formatBonus(nb)) : ev(bonusRaw),
@@ -628,8 +536,7 @@ export function describeMechanic(
     const base = { name, duration: durationOf(), ritual: ritualOf(), extras: extrasOf() };
 
     if (!mech0) {
-        const line = (description || summary || '').split('\n')[0].trim();
-        return { ...base, upcast: null, body: { kind: 'fallback', text: ev(line) }, phrases };
+        return { ...base, upcast: null, body: { kind: 'fallback', text: resolved.line }, phrases };
     }
 
     const mechanic: Raw = Array.isArray(mech0)
@@ -637,8 +544,7 @@ export function describeMechanic(
         : (Array.isArray(mech0.blocks) && !mech0.mode ? { mode: 'succession', ...mech0 } : mech0);
     const spec = mechanic.upcast ?? mech0.upcast ?? null;
     const isWarlock = !!characterData?.resources?.some((r: Raw) => r.id === 'pactMagicSpellSlot');
-    const steps = computeWarlockUpcastSteps(activity, characterData);
-    const effective = spec && steps > 0 ? applyUpcast(mechanic, spec, steps) : mechanic;
+    const effective = mechanic;
 
     const baseMatch = resourceIdOf(activity).match(/^level(\d+)SpellSlot$/);
     const baseLevel = baseMatch ? parseInt(baseMatch[1], 10) : 0;

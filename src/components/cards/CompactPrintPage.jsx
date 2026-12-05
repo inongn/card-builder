@@ -77,9 +77,9 @@ const getHitDieSuffix = (char, res, resKey) => {
 
 const CompactSheetItem = memo(({ activity, char }) => {
     if (!activity) return null;
-    const { lang, localize, formatMechanic } = useLocale();
+    const { lang, localize, translations, formatMechanic } = useLocale();
     const localName = localize(activity.id, 'name', activity.name);
-    const effectiveActivity = resolveActivity(activity, { character: char, localize, lang });
+    const effectiveActivity = resolveActivity(activity, { character: char, localize, lang, translations });
     const formattedLine = formatMechanic(effectiveActivity, char);
     const rawResource = activity.resource || activity.resources;
     const resourceList = Array.isArray(rawResource) ? rawResource : (rawResource ? [rawResource] : []);

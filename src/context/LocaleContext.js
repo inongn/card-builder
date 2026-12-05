@@ -6,6 +6,7 @@ export const LocaleContext = createContext({
   toggleLang: () => {},
   t: (key, fallback) => fallback || key,
   localize: (id, field, defaultVal) => defaultVal,
+  translations: {},
   formatMechanic: () => '',
   formatRecovery: (type) => type,
   term: (kind, key, fallback) => fallback

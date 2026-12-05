@@ -3,6 +3,7 @@ import {
     conditionHolds, evaluateDisplay, evaluateText, isConditionMet, isPrerequisiteMet, resolveActivity, resolveOptionSummary,
     resolveSheet, resolveStatblock, resolveTraits,
 } from '../../../../src/engine/sheet';
+import { describeMechanic } from '../../../../src/i18n/mechanic';
 import { cleanSubclassName } from '../../../../src/i18n/subclass';
 import { build } from '../build/helpers';
 
@@ -106,6 +107,49 @@ describe('resolveActivity', () => {
         expect((v.mechanic as any).upcast).toBeUndefined();
         expect((spell.mechanic as any).healing.dice.count).toBe(1); // input is not mutated
         expect((resolveActivity(spell, { character: char }).mechanic as any).healing.dice.count).toBe(1);
+    });
+});
+
+describe('resolveActivity: evaluated mechanic', () => {
+    const spell = {
+        id: 'bolt', name: 'Bolt', range: '60 feet', resource: 'level1SpellSlot', variables: { dice: 3 },
+        mechanic: {
+            pattern: 'attack', attack: { classification: 'ranged', bonus: '$(stats.wis.mod + 2)' },
+            target: { range: '$(range)' },
+            hit: { type: 'damage', dice: { count: '$(local.dice)', sides: 8 }, damageType: 'force', $k: 'bolt/bolt:mechanic.hit' },
+            upcast: { modifications: [{ path: 'hit.dice.count', add: 1 }] },
+        },
+    };
+    const mech = (v: Record<string, unknown>) => v.mechanic as any;
+
+    it('evaluates every template of the mechanic with the activity scope and keeps text keys', () => {
+        const v = resolveActivity(spell, { character: char });
+        expect(mech(v).attack.bonus).toBe('5');
+        expect(mech(v).target.range).toBe('60 feet');
+        expect(mech(v).hit.dice.count).toBe('3');
+        expect(mech(v).hit.$k).toBe('bolt/bolt:mechanic.hit');
+        expect((spell.mechanic.hit.dice as any).count).toBe('$(local.dice)'); // input is not mutated
+    });
+
+    it('applies the Warlock Pact Magic upcast and keeps the spec for the label', () => {
+        const warlock = { ...char, meta: { level: 9 }, resources: [{ id: 'pactMagicSpellSlot' }] };
+        const literal = { ...spell, mechanic: { ...spell.mechanic, hit: { ...spell.mechanic.hit, dice: { count: 2, sides: 8 } } } };
+        const v = resolveActivity(literal, { character: warlock });
+        expect(mech(v).hit.dice.count).toBe(2 + 4); // pact slot level 5, base level 1
+        expect(mech(v).upcast).toBeDefined();
+    });
+
+    it('evaluates the translated mechanic texts by stable key', () => {
+        const translations = { $mechanic: { texts: { 'bolt/bolt:mechanic.hit.text': { text: 'Daño $(local.dice)' }, 'other/x:a.text': { text: 'no' } } } };
+        const v = resolveActivity(spell, { character: char, translations });
+        expect(v.mechanicTexts).toEqual({ 'bolt/bolt:mechanic.hit.text': 'Daño 3' });
+    });
+
+    it('the describer evaluates nothing: it prints what the view holds', () => {
+        const raw = describeMechanic(spell, char);
+        const resolved = describeMechanic(resolveActivity(spell, { character: char }), char);
+        expect(JSON.stringify(raw)).toContain('$(local.dice)');
+        expect(JSON.stringify(resolved)).not.toContain('$(');
     });
 });
 

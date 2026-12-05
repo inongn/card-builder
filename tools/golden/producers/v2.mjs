@@ -234,9 +234,21 @@ function localizer(dict) {
 }
 
 function formatters(ctx) {
+    // The describer takes resolved activities (templates evaluated, upcast applied, translated texts evaluated).
+    const describe = {
+        en: (view, c) => ctx.mods.mech.formatActivityMechanic(view, c, ctx.data.en),
+        es: (view, c) => ctx.mods.mechEs.formatActivityMechanicEs(view, c, ctx.data.es)
+    };
+    const { resolveActivity } = ctx.engine.sheet;
+    const resolve = {
+        en: (a, c) => resolveActivity(a, { character: c, lang: 'en' }),
+        es: (a, c) => resolveActivity(a, { character: c, lang: 'es', localize: localizer(ctx.data.es), translations: ctx.data.es })
+    };
     return {
-        en: (a, c) => ctx.mods.mech.formatActivityMechanic(a, c, ctx.data.en),
-        es: (a, c) => ctx.mods.mechEs.formatActivityMechanicEs(a, c, ctx.data.es)
+        // Raw activity in, text out (what statblock entries pass).
+        en: (a, c) => describe.en(resolve.en(a, c), c),
+        es: (a, c) => describe.es(resolve.es(a, c), c),
+        describe
     };
 }
 
@@ -279,15 +291,15 @@ function activityOutputs(ctx, rawActivity, char) {
     const out = {};
     const ucs = upcastContexts(activity, char);
     for (const lang of ['en', 'es']) {
-        const rec = { base: safe(() => f[lang](activity, char)) };
+        const rec = { base: safe(() => f[lang](rawActivity, char)) };
         if (ucs.length) {
             rec.upcast = {};
-            for (const [label, c] of ucs) rec.upcast[label] = safe(() => f[lang](activity, c));
+            for (const [label, c] of ucs) rec.upcast[label] = safe(() => f[lang](rawActivity, c));
         }
         // ActivityCard.jsx: localized name/summary and an optional localized description that wins.
         rec.ui = safe(() => {
-            const view = resolveActivity(rawActivity, { character: char, localize: loc[lang], lang });
-            return view.descriptionText || f[lang](view, char);
+            const view = resolveActivity(rawActivity, { character: char, localize: loc[lang], lang, translations: ctx.data[lang] });
+            return view.descriptionText || f.describe[lang](view, char);
         });
         out[lang] = rec;
     }
