@@ -177,6 +177,9 @@
         "fall",
         "activate_rage",
         "drop_to_zero",
+        "take_action",
+        "restore_hit_points",
+        "finish_long_rest",
         "custom"
       ]
     },
@@ -193,6 +196,30 @@
           ]
         },
         "attackFilter": { "$ref": "#/$defs/AttackSpec" },
+        "actionFilter": {
+          "type": "object",
+          "description": "For event take_action: which action the creature takes.",
+          "properties": {
+            "action": { "$ref": "#/$defs/ActionName" }
+          },
+          "required": ["action"],
+          "additionalProperties": false
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["you", "creature"],
+          "description": "Who performs the event. Defaults to the event's own default subject (see mechanicFormatter TRIGGER_EVENT_PHRASES)."
+        },
+        "while": {
+          "type": "string",
+          "enum": ["raging"],
+          "description": "Trigger modifier: only while this state is active (renders as a leading 'while Raging,')."
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["oncePerTurn"],
+          "description": "Trigger modifier: at most once per turn."
+        },
         "saveFilter": {
           "type": "object",
           "properties": {
@@ -353,6 +380,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "damage" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "dice": {
           "anyOf": [
             { "$ref": "#/$defs/DiceFormula" },
@@ -380,6 +408,8 @@
           ]
         },
         "min": { "$ref": "#/$defs/NumberOrExpression" },
+        "timing": { "$ref": "#/$defs/DamageTiming" },
+        "extra": { "type": "boolean", "description": "Rendered as 'an extra <dice> <Type> damage' (added to damage another source deals)." },
         "text": { "type": "string" }
       },
       "additionalProperties": false
@@ -388,6 +418,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "condition" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "condition": {
           "anyOf": [
             { "$ref": "#/$defs/ConditionEnum" },
@@ -423,6 +454,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "rollModifier" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "modifierType": {
           "type": "string",
           "enum": [
@@ -463,6 +495,32 @@
             { "$ref": "#/$defs/DiceFormula" },
             { "type": "string" }
           ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["advantage", "disadvantage", "bonus", "penalty", "reroll", "floor"],
+          "description": "Structured replacement for modifierType (add -> bonus, subtract -> penalty)."
+        },
+        "value": { "$ref": "#/$defs/NumberOrExpression" },
+        "rolls": {
+          "type": "array",
+          "description": "Which rolls are affected. Empty/absent means 'the roll' (the triggering roll).",
+          "items": { "$ref": "#/$defs/RollSelector" }
+        },
+        "who": {
+          "type": "string",
+          "enum": ["bearer", "attackersAgainst"],
+          "description": "bearer: the creature makes the rolls. attackersAgainst: attack rolls made against the creature."
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["next", "all"],
+          "description": "next: only the next matching roll. all: every matching roll for the duration."
+        },
+        "attackTarget": {
+          "type": "string",
+          "enum": ["you", "othersThanYou"],
+          "description": "Restricts attack rolls by their target ('against you', 'against targets other than you')."
         },
         "saveFilter": {
           "type": "object",
@@ -508,10 +566,30 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "action" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "actionType": {
           "type": "string",
           "enum": ["attack", "castSpell", "takeAction", "offHandAttack", "general"]
         },
+        "action": { "$ref": "#/$defs/ActionName" },
+        "options": {
+          "type": "array",
+          "description": "One of these actions (rendered 'the A, B, or C action').",
+          "items": { "$ref": "#/$defs/ActionName" },
+          "minItems": 2
+        },
+        "all": {
+          "type": "array",
+          "description": "All of these actions (rendered 'both the A and B actions').",
+          "items": { "$ref": "#/$defs/ActionName" },
+          "minItems": 2
+        },
+        "actor": {
+          "type": "string",
+          "description": "Who takes the action: you (default), target, ally, or a companion id (e.g. familiar)."
+        },
+        "free": { "type": "boolean", "description": "The action costs no action of its own." },
+        "attackName": { "type": "string", "description": "Name of a named attack ('make two Rend attacks'); display name until attacks are referenced by id." },
         "attackFilter": { "$ref": "#/$defs/AttackSpec" },
         "spellFilter": {
           "type": "object",
@@ -531,6 +609,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "transform" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "statblock": {
           "anyOf": [
             { "type": "string" },
@@ -548,6 +627,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "summon" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "statblock": {
           "anyOf": [
             { "type": "string" },
@@ -565,7 +645,11 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "statModifier" },
-        "stat": { "type": "string" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
+        "stat": {
+          "type": "string",
+          "description": "Stat id. Besides the existing ids: speed, flySpeed, jump, reach, ac. With operation multiply, value is the factor (0.5 halves, 2 doubles)."
+        },
         "value": {
           "anyOf": [
             { "$ref": "#/$defs/NumberOrExpression" },
@@ -587,6 +671,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "movement" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "movementType": {
           "type": "string",
           "enum": ["forced", "allow"]
@@ -610,7 +695,8 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "text" },
-        "text": { "type": "string" }
+        "text": { "type": "string" },
+        "duration": { "$ref": "#/$defs/DurationSpec" }
       },
       "required": ["text"],
       "additionalProperties": false
@@ -619,7 +705,8 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "healing" },
-        "healing": { "$ref": "#/$defs/HealingEntry" }
+        "healing": { "$ref": "#/$defs/HealingEntry" },
+        "duration": { "$ref": "#/$defs/DurationSpec" }
       },
       "required": ["type", "healing"],
       "additionalProperties": false
@@ -637,6 +724,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "choice" },
+        "prompt": { "$ref": "#/$defs/ChoicePrompt" },
         "text": { "type": "string" },
         "options": {
           "type": "array",
@@ -651,6 +739,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "defense" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "defense": { "type": "string", "enum": ["resistance", "immunity", "vulnerability"] },
         "damageTypes": {
           "anyOf": [
@@ -665,6 +754,11 @@
             { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/ConditionEnum" }, { "type": "string" }] } }
           ]
         },
+        "except": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "With damageTypes 'all': the damage types the defense does not apply to."
+        },
         "end": { "$ref": "#/$defs/EndSpec" },
         "text": { "type": "string" }
       },
@@ -675,6 +769,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "damageReduction" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "dice": {
           "anyOf": [
             { "$ref": "#/$defs/DiceFormula" },
@@ -691,6 +786,27 @@
           ]
         },
         "halve": { "type": "boolean" },
+        "amount": {
+          "anyOf": [
+            { "$ref": "#/$defs/DiceFormula" },
+            { "type": "string" },
+            { "type": "number" }
+          ],
+          "description": "Dice or flat value, or the keywords 'half' / 'all'."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["taken", "triggering", "incomingAttack", "fall"],
+          "description": "Which damage is reduced; selects the sentence form."
+        },
+        "cancelsCriticalHit": { "type": "boolean" },
+        "then": {
+          "type": "object",
+          "properties": {
+            "setHp": { "$ref": "#/$defs/NumberOrExpression" }
+          },
+          "additionalProperties": false
+        },
         "text": { "type": "string" }
       },
       "required": ["type"],
@@ -700,6 +816,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "teleport" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "distance": { "$ref": "#/$defs/NumberOrExpression" },
         "target": { "type": "string", "enum": ["self", "target", "willing_creature"] },
         "text": { "type": "string" }
@@ -711,6 +828,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "conditionCleanse" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
         "conditions": {
           "anyOf": [
             { "type": "string", "const": "all" },
@@ -721,6 +839,169 @@
         "text": { "type": "string" }
       },
       "required": ["type"],
+      "additionalProperties": false
+    },
+    "ActionName": {
+      "type": "string",
+      "enum": ["dash", "disengage", "dodge", "hide", "search", "help", "influence", "study", "utilize", "magic", "attack", "unarmedStrike", "opportunityAttack"]
+    },
+    "DurationSpec": {
+      "description": "How long a payload's effect lasts. Strings reuse the EndSpec vocabulary; objects add fixed spans and state-bound durations.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "take_damage",
+            "end_of_next_turn",
+            "end_of_your_next_turn",
+            "end_of_its_next_turn",
+            "start_of_your_next_turn",
+            "start_of_its_next_turn",
+            "end_of_current_turn",
+            "break_line_of_sight",
+            "1_minute"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "for": {
+              "type": "object",
+              "properties": {
+                "amount": { "$ref": "#/$defs/NumberOrExpression" },
+                "unit": { "type": "string", "enum": ["turn", "round", "minute", "hour", "day"] }
+              },
+              "required": ["amount", "unit"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["for"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "while": { "type": "string", "enum": ["raging", "concentrating", "active"] }
+          },
+          "required": ["while"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "RollSelector": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["attack", "save", "check", "initiative", "d20Test", "damage"] },
+        "ability": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "skill": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        }
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "DamageTiming": {
+      "type": "object",
+      "properties": {
+        "at": { "type": "string", "enum": ["startOfTurn", "endOfTurn", "onHit"] },
+        "of": { "type": "string", "enum": ["target", "you"] },
+        "recurring": { "type": "boolean", "description": "Each of the creature's turns rather than once." },
+        "next": { "type": "boolean", "description": "The next such turn only ('at the end of its next turn')." },
+        "oncePerTurn": { "type": "boolean" }
+      },
+      "required": ["at"],
+      "additionalProperties": false
+    },
+    "ChoicePrompt": {
+      "anyOf": [
+        { "type": "string", "enum": ["chooseOne", "transformation"] },
+        {
+          "type": "object",
+          "properties": {
+            "rollTable": {
+              "type": "object",
+              "properties": { "dice": { "type": "string" } },
+              "required": ["dice"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["rollTable"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "CastPayload": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "cast" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
+        "spell": { "type": "string", "description": "Spell id (localized by id)." },
+        "noSlot": { "type": "boolean", "description": "Cast without expending a spell slot." },
+        "noMaterial": { "type": "boolean", "description": "Cast without Material components." },
+        "castingTime": { "type": "string", "enum": ["action", "bonus_action", "free_action", "reaction"] },
+        "text": { "type": "string" }
+      },
+      "required": ["type", "spell"],
+      "additionalProperties": false
+    },
+    "RestrictionPayload": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "restriction" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["reactions", "opportunityAttacks", "bonusAction", "actionOrBonusAction", "regainHitPoints", "benefitFromInvisible", "benefitFromCover", "lie", "verbalSpells"]
+          },
+          "minItems": 1
+        },
+        "text": { "type": "string" }
+      },
+      "required": ["type", "blocks"],
+      "additionalProperties": false
+    },
+    "LightPayload": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "light" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
+        "bright": { "$ref": "#/$defs/NumberOrExpression", "description": "Bright Light radius in feet." },
+        "dim": { "$ref": "#/$defs/NumberOrExpression", "description": "Dim Light feet beyond the bright radius; the whole radius when bright is absent." },
+        "text": { "type": "string" }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
+    "SensePayload": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "sense" },
+        "duration": { "$ref": "#/$defs/DurationSpec" },
+        "kind": { "type": "string", "enum": ["telepathy", "knowLocation", "perceiveThrough"] },
+        "range": { "$ref": "#/$defs/NumberOrExpression" },
+        "count": { "$ref": "#/$defs/NumberOrExpression" },
+        "text": { "type": "string" }
+      },
+      "required": ["type", "kind"],
+      "additionalProperties": false
+    },
+    "NarrativePayload": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "const": "narrative" },
+        "source": { "type": "string", "enum": ["summary", "description"] }
+      },
+      "required": ["type", "source"],
       "additionalProperties": false
     },
     "Payload": {
@@ -738,6 +1019,11 @@
         { "$ref": "#/$defs/DamageReductionPayload" },
         { "$ref": "#/$defs/TeleportPayload" },
         { "$ref": "#/$defs/ConditionCleansePayload" },
+        { "$ref": "#/$defs/CastPayload" },
+        { "$ref": "#/$defs/RestrictionPayload" },
+        { "$ref": "#/$defs/LightPayload" },
+        { "$ref": "#/$defs/SensePayload" },
+        { "$ref": "#/$defs/NarrativePayload" },
         { "$ref": "#/$defs/TextPayload" },
         { "$ref": "#/$defs/ChoicePayload" },
         { "$ref": "#/$defs/DamageEntry" },
