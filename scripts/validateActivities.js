@@ -197,7 +197,7 @@ function applyEffectsToActivity(activity, effectNodes) {
     effectNodes.forEach(eff => {
         try {
             builder.applyEffect(eff);
-        } catch (e) {
+        } catch {
             // Ignored if effect cannot apply to this scope
         }
     });
@@ -258,10 +258,10 @@ export async function runAudit({ generateMarkdown = false, markdownPath = 'activ
             feat.category = 'core';
         } else if (p.includes('/classes/')) {
             feat.category = 'class';
-            const match = p.match(/classes\/(?:subclasses\/|classOptions\/)?([^\/]+)/);
+            const match = p.match(/classes\/(?:subclasses\/|classOptions\/)?([^/]+)/);
             feat.className = match ? match[1].replace('.yml', '') : 'class';
             if (p.includes('/subclasses/')) {
-                const subMatch = p.match(/subclasses\/[^\/]+\/([^\/]+)\.ya?ml/);
+                const subMatch = p.match(/subclasses\/[^/]+\/([^/]+)\.ya?ml/);
                 if (subMatch) feat.subclassName = subMatch[1];
             }
         } else {
@@ -465,7 +465,6 @@ export async function runAudit({ generateMarkdown = false, markdownPath = 'activ
         md += `\n---\n\n`;
 
         for (const [catName, records] of categoriesMap.entries()) {
-            const anchor = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
             md += `## ${catName}\n\n`;
 
             records.forEach(rec => {

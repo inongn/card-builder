@@ -260,10 +260,6 @@ const TRANSLATIONS = {
     name: 'Ascendencia Feérica',
     summary: 'Tienes ventaja en tiradas de salvación para evitar o terminar la condición Hechizado'
   },
-  trance: {
-    name: 'Trance',
-    summary: 'No necesitas dormir; meditas profundamente durante 4 horas'
-  },
   dwarvenResilience: {
     name: 'Resistencia Enana',
     summary: 'Tienes ventaja en tiradas de salvación contra Veneno y resistencia al daño por veneno'
@@ -485,7 +481,9 @@ function main() {
   if (fs.existsSync(ES_DATA_PATH)) {
     try {
       existingEsData = JSON.parse(fs.readFileSync(ES_DATA_PATH, 'utf8'));
-    } catch (e) { }
+    } catch {
+      // Unreadable or malformed existing file: start from an empty object.
+    }
   }
   const esData = {};
 
