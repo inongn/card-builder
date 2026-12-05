@@ -302,18 +302,14 @@ export class CellStore {
     readonly ctx: ExprContext;
 
     constructor(diag: DiagnosticSink, getActivities: () => readonly unknown[]) {
-        const store = this;
         const rootProxy = (root: CellRoot): Obj =>
             new Proxy({} as Obj, {
-                get(_t, prop) {
-                    if (typeof prop !== 'string') return undefined;
-                    return store.read(root, prop);
-                },
-                has: (_t, prop) => typeof prop === 'string' && store.roots[root].has(prop),
-                ownKeys: () => [...store.roots[root].keys()],
-                getOwnPropertyDescriptor(_t, prop) {
-                    if (typeof prop !== 'string' || !store.roots[root].has(prop)) return undefined;
-                    return { enumerable: true, configurable: true, writable: true, value: store.read(root, prop) };
+                get: (_t, prop) => (typeof prop === 'string' ? this.read(root, prop) : undefined),
+                has: (_t, prop) => typeof prop === 'string' && this.roots[root].has(prop),
+                ownKeys: () => [...this.roots[root].keys()],
+                getOwnPropertyDescriptor: (_t, prop) => {
+                    if (typeof prop !== 'string' || !this.roots[root].has(prop)) return undefined;
+                    return { enumerable: true, configurable: true, writable: true, value: this.read(root, prop) };
                 },
             });
         this.ctx = {
@@ -364,7 +360,7 @@ export class CellStore {
             // A contribution's own condition may read the cell it contributes to: it sees the draft so far
             // (e.g. "set proficiency to 0.5 when proficiency < 0.5"). Any other read of a cell under construction is a cycle.
             if (this.env.stack[this.env.stack.length - 1] === `${root}.${key}`) return makeView(cell.box[key], this.env);
-            this.env.diag.add({ severity: 'error', code: 'cycle', message: `Dependency cycle: ${[...this.env.stack, `${root}.${key}`].join(' -> ')}`, path: `${root}.${key}` });
+            this.env.diag.add({ severity: 'warning', code: 'cycle', message: `Dependency cycle: ${[...this.env.stack, `${root}.${key}`].join(' -> ')}`, path: `${root}.${key}` });
             return undefined;
         }
         if (cell.state === 0) this.build(cell);

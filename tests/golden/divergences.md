@@ -49,4 +49,13 @@ The file starts empty (`[]`). `golden:check` warns about entries that matched no
 
 ## Known divergences
 
-None yet.
+### legacy-stage bug: dexterousWearer condition read unresolved `stats.dex.mod`
+
+`feats/general/mediumArmorMaster.yml` "Dexterous Wearer" (`+1 attributes.ac` when `$(stats.dex.mod >= 3)`)
+was never applied by legacy: its condition is evaluated in the Attributes stage while `stats.dex.mod` is still
+the string `$(Math.floor(...))` (lazy evaluation skips strings mentioning `stats.`), so the comparison is
+always false. The cell engine evaluates the condition against the resolved value, so `sample_ranger_winterWalker`
+(dex mod 5) gets AC 19 instead of 18 from level 4 on. Proof: `tests/unit/engine/build/legacyStageBug.test.ts`
+instruments the legacy evaluator (test helper `support/unresolvedReads.ts`, legacy source untouched), records
+every evaluation that read a value still containing `$(`, and shows this condition is in that set. Across all 84
+samples this is the only recorded condition evaluation that read an unresolved value and changed an output.

@@ -6,8 +6,10 @@ import type { PathStep, Recipe } from '../recipe';
 import type { FilledInfo, Obj, Scope, TreeNode } from './types';
 import { DiagnosticSink } from './types';
 
+export { evalOrTextBase as evalOrText };
+
 /** `ExpressionEvaluator.evaluate` semantics for expansion: unresolved results fall back to the baked text. */
-export function evalOrText(val: unknown, ctx: ExprContext, scope: Scope | undefined, diag?: DiagnosticSink, nodeId?: string, field?: string): unknown {
+export function evalOrTextBase(val: unknown, ctx: ExprContext, scope: Scope | undefined, diag?: DiagnosticSink, nodeId?: string, field?: string): unknown {
     if (typeof val !== 'string') return val;
     const r = legacyEvaluate(val, ctx, scope, { nodeId, field });
     if (r.ok) return r.value;
@@ -26,6 +28,8 @@ export interface ExpandEnv {
     diag: DiagnosticSink;
     inputs: Map<string, unknown>;
     slots: Map<string, string>;
+    /** Results of every evaluation against the previous character plus every filled slot: equal signature = equal tree. */
+    sig: string[];
 }
 
 export function indexRecipe(recipe: Recipe): { inputs: Map<string, unknown>; slots: Map<string, string> } {
@@ -55,6 +59,11 @@ export function expand(env: ExpandEnv): TreeNode | null {
 function expandChildren(env: ExpandEnv, children: readonly (LibNode | Obj)[], inherited: Scope, parentId: string | null, path: PathStep[]): TreeNode[] {
     const { prev, diag } = env;
     const processed: TreeNode[] = [];
+    const evalOrText = (val: unknown, ctx: ExprContext, scope: Scope | undefined, d?: DiagnosticSink, nodeId?: string, field?: string): unknown => {
+        const r = evalOrTextBase(val, ctx, scope, d, nodeId, field);
+        if (typeof val === 'string' && (val.includes('$') || val.includes('local.'))) env.sig.push(typeof r === 'object' ? JSON.stringify(r) : `${typeof r}:${String(r)}`);
+        return r;
+    };
 
     for (const raw of children) {
         const child = { ...(raw as Obj) } as Obj & { id: string };
@@ -167,9 +176,16 @@ function expandChildren(env: ExpandEnv, children: readonly (LibNode | Obj)[], in
 }
 
 /** Fills a slot from the recipe (legacy `reapplyFilledSlots` for one slot). */
+function sigEval(env: ExpandEnv, val: unknown, scope: Scope, id: string): unknown {
+    const r = evalOrTextBase(val, env.prev, scope, env.diag, id, 'name');
+    if (typeof val === 'string' && val.includes('$')) env.sig.push(`n:${String(r)}`);
+    return r;
+}
+
 function fillSlot(env: ExpandEnv, slot: TreeNode, slotPath: PathStep[]): void {
     const propertyId = env.slots.get(pathKey(slotPath));
     if (!propertyId) return;
+    env.sig.push(`fill:${pathKey(slotPath)}=${propertyId}`);
     const property = env.lib.get(propertyId);
     if (!property) {
         env.diag.add({ severity: 'warning', code: 'unknown-selection', message: `Recipe selects unknown node "${propertyId}"`, nodeId: slot.id });
@@ -178,7 +194,7 @@ function fillSlot(env: ExpandEnv, slot: TreeNode, slotPath: PathStep[]): void {
     const filled: FilledInfo = {
         id: property.id,
         name: property.name,
-        displayName: evalOrText(property.name, env.prev, slot.variables, env.diag, property.id, 'name'),
+        displayName: sigEval(env, property.name, slot.variables, property.id),
         type: property.type,
         tags: property.tags,
     };

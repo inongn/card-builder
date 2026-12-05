@@ -18,7 +18,7 @@ export function createLibrary(nodes: readonly RawNode[]): Library {
         byTag = new Map();
         input.forEach((raw, i) => {
             if (!raw.id) return;
-            const node = deepFreeze(normalizeNode(raw, i));
+            const node = deepFreeze(normalizeNode(structuredClone(raw), i)); // the input array is never frozen or aliased
             list.push(node);
             const same = byId.get(node.id);
             if (same) {

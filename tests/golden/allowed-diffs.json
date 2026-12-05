@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "file": "engine/samples/sample_ranger_winterWalker.json.gz",
+    "pathRegex": "^levels\\.[4-8]\\.character\\.attributes\\.ac$",
+    "reason": "legacy-stage-bug: dexterousWearer (feat mediumArmorMaster) condition read unresolved stats.dex.mod; proof: tests/unit/engine/build/legacyStageBug.test.ts"
+  }
+]
