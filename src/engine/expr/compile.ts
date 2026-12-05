@@ -2,18 +2,18 @@ import { capitalize, formatBonus, formatDice, formatObject } from './helpers';
 
 /**
  * Compiled expression body. Parameter order is the legacy one:
- * stats, attributes, meta, skills, saves, activities, progression, local,
+ * stats, attributes, meta, skills, saves, progression, local,
  * formatBonus, formatObject, capitalize, formatDice, mechanic.
  */
 export type CompiledBody = (
-    stats: unknown, attributes: unknown, meta: unknown, skills: unknown, saves: unknown, activities: unknown,
+    stats: unknown, attributes: unknown, meta: unknown, skills: unknown, saves: unknown,
     progression: unknown, local: unknown,
     formatBonus: unknown, formatObject: unknown, capitalize: unknown, formatDice: unknown,
     mechanic: unknown,
 ) => unknown;
 
 export const PARAM_NAMES = [
-    'stats', 'attributes', 'meta', 'skills', 'saves', 'activities', 'progression', 'local',
+    'stats', 'attributes', 'meta', 'skills', 'saves', 'progression', 'local',
     'formatBonus', 'formatObject', 'capitalize', 'formatDice', 'mechanic',
 ] as const;
 

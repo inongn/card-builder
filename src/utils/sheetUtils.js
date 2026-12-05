@@ -1,4 +1,4 @@
-import { ExpressionEvaluator } from '../engine/ExpressionEvaluator.js';
+import { ExpressionEvaluator } from '../engine/expr';
 
 export const DAMAGE_TYPES_ES = {
     acid: 'Ácido',

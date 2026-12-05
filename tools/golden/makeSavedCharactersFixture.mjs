@@ -13,7 +13,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { init, ROOT, listSamples } from './producers/legacy.mjs';
+import { init, ROOT, listSamples } from './producers/v2.mjs';
 
 const ctx = await init();
 const samples = await listSamples();

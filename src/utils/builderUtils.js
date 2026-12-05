@@ -1,4 +1,4 @@
-import { ExpressionEvaluator } from '../engine/RpgEngine.js';
+import { ExpressionEvaluator } from '../engine/expr';
 
 export const CATEGORIES = {
     origin: { title: 'Origin', icon: 'person', order: 1 },

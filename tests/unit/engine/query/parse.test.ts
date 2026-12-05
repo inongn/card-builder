@@ -117,11 +117,9 @@ describe('matchQuery (collection items)', () => {
     expect(m('NOT', item)).toBe(true); // NOT of missing factor
   });
 
-  it('special token weaponMastery reads attributes', () => {
-    expect(m('weaponMastery', { id: 'x' }, { attributes: { weaponMastery: true } })).toBe(true);
-    expect(m('weaponMastery', { id: 'x' }, { attributes: { weaponMastery: 1 } })).toBe(true);
-    expect(m('weaponMastery', { id: 'x' }, { attributes: { weaponMastery: false } })).toBe(false);
-    expect(m('weaponMastery', { id: 'weaponMastery' }, {})).toBe(false);
+  it('weaponMastery is an ordinary token (no special case)', () => {
+    expect(m('weaponMastery', { id: 'x' }, { attributes: { weaponMastery: true } })).toBe(false);
+    expect(m('weaponMastery', { id: 'weaponMastery' }, {})).toBe(true);
   });
 
   it('evaluates $() in id/tags/fields via injected evaluator', () => {

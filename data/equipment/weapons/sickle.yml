@@ -29,3 +29,8 @@ mechanic:
       sides: 4
       bonus: $(attributes.melee.bonus)
     damageType: slashing
+children:
+  - type: Effect
+    target: attributes.wieldsLight
+    operation: set
+    value: true

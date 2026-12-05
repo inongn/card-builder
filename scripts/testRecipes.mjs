@@ -1,8 +1,8 @@
 import { MYSTERY_INC_GANG } from '../src/data/mysteryIncGang.js';
 import { compileData } from '../tools/data-compiler/index.ts';
 import { decodeRecipe, encodeRecipe } from '../src/utils/recipeCodec.js';
-import { PropertyLibrary } from '../src/engine/PropertyLibrary.js';
-import { CharacterBuilder } from '../src/engine/CharacterBuilder.js';
+import { createLibrary } from '../src/engine/library/index.ts';
+import { LegacyCharacterBuilder, LegacyLibraryView } from '../src/engine/compat/LegacyCharacterBuilder.ts';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,8 +10,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const db = compileData({ root }).db;
-const library = new PropertyLibrary();
-db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
+const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
 
 console.log('=== TESTING MYSTERY INC RECIPES ===');
 for (const member of MYSTERY_INC_GANG) {
@@ -20,7 +19,7 @@ for (const member of MYSTERY_INC_GANG) {
     const reEncoded = await encodeRecipe(decoded);
     const reDecoded = await decodeRecipe(reEncoded);
 
-    const builder = new CharacterBuilder(library);
+    const builder = new LegacyCharacterBuilder(library);
     await builder.initialize();
     builder.applyRecipe(decoded);
     const char = builder.getCharacterData();

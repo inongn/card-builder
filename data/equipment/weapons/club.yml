@@ -29,3 +29,8 @@ mechanic:
       sides: 4
       bonus: $(attributes.melee.bonus)
     damageType: bludgeoning
+children:
+  - type: Effect
+    target: attributes.wieldsLight
+    operation: set
+    value: true

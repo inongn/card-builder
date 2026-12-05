@@ -1,9 +1,8 @@
-// Test support: legacy engine as oracle, data walkers, sample characters.
+// Test support: compiled data, data walkers, sample characters (built through the engine).
 import { resolve } from 'node:path';
 import { compileData } from '../../../../tools/data-compiler/index.js';
-import { PropertyLibrary } from '../../../../src/engine/PropertyLibrary.js';
-import { CharacterBuilder } from '../../../../src/engine/CharacterBuilder.js';
-import { ExpressionEvaluator } from '../../../../src/engine/ExpressionEvaluator.js';
+import { buildCharacter } from '../../../../src/engine/build';
+import { createLibrary } from '../../../../src/engine/library';
 import { SAMPLE_CHARACTERS } from '../../../../src/data/sampleCharacters.js';
 
 export type Json = Record<string, unknown>;
@@ -12,12 +11,6 @@ export const db: Json[] = JSON.parse(
   JSON.stringify(compileData({ root: resolve(__dirname, '../../../..') }).db),
 ) as Json[];
 
-export function makeLegacyLibrary(): any {
-  const lib = new PropertyLibrary();
-  for (const prop of db) if (prop.id) lib.addParsedProperty(prop);
-  return lib;
-}
-
 export interface Sample {
   id: string;
   characterData: Json;
@@ -25,31 +18,14 @@ export interface Sample {
 
 /** One sample per class (+ a second druid and warlock for forms / upcast). */
 export async function buildSamples(): Promise<Sample[]> {
-  const lib = makeLegacyLibrary();
+  const lib = createLibrary(structuredClone(db) as never);
   const seen = new Map<string, number>();
   const picked = (SAMPLE_CHARACTERS as any[]).filter((s) => {
     const n = seen.get(s.class) ?? 0;
     seen.set(s.class, n + 1);
     return n === 0 || (n === 1 && (s.class === 'Druid' || s.class === 'Warlock'));
   });
-  const out: Sample[] = [];
-  for (const s of picked) {
-    const builder = new CharacterBuilder(lib);
-    await builder.initialize();
-    builder.applyRecipe(s.recipe);
-    out.push({ id: s.id, characterData: builder.getCharacterData() });
-  }
-  return out;
-}
-
-export function newLegacyBuilder(characterData: Json, library: any = makeLegacyLibrary()): any {
-  const b: any = new CharacterBuilder(library);
-  b.characterData = characterData;
-  return b;
-}
-
-export function legacyEvaluator(ctx: Json): any {
-  return new ExpressionEvaluator(ctx);
+  return picked.map((s) => ({ id: s.id, characterData: buildCharacter(lib, structuredClone(s.recipe)).character as unknown as Json }));
 }
 
 /** Walk every node (any depth) of the db. */

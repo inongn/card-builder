@@ -29,3 +29,8 @@ mechanic:
       sides: 6
       bonus: $(attributes.ranged.bonus)
     damageType: piercing
+children:
+  - type: Effect
+    target: attributes.wieldsLight
+    operation: set
+    value: true

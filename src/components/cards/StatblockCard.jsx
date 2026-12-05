@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { renderGridValue } from '../../utils/cardUtils';
 import { processDiceInChildren, DiceRoller } from './DiceRoller';
-import { formatBonus } from '../../engine/helpers.js';
+import { formatBonus } from '../../engine/expr';
 import { formatStatblockEntry, statblockEntryLabel, STATBLOCK_TRAITS_ES } from '../../utils/statblockFormatter.js';
 import { evaluateText } from '../../utils/sheetUtils.js';
 import 'mdui/components/card.js';

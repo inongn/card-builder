@@ -16,7 +16,6 @@ const root = resolve(__dirname, '..');
 
 // ─── Shim browser APIs ────────────────────────────────────────────────────────
 
-// Shim fetch so PropertyLibrary.loadFromData() would work – but we override it below
 global.fetch = async (url) => {
     const filePath = resolve(root, 'public', url.replace(/^\//, ''));
     const text = readFileSync(filePath, 'utf8');
@@ -26,8 +25,8 @@ global.console = console;
 
 // ─── Import engine ────────────────────────────────────────────────────────────
 
-const { PropertyLibrary } = await import('../src/engine/PropertyLibrary.js');
-const { CharacterBuilder } = await import('../src/engine/CharacterBuilder.js');
+const { createLibrary } = await import('../src/engine/library/index.ts');
+const { LegacyCharacterBuilder, LegacyLibraryView } = await import('../src/engine/compat/LegacyCharacterBuilder.ts');
 
 const { collectRenderableNodes } = await import('../src/utils/builderUtils.js');
 
@@ -81,8 +80,7 @@ function pickPortrait(subcId) {
 // ─── Load DB ──────────────────────────────────────────────────────────────────
 
 const db = compileData({ root }).db;
-const library = new PropertyLibrary();
-db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
+const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
 console.log(`Loaded ${library.properties.size} properties`);
 
 const globallyUsedIds = new Set();
@@ -1296,7 +1294,7 @@ function distributePool(allocations, totalPoints, perStatMax = 2) {
 }
 
 async function buildCharacter(def) {
-    const builder = new CharacterBuilder(library);
+    const builder = new LegacyCharacterBuilder(library);
     await builder.initialize();
 
     // Dynamically inject class/subclass specific feats!

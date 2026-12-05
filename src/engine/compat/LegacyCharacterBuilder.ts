@@ -21,7 +21,22 @@ type Obj = Record<string, unknown>;
  */
 export class LegacyLibraryView {
     private props?: Map<string, Obj>;
+    /** Legacy `PropertyLibrary.rawStore` (debug drawer listing); always empty since data is precompiled. */
+    readonly rawStore = new Map<string, string>();
     constructor(readonly lib: Library) {}
+
+    /** Dev HMR: replaces (or adds) the given compiled nodes and rebuilds the underlying library. */
+    replaceNodes(changed: readonly Obj[]): void {
+        if (changed.length === 0) return;
+        const next = [...this.lib.sources()] as Obj[];
+        for (const node of changed) {
+            const i = next.findIndex(n => n.id === node.id && n.type === node.type);
+            if (i >= 0) next[i] = node;
+            else next.push(node);
+        }
+        this.lib.replace(next as never);
+        this.props = undefined;
+    }
     getProperty(id: string): Obj | null { return this.properties.get(id) ?? null; }
     findByTags(expr: string): Obj[] {
         return this.lib.find(expr).map(n => this.properties.get(n.id) as Obj);

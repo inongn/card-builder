@@ -8,8 +8,6 @@ export interface MatchOptions {
    * (legacy passes `ExpressionEvaluator.evaluate(expr, item.variables || {})`).
    */
   readonly evaluate?: EvaluateFn;
-  /** `character.attributes`; read by the special bare token `weaponMastery`. */
-  readonly attributes?: Record<string, unknown> | null;
 }
 
 // JS `isNaN` semantics on arbitrary values (coercing), as the legacy code uses.
@@ -54,10 +52,6 @@ function atomMatches(atom: QueryAtom, item: Record<string, unknown>, opts: Match
     if (Array.isArray(tags)) {
       tags = tags.map((t) => (typeof t === 'string' && t.includes('$') ? opts.evaluate!(t, scope) : t));
     }
-  }
-  if (token === 'weaponMastery') {
-    const a = opts.attributes;
-    return !!a && (a.weaponMastery === true || a.weaponMastery === 1);
   }
   const tagList = Array.isArray(tags) ? (tags as unknown[]) : null;
   if (Array.isArray(id)) return id.includes(token) || (tagList !== null && tagList.includes(token));

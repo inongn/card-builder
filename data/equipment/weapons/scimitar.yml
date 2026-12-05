@@ -30,3 +30,8 @@ mechanic:
       sides: 6
       bonus: $(attributes.finesse.bonus)
     damageType: slashing
+children:
+  - type: Effect
+    target: attributes.wieldsLight
+    operation: set
+    value: true

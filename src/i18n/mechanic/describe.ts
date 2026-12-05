@@ -8,8 +8,7 @@
  * the translated form of each free-text field into `Text.tr` and to evaluate in the
  * translated activity's scope; without it the IR is the authored (English) one.
  */
-import { ExpressionEvaluator } from '../../engine/ExpressionEvaluator.js';
-import { formatBonus } from '../../engine/helpers.js';
+import { ExpressionEvaluator, formatBonus } from '../../engine/expr';
 import type {
     Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,

@@ -34,7 +34,7 @@ interface ComputeOutput { character: Character; ctx: ExprContext }
 /** Builds the character from a resolved tree: scalar cells, then collections, late effects, forms. */
 export function computeCharacter(tree: TreeNode, diag: DiagnosticSink): ComputeOutput {
     const char = emptyCharacter();
-    const store = new CellStore(diag, () => char.activities);
+    const store = new CellStore(diag);
     const ctx = store.ctx;
     store.condition = (conds, scope) => conditionHolds(conds, ctx, scope);
 

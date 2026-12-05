@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseTarget, resolveTarget } from '../../../../src/engine/selector';
-import { legacyEvaluator, newLegacyBuilder, resolutionKeys, type Json } from '../support/legacy';
+import { collectEffectTargets, type Json } from '../support/data';
 
 const res = (target: string, root: Json, createMissing = false) =>
   resolveTarget(parseTarget(target), root, { createMissing });
@@ -174,50 +174,14 @@ describe('numeric index extension', () => {
   });
 });
 
-describe('mechanic rules vs legacy (synthetic fuzz)', () => {
-  const mechanics = (): Json[] => [
-    { pattern: 'attack', attack: {}, hit: [{ type: 'damage', dice: {} }, { type: 'condition' }], crit: {} },
-    { pattern: 'attack', attack: {} },
-    { pattern: 'save', save: {}, failure: [{ dice: {}, damageType: 'fire' }], success: [] },
-    { pattern: 'save', save: {} },
-    { pattern: 'healing', healing: { dice: {} } },
-    { pattern: 'healing' },
-    { pattern: 'automatic', payloads: [{ type: 'damage', dice: {} }, { type: 'healing', dice: {} }] },
-    { pattern: 'automatic' },
-    { pattern: 'aura', target: {} },
-    { pattern: 'text', text: 'x' },
-    { mode: 'succession', trigger: {}, upcast: {}, blocks: [{ pattern: 'attack', attack: {}, hit: [{ type: 'damage', dice: {} }] }, { pattern: 'save', save: {} }, { pattern: 'healing' }, { pattern: 'automatic' }] },
-    { mode: 'choice', blocks: [] },
-    { type: 'damage', dice: {}, damageType: 'fire' },
-    { type: 'condition' },
-    { hit: [{ type: 'rollModifier', dice: {} }], payloads: { type: 'damage' } },
-  ];
-  const keys = [
-    'hit', 'failure', 'failureOrSuccess', 'healing', 'payloads', 'damage', 'attack', 'save', 'miss', 'crit', 'hitOrMiss',
-    'success', 'dice', 'damageType', 'blocks', 'mode', 'trigger', 'text', 'upcast', 'downcast', 'bonus', 'sides', 'pattern',
-  ];
-
-  it('agrees on every (mechanic, path, createMissing)', () => {
-    const paths: string[] = [];
-    for (const a of keys) {
-      paths.push(`m.${a}`);
-      for (const b of keys) paths.push(`m.${a}.${b}`);
+describe('data shape guarantees', () => {
+  it('data uses no numeric segments and no brackets in the final key (so extensions cannot shadow legacy)', () => {
+    const targets = collectEffectTargets();
+    expect(targets.length).toBeGreaterThan(200);
+    for (const t of targets) {
+      const p = parseTarget(t);
+      expect(p.final?.kind, t).toBe('key');
+      expect(p.segments.some((x) => x.kind === 'index'), t).toBe(false);
     }
-    let n = 0;
-    for (const base of mechanics()) {
-      for (const p of paths) {
-        for (const createMissing of [false, true]) {
-          const lr: Json = { m: structuredClone(base) };
-          const nr: Json = { m: structuredClone(base) };
-          const legacy = newLegacyBuilder(lr).resolvePaths(p, createMissing, legacyEvaluator(lr));
-          const mine = res(p, nr, createMissing);
-          const ctx = `${JSON.stringify(base)} ${p} ${createMissing}`;
-          expect(resolutionKeys(mine, nr), ctx).toEqual(resolutionKeys(legacy, lr));
-          expect(nr, ctx).toEqual(lr);
-          n++;
-        }
-      }
-    }
-    expect(n).toBeGreaterThan(15000);
-  }, 120_000);
+  });
 });
