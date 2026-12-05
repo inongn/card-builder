@@ -7,7 +7,17 @@ import { aspidaData } from './tools/data-compiler/vite-plugin'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/card-builder/',
+  css: {
+    // Lightning CSS (instead of PostCSS/esbuild) so `@custom-media --narrow (...)` breakpoints work; see docs/v2/css-audit.md
+    transformer: 'lightningcss',
+    lightningcss: {
+      drafts: { customMedia: true },
+      // Same floor as Vite's default build target (baseline widely available): Chrome 107, Firefox 104, Safari 16
+      targets: { chrome: 107 << 16, edge: 107 << 16, firefox: 104 << 16, safari: 16 << 16 }
+    }
+  },
   build: {
+    cssMinify: 'lightningcss',
     rollupOptions: {
       output: {
         manualChunks: {
