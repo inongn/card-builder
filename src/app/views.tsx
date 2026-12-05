@@ -1,14 +1,10 @@
-import React, { Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { DashboardScreen } from '../features/dashboard/DashboardScreen';
 import { PlayScreen } from '../features/play/PlayScreen';
 import * as actions from './actions';
-import { characterSession, useCharacter, usePropertyTree } from './characterSession';
-import { closeDebug, closeExport, closeImport, openExport, openImport, toggleDebug, useDialogs } from './dialogs';
-import { navigate, setIsNewCharacterCreation, setSelectedCategory, useNavigation } from './navigation';
-import { usePreference, preferences } from './preferences';
-import { requireLibrary } from './runtime';
-import { useCharacterList } from './samples';
-import { toggleTheme, useIsDarkMode } from './theme';
+import { closeExport, closeImport, useDialogs } from './dialogs';
+import { useNavigation } from './navigation';
+import type { View } from './navigation';
 
 const BuilderScreen = lazy(() => import('../features/builder').then(m => ({ default: m.BuilderScreen })));
 const PrintScreen = lazy(() => import('../features/print/PrintScreen').then(m => ({ default: m.PrintScreen })));
@@ -16,82 +12,20 @@ const DebugDrawer = lazy(() => import('../features/debug/DebugDrawer'));
 const ExportRecipeDialog = lazy(() => import('../features/share/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
 const ImportRecipeDialog = lazy(() => import('../features/share/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
 
-const openCurrentExport = () => openExport();
-const openPlayImport = () => openImport('play');
-const recipeSource = { getRecipe: () => characterSession.getState().recipe };
-
-export function DashboardView() {
-    const savedCharacters = useCharacterList();
-    const sampleCharactersEnabled = usePreference(p => p.sampleCharactersEnabled);
-    const isDarkMode = useIsDarkMode();
-    return (
-        <DashboardScreen
-            savedCharacters={savedCharacters}
-            handleNewCharacter={actions.newCharacter}
-            handleOpenSaved={actions.openSaved}
-            onOpenImport={openPlayImport}
-            onLoadSampleCharacters={actions.loadSampleCharacters}
-            toggleTheme={toggleTheme}
-            isDarkMode={isDarkMode}
-            onToggleDebug={toggleDebug}
-            sampleCharactersEnabled={sampleCharactersEnabled}
-            onToggleSampleCharacters={actions.toggleSampleCharacters}
-        />
-    );
-}
-
-export function BuilderView() {
-    const propertyTree = usePropertyTree();
-    const characterData = useCharacter();
-    const { selectedCategory, builderSource, isNewCharacterCreation } = useNavigation(s => s);
+const lazyView = (Screen: React.ComponentType) => function LazyView() {
     return (
         <Suspense fallback={null}>
-            <BuilderScreen
-                selectedCategory={selectedCategory}
-                setSelectedCategory={setSelectedCategory}
-                propertyTree={propertyTree}
-                characterData={characterData}
-                onNavigate={navigate}
-                onSave={actions.saveCharacter}
-                builderSource={builderSource}
-                isNewCharacterCreation={isNewCharacterCreation}
-                setIsNewCharacterCreation={setIsNewCharacterCreation}
-            />
+            <Screen />
         </Suspense>
     );
-}
+};
 
-export function PlayView() {
-    const characterData = useCharacter();
-    const loadedCharacterId = useNavigation(s => s.loadedCharacterId);
-    const useActivitySheet = usePreference(p => p.useActivitySheet);
-    const isDarkMode = useIsDarkMode();
-    return (
-        <PlayScreen
-            characterData={characterData}
-            onNavigate={navigate}
-            toggleTheme={toggleTheme}
-            isDarkMode={isDarkMode}
-            loadedCharacterId={loadedCharacterId}
-            handleDeleteSaved={actions.deleteSaved}
-            onToggleDebug={toggleDebug}
-            useActivitySheet={useActivitySheet}
-            onOpenExport={openCurrentExport}
-        />
-    );
-}
-
-export function PrintView() {
-    const characterData = useCharacter();
-    const useActivitySheet = usePreference(p => p.useActivitySheet);
-    return (
-        <Suspense fallback={null}>
-            <PrintScreen char={characterData} onNavigate={navigate} useActivitySheet={useActivitySheet} />
-        </Suspense>
-    );
-}
-
-const VIEWS = { dashboard: DashboardView, builder: BuilderView, play: PlayView, print: PrintView };
+const VIEWS: Record<View, React.ComponentType> = {
+    dashboard: DashboardScreen,
+    builder: lazyView(BuilderScreen),
+    play: PlayScreen,
+    print: lazyView(PrintScreen),
+};
 
 export function CurrentView() {
     const View = VIEWS[useNavigation(s => s.view)];
@@ -100,48 +34,15 @@ export function CurrentView() {
 
 /** Debug drawer and the export / import dialogs, mounted on demand. */
 export function Overlays() {
-    const { debugOpen, debugEverOpened, exportDialog, importDialog } = useDialogs(s => s);
-    const savedCharacters = useCharacterList();
-    const propertyTree = usePropertyTree();
-    const characterData = useCharacter();
-    const sampleCharactersEnabled = usePreference(p => p.sampleCharactersEnabled);
-    const useActivitySheet = usePreference(p => p.useActivitySheet);
-
+    const { debugEverOpened, exportDialog, importDialog } = useDialogs(s => s);
     return (
         <Suspense fallback={null}>
-            {debugEverOpened && (
-                <DebugDrawer
-                    open={debugOpen}
-                    onClose={closeDebug}
-                    characterData={characterData}
-                    builder={recipeSource}
-                    propertyTree={propertyTree}
-                    library={requireLibrary()}
-                    sampleCharactersEnabled={sampleCharactersEnabled}
-                    handleToggleSampleCharacters={actions.toggleSampleCharacters}
-                    savedCharacters={savedCharacters}
-                    onClearCharacters={actions.clearSavedCharacters}
-                    useActivitySheet={useActivitySheet}
-                    onToggleActivitySheet={() => actions.setUseActivitySheet(!preferences.get().useActivitySheet)}
-                    onLoadDebugAllActivities={() => { actions.loadDebugAllActivities(); closeDebug(); }}
-                />
-            )}
-
+            {debugEverOpened && <DebugDrawer />}
             {exportDialog.open && (
-                <ExportRecipeDialog
-                    open={exportDialog.open}
-                    onClose={closeExport}
-                    character={exportDialog.character}
-                    recipe={exportDialog.recipe}
-                />
+                <ExportRecipeDialog open onClose={closeExport} character={exportDialog.character} recipe={exportDialog.recipe} />
             )}
-
             {importDialog.open && (
-                <ImportRecipeDialog
-                    open={importDialog.open}
-                    onClose={closeImport}
-                    onImport={(code: string) => actions.importRecipe(code, importDialog.target)}
-                />
+                <ImportRecipeDialog open onClose={closeImport} onImport={(code: string) => actions.importRecipe(code, importDialog.target)} />
             )}
         </Suspense>
     );

@@ -20,6 +20,8 @@ export interface SheetViewData {
  * ability scores, skills, saves, resources, traits and passive info. The full sheet and every print layout read this
  * instead of deriving their own.
  */
+export function useSheetView(char: Character, options?: { classFallback?: string }): SheetViewData;
+export function useSheetView(char: Character | null | undefined, options?: { classFallback?: string }): SheetViewData | null;
 export function useSheetView(char: Character | null | undefined, { classFallback = '' }: { classFallback?: string } = {}): SheetViewData | null {
     const { localize, lang } = useLocale();
     return useMemo(() => {

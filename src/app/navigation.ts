@@ -1,4 +1,5 @@
 import type { CharacterId } from './characterRepository';
+import { goBackTo } from './router';
 import { createStore, useStoreSelector } from './store';
 
 export type View = 'dashboard' | 'builder' | 'play' | 'print';
@@ -23,10 +24,18 @@ export const initialNavigation = (): NavigationState => ({
 
 export const navigation = createStore<NavigationState>(initialNavigation());
 
-/** Switches view; opening the builder remembers where it came from. */
+/** Switches view; opening the builder remembers where it came from and starts at its first step. */
 export function navigate(view: View): void {
-    navigation.setState(s => ({ ...s, view, builderSource: view === 'builder' ? s.view : s.builderSource }));
+    navigation.setState(s => ({
+        ...s,
+        view,
+        builderSource: view === 'builder' ? s.view : s.builderSource,
+        selectedCategory: view === 'builder' ? 'origin' : s.selectedCategory,
+    }));
 }
+
+/** The screens' back arrows: one step back in the browser history when that entry is `view`, else navigates there. */
+export const navigateBack = (view: View): void => goBackTo(view, () => navigate(view));
 
 export function patchNavigation(patch: Partial<NavigationState>): void {
     navigation.setState(s => ({ ...s, ...patch }));

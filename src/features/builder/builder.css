@@ -804,10 +804,10 @@ mdui-list-item.card-vertical-item[active],
 mdui-list-item.card-vertical-item:hover,
 mdui-list-item.card-vertical-item:focus,
 mdui-list-item.card-vertical-item:active {
-  /* base.css sets these on every mdui-list-item with !important (and on [active]); only !important beats it. */
-  border: none !important;
-  background: transparent !important;
-  background-color: transparent !important;
+  /* Resets base.css's bordered, filled list-item look (this selector comes later in the same layer). */
+  border: none;
+  background: transparent;
+  background-color: transparent;
   box-shadow: none;
   outline: none;
   width: 100%;

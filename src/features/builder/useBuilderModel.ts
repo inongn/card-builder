@@ -54,7 +54,6 @@ export function useBuilderModel({ propertyTree, characterData, selectedCategory,
     React.useEffect(() => {
         if (!mountedRef.current && propertyTree) {
             mountedRef.current = true;
-            setSelectedCategory('origin');
             if (isNewCharacterCreation || !isMobile) {
                 const first = firstNameItem(propertyTree, characterData);
                 if (first) setSelectedSlotItem({ ...first, category: 'origin' });
@@ -62,7 +61,7 @@ export function useBuilderModel({ propertyTree, characterData, selectedCategory,
                 setSelectedSlotItem(null);
             }
         }
-    }, [propertyTree, characterData, setSelectedCategory, isNewCharacterCreation, isMobile]);
+    }, [propertyTree, characterData, isNewCharacterCreation, isMobile]);
 
     const renderableNodes = React.useMemo(() => (propertyTree ? collectRenderableNodes(propertyTree, characterData) : []), [propertyTree, characterData]);
 

@@ -43,6 +43,11 @@ export default defineConfig({
       use: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: 'dark', locale: 'es-ES' },
     },
     {
+      name: 'routing',
+      testMatch: ['**/routing.spec.js'],
+      use: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'en-US' },
+    },
+    {
       name: 'offline',
       testMatch: ['**/offline.spec.js'],
       use: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'en-US' },
