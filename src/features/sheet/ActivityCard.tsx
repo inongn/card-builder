@@ -1,17 +1,26 @@
-import React, { memo, useMemo, useState } from 'react';
+import { Fragment, memo, useMemo, useState } from 'react';
+import type { MouseEvent } from 'react';
+import type { Character } from '../../engine/build';
 import { activityKind, availableResourceIds, extraMarkdown, isLimitedUse, resolveActivity, resourceDotsPerRow } from '../../engine/sheet';
+import type { ActivityKind } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { Markdown } from '../../ui/markdown/Markdown';
+import type { MarkdownComponents } from '../../ui/markdown/Markdown';
 import { AutoFitContent } from './AutoFitContent';
 import { processDiceInChildren } from './processDice';
 import { GridValue, TermIcons } from './TermIcons';
+import { ACCENT_STYLE, dotsPerRowStyle, MDUI_CARD_ATTR } from './cardProps';
+import type { CardVariant } from './cardProps';
 
 import 'mdui/components/card.js';
 import 'mdui/components/collapse-item.js';
 import 'mdui/components/divider.js';
 
+/** The fields of an activity the card itself reads (the rest goes through the engine's resolvers). */
+interface ActivityFields { id?: string; name?: string; time?: string; range?: string; duration?: string; uses?: number }
+
 /** "Level 3 Evocation", "Fighter feature", ... */
-function subtitleOf(kind, t) {
+function subtitleOf(kind: ActivityKind, t: (key: string) => string): string {
     switch (kind.kind) {
         case 'weaponAttack': return t('activityCard.weaponAttack');
         case 'cantrip': return kind.school ? `${kind.school} ${t('activityCard.cantrip')}` : t('activityCard.cantrip');
@@ -22,20 +31,29 @@ function subtitleOf(kind, t) {
     }
 }
 
-function ActivityCardContent({ activity, variant, char }) {
+export interface ActivityCardProps {
+    /** An activity of the built character (`character.activities`). */
+    activity: Record<string, unknown> | null | undefined;
+    /** `collapsible` in play, fixed-size `static` on printed sheets. */
+    variant?: CardVariant;
+    char: Character;
+}
+
+function ActivityCardContent({ activity, variant, char }: { activity: Record<string, unknown>; variant: CardVariant; char: Character }) {
     const { t, lang, localize, translations, formatMechanic } = useLocale();
     const isPlayMode = variant !== 'static';
     const [usedDots, setUsedDots] = useState(0);
+    const fields = activity as ActivityFields; // the data's own fields; their shape is not part of the engine types
 
     const effective = useMemo(
         () => resolveActivity(activity, { character: char, localize, lang, translations }),
         [activity, char, localize, lang, translations],
     );
-    const activityName = localize(activity.id, 'name', activity.name);
+    const activityName = localize(fields.id, 'name', fields.name) as string;
     const extraLines = extraMarkdown(effective.extra);
     const description = effective.descriptionText || formatMechanic(effective, char);
 
-    const components = useMemo(() => ({
+    const components = useMemo<MarkdownComponents>(() => ({
         p: ({ children }) => (
             <div className="card-description-paragraph">
                 <p>{processDiceInChildren(children, isPlayMode, activityName)}</p>
@@ -44,7 +62,7 @@ function ActivityCardContent({ activity, variant, char }) {
         li: ({ children }) => <li>{processDiceInChildren(children, isPlayMode, activityName)}</li>,
     }), [isPlayMode, activityName]);
 
-    const toggleDot = (e, index) => {
+    const toggleDot = (e: MouseEvent, index: number) => {
         e.stopPropagation();
         if (isPlayMode) setUsedDots(prev => (prev > index ? index : index + 1));
     };
@@ -53,17 +71,18 @@ function ActivityCardContent({ activity, variant, char }) {
     const renderResources = () => {
         if (resources.length > 0) {
             return resources.flatMap((id, i) => [
-                <React.Fragment key={id}><TermIcons text={id} /></React.Fragment>,
+                <Fragment key={id}><TermIcons text={id} /></Fragment>,
                 ...(i < resources.length - 1 ? [<span key={`sep-${i}`} className="text-or-separator">{t('activityCard.or')}</span>] : []),
             ]);
         }
         if (isLimitedUse(activity)) {
             const isUsed = usedDots > 0;
+            // The accent colour stays inline: print restyles it by matching the style attribute (see ACCENT_STYLE).
             return (
                 <mdui-icon
                     name="replay"
-                    class={`icon-middle ${isPlayMode ? 'resource-dot-interactive' : ''} ${isUsed ? 'used' : ''}`}
-                    style={{ color: isUsed ? 'var(--mdui-color-outline)' : 'var(--color-accent)' }}
+                    className={`icon-middle ${isPlayMode ? 'resource-dot-interactive' : ''} ${isUsed ? 'used' : ''}`}
+                    style={isUsed ? { color: 'var(--mdui-color-outline)' } : ACCENT_STYLE}
                     onClick={(e) => {
                         e.stopPropagation();
                         if (isPlayMode) setUsedDots(prev => (prev ? 0 : 1));
@@ -71,14 +90,15 @@ function ActivityCardContent({ activity, variant, char }) {
                 ></mdui-icon>
             );
         }
-        if (activity.uses && activity.uses > 1) {
+        const uses = fields.uses;
+        if (uses && uses > 1) {
             return (
-                <div className="resource-dots" key="dots" style={{ gridTemplateColumns: `repeat(${resourceDotsPerRow(activity.uses)}, auto)` }}>
-                    {Array(activity.uses).fill(0).map((_, j) => (
+                <div className="resource-dots" key="dots" style={dotsPerRowStyle(resourceDotsPerRow(uses))}>
+                    {Array(uses).fill(0).map((_, j) => (
                         <mdui-icon
                             key={j}
                             name={j < usedDots ? 'square' : 'crop_square'}
-                            class={`icon-small icon-rotated ${isPlayMode ? 'resource-dot-interactive' : ''} ${j < usedDots ? 'used' : ''}`}
+                            className={`icon-small icon-rotated ${isPlayMode ? 'resource-dot-interactive' : ''} ${j < usedDots ? 'used' : ''}`}
                             onClick={(e) => toggleDot(e, j)}
                         ></mdui-icon>
                     ))}
@@ -124,9 +144,9 @@ function ActivityCardContent({ activity, variant, char }) {
                 </div>
             )}
             <div className="card-grid">
-                {activity.time && <GridValue text={activity.time} type="time" />}
-                {activity.range && <GridValue text={activity.range} type="range" />}
-                {activity.duration && <GridValue text={activity.duration} type="duration" />}
+                {fields.time && <GridValue text={fields.time} type="time" />}
+                {fields.range && <GridValue text={fields.range} type="range" />}
+                {fields.duration && <GridValue text={fields.duration} type="duration" />}
             </div>
             <div className="card-content">
                 {variant === 'static' ? <AutoFitContent>{content}</AutoFitContent> : content}
@@ -136,7 +156,7 @@ function ActivityCardContent({ activity, variant, char }) {
 
     if (variant === 'static') {
         return (
-            <mdui-card variant="outlined" class="card-container static-card">
+            <mdui-card variant="outlined" className="card-container static-card">
                 {headerContent}
                 {bodyContent}
             </mdui-card>
@@ -144,7 +164,7 @@ function ActivityCardContent({ activity, variant, char }) {
     }
 
     return (
-        <mdui-collapse-item mdui-card class="card-container pseudo-card">
+        <mdui-collapse-item {...MDUI_CARD_ATTR} className="card-container pseudo-card">
             {headerContent}
             {bodyContent}
         </mdui-collapse-item>
@@ -152,6 +172,6 @@ function ActivityCardContent({ activity, variant, char }) {
 }
 
 /** An activity as a card: collapsible in play, fixed-size (`static`) on printed sheets. */
-export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) => (
+export const ActivityCard = memo(({ activity, variant = 'collapsible', char }: ActivityCardProps) => (
     activity ? <ActivityCardContent activity={activity} variant={variant} char={char} /> : null
 ));

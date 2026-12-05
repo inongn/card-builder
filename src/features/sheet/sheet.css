@@ -36,14 +36,14 @@
   display: flex;
   flex-direction: column;
   padding: var(--gap-md);
-  overflow: visible !important;
+  overflow: visible;
 }
 
 /* Non-mdui-card background for collapse items with mdui-list-item hover/active/ripple behavior */
 
 .pseudo-card {
-  position: relative !important;
-  overflow: hidden !important;
+  position: relative;
+  overflow: hidden;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -91,6 +91,7 @@
 .pseudo-card.active,
 .pseudo-card[active],
 .pseudo-card.selected {
+  /* !important: has to beat the fill held with !important on .inner-card, .pseudo-card below */
   background-color: rgb(var(--mdui-color-secondary-container)) !important;
   border-color: rgb(var(--mdui-color-primary)) !important;
 }
@@ -371,7 +372,8 @@
   justify-items: end;
   direction: rtl;
   gap: var(--space-1);
-  /* gridTemplateColumns set dynamically via JS — intentional inline style */
+  /* --dots-per-row is set per resource by the component */
+  grid-template-columns: repeat(var(--dots-per-row, 1), auto);
 }
 
 .list-item.info-list-item {
@@ -419,6 +421,7 @@
 .inner-card,
 .pseudo-card,
 .activity-sheet-item {
+  /* !important: keeps the fill on paper too, where print.css (a later layer) would repaint mdui-card */
   background-color: rgb(var(--mdui-color-surface-container-lowest)) !important;
   border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: var(--mdui-shape-corner-large);
@@ -458,7 +461,7 @@
 }
 
 .dice-roller .dice-icon {
-  font-size: 0.9em !important;
+  font-size: 0.9em;
   opacity: 0.8;
   margin-left: 2px;
 }
@@ -589,4 +592,20 @@
 .activity-sheet-list {
   contain: content;
   -webkit-overflow-scrolling: touch;
+}
+
+/* Scales its text down until it fits (see AutoFitContent); the font size is set from script. */
+.auto-fit-container {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.auto-fit-inner {
+  height: auto;
+  width: 100%;
+  display: block; /* not flex, or scrollHeight would not report the content height */
 }

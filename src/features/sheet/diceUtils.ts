@@ -9,7 +9,12 @@ import { snackbar } from 'mdui/functions/snackbar.js';
  *  - "2d6-1" -> rolls 2 d6s, subtracts 1
  *  - "1d8+1d4+2" -> rolls 1d8 and 1d4, adds 2
  */
-export function rollFormula(formulaStr, label = '', options = null) {
+/** Modifiers of a roll: advantage and disadvantage cancel out; `min` is the lowest value a die may count as. */
+export interface RollOptions { adv?: unknown; dis?: unknown; min?: unknown }
+
+export interface RollResult { formula: string; total: number; breakdown: string; label: string }
+
+export function rollFormula(formulaStr: string, label = '', options: RollOptions | null = null): RollResult | null {
     const raw = String(formulaStr).trim();
     if (!raw) return null;
 
@@ -23,9 +28,9 @@ export function rollFormula(formulaStr, label = '', options = null) {
     }
 
     const regex = /([+-]?)\s*(\d*d\d+|\d+)/gi;
-    let match;
+    let match: RegExpExecArray | null;
     let total = 0;
-    const partsDesc = [];
+    const partsDesc: string[] = [];
     let isFirstD20 = true;
 
     const { adv, dis, min } = options || {};
@@ -42,10 +47,10 @@ export function rollFormula(formulaStr, label = '', options = null) {
             const count = parseInt(countStr || '1', 10);
             const sides = parseInt(sidesStr, 10);
 
-            const rolls = [];
+            const rolls: { roll1: number; roll2: number | null; selectedRoll: number; minApplied: boolean }[] = [];
             for (let i = 0; i < count; i++) {
-                let roll1 = Math.floor(Math.random() * sides) + 1;
-                let roll2 = null;
+                const roll1 = Math.floor(Math.random() * sides) + 1;
+                let roll2: number | null = null;
                 let selectedRoll = roll1;
 
                 // Apply advantage/disadvantage to d20 rolls
@@ -106,7 +111,7 @@ export function rollFormula(formulaStr, label = '', options = null) {
 /**
  * Triggers roll and presents a clean, minimal single-line snackbar notification.
  */
-export function triggerDiceRoll(formulaStr, label = '', options = null) {
+export function triggerDiceRoll(formulaStr: string, label = '', options: RollOptions | null = null): void {
     const result = rollFormula(formulaStr, label, options);
     if (!result) return;
 

@@ -1,17 +1,40 @@
 import { memo, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import type { Character } from '../../engine/build';
 import { isWildShape, resolveActivity, resolveStatblock, sortStatblockActions, statblockSenses, statblockSpeeds, statblockStatRows } from '../../engine/sheet';
+import type { StatRow as StatRowData } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { Markdown } from '../../ui/markdown/Markdown';
-import { formatStatblockEntry, statblockEntryLabel } from '../../i18n/statblockFormatter.js';
+import type { MarkdownComponents } from '../../ui/markdown/Markdown';
+import { formatStatblockEntry, statblockEntryLabel } from '../../i18n/statblockFormatter';
+import type { EntryTranslations, StatblockEntry, StatblockLike, StatblockSection } from '../../i18n/statblockFormatter';
 import { AutoFitContent } from './AutoFitContent';
 import { DiceRoller } from './DiceRoller';
 import { processDiceInChildren } from './processDice';
+import { MDUI_CARD_ATTR } from './cardProps';
+import type { CardVariant } from './cardProps';
 
 import 'mdui/components/card.js';
 import 'mdui/components/collapse-item.js';
 import 'mdui/components/divider.js';
 
-function StatRow({ row, name, isPlayMode }) {
+type Obj = Record<string, unknown>;
+
+/** The fields of a statblock the card itself reads (the rest goes through the engine's resolvers). */
+interface StatblockFields {
+    size?: string;
+    classification?: string;
+    ac?: string | number;
+    hp?: string | number;
+    movement?: Obj;
+    senses?: Obj;
+    stats?: Obj;
+    actions?: Obj[];
+    bonusActions?: Obj[];
+    reactions?: Obj[];
+}
+
+function StatRow({ row, name, isPlayMode }: { row: StatRowData; name: string; isPlayMode: boolean }) {
     const label = row.stat.toUpperCase();
     if (row.kind === 'text') {
         return (
@@ -41,23 +64,33 @@ function StatRow({ row, name, isPlayMode }) {
     );
 }
 
-function StatblockCardContent({ statblock, variant, char }) {
+export interface StatblockCardProps {
+    /** A statblock of the built character (`character.statblocks`). */
+    statblock: Record<string, unknown> | null | undefined;
+    /** `collapsible` in play, fixed-size `static` when printed. */
+    variant?: CardVariant;
+    char: Character;
+}
+
+function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; variant: CardVariant; char: Character }) {
     const { t, lang, localize, translations, formatMechanic: describeResolved, term } = useLocale();
     // Statblock entries are synthesized activities: resolve them like any other before describing.
-    const formatMechanic = (activity, character) => describeResolved(resolveActivity(activity, { character, localize, lang, translations }), character);
+    const formatMechanic = (activity: Obj, character: Obj | null | undefined) => describeResolved(resolveActivity(activity, { character, localize, lang, translations }), character);
     const isPlayMode = variant !== 'static';
-    const { size, classification, ac, hp, movement, senses, actions = [], bonusActions = [], reactions = [] } = statblock;
+    // The data's own fields; their shape is not part of the engine types.
+    const { size, classification, ac, hp, movement, senses, actions = [], bonusActions = [], reactions = [] } = statblock as StatblockFields;
     const wildShape = isWildShape(statblock);
 
-    const { displayName, traits } = useMemo(
+    const { displayName: resolvedName, traits } = useMemo(
         () => resolveStatblock(statblock, { character: char, localize, lang }),
         [statblock, char, localize, lang],
     );
+    const displayName = resolvedName as string;
     const statRows = useMemo(() => statblockStatRows(statblock, char), [statblock, char]);
     const speeds = statblockSpeeds(movement, lang);
     const senseLines = statblockSenses(senses, lang);
 
-    const components = useMemo(() => ({
+    const components = useMemo<MarkdownComponents>(() => ({
         p: ({ children }) => <span>{processDiceInChildren(children, isPlayMode, displayName)}</span>,
     }), [isPlayMode, displayName]);
 
@@ -70,7 +103,7 @@ function StatblockCardContent({ statblock, variant, char }) {
         </div>
     );
 
-    const section = (title, entries) => entries.length > 0 && (
+    const section = (title: string, entries: ReactNode[]) => entries.length > 0 && (
         <div>
             <div className="statblock-section-header">
                 <span>{title}</span>
@@ -79,9 +112,9 @@ function StatblockCardContent({ statblock, variant, char }) {
             {entries}
         </div>
     );
-    const entryRows = (list, group) => list.map((action, i) => (
+    const entryRows = (list: Obj[], group: StatblockSection) => list.map((action, i) => (
         <div key={i}>
-            <strong>{statblockEntryLabel(action, lang, localize)}.</strong> <Markdown components={components}>{formatStatblockEntry(action, statblock, char, group, formatMechanic)}</Markdown>
+            <strong>{statblockEntryLabel(action as StatblockEntry, lang, localize as EntryTranslations)}.</strong> <Markdown components={components}>{formatStatblockEntry(action as StatblockEntry, statblock as StatblockLike, char, group, formatMechanic)}</Markdown>
         </div>
     ));
 
@@ -111,7 +144,7 @@ function StatblockCardContent({ statblock, variant, char }) {
             </div>
             <mdui-divider></mdui-divider>
 
-            {statblock.stats && (
+            {!!statblock.stats && (
                 <div className="statblock-stats-row">
                     {statRows.map(row => <StatRow key={row.stat} row={row} name={displayName} isPlayMode={isPlayMode} />)}
                 </div>
@@ -120,7 +153,7 @@ function StatblockCardContent({ statblock, variant, char }) {
             <div>
                 {traits.length > 0 && section(t('statblock.traits'), traits.map((trait, i) => (
                     <div key={i}>
-                        <strong>{trait.name}.</strong> <Markdown components={components}>{trait.description}</Markdown>
+                        <strong>{trait.name as string}.</strong> <Markdown components={components}>{trait.description as string}</Markdown>
                     </div>
                 )))}
                 {section(t('statblock.actions'), entryRows(sortStatblockActions(actions), 'actions'))}
@@ -132,7 +165,7 @@ function StatblockCardContent({ statblock, variant, char }) {
 
     if (variant === 'static') {
         return (
-            <mdui-card variant="outlined" class="card-container static-card statblock-card">
+            <mdui-card variant="outlined" className="card-container static-card statblock-card">
                 {headerContent}
                 <div className="card-content statblock-content-wrapper">
                     <AutoFitContent minFontSize={0.3} maxFontSize={0.78}>
@@ -144,7 +177,7 @@ function StatblockCardContent({ statblock, variant, char }) {
     }
 
     return (
-        <mdui-collapse-item mdui-card class="card-container pseudo-card statblock-card">
+        <mdui-collapse-item {...MDUI_CARD_ATTR} className="card-container pseudo-card statblock-card">
             {headerContent}
             {bodyContent}
         </mdui-collapse-item>
@@ -152,6 +185,6 @@ function StatblockCardContent({ statblock, variant, char }) {
 }
 
 /** A statblock (companion, wild shape, summon) as a card: collapsible in play, fixed-size (`static`) when printed. */
-export const StatblockCard = memo(({ statblock, variant = 'collapsible', char }) => (
+export const StatblockCard = memo(({ statblock, variant = 'collapsible', char }: StatblockCardProps) => (
     statblock ? <StatblockCardContent statblock={statblock} variant={variant} char={char} /> : null
 ));

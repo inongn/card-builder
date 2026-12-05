@@ -1,17 +1,18 @@
-import React from 'react';
+import { Children, cloneElement, isValidElement } from 'react';
+import type { ReactNode } from 'react';
 import { DiceRoller } from './DiceRoller';
 
 /** Wraps every dice formula (`1d8+3`, `+5`) found in `children` in a clickable roller. */
-export function processDiceInChildren(children, interactive = true, defaultLabel = '', showIcon = true) {
+export function processDiceInChildren(children: ReactNode, interactive = true, defaultLabel = '', showIcon = true): ReactNode {
     if (!interactive || children === null || children === undefined) {
         return children;
     }
 
     if (typeof children === 'string') {
         const regex = /(?:\b\d*d\d+(?:\s*[+-]\s*(?:\d*d\d+|\d+))*\b)|(?:(?<=^|[\s([{,])[+-]\d+(?=[\s)\]},.]|$))/gi;
-        const parts = [];
+        const parts: ReactNode[] = [];
         let lastIndex = 0;
-        let match;
+        let match: RegExpExecArray | null;
 
         while ((match = regex.exec(children)) !== null) {
             const matchIndex = match.index;
@@ -49,12 +50,12 @@ export function processDiceInChildren(children, interactive = true, defaultLabel
     }
 
     if (Array.isArray(children)) {
-        return React.Children.map(children, child => processDiceInChildren(child, interactive, defaultLabel, showIcon));
+        return Children.map(children, child => processDiceInChildren(child, interactive, defaultLabel, showIcon));
     }
 
-    if (React.isValidElement(children)) {
+    if (isValidElement<{ children?: ReactNode }>(children)) {
         if (children.props && children.props.children) {
-            return React.cloneElement(
+            return cloneElement(
                 children,
                 { ...children.props },
                 processDiceInChildren(children.props.children, interactive, defaultLabel, showIcon)
