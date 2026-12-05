@@ -20,7 +20,6 @@ children:
     name: Lunar Vitality
     time: free action
     resource: bardicInspiration
-    description: Once per turn when you restore Hit Points to a creature with a spell, you increase the amount of Hit Points restored by 1d$(attributes.bardicDie). The creature's Speed also increases by 10 feet until the end of its next turn.
     mechanic:
       mode: succession
       blocks:
@@ -72,10 +71,6 @@ children:
     range: self
     duration: concentration, up to 1 minute
     resource: limited
-    description: |
-      You cast Moonbeam, and you modify it so that you glow faintly while the spell is active.
-
-      While glowing, you shed Dim Light out to 5 feet, and whenever a creature fails its saving throw against the effects of this Moonbeam, another creature of your choice that you can see within 60 feet of yourself regains 2d4 Hit Points.
     mechanic:
       mode: succession
       blocks:

@@ -181,5 +181,12 @@
     "sleightOfHand": "Sleight of Hand",
     "stealth": "Stealth",
     "survival": "Survival"
+  },
+  "statblockLanguages": {
+    "Deep Speech, Telepathy 60 ft.": "Deep Speech, Telepathy 60 ft.",
+    "Speaks the languages that you know": "Speaks the languages that you know",
+    "Telepathy 120 ft. (only between you and the familiar)": "Telepathy 120 ft. (only between you and the familiar)",
+    "Telepathy 1 mile (works only with you)": "Telepathy 1 mile (works only with you)",
+    "understands the languages it knew in life but can't speak": "understands the languages it knew in life but can't speak"
   }
 }

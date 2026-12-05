@@ -109,13 +109,10 @@ export async function buildCorpora(P, ctx) {
 
 const deepEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-function b64(buf) { return Buffer.from(buf).toString('base64'); }
-function b64url(buf) { return b64(buf).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-
 const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 function toBase62(bytes) {
-    // Same scheme as recipeCodec.bytesToBase62; implemented independently so the legacy forms
-    // do not depend on the producer under test.
+    // Same scheme as recipeCodec.bytesToBase62; implemented independently so the accepted form
+    // does not depend on the producer under test.
     let lead = 0;
     while (lead < bytes.length && bytes[lead] === 0) lead++;
     let n = 0n;
@@ -125,33 +122,10 @@ function toBase62(bytes) {
     return '0'.repeat(lead) + s;
 }
 
-/** Input strings in every form decodeRecipe is expected to understand (or reject). Producer independent. */
-function legacyForms(recipe) {
+/** Input strings in every form decodeRecipe accepts (the current format only). Producer independent. */
+function currentForms(recipe) {
     const payload = JSON.stringify({ v: 1, inputs: recipe.inputs, slots: recipe.slots });
-    const bare = JSON.stringify({ inputs: recipe.inputs, slots: recipe.slots });
-    const raw = zlib.deflateRawSync(Buffer.from(payload));
-    const zl = zlib.deflateSync(Buffer.from(payload));
-    const gz = zlib.gzipSync(Buffer.from(payload));
-    const bareRaw = zlib.deflateRawSync(Buffer.from(bare));
-    return [
-        ['rawJson', bare],
-        ['rawJsonPretty', JSON.stringify({ inputs: recipe.inputs, slots: recipe.slots }, null, 2)],
-        ['rawJsonVersioned', payload],
-        ['rawJsonWrappedRecipe', JSON.stringify({ recipe })],
-        ['rawJsonCharacterSummary', JSON.stringify({ name: 'x', recipe })],
-        ['rawJsonWhitespace', `  \n${bare}\n `],
-        ['plainBase64OfJson', b64(Buffer.from(bare))],
-        ['plainBase64UrlOfJson', b64url(Buffer.from(bare))],
-        ['base64DeflateRaw', b64(raw)],
-        ['base64UrlDeflateRaw', b64url(raw)],
-        ['base64DeflateRawNoVersion', b64(bareRaw)],
-        ['base64Zlib', b64(zl)],
-        ['base64Gzip', b64(gz)],
-        ['base64UrlGzip', b64url(gz)],
-        ['base62Zlib', toBase62(zl)],
-        ['base62Gzip', toBase62(gz)],
-        ['base62DeflateRawManual', toBase62(raw)]
-    ];
+    return [['base62DeflateRawManual', toBase62(zlib.deflateRawSync(Buffer.from(payload)))]];
 }
 
 const INVALID_INPUTS = [
@@ -164,8 +138,20 @@ const INVALID_INPUTS = [
     ['slotsOnly', '{"slots":[]}'],
     ['brokenJson', '{"inputs":[],"slots":['],
     ['jsonArray', '[]'],
-    ['zeros', '0000']
+    ['zeros', '0000'],
+    // Formats earlier versions accepted (raw JSON, Base64, zlib/gzip): all rejected now. Fixed strings for { inputs: [], slots: [] }.
+    ['legacy_rawJson', '{"inputs":[],"slots":[]}'],
+    ['legacy_rawJsonVersioned', '{"v":1,"inputs":[],"slots":[]}'],
+    ['legacy_rawJsonWrappedRecipe', '{"recipe":{"inputs":[],"slots":[]}}'],
+    ['legacy_plainBase64OfJson', 'eyJpbnB1dHMiOltdLCJzbG90cyI6W119'],
+    ['legacy_base64DeflateRaw', 'q1YqU7Iy1FHKzCsoLSlWsoqO1VEqzsmHMGsB'],
+    ['legacy_base64Gzip', 'H4sIAAAAAAAAA6tWKlOyMtRRyswrKC0pVrKKjtVRKs7JhzBrAWD4EuMeAAAA'],
+    ['legacy_base62Zlib', '1u5oArCCk5hEfT7DKbq12L9rBu5qNgnakiq6G3EUbLkGw'],
+    ['legacy_base62Gzip', 'pKKEtTTaIPsaTM5GkHQKBPcmhlyrBx6oI65x8btxoLto2JluXlD9KCFrQSrQ'],
+    ['legacy_base62DeflateRawNoVersion', '1cwWHIdJ1KekVikGpfFoSGXjLrSLp']
 ];
+
+const CURRENT_FORM_NAMES = new Set(['base62DeflateRawManual']);
 
 async function computeCodec(P, ctx, inputs, baseline) {
     const base = baseline ? new Map(baseline.recipes.map(r => [r.id, r])) : null;
@@ -178,7 +164,7 @@ async function computeCodec(P, ctx, inputs, baseline) {
         const storedEncoded = prior ? prior.encoded : encoded;
         const dec = await P.decodeRecipe(ctx, storedEncoded);
         const forms = [];
-        const formInputs = prior ? prior.forms.map(f => [f.name, f.input]) : legacyForms(recipe);
+        const formInputs = prior ? prior.forms.filter(f => CURRENT_FORM_NAMES.has(f.name)).map(f => [f.name, f.input]) : currentForms(recipe);
         for (const [name, input] of formInputs) {
             const d = await P.decodeRecipe(ctx, input);
             forms.push({

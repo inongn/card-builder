@@ -14,8 +14,6 @@ time: action
 range: touch
 duration: concentration, up to 1 hour
 summary: You grant a creature resistance to nonmagical physical damage.
-description: |
-  Until the spell ends, one willing creature you touch has Resistance to Bludgeoning, Piercing, and Slashing damage.
 mechanic:
   pattern: automatic
   target:

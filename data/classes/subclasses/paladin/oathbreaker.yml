@@ -21,7 +21,6 @@ children:
     name: Conjure Undead
     time: bonus action
     resource: channelDivinity
-    description: You summon $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Undead (Skeleton or Zombie). They appear within 30 feet, share your Initiative count taking their turn immediately after yours, obey your verbal commands, and last for 1 minute or until dissolved.
     mechanic:
       pattern: automatic
       target:
@@ -45,7 +44,6 @@ children:
     name: Dreadful Aspect
     resource: channelDivinity
     duration: 1 minute
-    description: Immediately after you cast Divine Smite, you cause each chosen creature in a 30-foot Emanation to make a DC $(attributes.spellcasting.save) Wisdom saving throw or have the Frightened condition for the duration (repeating save at end of each of its turns).
     mechanic:
       pattern: save
       trigger:

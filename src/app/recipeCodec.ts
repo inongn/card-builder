@@ -3,7 +3,7 @@
  * Compresses character recipes using DEFLATE and encodes to Base62 [0-9A-Za-z].
  * 
  * Guarantees 100% strictly alphanumeric output (no symbols, no padding, safe for URL/copy-paste).
- * Also gracefully supports decoding legacy Base64 or raw JSON.
+ * Only this format is decoded: anything else (raw JSON, Base64, other compression formats) is rejected.
  */
 
 import type { Recipe } from '../engine/recipe';
@@ -82,14 +82,11 @@ export function base62ToBytes(str: string | null | undefined): Uint8Array<ArrayB
 interface NodeZlib {
     deflateRawSync(bytes: Uint8Array): Uint8Array;
     inflateRawSync(bytes: Uint8Array): Uint8Array;
-    inflateSync(bytes: Uint8Array): Uint8Array;
-    gunzipSync(bytes: Uint8Array): Uint8Array;
 }
 
 /** Node globals, read defensively since the same module runs in the browser. */
 const nodeGlobals = globalThis as unknown as {
     process?: { versions?: { node?: string } };
-    Buffer?: { from(data: string, encoding: 'base64'): Uint8Array };
 };
 
 async function getNodeZlib(): Promise<NodeZlib | null> {
@@ -140,69 +137,37 @@ async function compressBytes(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array
 }
 
 /**
- * Decompress Uint8Array, trying raw DEFLATE, standard DEFLATE, and GZIP.
+ * Decompress raw DEFLATE (the only format `encodeRecipe` writes).
  */
 async function decompressBytes(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
-    const formats: CompressionFormat[] = ['deflate-raw', 'deflate', 'gzip'];
-
-    for (const fmt of formats) {
-        try {
-            if (typeof DecompressionStream !== 'undefined') {
-                const ds = new DecompressionStream(fmt);
-                const writer = ds.writable.getWriter();
-                writer.write(bytes);
-                writer.close();
-                const chunks: Uint8Array[] = [];
-                const reader = ds.readable.getReader();
-                while (true) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
-                    chunks.push(value);
-                }
-                const total = chunks.reduce((acc, c) => acc + c.length, 0);
-                const out = new Uint8Array(total);
-                let offset = 0;
-                for (const c of chunks) {
-                    out.set(c, offset);
-                    offset += c.length;
-                }
-                return out;
-            }
-
-            // Node.js environment fallback
-            const zlib = await getNodeZlib();
-            if (zlib) {
-                if (fmt === 'deflate-raw') return new Uint8Array(zlib.inflateRawSync(bytes));
-                if (fmt === 'deflate') return new Uint8Array(zlib.inflateSync(bytes));
-                if (fmt === 'gzip') return new Uint8Array(zlib.gunzipSync(bytes));
-            }
-        } catch {
-            // Try next format
+    if (typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        // Corrupt input rejects these as well as the read below; the read reports it, so these must not go unhandled.
+        writer.write(bytes).catch(() => {});
+        writer.close().catch(() => {});
+        const chunks: Uint8Array[] = [];
+        const reader = ds.readable.getReader();
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            chunks.push(value);
         }
+        const total = chunks.reduce((acc, c) => acc + c.length, 0);
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) {
+            out.set(c, offset);
+            offset += c.length;
+        }
+        return out;
     }
 
-    throw new Error('Failed to decompress recipe data: unsupported compression format or corrupt payload');
-}
+    // Node.js environment fallback
+    const zlib = await getNodeZlib();
+    if (zlib) return new Uint8Array(zlib.inflateRawSync(bytes));
 
-/**
- * Base64 string to Uint8Array helper (for fallback decoding).
- */
-function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
-    // Normalize URL-safe Base64
-    let normalized = b64.replace(/-/g, '+').replace(/_/g, '/');
-    while (normalized.length % 4 !== 0) {
-        normalized += '=';
-    }
-    if (typeof atob === 'function') {
-        const bin = atob(normalized);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return bytes;
-    }
-    if (typeof nodeGlobals.Buffer !== 'undefined') {
-        return new Uint8Array(nodeGlobals.Buffer.from(normalized, 'base64'));
-    }
-    return new Uint8Array(0);
+    throw new Error('Failed to decompress recipe data: unsupported environment');
 }
 
 /**
@@ -233,8 +198,8 @@ export async function encodeRecipe(recipeOrCharacter: (Partial<RecipeLike> & { r
 }
 
 /**
- * Decode an encoded string (or JSON/Base64) into a recipe object { inputs, slots }.
- * @param {string} encoded - Alphanumeric encoded string or JSON
+ * Decode an encoded string into a recipe object { inputs, slots }.
+ * @param {string} encoded - Alphanumeric encoded string
  * @returns {Promise<{ inputs: Array, slots: Array }>}
  */
 export async function decodeRecipe(encoded: string): Promise<RecipeLike> {
@@ -247,47 +212,16 @@ export async function decodeRecipe(encoded: string): Promise<RecipeLike> {
         throw new Error('Encoded recipe string cannot be empty');
     }
 
-    // 1. Direct JSON check
-    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-        try {
-            const parsed = JSON.parse(trimmed);
-            const r = parsed.recipe || parsed;
-            if (r.inputs && r.slots) {
-                return { inputs: r.inputs, slots: r.slots };
-            }
-        } catch {
-            // Not raw JSON, continue
-        }
-    }
-
-    // 2. Base62 (Alphanumeric) decode
     if (/^[0-9A-Za-z]+$/.test(trimmed)) {
         try {
-            const bytes = base62ToBytes(trimmed);
-            const decompressed = await decompressBytes(bytes);
-            const jsonText = new TextDecoder().decode(decompressed);
-            const parsed = JSON.parse(jsonText);
-            const r = parsed.recipe || parsed;
-            if (r.inputs && r.slots) {
-                return { inputs: r.inputs, slots: r.slots };
+            const decompressed = await decompressBytes(base62ToBytes(trimmed));
+            const parsed = JSON.parse(new TextDecoder().decode(decompressed));
+            if (parsed.v === 1 && parsed.inputs && parsed.slots) {
+                return { inputs: parsed.inputs, slots: parsed.slots };
             }
         } catch {
-            // If base62 failed, fall through to try other formats
+            // Not a recipe: reported below
         }
-    }
-
-    // 3. Fallback: Base64 / Base64URL decode
-    try {
-        const bytes = base64ToBytes(trimmed);
-        const decompressed = await decompressBytes(bytes);
-        const jsonText = new TextDecoder().decode(decompressed);
-        const parsed = JSON.parse(jsonText);
-        const r = parsed.recipe || parsed;
-        if (r.inputs && r.slots) {
-            return { inputs: r.inputs, slots: r.slots };
-        }
-    } catch {
-        // Fallback failed
     }
 
     throw new Error('Invalid or corrupted character recipe string');

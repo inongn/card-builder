@@ -8,7 +8,6 @@ duration: instantaneous
 range: self
 time: free action
 resource: arcaneShot
-description: When you hit a creature with a weapon attack using a bow, add 2d6 Psychic damage to the attack's damage roll. The target must succeed on a DC $(attributes.spellcasting.save) Wisdom saving throw or be unable to see anything farther than 5 feet away until the start of your next turn.
 mechanic:
   pattern: save
   trigger:

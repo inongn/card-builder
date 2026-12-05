@@ -28,7 +28,6 @@ children:
     name: Dark One's Blessing
     time: free action
     duration: instantaneous
-    description: When you reduce an enemy to 0 Hit Points, you gain $(meta.level + stats.cha.mod) Temporary Hit Points. You also gain this benefit if someone else reduces an enemy within 10 feet of you to 0 Hit Points.
     mechanic:
       pattern: healing
       trigger:
@@ -49,7 +48,6 @@ children:
     name: Dark One's Own Luck
     time: free action
     resource: darkOnesOwnLuck
-    description: You call on your fiendish patron to alter fate in your favor. When you make an ability check or a saving throw, you can use this feature to add 1d10 to your roll. You can do so after seeing the roll but before any of the roll's effects occur.
     mechanic:
       pattern: automatic
       trigger:

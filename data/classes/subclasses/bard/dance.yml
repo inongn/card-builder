@@ -38,7 +38,6 @@ children:
     range: self
     duration: instantaneous
     resource: bardicInspiration
-    description: When an enemy ends its turn within 5 feet of you, you move up to $(Math.floor(attributes.movement.walk / 2 / 5) * 5) feet without provoking Opportunity Attacks. Then one ally within 30 feet can also move up to half their Speed using their Reaction.
     mechanic:
       pattern: automatic
       trigger:
@@ -61,7 +60,6 @@ children:
     range: self
     name: Tandem Footwork
     resource: bardicInspiration
-    description: When you roll Initiative, you and each ally within 30 feet gain a 1d$(attributes.bardicDie) bonus to Initiative.
     mechanic:
       pattern: automatic
       trigger:

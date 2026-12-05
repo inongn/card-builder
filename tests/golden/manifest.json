@@ -5,8 +5,8 @@
   "corpora": {
     "engine": {
       "files": 145,
-      "rawBytes": 23678859,
-      "gzBytes": 3197238
+      "rawBytes": 20597220,
+      "gzBytes": 2255337
     },
     "formatter": {
       "files": 85,
@@ -20,8 +20,8 @@
     },
     "codec": {
       "files": 1,
-      "rawBytes": 6334882,
-      "gzBytes": 1075030
+      "rawBytes": 284282,
+      "gzBytes": 98881
     }
   }
 }

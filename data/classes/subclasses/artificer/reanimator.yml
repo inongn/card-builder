@@ -31,10 +31,6 @@ children:
     time: action
     range: self
     resource: joltToLifeResource
-    description: |
-      Revive a target with Spare the Dying. The target regains $(meta.level) Hit Points.
-
-      Additionally, each creature of your choice in a 10-foot Emanation originating from the target makes a DC $(attributes.spellcasting.save) Dexterity saving throw. On a failed save, it takes 2d4 Lightning damage, or half as much on a successful one.
     mechanic:
       mode: succession
       blocks:
@@ -78,7 +74,6 @@ children:
     time: bonus action
     range: 60 feet
     duration: instantaneous
-    description: You command your Reanimated Companion to take an action. In combat, the companion acts during your turn and can move and take its Reaction on its own, but only takes the Dodge action unless you command it.
     condition: $(meta.level >= 3)
     mechanic:
       pattern: automatic

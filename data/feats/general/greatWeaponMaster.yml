@@ -21,7 +21,6 @@ children:
     type: Activity
     time: bonus action
     range: self
-    description: Immediately after you score a Critical Hit with a Melee weapon or reduce a creature to 0 Hit Points with one, you can make one attack with the same weapon.
     duration: instantaneous
     mechanic:
       pattern: automatic

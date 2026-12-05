@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import type { Character } from '../../engine/build';
-import { isWildShape, resolveActivity, resolveStatblock, sortStatblockActions, statblockSenses, statblockSpeeds, statblockStatRows } from '../../engine/sheet';
+import { isWildShape, resolveActivity, resolveStatblock, sortStatblockActions, statblockLanguages, statblockSenses, statblockSpeeds, statblockVulnerabilities, statblockStatRows } from '../../engine/sheet';
 import type { StatRow as StatRowData } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { Markdown } from '../../ui/markdown/Markdown';
@@ -28,6 +28,8 @@ interface StatblockFields {
     hp?: string | number;
     movement?: Obj;
     senses?: Obj;
+    vulnerabilities?: string[];
+    languages?: string;
     stats?: Obj;
     actions?: Obj[];
     bonusActions?: Obj[];
@@ -78,7 +80,7 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
     const formatMechanic = (activity: Obj, character: Obj | null | undefined) => describeResolved(resolveActivity(activity, { character, localize, lang, translations }), character);
     const isPlayMode = variant !== 'static';
     // The data's own fields; their shape is not part of the engine types.
-    const { size, classification, ac, hp, movement, senses, actions = [], bonusActions = [], reactions = [] } = statblock as StatblockFields;
+    const { size, classification, ac, hp, movement, senses, vulnerabilities, languages, actions = [], bonusActions = [], reactions = [] } = statblock as StatblockFields;
     const wildShape = isWildShape(statblock);
 
     const { displayName: resolvedName, traits } = useMemo(
@@ -89,6 +91,8 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
     const statRows = useMemo(() => statblockStatRows(statblock, char), [statblock, char]);
     const speeds = statblockSpeeds(movement, lang);
     const senseLines = statblockSenses(senses, lang);
+    const vulnerabilityLines = statblockVulnerabilities(vulnerabilities, lang);
+    const languageLine = statblockLanguages(languages, lang);
 
     const components = useMemo<MarkdownComponents>(() => ({
         p: ({ children }) => <span>{processDiceInChildren(children, isPlayMode, displayName)}</span>,
@@ -136,9 +140,19 @@ function StatblockCardContent({ statblock, variant, char }: { statblock: Obj; va
                 )}
             </div>
             <div>
+                {vulnerabilityLines.length > 0 && (
+                    <div>
+                        <strong>{t('statblock.damageVulnerabilities')}</strong> {vulnerabilityLines.join(', ')}
+                    </div>
+                )}
                 {senseLines.length > 0 && (
                     <div>
                         <strong>{t('statblock.senses')}</strong> {senseLines.join(', ')}
+                    </div>
+                )}
+                {languageLine && (
+                    <div>
+                        <strong>{t('statblock.languages')}</strong> {languageLine}
                     </div>
                 )}
             </div>

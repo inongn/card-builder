@@ -20,8 +20,6 @@ resistances: [Necrotic, Poison]
 immunities: [Lightning, Charmed, Exhaustion, Poisoned]
 senses:
   blindsight: 60
-challenge: 0
-cr: 0
 traits:
   - name: Death Burst
     description: "When the companion dies, it explodes. Each creature in a 10-foot Emanation originating from the companion must make a DC $(attributes.spellcasting.save) Dexterity saving throw. On a failed save, it takes 2d4 Necrotic damage, or half as much on a successful one."

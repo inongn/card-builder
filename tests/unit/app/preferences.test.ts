@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { createPreferences, KEYS } from '../../../src/app/preferences';
 import { createSafeStorage } from '../../../src/app/storage';
 import type { KeyValueStorage } from '../../../src/app/storage';
-import { createCharacterRepository, SAVED_CHARACTERS_KEY } from '../../../src/app/characterRepository';
 import { ensureSampleState, mergeCharacterLists, sampleSummaries } from '../../../src/app/samples';
 
 class MemoryStorage implements KeyValueStorage {
@@ -98,23 +97,9 @@ describe('samples (not persisted)', () => {
     expect(merged.map(c => c.id)).toEqual(['s2', 1, 's1']);
   });
 
-  it('migrates legacy persisted samples into sample state exactly once', () => {
-    const mem = new MemoryStorage();
-    const entry = (id: string, timestamp: string, lastPlayed?: string) => ({ id, name: id, class: 'Wizard', species: '', level: 1, image: '', recipe, timestamp, ...(lastPlayed ? { lastPlayed } : {}) });
-    mem.setItem(SAVED_CHARACTERS_KEY, JSON.stringify([entry('sample_a', '2024-05-01T00:00:00.000Z', '2024-06-01T00:00:00.000Z'), entry('sample_b', '2024-04-01T00:00:00.000Z')]));
-    const safe = createSafeStorage(mem);
-    const repo = createCharacterRepository(safe);
-    const prefs = createPreferences(safe);
-    const s = ensureSampleState(prefs, repo, '2030-01-01T00:00:00.000Z');
-    expect(s).toEqual({ since: '2024-04-01T00:00:00.000Z', lastPlayed: { sample_a: '2024-06-01T00:00:00.000Z' }, removed: [] });
-    expect(prefs.getSampleState()).toEqual(s);
-    expect(JSON.parse(mem.getItem(SAVED_CHARACTERS_KEY)!)).toEqual([]);
-    expect(ensureSampleState(prefs, repo, '2031-01-01T00:00:00.000Z')).toEqual(s);
-  });
-
   it('fresh install: since is now', () => {
     const safe = createSafeStorage(new MemoryStorage());
-    const s = ensureSampleState(createPreferences(safe), createCharacterRepository(safe), '2030-01-01T00:00:00.000Z');
+    const s = ensureSampleState(createPreferences(safe), '2030-01-01T00:00:00.000Z');
     expect(s.since).toBe('2030-01-01T00:00:00.000Z');
   });
 });

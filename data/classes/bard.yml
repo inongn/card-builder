@@ -40,10 +40,6 @@ children:
     range: 60 feet
     duration: 1 hour
     resource: bardicInspiration
-    description: |
-      You inspire another creature within range who can see or hear you. The creature gains one of your Bardic Inspiration dice (d$(attributes.bardicDie)).
-
-      Once within the next hour when the creature fails a D20 Test, the creature can roll the die and add the number rolled to the d20, potentially turning the failure into a success. A creature can have only one Bardic Inspiration die at a time.
     mechanic:
       pattern: automatic
       target:
@@ -114,8 +110,6 @@ children:
     name: Countercharm
     time: reaction
     range: 30 feet
-    description: |
-      When you or an ally within range fails a saving throw, against an effect that applies the Charmed or Frightened condition, you use musical notes or words of power to disrupt its mind-influencing effect. Cause the save to be rerolled, and the new roll has Advantage.
     mechanic:
       pattern: automatic
       trigger:

@@ -15,8 +15,6 @@ time: bonus action
 range: touch
 duration: instantaneous
 summary: You cure a disease or condition affecting a creature.
-description: |
-  You touch a creature and end one condition on it: Blinded, Deafened, Paralyzed, or Poisoned.
 mechanic:
   pattern: automatic
   target:

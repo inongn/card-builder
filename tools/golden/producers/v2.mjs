@@ -21,25 +21,8 @@ export const name = 'v2';
 // Context
 // ---------------------------------------------------------------------------
 
-// recipeCodec.decompressBytes tries deflate-raw / deflate / gzip through DecompressionStream and
-// never handles the rejection of writer.write()/close() when the wrong format is tried. In a
-// browser that is a console warning; in Node it is a fatal unhandled rejection. Swallow only
-// zlib data errors so the legacy decoder can be exercised (finding reported in the handover).
-let swallowedZlibRejections = 0;
-export function swallowedRejections() { return swallowedZlibRejections; }
-function installRejectionGuard() {
-    if (installRejectionGuard.done) return;
-    installRejectionGuard.done = true;
-    process.on('unhandledRejection', (err) => {
-        const code = err?.code || err?.cause?.code || '';
-        if (typeof code === 'string' && /^(Z_|ERR_TRAILING_JUNK)/.test(code)) { swallowedZlibRejections++; return; }
-        throw err;
-    });
-}
-
 /** Loads library + modules. Returns an opaque context passed to every other function. */
 export async function init() {
-    installRejectionGuard();
     const { compileData } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/index.ts')).href);
     const { db, files } = compileData({ root: ROOT });
     const { createLibrary } = await import(src('engine/library/index.ts'));

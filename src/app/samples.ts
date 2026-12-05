@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Recipe } from '../engine/recipe';
-import type { CharacterRepository, CharacterSummary } from './characterRepository';
+import type { CharacterSummary } from './characterRepository';
 import { compareSummaries, isSampleId } from './characterRepository';
 import type { PreferencesStore, SampleState } from './preferences';
 import { preferences } from './preferences';
@@ -50,19 +50,11 @@ export function mergeCharacterLists(user: readonly CharacterSummary[], samples: 
     return [...user, ...samples].sort(compareSummaries);
 }
 
-/** Current sample state; created on first use, seeded from entries earlier versions persisted in `saved_characters`. */
-export function ensureSampleState(prefs: Pick<PreferencesStore, 'getSampleState' | 'setSampleState'>, repo: Pick<CharacterRepository, 'takeLegacySamples'>, now = new Date().toISOString()): SampleState {
-    const legacy = repo.takeLegacySamples();
+/** Current sample state; created on first use. */
+export function ensureSampleState(prefs: Pick<PreferencesStore, 'getSampleState' | 'setSampleState'>, now = new Date().toISOString()): SampleState {
     const existing = prefs.getSampleState();
-    if (existing && legacy.length === 0) return existing;
-    const state: SampleState = existing ?? { since: now, lastPlayed: {}, removed: [] };
-    if (legacy.length > 0) {
-        if (!existing) {
-            const stamps = legacy.map(c => c.timestamp).filter(Boolean).sort();
-            if (stamps[0]) state.since = stamps[0];
-        }
-        for (const c of legacy) if (c.lastPlayed && !state.lastPlayed[String(c.id)]) state.lastPlayed[String(c.id)] = c.lastPlayed;
-    }
+    if (existing) return existing;
+    const state: SampleState = { since: now, lastPlayed: {}, removed: [] };
     prefs.setSampleState(state);
     return state;
 }
@@ -86,7 +78,7 @@ function fetchSamples(): Promise<readonly SampleSource[]> {
 
 function loadSamples(): Promise<void> {
     loading ??= fetchSamples().then(source => {
-        loaded.setState({ samples: source, state: ensureSampleState(preferences, characterRepository) });
+        loaded.setState({ samples: source, state: ensureSampleState(preferences) });
     });
     loading.catch(() => { loading = null; });
     return loading;
@@ -104,7 +96,7 @@ export function useSampleCount(): number | null {
 }
 
 function updateState(fn: (s: SampleState) => SampleState): void {
-    const state = fn(loaded.getState().state ?? ensureSampleState(preferences, characterRepository));
+    const state = fn(loaded.getState().state ?? ensureSampleState(preferences));
     preferences.setSampleState(state);
     loaded.setState(prev => ({ ...prev, state }));
 }

@@ -14,10 +14,6 @@ children:
     tags:
       - weaponAttack
       - attack
-    description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack. On a hit, the target takes 1d8$(formatBonus(stats.int.mod)) Thunder damage.
-
-      A creature hit by the pulse has Disadvantage on attack rolls against targets other than you until the start of your next turn.
     mechanic:
       pattern: attack
       attack:
@@ -40,8 +36,6 @@ children:
     range: self
     name: Defensive Field
     time: bonus action
-    description: |
-      While Bloodied, you can gain ($(meta.level)) Temporary Hit Points. You lose these Temporary Hit Points if you doff the armor.
     mechanic:
       pattern: healing
       healing:

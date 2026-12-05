@@ -392,5 +392,12 @@
     "sleightOfHand": "Juego de Manos",
     "stealth": "Sigilo",
     "survival": "Supervivencia"
+  },
+  "statblockLanguages": {
+    "Deep Speech, Telepathy 60 ft.": "Habla Profunda, telepatía 60 pies",
+    "Speaks the languages that you know": "Habla los idiomas que conoces",
+    "Telepathy 120 ft. (only between you and the familiar)": "Telepatía 120 pies (solo entre tú y el familiar)",
+    "Telepathy 1 mile (works only with you)": "Telepatía 1 milla (solo funciona contigo)",
+    "understands the languages it knew in life but can't speak": "Entiende los idiomas que conocía en vida, pero no puede hablar"
   }
 }

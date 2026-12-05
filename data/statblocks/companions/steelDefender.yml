@@ -19,8 +19,6 @@ stats:
 immunities: [Poison, Charmed, Exhaustion, Poisoned]
 senses:
   darkvision: 60
-challenge: 0
-cr: 0
 traits:
   - name: Steel Bond
     description: "Add $(attributes.prof) to any ability check or saving throw the Steel Defender makes."

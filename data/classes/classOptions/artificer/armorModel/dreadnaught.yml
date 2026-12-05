@@ -14,10 +14,6 @@ children:
     tags:
       - weaponAttack
       - attack
-    description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack. On a hit, the target takes 1d10$(formatBonus(stats.int.mod)) Force damage.
-
-      If you hit a creature that is at least one size smaller than you with the demolisher, you can push the creature up to 10 feet straight away from yourself or pull the creature up to 10 feet toward yourself.
     mechanic:
       pattern: attack
       attack:
@@ -45,10 +41,6 @@ children:
     name: Giant Stature
     time: bonus action
     resource: giantStatureResource
-    description: |
-      As a Bonus Action, you transform and enlarge your armor for 1 minute. For the duration:
-      - Your reach increases by 5 feet.
-      - If you are smaller than Large, you become Large.
     mechanic:
       pattern: automatic
       target:

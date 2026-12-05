@@ -12,8 +12,6 @@ children:
     time: bonus action
     range: self
     resource: adrenalineRush
-    description: |
-      You take the Dash action. When you do so, you gain $(attributes.prof) Temporary Hit Points.
     mechanic:
       mode: succession
       blocks:
@@ -48,7 +46,6 @@ children:
     duration: instantaneous
     range: self
     name: Relentless Endurance
-    description: When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead.
     mechanic:
       pattern: automatic
       trigger:

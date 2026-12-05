@@ -170,11 +170,11 @@ describe('nested $( shapes found in data/', () => {
         const r = evaluate('$(1 ? "$(stats.nope.mod)" : "")', ctx);
         expect(r.ok).toBe(false);
     });
-    it('every nested shape in data is one of the four above', () => {
+    it('the only nested shape left in data is shape 1 (shapes 3 and 4 lived in prose descriptions that are gone)', () => {
         const nested = collectDataStrings(loadDb())
             .flatMap(s => parseTemplate(s.text).segments.filter(g => g.kind === 'expr' && g.parts.some(p => p.kind === 'expr')).map(() => s));
         const keys = new Set(nested.map(s => s.nodeId));
-        expect([...keys].sort()).toEqual(['base', 'circleOfPreservation', 'lightDomain', 'spirits']);
+        expect([...keys].sort()).toEqual(['base']);
     });
     it('no template string in data is malformed (champion paren fixed in data)', () => {
         const bad = collectDataStrings(loadDb()).filter(x => parseTemplate(x.text).malformed).map(x => x.nodeId);

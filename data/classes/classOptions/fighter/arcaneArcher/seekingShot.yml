@@ -8,7 +8,6 @@ duration: instantaneous
 range: self
 time: free action
 resource: arcaneShot
-description: Choose one creature you have seen in the past minute. The arrow flies toward the target, ignoring cover and invisibility. The target must succeed on a DC $(attributes.spellcasting.save) Strength saving throw or take damage equal to the arrow's damage plus 1d6 Force damage, and you know the target's location. On a success, the target takes half damage.
 mechanic:
   pattern: save
   save:

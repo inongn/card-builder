@@ -12,8 +12,6 @@ time: bonus action
 range: self
 duration: instantaneous
 summary: In a swirl of silver mist, you teleport to an unoccupied space you can see.
-description: |
-  Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space you can see.
 mechanic:
   pattern: automatic
   target:

@@ -8,7 +8,6 @@ duration: instantaneous
 range: self
 time: reaction
 resource: superiorityDice
-description: When a creature misses you with a melee attack roll, you make a melee attack roll with a weapon or an Unarmed Strike against the creature. If you hit, add 1d$(attributes.superiorityDie) to the attack's damage.
 mechanic:
   pattern: automatic
   trigger:

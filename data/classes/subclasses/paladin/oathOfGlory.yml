@@ -12,7 +12,6 @@ children:
     range: 30 feet
     duration: Instantaneous
     resource: channelDivinity
-    description: Immediately after you cast Divine Smite, you distribute Temporary Hit Points to creatures of your choice within range, which can include you. The total number of Temporary Hit Points equals 2d8$(formatBonus(meta.level)), divided among the chosen creatures however you like.
     mechanic:
       pattern: healing
       trigger:
@@ -44,7 +43,6 @@ children:
     time: bonus action
     duration: 1 hour
     resource: channelDivinity
-    description: You augment your athleticism. For the duration, you have Advantage on Strength (Athletics) and Dexterity (Acrobatics) checks, and the distance of your Long and High Jumps increases by 10 feet (this extra distance costs movement as normal).
     mechanic:
       pattern: automatic
       target:

@@ -11,7 +11,6 @@ tags:
   - weaponAttack
   - piercingDamage
   - spear
-description: You strike with your $(name). Make a $(formatBonus(mechanic.attack.bonus)) attack against the target. On a hit, the target takes $(formatDice(mechanic.hit.dice)) $(capitalize(mechanic.hit.damageType)) damage.
 mechanic:
   pattern: attack
   attack:

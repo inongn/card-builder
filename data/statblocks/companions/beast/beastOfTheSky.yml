@@ -19,8 +19,6 @@ stats:
   cha: 11
 senses:
   darkvision: 60
-challenge: None
-cr: 0
 traits:
   - name: Flyby
     description: "The beast doesn't provoke Opportunity Attacks when it flies out of an enemy's reach."

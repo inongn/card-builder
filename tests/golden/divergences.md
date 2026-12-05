@@ -253,3 +253,33 @@ samples are byte-identical in the recipe and in every golden file.
 The activity card view (`ActivityCard`) was removed, so the `formatter` corpus no longer records what only it rendered: the per-activity `ui` field
 (en and es) and `sortedExtra`. Only the `formatter` corpus changed (all 85 files plus `manifest.json`); with those two fields stripped from the old
 files, every file is byte-equal in content to the new one. Statblock `ui` (StatblockCard) is kept. No engine, builder or codec file changed.
+
+## Statblock `cr` / `challenge` dropped (ui-polish)
+
+`cr` and `challenge` (never rendered, never in the schema) were removed from the five statblocks that carried them (beastOfLand, beastOfTheSea,
+beastOfTheSky, reanimatedCompanion, steelDefender). Engine corpus only: `statblocks[n].cr` / `.challenge` disappear in
+sample_ranger_beastMaster, sample_artificer_reanimator, sample_artificer_battleSmith and fuzz_54 (4 files, removals only). Formatter, builder and
+codec corpora: identical. The new `languages` / `vulnerabilities` lines are rendered by `StatblockCard` only, which no corpus covers.
+
+## Activity prose descriptions removed (ui-polish)
+
+438 Activities that have a structured `mechanic` (and no `narrative` payload) lost their prose `description` (147,905 characters of English; 175 of them are
+Activities nested in class/species/feat features, 263 are top-level). The sheet renders from the mechanic; the only reader of the prose was the builder
+option card, which prefers `summary` (every such Activity that a Slot can offer already has one; the 38 weapon attacks and Unarmed Strike carried
+only the suppressed "You strike with your ..." boilerplate). No summaries were added. `locales/es/data.json` had no `description` for these ids, so it is unchanged.
+
+- Engine corpus only (144 files: 84 samples + 60 fuzz): `character.activities[n].description` becomes `""` (10,544 differences, all of that one field,
+  checked mechanically: nothing else differs).
+- Formatter, builder and codec corpora: identical.
+
+## Legacy compat removed: pre-v2 sample migration and old share-code decoders (ui-polish)
+
+`recipeCodec.decodeRecipe` now accepts only the current format (Base62 of raw DEFLATE of `{ "v": 1, inputs, slots }`). Raw JSON, Base64 / Base64URL,
+zlib / gzip payloads, unversioned and `{ recipe }`-wrapped payloads are rejected with the normal "Invalid or corrupted character recipe string" error
+(the import dialog shows it as before). Codec corpus only (`codec/recipes.json.gz`; raw 6.33 MB -> 0.28 MB, gz 1.08 MB -> 0.10 MB):
+
+- The 16 legacy `forms` per recipe are removed (144 recipes, 2,304 forms); the one current form (`base62DeflateRawManual`) is identical, and `encoded`,
+  `storedEncodedDecodesToRecipe`, `meta` and `metaEdge` are unchanged (checked mechanically).
+- 9 `invalid` cases are added (`legacy_*`: the removed formats for an empty recipe); all decode to `ok: false`. The earlier `invalid` cases are unchanged.
+- The producer's unhandled-rejection guard for zlib errors is gone: the decoder now handles the stream rejections itself.
+- Engine, formatter and builder corpora: identical. `takeLegacySamples` / the legacy branch of `ensureSampleState` are app-level (unit tests only).

@@ -112,7 +112,6 @@ children:
     time: reaction
     range: self
     duration: instantaneous
-    description: When you take damage, you cast Misty Step.
     mechanic:
       pattern: automatic
       trigger:
