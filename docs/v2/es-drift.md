@@ -10,7 +10,7 @@ The legacy EN and ES formatters interpreted some mechanics differently. Phase 3a
 | 4 | ES omits the space before `_Crítico:_` | Bug: fix ES |
 | 5 | ES collapses unknown attack classifications to "Cuerpo a Cuerpo" | Align to EN |
 | 6 | ES capitalizes and adds a period to trailing text on attack/save blocks | Well-formed sentences in both: capitalize and end with a period when the text is a full sentence, in EN too |
-| 7 | Choice options: ES passes parent clause context, EN uses empty context | ES is likely right |
+| 7 | Choice options: ES passes parent clause context, EN uses empty context | Align EN to ES (pass parent context) |
 | 8 | Damage payload text: EN skips the dice prefix if text starts with gain/add/deal/take/plus; ES never does | Phase 3d (`damage.extra`) |
 | 9 | `damageReduction` placement in predicate lists | Phase 3d |
 | 10 | Predicate joining (Oxford comma vs none; ES possessive fix-ups) | Language grammar, keep |
