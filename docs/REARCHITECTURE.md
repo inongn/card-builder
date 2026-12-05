@@ -1,6 +1,6 @@
 # Aspida re-architecture: audit and plan
 
-Status: in progress on `codebase-v2` (phases 0 and 1 merged; 2 and 3a in flight). Audience: the agents implementing it.
+Status: phases 0–6 complete on `codebase-v2` (CI green: lint, typecheck, unit, data, i18n, golden, build, budget, visual + offline). Open items are owner decisions listed in `docs/v2/data-review.md` (D1–D6).
 Audited at commit `935f9e9` on `multilang`.
 
 Amendments approved by the owner since the audit: the section 7 data fixes and the `docs/v2/data-review.md` fixes (done), and **mechanic schema v2** (`docs/v2/mechanic-schema-v2.md`, Phase 3d), which extends `data/schema/activityMechanic.schema.json` and rewrites free-text mechanic payloads as structure.
