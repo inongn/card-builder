@@ -35,8 +35,8 @@ mechanic:
         count: 3
         sides: 8
       damageType: psychic
-    - type: text
-      text: you always know the target's location for the duration
+    - type: sense
+      kind: knowLocation
   success:
     halfDamage: true
   upcast:

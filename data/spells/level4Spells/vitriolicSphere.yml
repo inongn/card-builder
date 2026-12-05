@@ -36,8 +36,14 @@ mechanic:
         count: 10
         sides: 4
       damageType: acid
-    - type: text
-      text: the target takes an additional 5d4 Acid damage at the end of its next turn
+    - type: damage
+      dice: 5d4
+      damageType: acid
+      extra: true
+      timing:
+        at: endOfTurn
+        of: target
+        next: true
   success:
     halfDamage: true
   upcast:

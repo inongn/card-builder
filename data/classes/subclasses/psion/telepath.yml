@@ -66,8 +66,20 @@ children:
       target:
         type: self
       payloads:
-        - type: text
-          text: gain Resistance to Psychic damage, and add 1d$(attributes.psiDice) to Intelligence, Wisdom, and Charisma saving throws
+        - type: defense
+          defense: resistance
+          damageTypes:
+            - psychic
+        - type: rollModifier
+          mode: bonus
+          dice: 1d$(attributes.psiDice)
+          rolls:
+            - kind: save
+              ability:
+                - int
+                - wis
+                - cha
+          scope: all
     condition: $(meta.level >= 6)
   - type: Effect
     target: activities[tags=cantrip AND tags=psion AND tags=damageSpell].mechanic.hit.dice.bonus

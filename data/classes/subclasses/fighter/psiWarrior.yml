@@ -82,8 +82,11 @@ children:
       target:
         type: self
       payloads:
-        - type: text
-          text: gain a Fly Speed of $(attributes.movement.walk * 2) feet until the end of the current turn
+        - type: statModifier
+          stat: flySpeed
+          operation: set
+          value: $(attributes.movement.walk * 2)
+          duration: end_of_current_turn
     condition: $(meta.level >= 7)
   - id: telekineticThrust
     type: Effect

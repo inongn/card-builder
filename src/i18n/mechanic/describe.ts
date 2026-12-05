@@ -30,7 +30,7 @@ export interface DescribeOptions {
 /** Canonical order of payloads within a clause. */
 export const PAYLOAD_ORDER: Record<string, number> = {
     damage: 1, damageReduction: 2, healing: 3, movement: 4, teleport: 5, condition: 6,
-    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, restriction: 10.5, text: 11, narrative: 11, cast: 11, action: 12,
+    conditionCleanse: 7, defense: 8, statModifier: 9, light: 9.9, rollModifier: 10, restriction: 10.5, text: 11, narrative: 11, cast: 11, sense: 11, action: 12,
 };
 
 // --- Upcast utilities -------------------------------------------------------------------
@@ -275,6 +275,11 @@ export function describeMechanic(
                 return {
                     kind: 'damage', dice: dice(p.dice, p.min), text: fld(p, 'text'),
                     types: p.damageType ? strs(p.damageType) : [],
+                    extra: !!p.extra,
+                    timing: p.timing ? {
+                        at: String(p.timing.at), of: p.timing.of ?? null, recurring: !!p.timing.recurring,
+                        next: !!p.timing.next, oncePerTurn: !!p.timing.oncePerTurn,
+                    } : null,
                 };
             case 'healing': {
                 const h = p.healing || p;
@@ -312,12 +317,24 @@ export function describeMechanic(
                 return {
                     kind: 'statModifier', stat: (p.stat || 'speed').toLowerCase(), value: ev(p.value),
                     operation: p.operation ?? null, hover: !!p.hover, text: fld(p, 'text'), end: e(),
+                    factor: p.operation === 'multiply' ? Number(p.value) : null, op: p.operation ?? null,
                 };
             case 'defense':
                 return {
                     kind: 'defense', defense: ev(p.defense || 'resistance').toLowerCase(),
-                    damageTypes: p.damageTypes ? strs(p.damageTypes) : null,
+                    damageTypes: p.damageTypes && p.damageTypes !== 'all' ? strs(p.damageTypes) : null,
                     conditions: p.conditions ? strs(p.conditions) : null, end: e(), text: fld(p, 'text'),
+                    all: p.damageTypes === 'all', except: p.except ? strs(p.except) : [],
+                };
+            case 'light':
+                return {
+                    kind: 'light', bright: p.bright !== undefined ? String(ev(p.bright)) : null,
+                    dim: p.dim !== undefined ? String(ev(p.dim)) : null,
+                };
+            case 'sense':
+                return {
+                    kind: 'sense', sense: String(p.kind), count: p.count !== undefined ? String(ev(p.count)) : null,
+                    range: p.range !== undefined ? String(ev(p.range)) : null,
                 };
             case 'damageReduction':
                 return {

@@ -92,6 +92,15 @@ export interface ReductionSpec {
     setHp: string | null;
 }
 
+/** Structured `damage.timing` ("at the end of its next turn", "once per turn, deal an extra ..."). */
+export interface DamageTimingIR {
+    at: string;
+    of: string | null;
+    recurring: boolean;
+    next: boolean;
+    oncePerTurn: boolean;
+}
+
 export type Payload = PayloadCore & { duration?: DurationIR | null };
 
 type PayloadCore =
@@ -99,7 +108,7 @@ type PayloadCore =
     | { kind: 'text'; text: Text }
     /** The activity's own summary/description (already localized by the describer's scope). */
     | { kind: 'narrative'; source: 'summary' | 'description'; text: string }
-    | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null }
+    | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null; timing: DamageTimingIR | null; extra: boolean }
     | { kind: 'healing'; dice: Dice | null; temp: boolean }
     | { kind: 'condition'; conditions: string[]; end: EndRule | null; location: Text | null; text: Text | null }
     | {
@@ -110,9 +119,14 @@ type PayloadCore =
     | { kind: 'movement'; text: Text | null; direction: string; distance: string | null; forced: boolean; provokes: boolean }
     | {
         kind: 'statModifier'; stat: string; value: string; operation: string | null; hover: boolean;
-        text: Text | null; end: EndRule | null;
+        text: Text | null; end: EndRule | null; factor: number | null; op: string | null;
     }
-    | { kind: 'defense'; defense: string; damageTypes: string[] | null; conditions: string[] | null; end: EndRule | null; text: Text | null }
+    | {
+        kind: 'defense'; defense: string; damageTypes: string[] | null; conditions: string[] | null; end: EndRule | null; text: Text | null;
+        all: boolean; except: string[];
+    }
+    | { kind: 'light'; bright: string | null; dim: string | null }
+    | { kind: 'sense'; sense: string; count: string | null; range: string | null }
     | {
         kind: 'damageReduction'; text: Text | null; dice: Dice | null; flat: string | null; damageTypes: string[] | null;
         halve: boolean; spec: ReductionSpec | null;

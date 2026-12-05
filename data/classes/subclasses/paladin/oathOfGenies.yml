@@ -71,8 +71,21 @@ children:
           target:
             type: self
           payloads:
-            - type: text
-              text: teleport to an unoccupied space within 30 feet and gain Resistance to Bludgeoning, Piercing, and Slashing damage, and Immunity to the Grappled, Prone, and Restrained conditions
+            - type: teleport
+              distance: 30
+            - type: defense
+              defense: resistance
+              damageTypes:
+                - bludgeoning
+                - piercing
+                - slashing
+              duration: end_of_your_next_turn
+            - type: defense
+              defense: immunity
+              conditions:
+                - grappled
+                - prone
+                - restrained
               duration: end_of_your_next_turn
         - pattern: automatic
           name: "Efreeti's Fury"

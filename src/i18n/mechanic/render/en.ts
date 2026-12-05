@@ -289,8 +289,48 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
         return `gain ${capitalize(stat)} with a range of ${p.value} feet${suffix}`;
     }
     if (p.operation === 'set') return `base ${statName} becomes ${p.value}${endStr}`;
-    if (p.operation === 'subtract' || isNeg) return `has its ${statName} reduced by ${abs}${speedSuffix}${endStr}`;
+    if (p.factor !== null && V2_STATS[stat]) {
+        const word = p.factor === 0.5 ? 'halved' : p.factor === 2 ? 'doubled' : `multiplied by ${p.factor}`;
+        return `has its ${V2_STATS[stat]} ${word}${endStr}`;
+    }
+    const feet = V2_STATS[stat] ? ' feet' : speedSuffix;
+    const label = V2_STATS[stat] ?? statName;
+    if (p.operation === 'subtract' || isNeg) return `has its ${label} reduced by ${abs}${feet}${endStr}`;
+    if (V2_STATS[stat]) return `has its ${label} increased by ${abs}${feet}${endStr}`;
     return `gains a +${abs} bonus to ${statName}${speedSuffix}${endStr}`;
+}
+
+/** Stats measured in feet that the structured statModifier words as "has its Speed halved / increased by 10 feet". */
+const V2_STATS: Record<string, string> = { speed: 'Speed', jump: 'jump distance', reach: 'reach' };
+
+const TIMING_TURNS = (t: NonNullable<Extract<Payload, { kind: 'damage' }>['timing']>): string =>
+    t.recurring ? 'each of its turns' : t.next ? 'its next turn' : 'its turn';
+
+/** Damage with a timing ("takes 2d4 Acid damage at the end of its next turn") or marked extra ("once per turn, deal an extra 1d6 ..."). */
+function timedDamage(p: Extract<Payload, { kind: 'damage' }>): string {
+    const d = dice(p.dice);
+    const type = damageType(p.types);
+    const t = type ? ` ${type}` : '';
+    const hasDie = /[0-9X]d[0-9X]/.test(d.replace(/\$\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, 'X'));
+    const extra = p.extra ? (hasDie ? `an extra ${d}${t} damage` : `${d} extra${t} damage`) : `${d}${t} damage`;
+    const tm = p.timing;
+    if (!tm) return extra;
+    if (tm.at === 'onHit') return tm.oncePerTurn ? `once per turn, deal ${extra}` : `your attacks deal ${extra} to the target`;
+    return `the target takes ${extra} at the ${tm.at === 'startOfTurn' ? 'start' : 'end'} of ${TIMING_TURNS(tm)}`;
+}
+
+function lightClause(p: Extract<Payload, { kind: 'light' }>): string {
+    if (p.bright !== null && p.dim !== null) return `sheds Bright Light in a ${p.bright}-foot radius and Dim Light for an additional ${p.dim} feet`;
+    if (p.bright !== null) return `sheds Bright Light in a ${p.bright}-foot radius`;
+    return `sheds Dim Light in a ${p.dim ?? '0'}-foot radius`;
+}
+
+function senseClause(p: Extract<Payload, { kind: 'sense' }>): string {
+    switch (p.sense) {
+        case 'telepathy': return `gain telepathy to simultaneously contact up to ${p.count ?? 'one'} creature${p.count === '1' ? '' : 's'}${p.range ? ` within ${p.range} feet` : ''}`;
+        case 'knowLocation': return "you know the target's location";
+        default: return "perceive through the target's senses";
+    }
 }
 
 // --- Structured roll modifiers, damage reduction, restrictions (schema v2) ------------------------
@@ -467,6 +507,7 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
                 .replace(/\.$/, '');
         }
         case 'damage': {
+            if (p.timing || p.extra) return timedDamage(p);
             const d = dice(p.dice);
             const type = damageType(p.types);
             if (p.text) {
@@ -503,6 +544,9 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
         case 'defense': {
             const label = p.defense === 'immunity' ? 'Immunity' : (p.defense === 'vulnerability' ? 'Vulnerability' : 'Resistance');
             const parts: string[] = [];
+            if (p.all) {
+                parts.push(p.except.length > 0 ? `every damage type except ${listJoin(p.except.map(capitalize), 'and')}` : 'all damage');
+            }
             if (p.damageTypes) {
                 const dmg = listJoin(p.damageTypes.map(capitalize).filter(Boolean), 'and');
                 if (dmg) parts.push(`${dmg} damage`);
@@ -515,6 +559,8 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             if (parts.length === 0) return p.text ? p.text.text : '';
             return `gain ${label} to ${parts.join(' and ')}${endStr}`;
         }
+        case 'light': return lightClause(p);
+        case 'sense': return senseClause(p);
         case 'restriction': return p.text ? p.text.text : restrictionClause(p.blocks, ctx);
         case 'damageReduction': {
             if (p.text) return p.text.text;
@@ -584,6 +630,8 @@ function conjugateToThirdPerson(body: string): string {
 /** A clause that continues the subject's predicate (starts with a verb), as opposed to one with its own subject. */
 const PREDICATE_CONTINUATION = /^(?:gains?|has|have|gets?|takes?|knows?|treats?|pursues?|regards?|ends?|must|can|can't|cannot|is|are|becomes?|deals?|drops?|glows?|casts?|teleports?|moves?|makes?|uses?|adds?|subtracts?|rerolls?|reduces?|increases?|halves?|doubles?|regains?|loses?|ignores?|suppresses?|creates?|summons?|transforms?|sheds?|learns?|speaks?|perceives?|swaps?|spends?|rolls?|replaces?|imposes?|grants?|gives?|chooses?|expends?|releases?|flees?)\b/i;
 
+const PREDICATE_KINDS = new Set(['condition', 'statModifier', 'defense', 'light', 'restriction']);
+
 export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): string {
     if (!list) return '';
     const you = ctx.subject.you;
@@ -596,12 +644,28 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
     const predicates: string[] = [];
     const others: string[] = [];
     const actionStrs: string[] = [];
+    const lateStrs: string[] = [];
     const verbs = (s: string, from: string[], to: string[]) => from.reduce((acc, f, i) => acc.replace(new RegExp(`^${f}\\b`, 'i'), to[i]), s);
 
-    for (const p of list) {
+    // The predicates of one clause that all carry the same duration share it ("... and can't benefit from the Invisible condition until ...").
+    const predicateKinds = list.filter(q => PREDICATE_KINDS.has(q.kind));
+    const sharedDuration = predicateKinds.length >= 2 && predicateKinds[0].duration
+        && !(predicateKinds[0].duration.kind === 'while' && predicateKinds[0].duration.state === 'active')
+        && predicateKinds.every(q => JSON.stringify(q.duration) === JSON.stringify(predicateKinds[0].duration))
+        && list.every(q => PREDICATE_KINDS.has(q.kind) || !q.duration)
+        ? predicateKinds[0].duration : null;
+
+    for (const item of list) {
+        const p = sharedDuration && PREDICATE_KINDS.has(item.kind) ? { ...item, duration: null } as Payload : item;
         const f = formatPayload(p, ctx);
         if (p.kind === 'literal') { others.push(f); continue; }
-        if (p.kind === 'damage') {
+        if (p.kind === 'damage' && (p.timing || p.extra)) {
+            if (f) others.push(f);
+        } else if (p.kind === 'sense') {
+            if (f) others.push(f);
+        } else if (p.kind === 'light') {
+            if (f) predicates.push(selfYou ? f.replace(/^sheds\b/, 'shed') : f);
+        } else if (p.kind === 'damage') {
             if (f) damageStr = damageStr ? `${damageStr} plus ${f}` : f;
         } else if (p.kind === 'movement' && p.forced) {
             const dist = `${p.distance ?? '5'} feet`;
@@ -610,11 +674,16 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             predicates.push(`${selfYou ? 'are' : 'is'} ${a} ${b} ${c}`);
         } else if (p.kind === 'condition') {
             if (f) predicates.push(/^the /.test(f) ? `${selfYou ? 'have' : 'has'} ${f}` : `${selfYou ? 'are' : 'is'} ${f}`);
+        } else if (p.kind === 'statModifier' && selfYou && /^has its (Speed|jump distance|reach) (halved|doubled|increased by|reduced by)\b/.test(f)) {
+            // "your jump distance is doubled for the turn", "your Speed increases by 10 feet": an independent clause.
+            lateStrs.push(f.replace(/^has its (.+?) (halved|doubled)\b/, 'your $1 is $2')
+                .replace(/^has its (.+?) increased by\b/, 'your $1 increases by')
+                .replace(/^has its (.+?) reduced by\b/, 'your $1 is reduced by'));
         } else if (p.kind === 'statModifier') {
             if (f) {
                 if (/^(has|gains|base|have|gain)\b/i.test(f)) {
                     predicates.push(selfYou
-                        ? verbs(f, ['has', 'gains'], ['have', 'gain'])
+                        ? verbs(f, ['has', 'gains'], ['have', 'gain']).replace(/^have its\b/, 'have your')
                         : verbs(f, ['have', 'gain'], ['has', 'gains']));
                 } else predicates.push(`${selfYou ? 'have' : 'has'} ${f}`);
             }
@@ -642,6 +711,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         } else if (p.kind === 'teleport') {
             if (f) {
                 if (/^the target is\b/i.test(f)) predicates.push(f.replace(/^the target is\b/i, selfYou ? 'are' : 'is'));
+                else if (selfYou && /^teleport\b/i.test(f) && list.some(q => PREDICATE_KINDS.has(q.kind))) predicates.push(f);
                 else others.push(f);
             }
         } else if (f) others.push(f);
@@ -650,7 +720,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
     const clauses: string[] = [];
     if (damageStr) clauses.push(damageStr);
     if (predicates.length > 0) {
-        const joined = listJoin(predicates, 'and');
+        const joined = withDuration(listJoin(predicates, 'and'), sharedDuration);
         const baseSet = /^\s*base\s+/i.test(joined);
         if (baseSet) {
             const own = ctx.targetSelf ? (you ? 'your' : `${subjectLower}'s`) : (ctx.multiSave ? "each target's" : "the target's");
@@ -674,7 +744,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         }
         clauses.push(cleaned);
     }
-    clauses.push(...actionStrs);
+    clauses.push(...actionStrs, ...lateStrs);
 
     if (clauses.length === 0) return '';
     if (clauses.length === 1) return clauses[0];

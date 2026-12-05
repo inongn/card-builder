@@ -29,8 +29,13 @@ mechanic:
       target:
         type: self
       payloads:
-        - type: text
-          text: your attacks deal an extra 1d6 Force damage to the target
+        - type: damage
+          dice: 1d6
+          damageType: force
+          extra: true
+          timing:
+            at: onHit
+            of: you
   upcast:
     resourceStep: 1
     display:

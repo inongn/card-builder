@@ -230,16 +230,16 @@
   },
   {
     "file": "data/classes/classOptions/fighter/battleMaster/feintingAttack.yml",
-    "line": 20,
+    "line": 23,
     "activityId": "feintingAttack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "have Advantage on your next attack roll. If that attack hits, add 1d$(attributes.superiorityDie) to the attack's damage roll",
-    "cluster": "rollModifier",
+    "path": "mechanic.payloads[1].text",
+    "kind": "payload-text",
+    "original": "if that attack hits, add 1d$(attributes.superiorityDie) to the attack's damage roll",
+    "cluster": "narrative-residual",
     "proposal": null,
     "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "feintingAttack:mechanic.payloads[0].text"
+    "reason": null,
+    "key": "feintingAttack:mechanic.payloads[1].text"
   },
   {
     "file": "data/classes/classOptions/fighter/battleMaster/lungingAttack.yml",

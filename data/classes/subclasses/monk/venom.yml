@@ -29,13 +29,16 @@ children:
           target:
             inherit: trigger
           payloads:
-            - type: text
-              text: target's Speed is halved
+            - type: statModifier
+              stat: speed
+              operation: multiply
+              value: 0.5
               duration: start_of_your_next_turn
             - type: restriction
               blocks:
                 - reactions
                 - bothActionAndBonusAction
+              duration: start_of_your_next_turn
         - pattern: automatic
           name: Venom
           target:

@@ -73,8 +73,9 @@ children:
         count: $(Math.max(1, stats.wis.mod))
         range: 60 feet
       payloads:
-        - type: text
-          text: gain telepathy to simultaneously contact up to $(Math.max(1, stats.wis.mod)) creatures
+        - type: sense
+          kind: telepathy
+          count: $(Math.max(1, stats.wis.mod))
     condition: $(meta.level >= 6)
   - type: Reference
     target: intSave

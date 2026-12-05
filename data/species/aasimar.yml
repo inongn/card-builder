@@ -57,15 +57,22 @@ children:
           target:
             type: self
           payloads:
+            - type: statModifier
+              stat: flySpeed
+              operation: set
+              value: $(attributes.movement.walk)
             - type: text
-              text: "gain a Fly Speed of $(attributes.movement.walk) feet, and once per turn when dealing damage with an attack or spell, deal $(attributes.prof) extra Radiant damage"
+              text: once per turn when dealing damage with an attack or spell, deal $(attributes.prof) extra Radiant damage
         - name: Inner Radiance
           pattern: automatic
           target:
             type: self
           payloads:
+            - type: light
+              bright: 10
+              dim: 10
             - type: text
-              text: "shed Bright Light in a 10-foot radius and Dim Light for 10 feet; at the end of each turn, each creature within 10 feet takes $(attributes.prof) Radiant damage, and once per turn deal $(attributes.prof) extra Radiant damage"
+              text: at the end of each turn, each creature within 10 feet takes $(attributes.prof) Radiant damage, and once per turn deal $(attributes.prof) extra Radiant damage
         - name: Necrotic Shroud
           pattern: save
           save:

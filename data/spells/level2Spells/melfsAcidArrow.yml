@@ -33,8 +33,13 @@ mechanic:
         count: 4
         sides: 4
       damageType: acid
-    - type: text
-      text: the target takes 2d4 Acid damage at the end of its next turn
+    - type: damage
+      dice: 2d4
+      damageType: acid
+      timing:
+        at: endOfTurn
+        of: target
+        next: true
   miss:
     type: damage
     dice:

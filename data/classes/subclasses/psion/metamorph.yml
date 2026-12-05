@@ -144,8 +144,14 @@ children:
             sides: 6
             bonus: $(stats.int.mod)
           damageType: acid
-        - type: text
-          text: Once per turn, deal an extra 1d6 Acid damage
+        - type: damage
+          dice: 1d6
+          damageType: acid
+          extra: true
+          timing:
+            at: onHit
+            of: you
+            oncePerTurn: true
     condition: $(meta.level >= 3)
   - type: Reference
     target:

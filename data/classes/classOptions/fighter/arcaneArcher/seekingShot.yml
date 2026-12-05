@@ -20,7 +20,7 @@ mechanic:
   failure:
     - type: text
       text: damage equal to the arrow's damage plus 1d6 Force damage
-    - type: text
-      text: you know the target's location
+    - type: sense
+      kind: knowLocation
   success:
     halfDamage: true

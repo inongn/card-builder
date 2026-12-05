@@ -103,8 +103,10 @@ children:
           target:
             type: touch
           payloads:
-            type: text
-            text: "drinker gains a Fly Speed of $(meta.level >= 15 ? 30 : meta.level >= 9 ? 20 : 10) feet"
+            type: statModifier
+            stat: flySpeed
+            operation: set
+            value: "$(meta.level >= 15 ? 30 : meta.level >= 9 ? 20 : 10)"
         - pattern: automatic
           name: 6. Choice
           target:
