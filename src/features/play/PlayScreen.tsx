@@ -91,10 +91,10 @@ export const PlayScreen = () => {
             </mdui-top-app-bar>
 
             <div className="content play-content">
-                <div className="play-content-main">
+                <div className="play-content__main">
                     <CharacterSheet char={characterData} ref={mainCardRef} className="main-card" />
                 </div>
-                <div className="play-content-aside" ref={asideRef}>
+                <div className="play-content__aside" ref={asideRef}>
                     {useActivitySheet ? (
                         <ActivitySheet groupedActivities={groupedActivities} characterData={characterData} />
                     ) : (

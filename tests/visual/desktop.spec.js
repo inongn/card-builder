@@ -80,7 +80,7 @@ test.describe('desktop light en', () => {
       await gotoApp(page, { theme: true });
       await openCharacter(page, WIZARD);
       await shot(page, `play-wizard-activitysheet-${activitySheet}`);
-      await page.locator('.play-content-aside').evaluate(e => { e.scrollTop = e.scrollHeight; });
+      await page.locator('.play-content__aside').evaluate(e => { e.scrollTop = e.scrollHeight; });
       await settle(page);
       await shot(page, `play-wizard-activitysheet-${activitySheet}-aside-bottom`);
     });
