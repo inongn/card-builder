@@ -1,0 +1,5 @@
+/* Breakpoints. Custom properties cannot be used in media queries, so these are @custom-media (lowered by Lightning CSS, see vite.config.ts).
+   Use as `@media (--narrow) { ... }`. 890/891 are exact complements. */
+@custom-media --narrow (max-width: 890px);
+@custom-media --wide (min-width: 891px);
+@custom-media --sm-up (min-width: 600px);

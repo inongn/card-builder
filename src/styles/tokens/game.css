@@ -1,0 +1,37 @@
+/* Game semantics: action economy and damage types. -rgb is the comma triplet for rgba(var(--color-x-rgb), var(--alpha-N)). */
+
+:root {
+  --color-action-rgb: 76, 175, 80;
+  --color-bonus-rgb: 255, 152, 0;
+  --color-reaction-rgb: 189, 35, 156;
+  --color-healing-rgb: 38, 166, 154;
+  --color-fire-rgb: 239, 83, 80;
+  --color-cold-rgb: 41, 182, 246;
+  --color-lightning-rgb: 255, 238, 88;
+  --color-radiant-rgb: 248, 171, 4;
+  --color-poison-rgb: 102, 187, 106;
+  --color-acid-rgb: 156, 204, 101;
+  --color-necrotic-rgb: 126, 87, 194;
+  --color-force-rgb: 171, 71, 188;
+  --color-psychic-rgb: 236, 64, 122;
+  --color-thunder-rgb: 38, 198, 218;
+  --color-physical-rgb: 189, 189, 189;
+  --color-spell-rgb: 0, 188, 212;
+
+  --color-action: rgb(var(--color-action-rgb));
+  --color-bonus: rgb(var(--color-bonus-rgb));
+  --color-reaction: rgb(var(--color-reaction-rgb));
+  --color-healing: rgb(var(--color-healing-rgb));
+  --color-fire: rgb(var(--color-fire-rgb));
+  --color-cold: rgb(var(--color-cold-rgb));
+  --color-lightning: rgb(var(--color-lightning-rgb));
+  --color-radiant: rgb(var(--color-radiant-rgb));
+  --color-poison: rgb(var(--color-poison-rgb));
+  --color-acid: rgb(var(--color-acid-rgb));
+  --color-necrotic: rgb(var(--color-necrotic-rgb));
+  --color-force: rgb(var(--color-force-rgb));
+  --color-psychic: rgb(var(--color-psychic-rgb));
+  --color-thunder: rgb(var(--color-thunder-rgb));
+  --color-physical: rgb(var(--color-physical-rgb));
+  --color-spell: rgb(var(--color-spell-rgb));
+}

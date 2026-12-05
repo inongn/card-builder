@@ -1,0 +1,20 @@
+/* Semantic aliases and app-level layout constants. Colours resolve through mdui's scheme (set on <html> by setColorScheme). */
+
+:root {
+  --color-accent: rgb(var(--mdui-color-primary));
+
+  /* Borders: width + style + colour in one value, used as `border: var(--border-subtle)` */
+  --border-subtle: var(--border-width-hairline) solid rgb(var(--mdui-color-outline-variant));
+  --border-strong: var(--border-width-hairline) solid rgb(var(--mdui-color-outline));
+  --border-accent: var(--border-width-hairline) solid rgb(var(--mdui-color-primary));
+
+  /* Layout */
+  --app-bar-height: 64px;
+  --container-max-width: 1200px;
+
+  /* Hero colour: --hero-primary-rgb is set at runtime on <html> by app/theme.ts; this is the pre-extraction fallback */
+  --hero-primary-fallback-rgb: 142, 230, 255;
+
+  /* Reduced motion collapses every duration to this */
+  --duration-reduced: 0.01ms;
+}
