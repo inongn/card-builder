@@ -1,11 +1,13 @@
 # Aspida re-architecture: audit and plan
 
-Status: plan only, nothing implemented. Audience: the agent that will implement it.
+Status: in progress on `codebase-v2` (phases 0 and 1 merged; 2 and 3a in flight). Audience: the agents implementing it.
 Audited at commit `935f9e9` on `multilang`.
+
+Amendments approved by the owner since the audit: the section 7 data fixes and the `docs/v2/data-review.md` fixes (done), and **mechanic schema v2** (`docs/v2/mechanic-schema-v2.md`, Phase 3d), which extends `data/schema/activityMechanic.schema.json` and rewrites free-text mechanic payloads as structure.
 
 ## 0. Hard constraints
 
-1. **`data/**/*.yml` and `data/schema/*.json` do not change.** Same files, same fields, same expression language (`$(...)` JavaScript), same tag/query language, same effect target paths. Section 7 lists four one-line data defects that need the owner's decision; nothing else in the plan touches data.
+1. **`data/**/*.yml` and `data/schema/*.json` change only where the owner approved it** (section 7, `docs/v2/data-review.md`, `docs/v2/mechanic-schema-v2.md`). Same expression language (`$(...)` JavaScript), same tag/query language, same effect target paths. Schema v2 changes the mechanic payload vocabulary, but rendered English text stays identical.
 2. **Persisted user state stays readable.** `localStorage` keys `saved_characters`, `aspida_locale`, `print_layout_mode`, `sample_characters_enabled`, `use_activity_sheet`; the recipe shape `{ inputs: [{ path: [{id, slotIndex}], value }], slots: [{ path, propertyId }] }`; and every share code the current `recipeCodec` can decode (Base62 deflate, legacy Base64, raw JSON).
 3. **UI and UX are pixel- and behaviour-identical**, in both languages, both themes, screen and print.
 4. No tech debt carried over: when the old and new versions of a module coexist during migration, the phase is not finished until the old one is deleted.
@@ -169,7 +171,7 @@ buildCharacter(library, recipe, options) -> { tree, character, diagnostics }
 
 - `locales/<lang>/` holds authored JSON: `ui.json`, `data.json` (per-node `name`/`summary`/`description`), `mechanic.json` (the `$mechanic.texts` map), `terms.json` (damage types, conditions, senses, movement, abilities, actions, statblock traits, recovery codes). English `data.json` is derived from YAML by the data compiler; Spanish is authored and no longer generated from a script. The compiler reports missing and orphaned keys.
 - Mechanic formatting splits in two. `describeMechanic(resolvedActivity)` is locale-free and returns an intermediate representation: an ordered list of typed clauses (attack, save, area, damage, condition with end rule, healing, modifier, trigger, text, upcast note) with resolved numbers. `render(ir, locale)` turns clauses into text using that locale's `terms.json` and a small grammar module (`en.ts`, `es.ts`: articles, gender/number agreement, word order). The 4.4k lines of twin formatters become one describer and two thin renderers.
-- Free-text payloads keep being translated by English key (data is fixed), through a map prepared once at load: exact key first, then a precomputed index for templated keys, instead of evaluating all 490 on a miss. `cleanEnglishPhrasesEs` is deleted; any phrase it currently rescues becomes an explicit entry in `mechanic.json` (the golden corpus lists them).
+- Free-text payloads: in 3b they are translated by English key through a map prepared once at load (exact key, then a precomputed index for templated keys) and `cleanEnglishPhrasesEs` is deleted, with any phrase it rescues becoming an explicit `mechanic.json` entry. In 3d (schema v2) about 60% of them become structured payloads rendered by the grammar modules, `$(summary)` payloads become `narrative` clauses, and the rest are keyed by stable id (`<activityId>:<path>`) with a source hash, checked by `i18n:check`.
 - Components call `t`, `localize`, `term(kind, key)` and `formatMechanic`. No `lang === 'es'` in components.
 
 ### 3.4 App, state, storage
@@ -220,6 +222,7 @@ Each phase ends green on section 4 and leaves `main`-quality code. Old code is d
 | 1 | Data compiler | `virtual:aspida/db`, validation in CI, `public/db.json` and runtime YAML gone. Old engine consumes the compiled data. |
 | 2 | Engine core | `expr`, `query`, `selector`, `library`, `build`, `recipe` with unit tests; old engine replaced behind a temporary adapter that yields the old `characterData` shape. Corpus 1 and 3 identical. |
 | 3 | Sheet view model and i18n | `engine/sheet`, mechanic IR, locale renderers, authored locale files. Corpus 2 identical. Twin formatters, ES dictionaries in utils and the generator scripts deleted. Adapter from phase 2 deleted. |
+| 3d | Mechanic schema v2 | Text fallbacks become structured payloads (duration, action, cast, rollModifier, damageReduction, damage timing, speed, restriction, light, sense, triggers, choice prompts); residual text keyed by id. EN corpus 2 identical; ES diffs reviewed per cluster. See `docs/v2/mechanic-schema-v2.md`. |
 | 4 | App shell | Store, storage, navigation, boot/error states, mdui select wrapper. `App.jsx` reduced to composition. |
 | 5 | Features | Builder, play, print decomposed; `steps.ts` table; markdown renderer. Visual baseline identical. |
 | 6 | Delivery | mdui imports, fonts, CSS layering, PWA cache, bundle budget. |
@@ -238,7 +241,7 @@ Phases 2 and 3 are the risk; 4–6 are mechanical once the view model exists. Ph
 
 ## 7. Decisions needed from the owner
 
-These are the only places the plan meets the data. Each is currently a silent no-op, so fixing or keeping them changes nothing users see unless you choose the fix.
+**Resolved:** 1 → `set`, 2 → `set` (with structured events), 3 → `Folder`, 4 → converted to `Effect`. Kept for the record. Each was a silent no-op, so fixing or keeping them changes nothing users see unless you choose the fix.
 
 1. `data/classes/subclasses/paladin/oathOfGenies.yml:109` uses `operation: override`. Not an engine operation; the effect does nothing. Make it `set`, or delete it?
 2. `data/feats/general/polearmMaster.yml:18` uses `operation: merge`. Same situation.
@@ -251,7 +254,7 @@ Also for the owner, outside the code: the PDF `3366805-WS_Prefab_Templates.pdf` 
 
 ## 8. Explicitly out of scope
 
-- Any change to YAML content or schema beyond section 7.
+- Any change to YAML content or schema beyond the approved amendments listed at the top.
 - URL routing, undo/redo, cloud sync, new languages (the design makes each cheap; none is included).
 - Web workers or incremental recomputation for the engine (5 ms does not justify them).
 - Replacing mdui or React.

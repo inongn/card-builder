@@ -6,6 +6,7 @@
  */
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
+import { compileData } from '../tools/data-compiler/index.ts';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -79,7 +80,7 @@ function pickPortrait(subcId) {
 
 // ─── Load DB ──────────────────────────────────────────────────────────────────
 
-const db = JSON.parse(readFileSync(resolve(root, 'public/db.json'), 'utf8'));
+const db = compileData({ root }).db;
 const library = new PropertyLibrary();
 db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
 console.log(`Loaded ${library.properties.size} properties`);
@@ -1876,7 +1877,7 @@ const output = `/**
  * One character per subclass across all 12 classes.
  * Auto-generated at level ${LEVEL} by scripts/generateSamples.mjs
  * 
- * To regenerate: node scripts/generateSamples.mjs
+ * To regenerate: npx tsx scripts/generateSamples.mjs
  */
 
 export const SAMPLE_CHARACTERS = [

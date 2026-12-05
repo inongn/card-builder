@@ -1,4 +1,5 @@
 import { MYSTERY_INC_GANG } from '../src/data/mysteryIncGang.js';
+import { compileData } from '../tools/data-compiler/index.ts';
 import { decodeRecipe, encodeRecipe } from '../src/utils/recipeCodec.js';
 import { PropertyLibrary } from '../src/engine/PropertyLibrary.js';
 import { CharacterBuilder } from '../src/engine/CharacterBuilder.js';
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
-const db = JSON.parse(readFileSync(resolve(root, 'public/db.json'), 'utf8'));
+const db = compileData({ root }).db;
 const library = new PropertyLibrary();
 db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
 

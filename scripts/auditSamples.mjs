@@ -3,10 +3,11 @@
  * replays their recipe through the CharacterBuilder engine, and reports
  * any unfilled slots or pool deficits using the same logic as the UI save-gate.
  *
- * Run: node scripts/auditSamples.mjs
+ * Run: npx tsx scripts/auditSamples.mjs
  */
 
 import { readFileSync } from 'node:fs';
+import { compileData } from '../tools/data-compiler/index.ts';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -27,7 +28,7 @@ const { CharacterBuilder } = await import('../src/engine/CharacterBuilder.js');
 const { collectRenderableNodes, isBuilderComplete } = await import('../src/utils/builderUtils.js');
 
 // ─── Load DB ──────────────────────────────────────────────────────────────────
-const db = JSON.parse(readFileSync(resolve(root, 'public/db.json'), 'utf8'));
+const db = compileData({ root }).db;
 const library = new PropertyLibrary();
 db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
 
