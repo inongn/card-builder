@@ -261,3 +261,14 @@ en vitriolicSphere
 
 53 changed sentence group(s)
 ```
+
+## PM review fix (after clusters 3–5)
+
+en mindSpike
+  - _Failure:_ 3d8 Psychic damage, and you know the target's location.
+  + _Failure:_ 3d8 Psychic damage, and you know the target's location for the duration.
+(restores the meaning lost in cluster 4 via `duration: { while: spellDuration }`; ES "mientras dure el conjuro". Same at every upcast level.)
+
+## Owner review
+
+All EN and ES changes listed in this file and in `tests/golden/divergences.md` (3a-drift, schema v2 clusters 1–5) were approved by the owner.

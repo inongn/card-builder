@@ -542,7 +542,7 @@ const DURATION_CODES_ES: Record<string, string> = {
     take_damage: 'hasta que reciba daño',
     break_line_of_sight: 'hasta que rompa la línea de visión',
 };
-const WHILE_STATES_ES: Record<string, string> = { raging: 'mientras estés en Furia', concentrating: 'mientras te concentres', active: 'mientras esté activo' };
+const WHILE_STATES_ES: Record<string, string> = { raging: 'mientras estés en Furia', concentrating: 'mientras te concentres', active: 'mientras esté activo', spellDuration: 'mientras dure el conjuro' };
 const UNITS_ES: Record<string, [string, string]> = {
     turn: ['turno', 'turnos'], round: ['asalto', 'asaltos'], minute: ['minuto', 'minutos'], hour: ['hora', 'horas'], day: ['día', 'días'],
 };

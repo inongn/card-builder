@@ -886,7 +886,7 @@
         {
           "type": "object",
           "properties": {
-            "while": { "type": "string", "enum": ["raging", "concentrating", "active"] }
+            "while": { "type": "string", "enum": ["raging", "concentrating", "active", "spellDuration"] }
           },
           "required": ["while"],
           "additionalProperties": false

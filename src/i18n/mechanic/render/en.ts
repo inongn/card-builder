@@ -456,7 +456,7 @@ const DURATION_CODES: Record<string, string> = {
     take_damage: 'until it takes damage',
     break_line_of_sight: 'until it breaks line of sight',
 };
-const WHILE_STATES: Record<string, string> = { raging: 'while Raging', concentrating: 'while concentrating', active: 'while active' };
+const WHILE_STATES: Record<string, string> = { raging: 'while Raging', concentrating: 'while concentrating', active: 'while active', spellDuration: 'for the duration' };
 
 /** "until the start of your next turn" / "for 1 minute" / "while Raging". */
 function durationPhrase(d: DurationIR): string {

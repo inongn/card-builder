@@ -37,6 +37,8 @@ mechanic:
       damageType: psychic
     - type: sense
       kind: knowLocation
+      duration:
+        while: spellDuration
   success:
     halfDamage: true
   upcast:

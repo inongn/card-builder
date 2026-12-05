@@ -2,7 +2,7 @@
 
 Migration progress: all five clusters are done (1 narrative and stable text keys, 2 duration/action/cast, 3 rollModifier/damageReduction/restriction, 4 statModifier/damage timing/light/sense/defense, 5 triggers and choice prompts); see `tests/golden/divergences.md` and `schema-v2-en-changes.md`. Final coverage of the 555 free-text sites found by 3d-prep: 80 (14.4%) became `narrative` payloads, 98 (17.7%) became structured payloads, triggers or prompts, and 377 (67.9%) stay keyed text (Spanish from `locales/es/mechanic.json`, 358 texts + 108 labels, checked by `i18n:check`). Left as text on purpose: compound or conditional wording the shapes cannot say without losing meaning (for example faerieFire, lucky, heatMetal, bestowCurse, searingSmite, the block-level multi-target texts of bless and similar spells, most trigger sentences with positional or conditional detail). Regenerate the report with `npx tsx tools/codemods/mechanic-v2/index.ts`.
 
-Status: approved by the owner; scheduled as Phase 3d (see `phase-3-i18n.md`). **English wording changes approved** for converting near-structured sites (canonical phrasing, splitting compound sentences into several payloads); each changed EN sentence is reviewed in the golden diff and recorded as `schema-v2: <cluster>` before being baked into the baseline.
+Status: done (clusters 1–5 merged; EN and ES changes approved by the owner after review); scheduled as Phase 3d (see `phase-3-i18n.md`). **English wording changes approved** for converting near-structured sites (canonical phrasing, splitting compound sentences into several payloads); each changed EN sentence is reviewed in the golden diff and recorded as `schema-v2: <cluster>` before being baked into the baseline.
 
 ## Inventory (at `d5d70d3`)
 
