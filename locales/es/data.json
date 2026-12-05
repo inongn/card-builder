@@ -28,6 +28,10 @@
     "name": "Mejora de característica III",
     "summary": "Aumenta en 2 una puntuación de característica que elijas o aumenta dos en 1 cada una."
   },
+  "abjurationSavant": {
+    "name": "Erudito de Abjuración",
+    "description": "Elige dos conjuros de Mago de la escuela de Abjuración, cada uno de nivel 2 o inferior, y añádelos gratis a tu libro de conjuros. Además, cada vez que obtengas acceso a un nuevo nivel de espacios de conjuro, puedes añadir gratis a tu libro de conjuros un conjuro de Mago de la escuela de Abjuración de un nivel para el que tengas espacios de conjuro."
+  },
   "abjurer": {
     "name": "Abjurador",
     "description": "Centra tu estudio mágico en conjuros que bloquean, destierran y protegen, resguardando contra el daño mágico."
@@ -202,6 +206,9 @@
   "arcaneNecrosis": {
     "name": "Necrosis Arcana",
     "description": "Tus conjuros ignoran la resistencia al daño necrótico."
+  },
+  "arcaneRecovery": {
+    "name": "Recuperación Arcana"
   },
   "arcaneShot": {
     "name": "Disparo Arcano"
@@ -594,6 +601,14 @@
   "blindedImmunity": {
     "name": "Inmunidad al estado Cegado"
   },
+  "blindFighting": {
+    "name": "Combatiente a ciegas",
+    "summary": "Tienes Visión ciega con un alcance de 10 pies: ves cualquier cosa que no esté tras Cobertura Total aunque estés Cegado o en Oscuridad, y puedes ver criaturas Invisibles dentro de ese alcance."
+  },
+  "blindingSmite": {
+    "name": "Castigo cegador",
+    "summary": "Tu golpe inflige daño radiante adicional y ciega al objetivo."
+  },
   "blindnessdeafness": {
     "name": "Sordera/ceguera",
     "summary": "Ciegas o ensordeces a un objetivo con una maldición oscura."
@@ -943,6 +958,10 @@
     "name": "Conjurar animales",
     "summary": "Invocas a una manada de animales espectrales para protegerte y golpear enemigos."
   },
+  "conjureBarrage": {
+    "name": "Conjurar andanada",
+    "summary": "Copias espectrales de tu arma salen disparadas en un cono."
+  },
   "conjureMinorElementals": {
     "name": "Conjurar elementales menores",
     "summary": "Conjuras espíritus elementales que se arremolinan a tu alrededor con energía elemental."
@@ -973,6 +992,10 @@
   "controlWater": {
     "name": "Controlar agua",
     "summary": "Manipulas el agua en un área para inundar, separar o formar remolinos."
+  },
+  "convertSlotToPoints": {
+    "name": "Convertir espacio de conjuro en Puntos de Hechicería",
+    "summary": "Gasta un espacio de conjuro para obtener Puntos de Hechicería."
   },
   "cooksUtensils": {
     "name": "Útiles de cocinero"
@@ -1006,6 +1029,10 @@
   "createOrDestroyWater": {
     "name": "Crear o destruir agua",
     "summary": "Creas o destruyes una cantidad de agua o niebla."
+  },
+  "createSpellSlot": {
+    "name": "Crear espacio de conjuro",
+    "summary": "Gasta Puntos de Hechicería para crear un espacio de conjuro."
   },
   "criminal": {
     "name": "Criminal",
@@ -1251,6 +1278,10 @@
     "name": "Adivinación",
     "summary": "Contactas a una deidad o a un sirviente para recibir una respuesta veraz sobre una meta futura."
   },
+  "divinationSavant": {
+    "name": "Erudito de Adivinación",
+    "description": "Elige dos conjuros de Mago de la escuela de Adivinación, cada uno de nivel 2 o inferior, y añádelos gratis a tu libro de conjuros. Además, cada vez que obtengas acceso a un nuevo nivel de espacios de conjuro, puedes añadir gratis a tu libro de conjuros un conjuro de Mago de la escuela de Adivinación de un nivel para el que tengas espacios de conjuro."
+  },
   "divineFavor": {
     "name": "Favor divino",
     "summary": "Tus ataques con arma infligen daño radiante adicional."
@@ -1393,6 +1424,10 @@
   "dualWielder": {
     "name": "Combatiente con Dos Armas",
     "summary": "Maneja dos armas de manera más efectiva y obtén un aumento de defensa."
+  },
+  "dueling": {
+    "name": "Duelista",
+    "summary": "Obtienes un bonificador de +2 a las tiradas de daño con un arma Cuerpo a cuerpo empuñada a una mano cuando no empuñas ninguna otra arma."
   },
   "durable": {
     "name": "Duradero",
@@ -1597,6 +1632,10 @@
     "name": "Juego de Pies Evasivo",
     "summary": "Añade un dado de maniobra a tu CA mientras te mueves."
   },
+  "evocationSavant": {
+    "name": "Erudito de Evocación",
+    "description": "Elige dos conjuros de Mago de la escuela de Evocación, cada uno de nivel 2 o inferior, y añádelos gratis a tu libro de conjuros. Además, cada vez que obtengas acceso a un nuevo nivel de espacios de conjuro, puedes añadir gratis a tu libro de conjuros un conjuro de Mago de la escuela de Evocación de un nivel para el que tengas espacios de conjuro."
+  },
   "evoker": {
     "name": "Evocador",
     "description": "Haces hincapié en el estudio de la magia capaz de crear poderosos efectos elementales, como llamas abrasadoras o violentos relámpagos."
@@ -1646,6 +1685,59 @@
     "name": "Truco",
     "description": "un truco"
   },
+  "faithfulSteed": {
+    "name": "Corcel fiel"
+  },
+  "fontOfInspiration": {
+    "name": "Fuente de Inspiración",
+    "summary": "Gasta un espacio de conjuro para recuperar un uso de Inspiración de Bardo."
+  },
+  "giantInsect": {
+    "name": "Insecto gigante",
+    "summary": "Invocas un ciempiés, una araña o una avispa gigante para que luche a tu lado."
+  },
+  "giantInsectCentipede": {
+    "name": "Insecto gigante (Ciempiés)"
+  },
+  "giantInsectSpider": {
+    "name": "Insecto gigante (Araña)"
+  },
+  "giantInsectWasp": {
+    "name": "Insecto gigante (Avispa)"
+  },
+  "illusionSavant": {
+    "name": "Erudito de Ilusión",
+    "description": "Elige dos conjuros de Mago de la escuela de Ilusión, cada uno de nivel 2 o inferior, y añádelos gratis a tu libro de conjuros. Además, cada vez que obtengas acceso a un nuevo nivel de espacios de conjuro, puedes añadir gratis a tu libro de conjuros un conjuro de Mago de la escuela de Ilusión de un nivel para el que tengas espacios de conjuro."
+  },
+  "lightningArrow": {
+    "name": "Flecha relámpago",
+    "summary": "Tu ataque con arma a distancia se convierte en un rayo que también salta a criaturas cercanas."
+  },
+  "magicalCunning": {
+    "name": "Astucia Mágica"
+  },
+  "magicItemTinker": {
+    "name": "Manitas de objetos mágicos",
+    "summary": "Recarga, drena o transmuta un objeto mágico que creaste con Replicar objeto mágico."
+  },
+  "memorizeSpell": {
+    "name": "Memorizar conjuro",
+    "description": "Cada vez que terminas un Descanso Corto, puedes estudiar tu libro de conjuros y sustituir uno de los conjuros de Mago de nivel 1 o superior que tienes preparados por otro conjuro de nivel 1 o superior del libro."
+  },
+  "mysticFocusPoints": {
+    "name": "Foco Místico (espacio de conjuro a Puntos de Enfoque)",
+    "summary": "Gasta un espacio de conjuro para recuperar Puntos de Enfoque."
+  },
+  "mysticFocusSlots": {
+    "name": "Foco Místico (Puntos de Enfoque a espacio de conjuro)",
+    "summary": "Tras un Descanso Corto o Metabolismo Sobrenatural, convierte Puntos de Enfoque en un espacio de conjuro."
+  },
+  "naturalRecoveryCast": {
+    "name": "Recuperación Natural (lanzar conjuro)"
+  },
+  "naturalRecoveryRestore": {
+    "name": "Recuperación Natural (recuperar espacios)"
+  },
   "pactOfTheChainExtraAttack": {
     "name": "Comandar Familiar",
     "description": "una orden a tu familiar para que haga un ataque propio con su Reacción"
@@ -1657,6 +1749,56 @@
   "commandCompanionExtraAttack": {
     "name": "Comandar Compañero Primigenio",
     "description": "una orden a tu bestia Compañero Primigenio para que realice la acción de Golpe de la Bestia$(meta.level >= 11 ? ' dos veces' : '')"
+  },
+  "paladinsSmite": {
+    "name": "Castigo del Paladín"
+  },
+  "poisonJab": {
+    "name": "Pinchazo Venenoso"
+  },
+  "primordialLanguage": {
+    "name": "Idioma primordial",
+    "description": "Puedes hablar, leer y escribir Primordial además de Común."
+  },
+  "psionicSorcery": {
+    "name": "Hechicería Psiónica",
+    "description": "Cuando lanzas cualquier conjuro de nivel 1 o superior de tu rasgo Conjuros Psiónicos, puedes lanzarlo gastando un espacio de conjuro como de costumbre o gastando Puntos de Hechicería iguales al nivel del conjuro. Si lo lanzas con Puntos de Hechicería, no requiere componentes Verbales ni Somáticos, ni componentes Materiales salvo que el conjuro los consuma o tengan un coste especificado."
+  },
+  "ritualAdept": {
+    "name": "Adepto de rituales",
+    "description": "Puedes lanzar como Ritual cualquier conjuro que tenga la etiqueta Ritual y esté en tu libro de conjuros. No necesitas tenerlo preparado, pero debes leer del libro para lanzar un conjuro de este modo."
+  },
+  "simpleWeaponProficiency": {
+    "name": "Competencia con armas sencillas"
+  },
+  "sorcerousRestoration": {
+    "name": "Restauración Hechicera"
+  },
+  "sorceryIncarnate": {
+    "name": "Hechicería Encarnada",
+    "summary": "Activa Hechicería Innata por 2 Puntos de Hechicería cuando no te queden usos."
+  },
+  "staggeringSmite": {
+    "name": "Castigo aturdidor",
+    "summary": "Tu golpe inflige daño psíquico adicional y puede aturdir al objetivo."
+  },
+  "telepathicSpeech": {
+    "name": "Habla Telepática",
+    "summary": "Forma una conexión telepática con una criatura que puedas ver."
+  },
+  "telepathicUtterance": {
+    "name": "Habla Telepática",
+    "description": "Puedes hablar telepáticamente con cualquier criatura que puedas ver a 60 pies o menos de ti. Tus expresiones telepáticas están en un idioma que conoces, y la criatura solo te entiende si conoce ese idioma. Tu comunicación no le da a la criatura la capacidad de responderte telepáticamente."
+  },
+  "thievesCant": {
+    "name": "Jerga de ladrones",
+    "description": "Conoces la Jerga de ladrones y otro idioma a tu elección. El constructor no registra los idiomas; anótalos en tu hoja."
+  },
+  "uncannyMetabolism": {
+    "name": "Metabolismo Sobrenatural"
+  },
+  "venomousSpew": {
+    "name": "Escupitajo Venenoso"
   },
   "vestigeCompanionExtraAttack": {
     "name": "Comandar Vestigio",
@@ -4946,6 +5088,9 @@
     "name": "Telaraña",
     "summary": "Conjuras una densa masa de telarañas pegajosas para atrapar y enredar a los enemigos."
   },
+  "webBolt": {
+    "name": "Descarga de Telaraña"
+  },
   "wellSpokenSkill": {
     "name": "Competencia en Habilidad Bien Hablado"
   },
@@ -4969,6 +5114,17 @@
   },
   "wildMagicSurge": {
     "name": "Sobrecarga de Magia Salvaje"
+  },
+  "wildResurgence": {
+    "name": "Resurgimiento Salvaje"
+  },
+  "wildResurgenceSpellSlot": {
+    "name": "Resurgimiento Salvaje (obtener espacio de conjuro)",
+    "summary": "Gasta un uso de Forma Salvaje para obtener un espacio de conjuro de nivel 1."
+  },
+  "wildResurgenceWildShape": {
+    "name": "Resurgimiento Salvaje (recuperar Forma Salvaje)",
+    "summary": "Gasta un espacio de conjuro para recuperar un uso de Forma Salvaje."
   },
   "wildShape": {
     "name": "Forma Salvaje",

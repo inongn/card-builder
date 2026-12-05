@@ -1,0 +1,26 @@
+id: giantInsect
+type: Activity
+name: Giant Insect
+time: action
+range: 60 feet
+resource: level4SpellSlot
+duration: concentration, up to 10 minutes
+tags:
+  - level4Spell
+  - conjuration
+  - druid
+summary: You summon a giant centipede, spider, or wasp to fight alongside you.
+extra:
+  - name: Using a Higher-Level Spell Slot
+    description: Use the spell slot's level for the spell's level in the stat block.
+children:
+  - type: Reference
+    target:
+      - giantInsectCentipede
+      - giantInsectSpider
+      - giantInsectWasp
+mechanic:
+  pattern: automatic
+  payloads:
+    - type: narrative
+      source: summary

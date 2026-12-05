@@ -32,3 +32,36 @@ children:
     target:
       - extraAttackCantrip
     condition: $(meta.level >= 6)
+
+  - id: mysticFocusPoints
+    type: Activity
+    name: Mystic Focus (Spell Slot to Focus Points)
+    summary: Spend a spell slot to regain Focus Points.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: level1SpellSlot
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: expend a spell slot (no action required) to regain a number of expended Focus Points equal to the slot's level
+    condition: $(meta.level >= 6)
+  - id: mysticFocusSlots
+    type: Activity
+    name: Mystic Focus (Focus Points to Spell Slot)
+    summary: After a Short Rest or Uncanny Metabolism, turn Focus Points into a spell slot.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: 2 focusPoints
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: when you finish a Short Rest or use Uncanny Metabolism, transform unexpended Focus Points to recover one expended spell slot, spending 2 Focus Points for a level 1 slot (Monk level 6+) or 3 for a level 2 slot (Monk level 7+)
+    condition: $(meta.level >= 6)

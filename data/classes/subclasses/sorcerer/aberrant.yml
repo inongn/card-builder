@@ -23,10 +23,31 @@ children:
       - evardsBlackTentacles
       - summonAberration
     condition: $(meta.level >= 7)
-  - id: pyschicDefenses
+  - id: psychicDefenses
     type: Reference
     condition: $(meta.level >= 6)
     target:
       - psychicResistance
       - charmedAdvantage
       - frightenedAdvantage
+  - id: telepathicSpeech
+    type: Activity
+    name: Telepathic Speech
+    summary: Form a telepathic connection with a creature you can see.
+    time: bonus action
+    range: 30 feet
+    duration: $(meta.level) minutes
+    mechanic:
+      pattern: automatic
+      target:
+        type: single
+        range: $(range)
+        filter: creature you can see
+      payloads:
+        - type: text
+          text: communicate telepathically with the chosen creature while you are within $(Math.max(1, stats.cha.mod)) mile(s) of each other, as long as you each mentally use a language the other knows; the connection ends early if you form one with a different creature
+  - id: psionicSorcery
+    type: Trait
+    name: Psionic Sorcery
+    description: When you cast any level 1+ spell from your Psionic Spells feature, you can cast it by expending a spell slot as normal or by spending Sorcery Points equal to the spell's level. If you cast it using Sorcery Points, it requires no Verbal or Somatic components, and no Material components unless they are consumed by the spell or have a cost specified in it.
+    condition: $(meta.level >= 6)

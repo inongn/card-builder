@@ -91,38 +91,28 @@ Things an agent should **not** infer as principles: the renamed fighting styles 
 | Ally-adjacent Sneak Attack, weapon-type limit, once per turn | `trigger.text` | 4.1 |
 | "Same damage type as the triggering damage" (Redirect Attacks) | `damageType: same type` string | 1.2 S6 |
 | Dice rolled ahead of time (Portent), shared absorb pool (Arcane Ward) | text payload | 1.2 S16 |
-| Resource regained by spending something else (Font of Inspiration, Wild Resurgence, Sorcerous Restoration, Arcane Recovery, Uncanny Metabolism) | not written | 4.1 |
+| Resource regained by spending something else (Font of Inspiration, Wild Resurgence, Sorcerous Restoration, Arcane Recovery, Uncanny Metabolism, Natural Recovery, Mystic Focus, Magical Cunning, slot/point conversion) | an Activity with a mechanic `text` payload; the Resource itself is not changed (there is no restore-resource payload) | 4.1 |
 | Choice of a weapon with a prerequisite | `prerequisite` text + `prerequisiteCondition` expression (Thirsting Blade) | `translation-examples.md` |
-| Spellbooks, rituals, languages | absent | 4.1 |
+| Spellbooks, rituals, languages | Traits (Ritual Adept, Memorize Spell, school Savants, Thieves' Cant, Primordial, Telepathic); nothing is tracked | 4.1 |
 
-## 4. Suspected bugs and drift (for owner triage; nothing was changed)
+## 4. Suspected bugs and drift (for owner triage)
+
+Items 1-14 of the first review were fixed in the data bug-fix pass (see `tests/golden/divergences.md`, "Data bug-fix and missing-feature pass"); they are no longer listed. What remains is below.
 
 ### 4.1 Likely mistakes
 
 | # | Finding | Evidence | Suggested fix |
 |---|---|---|---|
-| 1 | Druid prepared spells `progression(2,4,6,7,9,10,11,12)`; the table is 4,5,6,7,9,10,11,12. Looks copied from the Sorcerer line. | `data/classes/druid.yml`; wiki Druid Features (Part B). | Use the official column. |
-| 2 | Half-casters (Paladin, Ranger, Artificer) get 0 spell slots at level 1; 2024 gives 2 (the table shows 2 prepared spells and 2 slots at level 1). | `data/core/spellcasting/halfCaster.yml` `progression(0,2,3,3,4,4,4,4)`. | First entry 2. |
-| 3 | Healing Light uses `Math.min(1, stats.cha.mod)`: at most one die, negative with CHA < 0, renders as "regains -1d6". | `data/classes/subclasses/warlock/celestialPatron.yml` lines 34, 42. | `Math.max`. |
-| 4 | Bladesong uses `Math.min(1, stats.int.mod)` for AC and Concentration bonuses (should be Int mod, minimum +1). | `data/classes/subclasses/wizard/bladesinger.yml` lines 17-34. | `Math.max`. |
-| 5 | Extra Attack for College of Valor and Bladesinger is granted at level 5; both are level 6 features. | `.../bard/valor.yml`, `.../wizard/bladesinger.yml`. | `>= 6`. |
-| 6 | Flame Blade has `time: action`; 2024 is a Bonus Action. | `data/spells/level2Spells/flameBlade.yml`. | `bonus action`. |
-| 7 | Flaming Sphere is tagged conjuration; 2024 is Evocation. | `data/spells/level2Spells/flamingSphere.yml`. | school tag. |
-| 8 | Mind Sliver duration `instantaneous`; 2024: 1 round. | `data/spells/cantrips/mindSliver.yml`. | duration. |
-| 9 | Artisan background grants `skilled`; 2024 Artisan grants Crafter. | `data/backgrounds/artisan.yml`. | `crafter`. |
-| 10 | Knowledge Domain spells at 7 lack Arcane Eye (spell file exists). | `data/classes/subclasses/cleric/knowledge.yml`. | add `arcaneEye`. |
-| 11 | Missing features at level <= 8: Bard Font of Inspiration (5); Druid Wild Resurgence (5); Monk Uncanny Metabolism (2); Sorcerer Sorcerous Restoration (5) and Sorcery Incarnate activation (7); Warlock Magical Cunning (2); Wizard Ritual Adept (1), Arcane Recovery (1), Memorize Spell (5); Rogue Thieves\' Cant; Trickery Domain Trickster\'s Transposition (6); Land Druid Natural Recovery (6); Aberrant Sorcery Telepathic Speech (3) and Psionic Sorcery (6); Artificer Magic Item Tinker (6). | `5e-comparison.md` rows tagged `missing`. | Port or decide to omit. Font of Inspiration and Arcane Recovery change play the most. |
-| 12 | Free casts lost: Paladin\'s Smite (L2), Faithful Steed (L5), Wild Companion cost/Fey rider (L2). | `data/classes/paladin.yml`, `druid.yml`. | Use the S11 pattern. |
-| 13 | Missing PHB spells of level <= 4: Blinding Smite, Staggering Smite, Lightning Arrow, Conjure Barrage, Giant Insect (Giant Insect is referenced by Demonic Sorcery, so the reference dangles). | spell list diff in `5e-comparison.md`. | Add or drop the reference. |
-| 14 | Fighting Style feats Dueling and Blind Fighting do not exist; Defense is a flat +1 AC. | `data/feats/fightingStyles/`. | Add; condition Defense on armor. |
 | 15 | (Fixed.) Trigger events now carry an actor (`subject: creature` on Riposte) and the renderers print `attackFilter`; Parry (`attackFilter: melee`) and Divine Smite (`melee`, `weaponOrUnarmed`) say "melee". Still data omissions: Divine Smite's Fiend/Undead bonus damage, Parry's "another creature" is implied. | `riposte`, `parry`, `divineSmite`. | Model the Fiend/Undead rider. |
+| 16 | Unarmed Strike damage uses `Math.max(1, melee.bonus)` (rule: 1 + Str mod, no floor beyond 1); Martial Arts and Dance damage use `Math.max(1, finesse.bonus)` where the rule has no minimum. | `data/core/` unarmed strike, `data/classes/monk.yml`, `bard/dance.yml`. | Decide intent; likely drop the floor. |
+| 17 | Barbarian Fast Movement lacks the "not wearing Heavy armor" condition. | `data/classes/barbarian.yml`. | Gate on a heavy-armor flag (only `armorWorn` exists now). |
+| 18 | Champion Improved Critical stays a Trait: the engine has no critical-range field. | `data/classes/subclasses/fighter/champion.yml`. | Engine/renderer field for crit range. |
+| 19 | Dragonborn Breath Weapon lacks the 30-ft line option. | `data/species/dragonborn/`. | Add a `mode: choice` block. |
+| 20 | Duplicate id `auraOfAlacrity` in Oath of Glory (unverified; `docs/v2/data-review.md` D3). | `data/classes/subclasses/paladin/oathOfGlory.yml`. | Check and rename. |
 
 ### 4.2 Smaller notes
 
-- Dwarf `dwarvenToughness` is `attributes.hp += 1`; whether it also grows per level was not checked.
-- Dragonborn Breath Weapon is only a 15-ft cone (RAW: cone or 30-ft line).
-- Bard has no musical-instrument proficiency; Ranger Deft Explorer and Rogue Thieves\' Cant lack languages (languages seem to be outside the schema).
-- `pyschicDefenses` (id typo) in `aberrant.yml`; duplicate id `auraOfAlacrity` in Oath of Glory (already D3 in `docs/v2/data-review.md`).
+- Ranger Deft Explorer lacks languages (languages are outside the schema).
 - Barbarian Primal Knowledge only wires Acrobatics as a real Effect.
 - Subclass-level 6 features for Berserker and Zealot are present but numbers were not line-audited (see parity rows).
 - Debug renders contain unresolved `$(...)` placeholders (for example `$(attributes.superiorityDie)`, `$(attributes.martialArtsDie)`) because the debug character lacks the class; this is the debug context, not a data bug.

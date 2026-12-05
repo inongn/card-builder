@@ -38,7 +38,7 @@ children:
         range: 60 feet
       healing:
         dice:
-          count: $(Math.min(1, stats.cha.mod))
+          count: $(Math.max(1, stats.cha.mod))
           sides: 6
         type: hitPoints
       text: per charge expended

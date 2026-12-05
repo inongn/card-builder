@@ -36,6 +36,36 @@ children:
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
+  - id: ritualAdept
+    type: Trait
+    name: Ritual Adept
+    description: You can cast any spell as a Ritual if that spell has the Ritual tag and is in your spellbook. You needn't have the spell prepared, but you must read from the book to cast a spell in this way.
+  - id: arcaneRecovery
+    type: Activity
+    name: Arcane Recovery
+    summary: After a Short Rest, study your spellbook to recover spell slots.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: arcaneRecovery
+    mechanic:
+      pattern: automatic
+      trigger:
+        event: short_rest
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: recover expended spell slots with a combined level of up to $(Math.ceil(meta.level / 2)), none of them level 6 or higher
+  - id: arcaneRecovery
+    type: Resource
+    name: Arcane Recovery
+    quantity: 1
+  - id: memorizeSpell
+    type: Trait
+    name: Memorize Spell
+    description: Whenever you finish a Short Rest, you can study your spellbook and replace one of the level 1+ Wizard spells you have prepared with another level 1+ spell from the book.
+    condition: $(meta.level >= 5)
   - id: scholar
     type: Slot
     name: Scholar Skill Expertise

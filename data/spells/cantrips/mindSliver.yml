@@ -13,7 +13,7 @@ tags:
   - psion
 time: action
 range: 60 feet
-duration: instantaneous
+duration: 1 round
 summary: You drive a disorienting spike of psychic energy into a target mind.
 mechanic:
   pattern: save

@@ -61,6 +61,86 @@ children:
     name: Sorcery Points
     quantity: $(meta.level)
     condition: $(meta.level >= 2)
+  - id: convertSlotToPoints
+    type: Activity
+    name: Convert Spell Slot to Sorcery Points
+    summary: Spend a spell slot to gain Sorcery Points.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: level1SpellSlot
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: expend a spell slot (no action required) to gain a number of Sorcery Points equal to the slot's level
+    condition: $(meta.level >= 2)
+  - id: createSpellSlot
+    type: Activity
+    name: Create Spell Slot
+    summary: Spend Sorcery Points to create a spell slot.
+    time: bonus action
+    range: self
+    duration: instantaneous
+    resource: sorceryPoints
+    mechanic:
+      mode: choice
+      text: Transform unexpended Sorcery Points into one spell slot that vanishes when you finish a Long Rest
+      blocks:
+        - pattern: automatic
+          name: Level 1 slot (2 Sorcery Points)
+          text: create a level 1 spell slot by spending 2 Sorcery Points
+        - pattern: automatic
+          name: Level 2 slot (3 Sorcery Points, Sorcerer level 3+)
+          text: create a level 2 spell slot by spending 3 Sorcery Points
+        - pattern: automatic
+          name: Level 3 slot (5 Sorcery Points, Sorcerer level 5+)
+          text: create a level 3 spell slot by spending 5 Sorcery Points
+        - pattern: automatic
+          name: Level 4 slot (6 Sorcery Points, Sorcerer level 7+)
+          text: create a level 4 spell slot by spending 6 Sorcery Points
+    condition: $(meta.level >= 2)
+  - id: sorcerousRestoration
+    type: Activity
+    name: Sorcerous Restoration
+    summary: After a Short Rest, regain some Sorcery Points.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: sorcerousRestoration
+    mechanic:
+      pattern: automatic
+      trigger:
+        event: short_rest
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: regain up to $(Math.floor(meta.level / 2)) expended Sorcery Points
+    condition: $(meta.level >= 5)
+  - id: sorcerousRestoration
+    type: Resource
+    name: Sorcerous Restoration
+    quantity: 1
+    condition: $(meta.level >= 5)
+  - id: sorceryIncarnate
+    type: Activity
+    name: Sorcery Incarnate
+    summary: Activate Innate Sorcery for 2 Sorcery Points when you have no uses left.
+    time: bonus action
+    range: self
+    duration: 1 minute
+    resource: 2 sorceryPoints
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: if you have no uses of Innate Sorcery left, activate it anyway by spending 2 Sorcery Points
+    condition: $(meta.level >= 7)
   - id: sorcererSubclass
     name: Sorcerer Subclass
     condition: $(meta.level >= 3)

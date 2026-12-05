@@ -1,0 +1,43 @@
+id: blindingSmite
+type: Activity
+name: Blinding Smite
+resource: level3SpellSlot
+tags:
+  - level3Spell
+  - evocation
+  - paladin
+  - damageSpell
+  - radiantDamage
+time: bonus action
+range: self
+duration: concentration, up to 1 minute
+summary: Your strike deals extra radiant damage and blinds the target.
+extra:
+  - name: Using a Higher-Level Spell Slot
+    description: The extra damage increases by 1d8 for each spell slot level above 3.
+mechanic:
+  pattern: automatic
+  trigger:
+    event: hit_with_attack
+    attackFilter:
+      type: weaponOrUnarmed
+      classification: melee
+  target:
+    inherit: trigger
+  payloads:
+    - type: damage
+      dice:
+        count: 3
+        sides: 8
+      damageType: radiant
+      extra: true
+    - type: condition
+      condition: blinded
+      end: turn_repeat_save
+    - type: text
+      text: the target makes a Constitution saving throw at the end of each of its turns, ending the spell on itself on a success
+  upcast:
+    resourceStep: 1
+    modifications:
+      - path: payloads[0].dice.count
+        add: 1

@@ -193,6 +193,9 @@ children:
   - id: wieldsLight
     type: Attribute
     value: false
+  - id: armorWorn
+    type: Attribute
+    value: false
   - id: senses
     type: Attribute
     value: 
@@ -400,7 +403,7 @@ children:
 
 
   - type: Reference
-    reference: [weaponProperties, extraProperties, opportunityAttack, offHandAttack]
+    reference: [extraProperties, opportunityAttack, offHandAttack]
 
   - type: Resource
     id: hitDice

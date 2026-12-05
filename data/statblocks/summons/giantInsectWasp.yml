@@ -1,0 +1,64 @@
+type: Statblock
+name: Giant Insect (Wasp)
+tags:
+  - summon
+id: giantInsectWasp
+size: Large
+category: summon
+classification: Beast
+ac: $(11 + (local.maxLevel || 4))
+hp: $(30 + 10 * ((local.maxLevel || 4) - 4))
+movement:
+  walk: 40
+  climb: 40
+  fly: 40
+stats:
+  str: 17
+  dex: 13
+  con: 15
+  int: 4
+  wis: 14
+  cha: 3
+senses:
+  darkvision: 60
+languages: Understands the languages you know
+traits:
+  - name: Spider Climb
+    description: The insect can climb difficult surfaces, including along ceilings, without needing to make an ability check.
+actions:
+  - id: multiattack
+    name: Multiattack
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: action
+          action: attack
+          attackName: Poison Jab
+          count: $(Math.floor((local.maxLevel || 4) / 2))
+  - id: poisonJab
+    name: Poison Jab
+    tags:
+      - strike
+    mechanic:
+      pattern: attack
+      attack:
+        classification: melee
+        type: weapon
+        bonus: $(attributes.spellcasting.attack)
+      target:
+        type: single
+        range: reach 10 feet
+      hit:
+        - type: damage
+          dice:
+            count: 1
+            sides: 6
+            bonus: $(3 + (local.maxLevel || 4))
+          damageType: piercing
+        - type: damage
+          dice:
+            count: 1
+            sides: 4
+          damageType: poison

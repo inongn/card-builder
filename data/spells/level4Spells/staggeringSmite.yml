@@ -1,0 +1,46 @@
+id: staggeringSmite
+type: Activity
+name: Staggering Smite
+resource: level4SpellSlot
+tags:
+  - level4Spell
+  - enchantment
+  - paladin
+  - saveSpell
+  - damageSpell
+  - psychicDamage
+time: bonus action
+range: self
+duration: instantaneous
+summary: Your strike deals extra psychic damage and can stun the target.
+extra:
+  - name: Using a Higher-Level Spell Slot
+    description: The extra damage increases by 1d6 for each spell slot level above 4.
+mechanic:
+  pattern: save
+  trigger:
+    event: hit_with_attack
+    attackFilter:
+      type: weaponOrUnarmed
+      classification: melee
+  save:
+    ability: wis
+    dc: $(attributes.spellcasting.save)
+  target:
+    inherit: trigger
+  failureOrSuccess:
+    type: damage
+    dice:
+      count: 4
+      sides: 6
+    damageType: psychic
+    extra: true
+  failure:
+    type: condition
+    condition: stunned
+    duration: end_of_your_next_turn
+  upcast:
+    resourceStep: 1
+    modifications:
+      - path: failureOrSuccess.dice.count
+        add: 1

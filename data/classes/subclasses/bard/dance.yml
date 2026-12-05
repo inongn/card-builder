@@ -31,6 +31,7 @@ children:
     target: attributes.ac
     operation: set
     value: $(10 + stats.dex.mod + stats.cha.mod)
+    condition: $(!attributes.armorWorn && !attributes.shieldEquipped)
   - id: inspiringMovement
     type: Activity
     name: Inspiring Movement

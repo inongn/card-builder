@@ -9,7 +9,7 @@ children:
     target:
       - arcanaProficiency
       - historyProficiency
-      - calligraphersTools
+      - calligraphersSupplies
       - magicInitiateWizard
   - type: Effect
     target: attributes.originEligible

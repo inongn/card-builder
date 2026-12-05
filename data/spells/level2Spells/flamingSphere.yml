@@ -4,7 +4,7 @@ name: Flaming Sphere
 resource: level2SpellSlot
 tags:
   - level2Spell
-  - conjuration
+  - evocation
   - druid
   - sorcerer
   - wizard

@@ -17,19 +17,6 @@
       "protector.name",
       "shillelagh.name",
       "trance.name"
-    ],
-    "mechanic.json texts": [
-      "archfeyPatron/setpsOfTheFeyChoice:value.text",
-      "bard/countercharm:mechanic.trigger.saveFilter.text",
-      "charger/chargerCharge:mechanic.trigger.text",
-      "chef/chefBolsteringTreats:mechanic.healing.text",
-      "demonic/abyssalRealm:mechanic.trigger.text",
-      "demonic/abyssalRupture:mechanic.trigger.text",
-      "durable/durableSpeedyRecovery:mechanic.healing.text",
-      "healer/battleMedic:mechanic.healing.text",
-      "otherworldlySteedFey/feyStep:mechanic.payloads.text",
-      "protectionFromPoison/protectionFromPoison:mechanic.payloads[1].saveFilter.text",
-      "psykinetic/reboundingField:value.failureOrSuccess.healing.text"
     ]
   }
 }

@@ -6,4 +6,9 @@ children:
   - type: Effect
     target: attributes.ac
     operation: set
-    value: $(stats.dex.mod + 10)
+    value: $(11 + stats.dex.mod)
+  - type: Effect
+    id: armorWornFlag
+    target: attributes.armorWorn
+    operation: set
+    value: true

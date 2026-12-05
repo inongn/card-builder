@@ -117,8 +117,8 @@ describe('cells: diagnostics', () => {
 describe('collections and late effects', () => {
   const act = (id: string, extra: object = {}) => ({ id, type: 'Activity', name: id, tags: ['t'], ...extra });
 
-  it('appends activities with defaults, skipping ignored ids and duplicates', () => {
-    const r = build([act('one'), act('one'), act('arcaneRecovery')]);
+  it('appends activities with defaults, skipping duplicates', () => {
+    const r = build([act('one'), act('one')]);
     expect(r.character.activities.map((a) => a.id)).toEqual(['one']);
     expect(r.character.activities[0]).toMatchObject({ time: 'free action', range: 'self', duration: 'instantaneous', resource: '' });
   });

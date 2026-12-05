@@ -5,7 +5,6 @@ tags:
   - class
 type: Folder
 children:
-  - id: CoreFighterTraits
   - id: hitDie
     type: Attribute
     value: 10

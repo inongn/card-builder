@@ -304,3 +304,37 @@ Formatter corpus (`activities[n].en|es.base` and `upcast.*`, 226 changed golden 
   13 of them gain the moved `summary` (core actions, rests, Fast Crafting); `mechanic` gains `attackFilter` (58) and `subject` (7) on the touched triggers, and Blade Ward's payload changes
   (185 occurrences). Nothing else differs.
 - Builder and codec corpora: no text changes.
+
+## Data bug-fix and missing-feature pass (ui-polish)
+
+Baseline regenerated (`golden:generate`, 282 files: engine 145, formatter 82, builder 53, codec 1, manifest) after a data-first pass over the 2024-rules
+comparison (`docs/authoring/5e-comparison.md`). Every difference is the consequence of a data or engine change listed here; nothing else moved.
+Compared per level against the previous baseline, keyed by activity / resource / trait id (not by array index):
+
+- **Armor and AC.** Each armor Folder now sets `attributes.armorWorn` (new Attribute, default false; present on all 84 samples). Unarmored Defense (Barbarian,
+  Monk, Dance, Genies, Draconic, Psion Seer) only applies while `!armorWorn` (Monk and Dance also `!shieldEquipped`). Before, the unarmored formula replaced worn
+  armor whenever it was higher: `sample_barbarian_lament` (Hide Armor) 14 -> 13, `sample_bard_dance` (Studded Leather) 17 -> 14, `sample_paladin_nobleGenie`
+  (Plate + Shield) 16 -> 20. Leather Armor AC was `10 + dex`, now `11 + dex`: Bard and Druid samples +1 (bard_glamour, bard_lore, bard_moon, druid_*).
+  Fighting Style Defense is gated on `armorWorn`. Archery now targets `attributes.ranged.attack` (7 samples: `ranged.attack` and `ranged.roll` change).
+- **Dwarven Toughness** grants `meta.level` HP, not 1 (HP +7 at level 8: artificer_armorer, ranger_gloomStalker, sorcerer_clockwork, warlock_celestial, wizard_abjurer).
+- **Spellcasting tables.** Half-caster level 1 slots 2 (was 1): `level1SpellSlot.quantity` changes in 18 samples. Druid prepared spells follow the class table
+  (4, 5, 6, 7, 9, 10, 11, 12): extra prepared-spell activities such as `thunderwave`, `fogCloud`. Knowledge Domain gains `arcaneEye`.
+- **Bard** Bardic Inspiration `sr` is now `all` from level 5 (Font of Inspiration), 6 samples.
+- **New activities and resources** (always together with their Resource where one is needed), each in the 6 samples whose class has it at level 8:
+  `fontOfInspiration`, `uncannyMetabolism`, `convertSlotToPoints`, `createSpellSlot`, `sorcerousRestoration`, `sorceryIncarnate`, `magicalCunning`, `arcaneRecovery`,
+  `wildResurgenceWildShape/SpellSlot`, `magicItemTinker`; subclass: `naturalRecoveryCast/Restore`, `mysticFocusPoints/Slots`, `telepathicSpeech`;
+  resources `paladinsSmite`, `faithfulSteed` (Divine Smite / Find Steed now list a free-cast resource: `divineSmite`, `findSteed`, `huntersMark` `resource` becomes a list).
+  `IGNORED_ACTIVITY_IDS` (which silently dropped `fontOfInspiration` and `arcaneRecovery`) was removed from the engine.
+- **New traits** (`traits` list): Thieves' Cant (Rogue), Ritual Adept, Memorize Spell and the school Savants (Wizard), Telepathic Utterance (Telepathic feat),
+  Primordial (Triton), Psionic Sorcery (Aberrant). Telepathic and Triton lost a dangling `Reference` in exchange.
+- **Spell data.** `mageArmor` base AC is the expression `13 + dex` (16 samples, activity text), `mindSliver` duration 1 round, `flameBlade` bonus action, `flamingSphere` school
+  evocation (tags), `findFamiliar` (time / range / Wild Companion cost and Fey type for Druids; `meta.familiarType` Fiend -> Fey on the 5 druid samples) and `findSteed`.
+  Graze mastery adds the ability modifier (`greatsword`, `glaive` mechanic, 7 + 1 samples). Healing Light and Bladesong used `Math.min(1, ...)` and now `Math.max(1, ...)`;
+  Valor and Bladesinger Extra Attack is at level 6.
+- **Skills.** Artisan background grants the Crafter feat (was Skilled): `skills` and `tools` change in `sample_artificer_alchemist`, `sample_artificer_artillerist`,
+  `sample_sorcerer_clockwork`; `fastCrafting` appears in 3 samples.
+- **Proficiency.** New `simpleWeaponProficiency` node: `attributes.proficiencies.simpleWeapons` is true in all 84 samples (was a dangling reference, false).
+- **Builder corpus** (53 files): `slotOptions` gain Dueling and Blind Fighting in the Fighting Style options; the Warlock Pact of the Chain familiar slot paths change
+  because `pactOfTheChainFolder` is now a Folder (a chosen Folder option is not in the recipe path, an Attribute option is). Saved characters with that pick lose the
+  familiar choice. Codec corpus: `encoded` strings of the 6 samples whose recipes changed (`samples:generate`); `storedEncodedDecodesToRecipe` follows.
+- **Formatter corpus** (82 files): the text of the activities above; `statblocks` gain the three Giant Insect statblocks (6 samples).

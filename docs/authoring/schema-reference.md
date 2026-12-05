@@ -98,9 +98,9 @@ files, `value` in the older class files). A string or an array.
     resource: limited
 ```
 
-A Reference to an unknown id is `unknown-reference` (error), except the 19
-ids listed in `tools/data-compiler/known-issues.ts`, which are downgraded
-to warnings (`simpleWeaponProficiency` is the most common).
+A Reference to an unknown id is `unknown-reference` (error).
+`tools/data-compiler/known-issues.ts` can downgrade listed ids to warnings;
+the list is empty now.
 
 ### 2.3 Slot
 
@@ -281,10 +281,9 @@ Not used anywhere: `uses`, `subject`, and the tags `innateLR`, `innateSR`,
 `limitedLR`, `limitedSR`.
 
 The engine drops duplicate Activity ids from the character (except ids
-containing `weaponAttack`) and drops the ids in `IGNORED_ACTIVITY_IDS`
-(`src/engine/rules/`), which cover class features the app represents
-elsewhere (Wild Resurgence, Font of Inspiration, Arcane Recovery and
-similar).
+containing `weaponAttack`). There is no id blocklist any more
+(`IGNORED_ACTIVITY_IDS` was removed): every Activity you write appears on
+the sheet.
 
 Defaults applied at build time: `time` free action, `range` self,
 `duration` instantaneous, `resource` empty.

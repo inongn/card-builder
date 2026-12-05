@@ -9,7 +9,7 @@ children:
     target:
       - insightProficiency
       - religionProficiency
-      - calligraphersTools
+      - calligraphersSupplies
       - magicInitiateCleric
   - type: Effect
     target: attributes.originEligible

@@ -1,5 +1,6 @@
 name: Titan Form Templates
 id: titanForm
+type: Folder
 children:
   - type: Statblock
     name: Behemoth

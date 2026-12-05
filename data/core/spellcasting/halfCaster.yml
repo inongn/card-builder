@@ -3,7 +3,7 @@ children:
   - type: Reference
     reference: level1SpellSlot
     overwrite:
-      quantity: $(progression(0, 2, 3, 3, 4, 4, 4, 4))
+      quantity: $(progression(2, 2, 3, 3, 4, 4, 4, 4))
   - type: Reference
     reference: level2SpellSlot
     condition: $(meta.level >= 5)

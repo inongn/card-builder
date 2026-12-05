@@ -21,6 +21,10 @@ children:
     type: Reference
     target:
       - lightArmorTraining
+  - id: instrumentProficiencies
+    type: Reference
+    target:
+      - musicalInstrument
   - id: skillProficiencies
     type: Slot
     name: Bard Skill Proficiencies
@@ -33,6 +37,7 @@ children:
     type: Resource
     name: Bardic Inspiration
     quantity: $(Math.max(1, stats.cha.mod))
+    sr: '$(meta.level >= 5 ? ''all'' : 0)'
   - id: bardicInspiration
     type: Activity
     name: Bardic Inspiration
@@ -48,6 +53,22 @@ children:
       payloads:
         type: text
         text: the target gains one of your Bardic Inspiration dice (1d$(attributes.bardicDie)). Once within the next hour when the target fails a D20 Test, the target can roll the die and add the number rolled to the d20
+  - id: fontOfInspiration
+    type: Activity
+    name: Font of Inspiration
+    summary: Spend a spell slot to regain a Bardic Inspiration use.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: level1SpellSlot
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: regain one expended use of Bardic Inspiration
+    condition: $(meta.level >= 5)
   - id: spellcasting
     type: Reference
     target:

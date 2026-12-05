@@ -231,7 +231,10 @@
     "nimbleEscape": "Escape Ágil",
     "swoop": "Abalanzarse",
     "incandescentBreath": "Aliento Incandescente",
-    "energizingPollen": "Polen Energizante"
+    "energizingPollen": "Polen Energizante",
+    "poisonJab": "Pinchazo Venenoso",
+    "webBolt": "Descarga de Telaraña",
+    "venomousSpew": "Escupitajo Venenoso"
   },
   "statblockTraits": {
     "Primal Bond": {
@@ -398,6 +401,7 @@
     "Speaks the languages that you know": "Habla los idiomas que conoces",
     "Telepathy 120 ft. (only between you and the familiar)": "Telepatía 120 pies (solo entre tú y el familiar)",
     "Telepathy 1 mile (works only with you)": "Telepatía 1 milla (solo funciona contigo)",
-    "understands the languages it knew in life but can't speak": "Entiende los idiomas que conocía en vida, pero no puede hablar"
+    "understands the languages it knew in life but can't speak": "Entiende los idiomas que conocía en vida, pero no puede hablar",
+    "Understands the languages you know": "Entiende los idiomas que conoces"
   }
 }

@@ -9,7 +9,7 @@ children:
     target:
       - investigationProficiency
       - persuasionProficiency
-      - skilled
+      - crafter
   - type: Effect
     target: attributes.originEligible
     operation: push

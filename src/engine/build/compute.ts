@@ -1,6 +1,6 @@
 import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
-import { IGNORED_ACTIVITY_IDS, REPEATABLE_ACTIVITY_MARKER, createProficiencies, withIncludes } from '../rules';
+import { REPEATABLE_ACTIVITY_MARKER, createProficiencies, withIncludes } from '../rules';
 import { CELL_ROOTS, CellStore, isPlainObject } from './cells';
 import type { CellOp, CellRoot } from './cells';
 import { collectProps, mergedConditionText } from './collect';
@@ -199,7 +199,6 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
         }
         case 'Activity': {
             const id = bakeLocals(n.id, scope, ctx);
-            if (IGNORED_ACTIVITY_IDS.has(id)) break;
             if (char.activities.some(a => a.id === id) && !id.includes(REPEATABLE_ACTIVITY_MARKER)) break;
             const clone = structuredClone(item());
             const extra = own(Array.isArray(n.extra) ? n.extra : n.extra ? [n.extra] : []);

@@ -1,0 +1,9 @@
+tags:
+- fightingStyle
+type: Effect
+target: attributes.senses.blindsight
+operation: set
+value: 10
+id: blindFighting
+summary: "You have Blindsight with a range of 10 feet, seeing anything not behind Total Cover even if Blinded or in Darkness, and you can see Invisible creatures within that range."
+name: Blind Fighter

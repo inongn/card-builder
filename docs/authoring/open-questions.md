@@ -8,54 +8,27 @@ Items marked (verified) were reproduced by running the engine or renderer.
 
 ## A. Probable bugs in existing data
 
-1. Unarmored Defense overrides worn armor (verified). `data/classes/barbarian.yml`
-   (`unarmoredDefense`) and `monk.yml` use `set` on `attributes.ac` with no
-   condition. Effects of `set` run in tree order and the class folder comes
-   after the equipment slots, so a Barbarian in a Breastplate gets AC 13
-   (10 + Dex + Con) instead of the breastplate's 14. The sample characters
-   wear no armor, so nothing catches it. Needs an engine-supported
-   "wearing armor" condition (an `attributes` flag like `wieldsLight`) or an
-   AC-formula max rule.
-2. Archery does nothing. `data/feats/fightingStyles/archery.yml` adds to
-   `attributes.ranged.roll`, but weapons read `attributes.ranged.attack` /
-   `.bonus`. An Effect on an unknown target is silent.
-3. Defense fighting style (`defense.yml`) has no armor condition although its
-   summary says "while wearing armor".
+The first review's items 1-3, 5-12 were fixed in the data bug-fix pass: Unarmored
+Defense is gated on an `attributes.armorWorn` flag set by each armor Folder
+(Defense uses the same flag), Archery targets `ranged.attack`, Graze uses the
+ability modifier, `zid`, the dangling `CoreFighterTraits`, `pactOfTheChainFolder`
+(now a Folder), `beastOfTheLand.yml`, the two `type`-less statblock Folders, the
+broken language/`simpleWeaponProficiency`/`calligraphersSupplies`/`weaponProperties`
+References (`KNOWN_ISSUES` is empty), `giantInsect` and Mage Armor's value.
+What remains:
+
 4. Champion's Improved Critical (`data/classes/subclasses/fighter/champion.yml`)
    is a Trait; nothing in the engine models the critical range.
-5. Graze mastery pushes `dice: $(attributes.prof)`
-   (`data/core/coreExtras/masteryProperties.yml`); the rule uses the
-   ability modifier.
-6. `data/classes/druid.yml` begins with `zid: druid` instead of `id`; the id
-   comes from the filename fallback. `data/classes/fighter.yml` has a
-   dangling typeless child `- id: CoreFighterTraits`.
-7. `data/classes/classOptions/warlock/invocations/pactOfTheChain.yml` is
-   `id: pactOfTheChainFolder` with `type: Attribute` plus children; it
-   should be a Folder.
-8. `data/statblocks/companions/beast/beastOfLand.yml` has id
-   `beastOfTheLand` (filename and id differ; every other Beast file
-   matches). Beast Master's rename Effect targets `beastOfTheLand`.
-9. `titanForm.yml` and `wildShape.yml` (statblocks/wildShape) have no
-   `type` (the two `missing-type` warnings).
-10. Language References are broken: `telepathyLanguage` and
-    `primordialLanguage` do not exist (known-issue warnings), and
-    character languages are not modeled at all (only statblock
-    `languages`). Fallback today: Trait text.
-11. The 19 known-issue `unknown-reference` warnings
-    (`tools/data-compiler/known-issues.ts`), for example
-    `simpleWeaponProficiency` x14, `calligraphersTools`, `weaponProperties`,
-    `giantInsect`. They hide real missing nodes; an equivalent mistake in a
-    port is not downgraded and fails the build.
-12. Mage Armor uses prose in a payload value
-    (`value: 13 plus its Dexterity modifier`,
-    `data/spells/level1Spells/mageArmor.yml`). `$(13 + stats.dex.mod)` is
-    the machine-readable form recommended by `.agents/AGENTS.md`.
+10. Character languages are not modeled at all (only statblock `languages`).
+    Thieves' Cant, Primordial and Telepathic are Trait text.
 13. `data/species/dragonborn/*.yml` spells the attribute `dragonicAncestryDamage`
     ("dragonic") while the node is "draconic". Consistent, so it works.
 14. Lay On Hands is modeled with `dice: {count: 0, sides: 0, bonus: 5}` and
     `text: per charge expended` to mean "5 HP per point" (hack).
     `data/classes/paladin.yml`.
 15. `Trait.target` (Grappler) appears inert.
+16. No payload restores a Resource, so features that regain uses by spending
+    something else are an Activity with a `text` payload.
 
 ## B. Renderer gaps (EN and ES)
 

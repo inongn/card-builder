@@ -1,0 +1,42 @@
+id: conjureBarrage
+type: Activity
+name: Conjure Barrage
+resource: level3SpellSlot
+tags:
+  - level3Spell
+  - conjuration
+  - ranger
+  - saveSpell
+  - damageSpell
+  - forceDamage
+time: action
+range: self
+duration: instantaneous
+summary: Spectral copies of your weapon launch forward in a cone.
+extra:
+  - name: Using a Higher-Level Spell Slot
+    description: The damage increases by 1d8 for each spell slot level above 3.
+mechanic:
+  pattern: save
+  save:
+    ability: dex
+    dc: $(attributes.spellcasting.save)
+  target:
+    type: area
+    aoe:
+      shape: cone
+      size: 60
+    range: $(range)
+  failure:
+    type: damage
+    dice:
+      count: 5
+      sides: 8
+    damageType: force
+  success:
+    halfDamage: true
+  upcast:
+    resourceStep: 1
+    modifications:
+      - path: failure.dice.count
+        add: 1

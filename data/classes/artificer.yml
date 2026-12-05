@@ -67,6 +67,26 @@ children:
     quantity: 1
     target: feat
     condition: $(meta.level >= 4)
+  - id: magicItemTinker
+    type: Activity
+    name: Magic Item Tinker
+    summary: Recharge, drain, or transmute a magic item you created with Replicate Magic Item.
+    time: bonus action
+    range: 5 feet
+    duration: instantaneous
+    mechanic:
+      mode: choice
+      blocks:
+        - pattern: automatic
+          name: Charge Magic Item
+          text: touch an item you created with Replicate Magic Item that uses charges and expend a level 1+ spell slot; the item regains charges equal to the level of the slot
+        - pattern: automatic
+          name: Drain Magic Item
+          text: touch an item you created with Replicate Magic Item and make it vanish, converting it into a spell slot of level 1 (Common item) or level 2 (Uncommon or Rare item); once per Long Rest, and the slot vanishes when you finish a Long Rest
+        - pattern: automatic
+          name: Transmute Magic Item
+          text: as a Magic action, touch an item you created with Replicate Magic Item and turn it into a different item based on a magic item plan you know; once per Long Rest
+    condition: $(meta.level >= 6)
   - id: flashOfGenius
     type: Activity
     duration: instantaneous

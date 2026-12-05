@@ -1,4 +1,4 @@
-zid: druid
+id: druid
 name: Druid
 description: Guardians of nature who wield primal magic and shape-shift into dangerous wilderness beasts.
 tags:
@@ -39,7 +39,7 @@ children:
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     target: 'druid NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
-    quantity: $(progression(2, 4, 6, 7, 9, 10, 11, 12))
+    quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
   - id: speakWithAnimals
     type: Reference
     target: speakWithAnimals
@@ -57,6 +57,26 @@ children:
   - id: wildCompanion
     type: Reference
     target: findFamiliar
+    condition: $(meta.level >= 2)
+  - id: wildCompanionCost
+    type: Effect
+    target: activities[id=findFamiliar].resource
+    operation: set
+    value: [wildShape, level1SpellSlot]
+    condition: $(meta.level >= 2)
+  - id: wildCompanionTime
+    type: Effect
+    target: activities[id=findFamiliar].time
+    operation: set
+    value: action
+    condition: $(meta.level >= 2)
+  - id: wildCompanionFey
+    type: Effect
+    target: activities[id=findFamiliar].mechanic.payloads
+    operation: push
+    value:
+      type: text
+      text: can cast this spell through Wild Companion by expending a spell slot or a use of Wild Shape (no Material components); the familiar is a Fey and disappears when you finish a Long Rest
     condition: $(meta.level >= 2)
   - id: wildShapeForms
     type: Reference
@@ -82,6 +102,43 @@ children:
       payloads:
         - text: "transform into a Beast form whose stat block replaces your physical stats"
         - text: "retain your personality, memories, and ability to speak, but you can't cast spells"
+  - id: wildResurgenceWildShape
+    type: Activity
+    name: Wild Resurgence (Regain Wild Shape)
+    summary: Spend a spell slot to regain a Wild Shape use.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: level1SpellSlot
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: if you have no uses of Wild Shape left, regain one use (once on each of your turns)
+    condition: $(meta.level >= 5)
+  - id: wildResurgenceSpellSlot
+    type: Activity
+    name: Wild Resurgence (Gain Spell Slot)
+    summary: Spend a Wild Shape use to gain a level 1 spell slot.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: wildResurgence
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: expend one use of Wild Shape (no action required) to gain one level 1 spell slot, which you can't do again until you finish a Long Rest
+    condition: $(meta.level >= 5)
+  - id: wildResurgence
+    type: Resource
+    name: Wild Resurgence
+    quantity: 1
+    condition: $(meta.level >= 5)
   - id: druidSubclass
     type: Slot
     name: Druid Subclass

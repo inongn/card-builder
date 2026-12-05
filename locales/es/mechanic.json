@@ -1431,6 +1431,154 @@
     "zoneOfTruth/zoneOfTruth:mechanic.blocks[0].text": {
       "text": "zona de la verdad",
       "source": "3b79707d"
+    },
+    "artificer/magicItemTinker:mechanic.blocks[0].text": {
+      "text": "toca un objeto que creaste con Replicar objeto mágico y que use cargas, y gasta un espacio de conjuro de nivel 1 o superior; el objeto recupera cargas iguales al nivel del espacio",
+      "source": "b96c08eb"
+    },
+    "artificer/magicItemTinker:mechanic.blocks[1].text": {
+      "text": "toca un objeto que creaste con Replicar objeto mágico y haz que se desvanezca, convirtiéndolo en un espacio de conjuro de nivel 1 (objeto Común) o de nivel 2 (objeto Poco común o Raro); una vez por Descanso Largo, y el espacio se desvanece cuando terminas un Descanso Largo",
+      "source": "e4f8acc6"
+    },
+    "artificer/magicItemTinker:mechanic.blocks[2].text": {
+      "text": "como acción Mágica, toca un objeto que creaste con Replicar objeto mágico y conviértelo en un objeto distinto basado en un plano de objeto mágico que conozcas; una vez por Descanso Largo",
+      "source": "b7cdc2c1"
+    },
+    "bard/fontOfInspiration:mechanic.payloads[0].text": {
+      "text": "recuperas un uso gastado de Inspiración de Bardo",
+      "source": "bf8f2905"
+    },
+    "bard/countercharm:mechanic.trigger.saveFilter.text": {
+      "text": "contra un efecto que aplique la condición de Hechizado o Asustado",
+      "source": "521d7f94"
+    },
+    "druid/wildCompanionFey:value.text": {
+      "text": "puede lanzar este conjuro mediante Compañero Salvaje gastando un espacio de conjuro o un uso de Forma Salvaje (sin componentes Materiales); el familiar es un Feérico y desaparece cuando terminas un Descanso Largo",
+      "source": "91ce99e6"
+    },
+    "druid/wildResurgenceWildShape:mechanic.payloads[0].text": {
+      "text": "si no te quedan usos de Forma Salvaje, recuperas un uso (una vez en cada uno de tus turnos)",
+      "source": "43e74239"
+    },
+    "druid/wildResurgenceSpellSlot:mechanic.payloads[0].text": {
+      "text": "gastas un uso de Forma Salvaje (sin necesidad de acción) para obtener un espacio de conjuro de nivel 1, lo cual no puedes volver a hacer hasta que termines un Descanso Largo",
+      "source": "a1f4f997"
+    },
+    "monk/uncannyMetabolism:mechanic.text": {
+      "text": "y recuperas todos los Puntos de Enfoque gastados",
+      "source": "d818e56d"
+    },
+    "sorcerer/convertSlotToPoints:mechanic.payloads[0].text": {
+      "text": "gastas un espacio de conjuro (sin necesidad de acción) para obtener un número de Puntos de Hechicería igual al nivel del espacio",
+      "source": "ce12d07f"
+    },
+    "sorcerer/createSpellSlot:mechanic.text": {
+      "text": "Transforma Puntos de Hechicería no gastados en un espacio de conjuro que se desvanece cuando terminas un Descanso Largo",
+      "source": "b77f0ce5"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[0].text": {
+      "text": "creas un espacio de conjuro de nivel 1 gastando 2 Puntos de Hechicería",
+      "source": "0528056b"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[1].text": {
+      "text": "creas un espacio de conjuro de nivel 2 gastando 3 Puntos de Hechicería",
+      "source": "08b842ac"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[2].text": {
+      "text": "creas un espacio de conjuro de nivel 3 gastando 5 Puntos de Hechicería",
+      "source": "e74ea18c"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[3].text": {
+      "text": "creas un espacio de conjuro de nivel 4 gastando 6 Puntos de Hechicería",
+      "source": "168973fa"
+    },
+    "sorcerer/sorcerousRestoration:mechanic.payloads[0].text": {
+      "text": "recuperas hasta $(Math.floor(meta.level / 2)) Puntos de Hechicería gastados",
+      "source": "078b161d"
+    },
+    "sorcerer/sorceryIncarnate:mechanic.payloads[0].text": {
+      "text": "si no te quedan usos de Hechicería Innata, actívala de todos modos gastando 2 Puntos de Hechicería",
+      "source": "75bb9cf4"
+    },
+    "circleOfTheLand/naturalRecoveryCast:mechanic.payloads[0].text": {
+      "text": "lanzas uno de los conjuros de nivel 1 o superior que tengas preparados de tu rasgo Conjuros del Círculo sin gastar un espacio de conjuro",
+      "source": "723a367d"
+    },
+    "circleOfTheLand/naturalRecoveryRestore:mechanic.payloads[0].text": {
+      "text": "eliges espacios de conjuro gastados para recuperar, con un nivel combinado de hasta $(Math.ceil(meta.level / 2)) y ninguno de nivel 6 o superior",
+      "source": "376b3b09"
+    },
+    "mysticArts/mysticFocusPoints:mechanic.payloads[0].text": {
+      "text": "gastas un espacio de conjuro (sin necesidad de acción) para recuperar un número de Puntos de Enfoque gastados igual al nivel del espacio",
+      "source": "acf92f49"
+    },
+    "mysticArts/mysticFocusSlots:mechanic.payloads[0].text": {
+      "text": "cuando terminas un Descanso Corto o usas Metabolismo Sobrenatural, transformas Puntos de Enfoque no gastados para recuperar un espacio de conjuro gastado, pagando 2 Puntos de Enfoque por uno de nivel 1 (Monje nivel 6+) o 3 por uno de nivel 2 (Monje nivel 7+)",
+      "source": "a3cda262"
+    },
+    "psykinetic/reboundingField:value.failureOrSuccess.healing.text": {
+      "text": "obtienes Puntos de Golpe Temporales iguales al daño infligido",
+      "source": "3cd20d2c"
+    },
+    "aberrant/telepathicSpeech:mechanic.payloads[0].text": {
+      "text": "te comunicas telepáticamente con la criatura elegida mientras estéis a $(Math.max(1, stats.cha.mod)) milla(s) o menos el uno del otro, siempre que ambos uséis mentalmente un idioma que el otro conozca; la conexión termina antes si formas una con otra criatura",
+      "source": "59efc960"
+    },
+    "demonic/abyssalRupture:mechanic.trigger.text": {
+      "text": "Cuando usas Hechicería Innata, una esfera Abisal de 10 pies de radio estalla a 30 pies o menos. Al activarse y como Acción Adicional en los turnos siguientes",
+      "source": "fa3bb213"
+    },
+    "demonic/abyssalRealm:mechanic.trigger.text": {
+      "text": "Cuando gastas al menos 1 Punto de Hechicería como parte de una acción Mágica o una Acción Adicional en tu turno",
+      "source": "da3a5ab1"
+    },
+    "archfeyPatron/setpsOfTheFeyChoice:value.text": {
+      "text": "Te teletransportas hasta 30 pies a un espacio desocupado que puedas ver. Luego, puedes elegir una de las siguientes opciones:",
+      "source": "a6817a9c"
+    },
+    "warlock/magicalCunning:mechanic.payloads[0].text": {
+      "text": "realizas un rito esotérico; al final recuperas espacios de conjuro de Magia de Pacto gastados, hasta la mitad de tu máximo (redondeando hacia arriba)",
+      "source": "ae87db54"
+    },
+    "wizard/arcaneRecovery:mechanic.payloads[0].text": {
+      "text": "recuperas espacios de conjuro gastados con un nivel combinado de hasta $(Math.ceil(meta.level / 2)), ninguno de nivel 6 o superior",
+      "source": "5c211970"
+    },
+    "charger/chargerCharge:mechanic.trigger.text": {
+      "text": "Si te mueves al menos 10 pies en línea recta hacia el objetivo",
+      "source": "3227122d"
+    },
+    "chef/chefBolsteringTreats:mechanic.healing.text": {
+      "text": "creas $(attributes.prof) golosinas; comer una como Acción Adicional otorga $(attributes.prof) PG Temporales",
+      "source": "45818907"
+    },
+    "durable/durableSpeedyRecovery:mechanic.healing.text": {
+      "text": "gastas un Dado de Golpe, lo tiras y recuperas Puntos de Golpe iguales al resultado",
+      "source": "3c489a26"
+    },
+    "healer/battleMedic:mechanic.healing.text": {
+      "text": "la criatura gasta un Dado de Golpe para recuperar Puntos de Golpe iguales al resultado más $(attributes.prof)",
+      "source": "755d47d8"
+    },
+    "protectionFromPoison/protectionFromPoison:mechanic.payloads[1].saveFilter.text": {
+      "text": "contra veneno",
+      "source": "ed67ead2"
+    },
+    "blindingSmite/blindingSmite:mechanic.payloads[2].text": {
+      "text": "el objetivo hace una tirada de salvación de Constitución al final de cada uno de sus turnos, terminando el conjuro sobre sí mismo si tiene éxito",
+      "source": "dc0a727b"
+    },
+    "lightningArrow/lightningArrow:mechanic.blocks[0].payloads[1].text": {
+      "text": "el objetivo sufre la mitad del daño si el ataque falla, en lugar del daño o los efectos del propio ataque",
+      "source": "89faf6ff"
+    },
+    "lightningArrow/lightningArrow:mechanic.blocks[1].target.text": {
+      "text": "cada criatura a 10 pies o menos del objetivo",
+      "source": "dcbd6029"
+    },
+    "otherworldlySteedFey/feyStep:mechanic.payloads.text": {
+      "text": "junto con su jinete, a un espacio desocupado de tu elección",
+      "source": "28e62bed"
     }
   },
   "labels": {
@@ -1865,10 +2013,37 @@
     "zealot/fanaticalFocus:value.name": {
       "text": "Enfoque Fanático",
       "source": "f6bdb5b4"
+    },
+    "artificer/magicItemTinker:mechanic.blocks[0].name": {
+      "text": "Cargar objeto mágico",
+      "source": "0e2855d9"
+    },
+    "artificer/magicItemTinker:mechanic.blocks[1].name": {
+      "text": "Drenar objeto mágico",
+      "source": "1afa7336"
+    },
+    "artificer/magicItemTinker:mechanic.blocks[2].name": {
+      "text": "Transmutar objeto mágico",
+      "source": "7cc8d9d5"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[0].name": {
+      "text": "Espacio de nivel 1 (2 Puntos de Hechicería)",
+      "source": "1fc9c1e4"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[1].name": {
+      "text": "Espacio de nivel 2 (3 Puntos de Hechicería, Hechicero nivel 3+)",
+      "source": "8124830c"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[2].name": {
+      "text": "Espacio de nivel 3 (5 Puntos de Hechicería, Hechicero nivel 5+)",
+      "source": "32f3905f"
+    },
+    "sorcerer/createSpellSlot:mechanic.blocks[3].name": {
+      "text": "Espacio de nivel 4 (6 Puntos de Hechicería, Hechicero nivel 7+)",
+      "source": "d7ae25d7"
     }
   },
   "phrases": {
-    "13 plus its Dexterity modifier": "13 más su modificador de Destreza",
     "If you move at least 10 feet in a straight line toward the target": "If you move at least 10 pies in a straight line toward el objetivo",
     "target can't knowingly tell a lie": "el objetivo no puede decir una mentira deliberadamente",
     "When you finish a Long Rest, you craft one piece of gear from the Fast Crafting table, provided you have the Artisan's Tools associated with that item and have proficiency with those tools. The item lasts until you finish another Long Rest, at which point the item falls apart.": "When you finish a Long Rest, you craft one piece of gear from the Fast Crafting table, provided you have the Artisan's Tools associated with that item y have proficiency with those tools. The item lasts until you finish another Long Rest, at which point the item falls apart.",

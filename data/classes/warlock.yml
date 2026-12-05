@@ -32,6 +32,27 @@ children:
     name: Pact Magic Spell Slot
     quantity: '$(meta.level >= 2 ? 2 : 1)'
     sr: all
+  - id: magicalCunning
+    type: Activity
+    name: Magical Cunning
+    summary: A 1-minute rite regains Pact Magic spell slots.
+    time: 1 minute
+    range: self
+    duration: instantaneous
+    resource: magicalCunning
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: perform an esoteric rite; at its end regain expended Pact Magic spell slots, up to half your maximum (round up)
+    condition: $(meta.level >= 2)
+  - id: magicalCunning
+    type: Resource
+    name: Magical Cunning
+    quantity: 1
+    condition: $(meta.level >= 2)
   - type: Slot
     id: warlockCantrips
     name: Warlock Cantrips
