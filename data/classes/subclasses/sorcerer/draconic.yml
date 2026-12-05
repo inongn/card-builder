@@ -17,6 +17,9 @@ children:
     operation: set
     value: $(10 + stats.dex.mod + stats.cha.mod)
     condition: $(meta.level >= 3 && !attributes.armorWorn)
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex, cha]
   - type: Reference
     target:
       - alterSelf

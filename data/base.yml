@@ -173,6 +173,10 @@ children:
   - id: ac
     type: Attribute
     value: $(10 + stats.dex.mod)
+  # Abilities added to 10 by Unarmored Defense (the builder's Unarmored chip); features that grant it replace the list.
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex]
   - id: initiative
     type: Attribute
     value: $(stats.dex.mod)

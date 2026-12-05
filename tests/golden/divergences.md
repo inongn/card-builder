@@ -354,3 +354,7 @@ User-visible text, builder and codec corpora are unchanged. Engine-corpus change
 - **Wild Shape saving throws.** The Moon Druid rule (+ Wisdom modifier on the Constitution save of a form from level 6) moved from `statblockStatRows` into the data:
   the Wild Shape statblocks declare `saveBonus: { con: 0 }` and the Circle of the Moon has the Effect `moonFormConSave`. Moon characters of level 6+ now carry
   `statblocks[].saveBonus.con` equal to the Wisdom modifier (17 statblocks; the Bastion form adds it to its own `floor(level / 2)`), everyone else `con: 0`. The values the sheet shows are the same.
+- **Unarmored Defense abilities** (recommendation 3). New attribute `attributes.unarmoredAbilities` (base default `[dex]`; Barbarian `[dex, con]`, Monk `[dex, wis]`,
+  Dance `[dex, cha]`, Draconic `[dex, cha]`): present in every character of the engine corpus (732 additions). The builder's Unarmored chip reads it instead of
+  branching on the class name; the chip text is unchanged. Oath of the Genies and the Psion Seer also grant an unarmored AC formula (Cha, Int) but kept the plain
+  `10 + Dex` chip before and keep it now (no `unarmoredAbilities` on them; a data decision for the owner).

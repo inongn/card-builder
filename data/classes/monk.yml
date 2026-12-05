@@ -76,6 +76,9 @@ children:
     operation: set
     value: $(10 + stats.dex.mod + stats.wis.mod)
     condition: $(!attributes.armorWorn && !attributes.shieldEquipped)
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex, wis]
   - id: focusPoints
     type: Resource
     minLevel: 2

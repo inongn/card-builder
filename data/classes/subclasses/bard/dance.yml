@@ -32,6 +32,9 @@ children:
     operation: set
     value: $(10 + stats.dex.mod + stats.cha.mod)
     condition: $(!attributes.armorWorn && !attributes.shieldEquipped)
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex, cha]
   - id: inspiringMovement
     type: Activity
     name: Inspiring Movement
