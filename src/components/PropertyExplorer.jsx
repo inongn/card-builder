@@ -5,7 +5,6 @@ import jsyaml from 'js-yaml';
 import 'mdui/components/text-field.js';
 import 'mdui/components/select.js';
 import 'mdui/components/menu-item.js';
-import 'mdui/components/chip.js';
 import 'mdui/components/button.js';
 import 'mdui/components/divider.js';
 import 'mdui/components/icon.js';
