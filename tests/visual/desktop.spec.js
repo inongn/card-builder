@@ -61,6 +61,8 @@ test.describe('desktop light en', () => {
     await page.locator('.import-recipe-dialog', { hasText: WIZARD.name }).waitFor();
     await page.waitForTimeout(800);
     await settle(page);
+    // The textarea is filled while its dialog opens, which leaves its scroll offset timing-dependent
+    await page.locator('.import-recipe-dialog textarea').evaluate(el => { el.scrollTop = 0; });
     await shot(page, 'import-dialog-preview');
   });
 
@@ -80,7 +82,7 @@ test.describe('desktop light en', () => {
       await gotoApp(page, { theme: true });
       await openCharacter(page, WIZARD);
       await shot(page, `play-wizard-activitysheet-${activitySheet}`);
-      await page.locator('.play-content-aside').evaluate(e => { e.scrollTop = e.scrollHeight; });
+      await page.locator('.play-content__aside').evaluate(e => { e.scrollTop = e.scrollHeight; });
       await settle(page);
       await shot(page, `play-wizard-activitysheet-${activitySheet}-aside-bottom`);
     });

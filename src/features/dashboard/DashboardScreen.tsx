@@ -121,7 +121,7 @@ export const DashboardScreen = () => {
 
                             return (
                                 <mdui-card
-                                    className="featured-hero-banner desktop-hidden"
+                                    className="featured-hero desktop-hidden"
                                     clickable
                                     onClick={() => handleOpenSaved(featuredCharacter.id, featuredCharacter.recipe, 'play')}
                                 >
@@ -156,14 +156,14 @@ export const DashboardScreen = () => {
                         {remainingCharacters.length > 0 && (
                             <div className="desktop-hidden">
                                 <h3 className="dashboard-section-title">{t('dashboard.otherCharacters')}</h3>
-                                <div className="other-characters-list">
+                                <div className="dashboard-list">
                                     {remainingCharacters.map(renderHeroCard)}
                                 </div>
                             </div>
                         )}
 
                         {/* DESKTOP-ONLY: Standard grid for ALL characters */}
-                        <div className="mobile-hidden other-characters-list">
+                        <div className="mobile-hidden dashboard-list">
                             {savedCharacters.map(renderHeroCard)}
                         </div>
                     </div>

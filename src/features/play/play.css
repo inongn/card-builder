@@ -1,54 +1,52 @@
+/* Play screen (src/features/play/PlayScreen.tsx).
+   Published at runtime by PlayScreen: --main-card-height on .play-content__aside (lets the last aside card scroll up to the top). */
+
 .play-content {
   display: grid;
   grid-template-columns: 1.8fr 1fr;
-  gap: var(--gap-md);
+  gap: var(--space-3);
   position: relative;
   height: 100%;
 }
 
-.play-content-main,
-.play-content-aside {
+.play-content__main,
+.play-content__aside {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-sm);
+  gap: var(--space-2);
   overflow-y: scroll;
   scrollbar-width: none;
 }
 
-/* Sticky category heading in play-aside */
+.play-content__aside {
+  contain: content;
+}
 
-.play-content-aside .title-primary {
+/* Sticky category headings while the aside scrolls */
+.play-content__aside .title-primary {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
   background-color: rgb(var(--mdui-color-surface));
 }
 
-@media (max-width: 890px) {
+@media (--narrow) {
   .play-content {
-    display: grid;
     grid-template-columns: 1fr;
-    gap: var(--gap-md);
     overflow: visible;
-    margin-bottom: var(--gap-md);
+    margin-bottom: var(--space-3);
   }
 }
 
-@media (min-width: 891px) {
+@media (--wide) {
   .play-content {
-    height: calc(100vh - 64px);
+    height: calc(100vh - var(--app-bar-height));
     overflow: hidden;
   }
 
-  /* --main-card-height is published by PlayScreen: lets the last aside card scroll up to the top. */
-  .play-content-aside {
-    padding-bottom: calc(100vh - 64px - var(--main-card-height));
+  .play-content__aside {
+    padding-bottom: calc(100vh - var(--app-bar-height) - var(--main-card-height));
   }
-}
-
-.play-content-aside {
-  contain: content;
-  -webkit-overflow-scrolling: touch;
 }
 
 .play-avatar {

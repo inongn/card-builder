@@ -27,7 +27,7 @@
 .aside-card-group {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-xs);
+  gap: var(--space-1);
 }
 
 /* Outer container used on both static and collapsible card variants */
@@ -35,7 +35,7 @@
 .card-container {
   display: flex;
   flex-direction: column;
-  padding: var(--gap-md);
+  padding: var(--space-3);
   overflow: visible;
 }
 
@@ -107,7 +107,7 @@
 .card-header {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: var(--gap-md);
+  gap: var(--space-3);
   align-items: center;
   cursor: pointer;
 }
@@ -126,7 +126,7 @@
 
 .card-meta-resource {
   display: flex;
-  gap: var(--gap-xs);
+  gap: var(--space-1);
   align-items: center;
 }
 
@@ -151,17 +151,17 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   text-align: center;
-  margin: var(--gap-sm) 0;
+  margin: var(--space-2) 0;
 }
 
 .grid-value-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--gap-xs);
-  padding: var(--gap-xs);
+  gap: var(--space-1);
+  padding: var(--space-1);
   border: 0.5px solid rgb(var(--mdui-color-outline));
-  margin: var(--gap-xs);
+  margin: var(--space-1);
   border-radius: var(--mdui-shape-corner-small);
   background-color: rgb(var(--mdui-color-surface));
 }
@@ -174,8 +174,8 @@
 }
 
 .card-content ul {
-  margin: var(--gap-xs) 0;
-  padding-left: var(--gap-sm);
+  margin: var(--space-1) 0;
+  padding-left: var(--space-2);
 }
 
 .card-content ul>li::marker {
@@ -210,7 +210,7 @@
 .statblock-section-header {
   display: flex;
   align-items: center;
-  gap: var(--gap-xs, 6px);
+  gap: var(--space-1);
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -229,7 +229,7 @@
 .main-card {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-sm);
+  gap: var(--space-2);
 }
 
 .main-card-subtitle {
@@ -252,14 +252,14 @@
 .main-card-row {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: var(--gap-sm);
+  gap: var(--space-2);
 }
 
 .main-card-column {
   grid-column: span 3;
   display: flex;
   flex-direction: column;
-  gap: var(--gap-sm);
+  gap: var(--space-2);
 }
 
 .main-card-box {
@@ -279,7 +279,7 @@
 .main-card-combat-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap-sm);
+  gap: var(--space-2);
 }
 
 .main-card-list {
@@ -295,7 +295,7 @@
 }
 
 .inner-card {
-  padding: var(--gap-xs);
+  padding: var(--space-1);
   min-height: min-content;
 }
 
@@ -310,7 +310,7 @@
   display: grid;
   align-items: center;
   font-size: var(--mdui-typescale-body-medium-size, 0.9rem);
-  gap: var(--gap-sm);
+  gap: var(--space-2);
 }
 
 .saves-list {
@@ -321,12 +321,12 @@
 
 .list-item.skill-list-item {
   grid-template-columns: 30px 18px 20px auto;
-  gap: var(--gap-sm);
+  gap: var(--space-2);
 }
 
 .list-item.saves-list-item {
   grid-template-columns: 20px 20px auto;
-  gap: var(--gap-xs);
+  gap: var(--space-1);
 }
 
 .list-item.resource-list-item {

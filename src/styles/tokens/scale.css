@@ -1,0 +1,95 @@
+/* Primitive scales, derived from the values the app uses. Raw numbers live here (and in component-local custom properties) and nowhere else.
+   Prefer an mdui token (--mdui-color-*, --mdui-shape-corner-*, --mdui-elevation-level*, --mdui-motion-*, --mdui-typescale-*) when it has one. */
+
+:root {
+  /* Spacing (px). A "-5" suffix is a half step (--space-1-5 sits between 1 and 2). */
+  --space-px: 1px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-4-5: 20px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+  --space-9: 64px;
+
+  /* Border widths */
+  --border-width-hairline: 1px;
+  --border-width-thick: 2px;
+
+  /* Radius: use --mdui-shape-corner-* (none 0, extra-small 4, small 8, medium 12, large 16, extra-large 28, full) */
+  --radius-circle: 50%;
+
+  /* Font size (rem). For text roles prefer --mdui-typescale-*-size */
+  --font-size-3xs: 0.6rem;
+  --font-size-2xs: 0.7rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8rem;
+  --font-size-md: 0.85rem;
+  --font-size-lg: 0.9rem;
+  --font-size-xl: 1rem;
+  --font-size-2xl: 1.1rem;
+  --font-size-3xl: 1.5rem;
+  --font-size-4xl: 2.5rem;
+  --font-size-5xl: 3rem;
+  --font-size-6xl: 4rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-none: 1;
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.4;
+  --line-height-normal: 1.5;
+
+  --tracking-uppercase: 0.5px;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.08em;
+
+  --font-sans: 'Google Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Stacking */
+  --z-raised: 1;
+  --z-overlay: 2;
+  --z-above-overlay: 3;
+  --z-sticky: 10;
+  --z-popover: 100;
+  --z-fab: 1000;
+  --z-drawer: 10000;
+
+  /* Colour channels (comma triplets, same convention as --mdui-color-*) and alpha steps:
+     rgba(var(--black), var(--alpha-25)), opacity: var(--alpha-50) */
+  --black: 0, 0, 0;
+  --white: 255, 255, 255;
+  --alpha-5: 0.05;
+  --alpha-8: 0.08;
+  --alpha-10: 0.1;
+  --alpha-12: 0.12;
+  --alpha-15: 0.15;
+  --alpha-20: 0.2;
+  --alpha-25: 0.25;
+  --alpha-30: 0.3;
+  --alpha-35: 0.35;
+  --alpha-40: 0.4;
+  --alpha-45: 0.45;
+  --alpha-50: 0.5;
+  --alpha-60: 0.6;
+  --alpha-65: 0.65;
+  --alpha-70: 0.7;
+  --alpha-75: 0.75;
+  --alpha-80: 0.8;
+  --alpha-85: 0.85;
+  --alpha-90: 0.9;
+  --alpha-95: 0.95;
+
+  --blur-sm: 4px;
+}
