@@ -1,6 +1,11 @@
-import { MduiSelect } from '../../ui/MduiSelect';
-import React, { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import type { TextField } from 'mdui/components/text-field.js';
 import jsyaml from 'js-yaml';
+import type { PropertyIndex } from '../../app/propertyIndex';
+import { MduiSelect } from '../../ui/MduiSelect';
+import { useFlash } from '../share/useFlash';
+import { highlightYAML } from './yamlHighlight';
 
 import 'mdui/components/text-field.js';
 import 'mdui/components/select.js';
@@ -10,131 +15,122 @@ import 'mdui/components/divider.js';
 import 'mdui/components/icon.js';
 import 'mdui/components/card.js';
 
-// ============================================================================
-// HELPER FOR SYNTAX HIGHLIGHTING (LOCAL TO EXPLORER)
-// ============================================================================
-function highlightYAML(yaml) {
-    if (!yaml) return '';
-    let escaped = yaml
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    
-    escaped = escaped.replace(/(^\s*#.*$)/gm, '<span class="yaml-comment">$1</span>');
-    
-    escaped = escaped.replace(/^(\s*)([^:\n]+)(:)(?= \s|\n|$)/gm, (match, space, key, colon) => {
-        if (key.includes('class="yaml-comment"')) return match;
-        return `${space}<span class="yaml-key">${key}</span><span style="opacity: 0.7;">${colon}</span>`;
-    });
+type Obj = Record<string, unknown>;
 
-    escaped = escaped.replace(/(:\s+)(['"].*?['"])(?=\s|\n|$)/gm, (match, colon, val) => {
-        return `${colon}<span class="yaml-string">${val}</span>`;
-    });
-
-    escaped = escaped.replace(/(:\s+)(true|false|null|\d+(?:\.\d+)?)(?=\s|\n|$)/gm, (match, colon, val) => {
-        let cls = 'yaml-number';
-        if (val === 'true' || val === 'false') cls = 'yaml-boolean';
-        if (val === 'null') cls = 'yaml-null';
-        return `${colon}<span class="${cls}">${val}</span>`;
-    });
-
-    return escaped;
+/** A library property or one of its (nested) children, with the fields the explorer derives. */
+interface ExplorerProperty extends Obj {
+    id: string;
+    /** Dot-joined ids from the top-level property down to this one. */
+    fullId: string;
+    parentId: string | null;
+    name?: string;
+    type?: string;
+    tags?: string | string[];
+    description?: unknown;
+    priority: unknown;
 }
 
-export default function PropertyExplorer({ library }) {
+interface Filters {
+    searchTerm: string;
+    selectedType: string;
+    selectedTag: string;
+    nodeScope: 'all' | 'top' | 'child';
+}
+
+const NO_FILTERS: Filters = { searchTerm: '', selectedType: 'all', selectedTag: 'all', nodeScope: 'all' };
+
+const tagsOf = (p: ExplorerProperty): string[] => (p.tags ? (Array.isArray(p.tags) ? p.tags : [p.tags]) : []);
+
+/** The property as the user copies or views it: without the fields the explorer added. */
+const sourceOf = (p: ExplorerProperty): Obj => {
+    const clean: Obj = { ...p };
+    delete clean.parentId;
+    delete clean.fullId;
+    return clean;
+};
+
+const camelCase = (str: unknown): string => {
+    if (!str) return '';
+    return String(str)
+        .replace(/[^a-zA-Z0-9\s-_]/g, '')
+        .trim()
+        .split(/[-_\s]+/)
+        .map((word, index) =>
+            index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        )
+        .join('');
+};
+
+/** Every property of the library, children included, with display defaults filled in. */
+function collectProperties(library: PropertyIndex): ExplorerProperty[] {
+    const result: ExplorerProperty[] = [];
+    const seenIds = new Set<string>();
+
+    const add = (p: unknown, parentId: string | null = null, childIndex = 0) => {
+        if (!p || typeof p !== 'object') return;
+        const node = p as Obj;
+
+        const propId = (node.id as string) || (node.name ? camelCase(node.name) : (node.target ? `${String(node.target).replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 30)}_${childIndex}` : `item_${childIndex}`));
+        const fullId = parentId ? `${parentId}.${propId}` : propId;
+
+        const pCopy: ExplorerProperty = { ...node, id: propId, fullId, parentId, priority: node.priority };
+        if (pCopy.priority === undefined) pCopy.priority = 0;
+
+        if (pCopy.type === 'Activity') {
+            pCopy.time = pCopy.time || 'free action';
+            pCopy.range = pCopy.range || 'self';
+            pCopy.duration = pCopy.duration || 'instantaneous';
+            pCopy.resource = pCopy.resource || '';
+        } else if (pCopy.type === 'Input') {
+            pCopy.value = (pCopy.value !== undefined && pCopy.value !== null) ? pCopy.value : pCopy.default;
+        } else if (pCopy.type === 'Meta') {
+            pCopy.value = pCopy.value || pCopy.default;
+        } else if (pCopy.type === 'Extra') {
+            pCopy.name = pCopy.name || (pCopy.id ? `${pCopy.id}.name` : '');
+            pCopy.description = pCopy.description || (pCopy.id ? `${pCopy.id}.description` : '');
+            pCopy.target = pCopy.target || pCopy.id;
+        }
+
+        const key = pCopy.fullId || pCopy.name || `anonymous_${seenIds.size}`;
+        if (key && !seenIds.has(key)) {
+            seenIds.add(key);
+            result.push(pCopy);
+        }
+
+        if (Array.isArray(node.children)) {
+            node.children.forEach((child: unknown, idx: number) => {
+                if (child && typeof child === 'object' && (child as Obj).type !== 'Reference') add(child, fullId, idx);
+            });
+        }
+    };
+
+    library.properties.forEach(p => add(p));
+    return result;
+}
+
+const TYPE_BADGES = new Set(['Activity', 'Input', 'Meta', 'Extra', 'Slot']);
+const getTypeBadgeClass = (type: string | undefined): string =>
+    type && TYPE_BADGES.has(type) ? `prop-type-badge prop-type-badge--${type.toLowerCase()}` : 'prop-type-badge';
+
+export default function PropertyExplorer({ library }: { library: PropertyIndex | null }) {
     // Pending filter states
     const [pendingSearchTerm, setPendingSearchTerm] = useState('');
     const [pendingSelectedType, setPendingSelectedType] = useState('all');
     const [pendingSelectedTag, setPendingSelectedTag] = useState('all');
-    const [pendingNodeScope, setPendingNodeScope] = useState('all'); // 'all', 'top', 'child'
+    const [pendingNodeScope, setPendingNodeScope] = useState<Filters['nodeScope']>('all');
 
     // Applied filter state (only updated on "Filter" click)
     const [isLoaded, setIsLoaded] = useState(false);
-    const [appliedFilters, setAppliedFilters] = useState({
-        searchTerm: '',
-        selectedType: 'all',
-        selectedTag: 'all',
-        nodeScope: 'all'
-    });
+    const [appliedFilters, setAppliedFilters] = useState<Filters>(NO_FILTERS);
 
-    const [expandedPropertyId, setExpandedPropertyId] = useState(null);
-    const [copiedId, setCopiedId] = useState(null);
-    const [showRawYAML, setShowRawYAML] = useState({});
+    const [expandedPropertyId, setExpandedPropertyId] = useState<string | null>(null);
+    const [copiedId, flashCopied] = useFlash<string | null>(null, 2000);
+    const [showRawYAML, setShowRawYAML] = useState<Record<string, boolean>>({});
 
-    const camelCase = (str) => {
-        if (!str) return '';
-        return String(str)
-            .replace(/[^a-zA-Z0-9\s-_]/g, '')
-            .trim()
-            .split(/[-_\s]+/)
-            .map((word, index) => 
-                index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-            )
-            .join('');
-    };
-
-    // Extract all properties (top-level and children)
-    const allProperties = useMemo(() => {
-        if (!library) return [];
-        const result = [];
-        const seenIds = new Set();
-
-        const addPropertyAndChildren = (p, parentId = null, childIndex = 0) => {
-            if (!p || typeof p !== 'object') return;
-            
-            const propId = p.id || (p.name ? camelCase(p.name) : (p.target ? `${String(p.target).replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 30)}_${childIndex}` : `item_${childIndex}`));
-            const fullId = parentId ? `${parentId}.${propId}` : propId;
-            
-            const pCopy = {
-                ...p,
-                id: propId,
-                fullId: fullId,
-                parentId: parentId
-            };
-
-            if (pCopy.priority === undefined) {
-                pCopy.priority = 0;
-            }
-
-            if (pCopy.type === 'Activity') {
-                pCopy.time = pCopy.time || 'free action';
-                pCopy.range = pCopy.range || 'self';
-                pCopy.duration = pCopy.duration || 'instantaneous';
-                pCopy.resource = pCopy.resource || '';
-            } else if (pCopy.type === 'Input') {
-                pCopy.value = (pCopy.value !== undefined && pCopy.value !== null) ? pCopy.value : pCopy.default;
-            } else if (pCopy.type === 'Meta') {
-                pCopy.value = pCopy.value || pCopy.default;
-            } else if (pCopy.type === 'Extra') {
-                pCopy.name = pCopy.name || (pCopy.id ? `${pCopy.id}.name` : '');
-                pCopy.description = pCopy.description || (pCopy.id ? `${pCopy.id}.description` : '');
-                pCopy.target = pCopy.target || pCopy.id;
-            }
-
-            const key = pCopy.fullId || pCopy.name || `anonymous_${seenIds.size}`;
-            if (key && !seenIds.has(key)) {
-                seenIds.add(key);
-                result.push(pCopy);
-            }
-
-            if (p.children && Array.isArray(p.children)) {
-                p.children.forEach((child, idx) => {
-                    if (child && typeof child === 'object' && child.type !== 'Reference') {
-                        addPropertyAndChildren(child, fullId, idx);
-                    }
-                });
-            }
-        };
-
-        library.properties.forEach(p => {
-            addPropertyAndChildren(p);
-        });
-
-        return result;
-    }, [library]);
+    const allProperties = useMemo(() => (library ? collectProperties(library) : []), [library]);
 
     const uniqueTypes = useMemo(() => {
-        const types = new Set();
+        const types = new Set<string>();
         allProperties.forEach(p => {
             if (p.type) types.add(p.type);
         });
@@ -142,13 +138,8 @@ export default function PropertyExplorer({ library }) {
     }, [allProperties]);
 
     const uniqueTags = useMemo(() => {
-        const tags = new Set();
-        allProperties.forEach(p => {
-            if (p.tags) {
-                const arr = Array.isArray(p.tags) ? p.tags : [p.tags];
-                arr.forEach(t => tags.add(t));
-            }
-        });
+        const tags = new Set<string>();
+        allProperties.forEach(p => tagsOf(p).forEach(t => tags.add(t)));
         return Array.from(tags).sort();
     }, [allProperties]);
 
@@ -172,9 +163,9 @@ export default function PropertyExplorer({ library }) {
                 if (p.id && String(p.id).toLowerCase().includes(lowerSearch)) return true;
                 if (p.fullId && String(p.fullId).toLowerCase().includes(lowerSearch)) return true;
                 if (p.name && p.name.toLowerCase().includes(lowerSearch)) return true;
-                if (p.description && typeof p.description === 'string' && p.description.toLowerCase().includes(lowerSearch)) return true;
+                if (typeof p.description === 'string' && p.description.toLowerCase().includes(lowerSearch)) return true;
                 
-                const clean = { ...p };
+                const clean: Obj = { ...p };
                 delete clean.fullId;
                 delete clean.parentId;
                 delete clean.children;
@@ -191,14 +182,10 @@ export default function PropertyExplorer({ library }) {
         }
         
         if (selectedTag && selectedTag !== 'all') {
-            list = list.filter(p => {
-                if (!p.tags) return false;
-                const arr = Array.isArray(p.tags) ? p.tags : [p.tags];
-                return arr.includes(selectedTag);
-            });
+            list = list.filter(p => tagsOf(p).includes(selectedTag));
         }
         
-        return list.sort((a, b) => (a.name || a.id || '').localeCompare(b.name || b.id || ''));
+        return [...list].sort((a, b) => (a.name || a.id || '').localeCompare(b.name || b.id || ''));
     }, [allProperties, isLoaded, appliedFilters]);
 
     const handleApplyFilter = () => {
@@ -216,49 +203,26 @@ export default function PropertyExplorer({ library }) {
         setPendingSelectedType('all');
         setPendingSelectedTag('all');
         setPendingNodeScope('all');
-        setAppliedFilters({
-            searchTerm: '',
-            selectedType: 'all',
-            selectedTag: 'all',
-            nodeScope: 'all'
-        });
+        setAppliedFilters(NO_FILTERS);
         setIsLoaded(false);
     };
 
-    const handleCopyYAML = async (p, e) => {
+    const handleCopyYAML = async (p: ExplorerProperty, e?: MouseEvent) => {
         if (e) e.stopPropagation();
         try {
-            const cleanProperty = { ...p };
-            delete cleanProperty.parentId;
-            delete cleanProperty.fullId;
-
-            const yamlStr = jsyaml.dump(cleanProperty, { indent: 2, lineWidth: -1 });
-            await navigator.clipboard.writeText(yamlStr);
-            setCopiedId(p.fullId || p.id || p.name);
-            setTimeout(() => setCopiedId(null), 2000);
+            await navigator.clipboard.writeText(jsyaml.dump(sourceOf(p), { indent: 2, lineWidth: -1 }));
+            flashCopied(p.fullId || p.id || p.name || null);
         } catch (err) {
             console.error('Failed to copy YAML', err);
         }
     };
 
-    const toggleRawYAML = (propId, e) => {
+    const toggleRawYAML = (propId: string, e?: MouseEvent) => {
         if (e) e.stopPropagation();
         setShowRawYAML(prev => ({
             ...prev,
             [propId]: !prev[propId]
         }));
-    };
-
-    // Styling helpers for type-specific chips
-    const getTypeBadgeClass = (type) => {
-        switch (type) {
-            case 'Activity': return 'prop-type-badge prop-type-badge--activity';
-            case 'Input':    return 'prop-type-badge prop-type-badge--input';
-            case 'Meta':     return 'prop-type-badge prop-type-badge--meta';
-            case 'Extra':    return 'prop-type-badge prop-type-badge--extra';
-            case 'Slot':     return 'prop-type-badge prop-type-badge--slot';
-            default:         return 'prop-type-badge';
-        }
     };
 
     return (
@@ -268,8 +232,8 @@ export default function PropertyExplorer({ library }) {
                 <mdui-text-field
                     label="Filter by name, ID or details..."
                     value={pendingSearchTerm}
-                    onInput={(e) => setPendingSearchTerm(e.target.value)}
-                    onKeyDown={(e) => {
+                    onInput={(e) => setPendingSearchTerm((e.target as TextField).value)}
+                    onKeyDown={(e: KeyboardEvent) => {
                         if (e.key === 'Enter') handleApplyFilter();
                     }}
                     clearable
@@ -280,8 +244,8 @@ export default function PropertyExplorer({ library }) {
                     <MduiSelect
                         label="Node Scope"
                         value={pendingNodeScope}
-                        onCommit={setPendingNodeScope}
-                        class="flex-1"
+                        onCommit={value => setPendingNodeScope(value as Filters['nodeScope'])}
+                        className="flex-1"
                     >
                         <mdui-menu-item value="all">All Nodes</mdui-menu-item>
                         <mdui-menu-item value="top">Top Level Only</mdui-menu-item>
@@ -291,7 +255,7 @@ export default function PropertyExplorer({ library }) {
                         label="Filter Type"
                         value={pendingSelectedType}
                         onCommit={setPendingSelectedType}
-                        class="flex-1"
+                        className="flex-1"
                     >
                         <mdui-menu-item value="all">All Types</mdui-menu-item>
                         {uniqueTypes.map(t => (
@@ -302,7 +266,7 @@ export default function PropertyExplorer({ library }) {
                         label="Filter Tag"
                         value={pendingSelectedTag}
                         onCommit={setPendingSelectedTag}
-                        class="flex-1"
+                        className="flex-1"
                     >
                         <mdui-menu-item value="all">All Tags</mdui-menu-item>
                         {uniqueTags.map(t => (
@@ -310,12 +274,12 @@ export default function PropertyExplorer({ library }) {
                         ))}
                     </MduiSelect>
                 </div>
-                <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                <div className="prop-filter-actions">
                     <mdui-button
                         variant="filled"
                         icon="filter_list"
                         onClick={handleApplyFilter}
-                        style={{ flex: 1 }}
+                        className="prop-filter-actions__apply"
                     >
                         Filter
                     </mdui-button>
@@ -349,7 +313,7 @@ export default function PropertyExplorer({ library }) {
             <div className="property-explorer-scrollable">
                 {!isLoaded ? (
                     <div className="prop-empty-state">
-                        <mdui-icon name="filter_alt" style={{ fontSize: '36px', opacity: 0.5, marginBottom: '8px' }}></mdui-icon>
+                        <mdui-icon name="filter_alt" className="prop-empty-state__icon"></mdui-icon>
                         <div>Set filters above and click <strong>Filter</strong> to view properties.</div>
                     </div>
                 ) : filteredProperties.length === 0 ? (
@@ -389,7 +353,7 @@ export default function PropertyExplorer({ library }) {
                                         </span>
                                         <mdui-button-icon
                                             icon={isExpanded ? "expand_less" : "expand_more"}
-                                            class="prop-list-item__expand-pointer"
+                                            className="prop-list-item__expand-pointer"
                                         ></mdui-button-icon>
                                     </div>
                                 </div>
@@ -411,26 +375,26 @@ export default function PropertyExplorer({ library }) {
                                                 </tr>
                                                 <tr>
                                                     <th>Priority</th>
-                                                    <td>{p.priority}</td>
+                                                    <td>{String(p.priority)}</td>
                                                 </tr>
                                                 {p.type === 'Activity' && (
                                                     <>
                                                         <tr>
                                                             <th>Execution Time</th>
-                                                            <td>{p.time}</td>
+                                                            <td>{String(p.time)}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>Range</th>
-                                                            <td>{p.range}</td>
+                                                            <td>{String(p.range)}</td>
                                                         </tr>
                                                         <tr>
                                                             <th>Duration</th>
-                                                            <td>{p.duration}</td>
+                                                            <td>{String(p.duration)}</td>
                                                         </tr>
                                                         {p.resource && (
                                                             <tr>
                                                                 <th>Resource Cost</th>
-                                                                <td>{p.resource}</td>
+                                                                <td>{String(p.resource)}</td>
                                                             </tr>
                                                         )}
                                                     </>
@@ -449,10 +413,10 @@ export default function PropertyExplorer({ library }) {
                                                         )}
                                                     </>
                                                 )}
-                                                {p.description && (
+                                                {Boolean(p.description) && (
                                                     <tr>
                                                         <th>Description</th>
-                                                        <td>{p.description}</td>
+                                                        <td>{String(p.description)}</td>
                                                     </tr>
                                                 )}
                                                 {p.tags && (
@@ -460,7 +424,7 @@ export default function PropertyExplorer({ library }) {
                                                         <th>Tags</th>
                                                         <td>
                                                             <div className="option-card-chips">
-                                                                {(Array.isArray(p.tags) ? p.tags : [p.tags]).map(t => (
+                                                                {tagsOf(p).map(t => (
                                                                     <span key={t} className="context-chip">{t}</span>
                                                                 ))}
                                                             </div>
@@ -475,14 +439,14 @@ export default function PropertyExplorer({ library }) {
                                             <mdui-button
                                                 variant="tonal"
                                                 icon="content_copy"
-                                                onClick={(e) => handleCopyYAML(p, e)}
+                                                onClick={(e: MouseEvent) => handleCopyYAML(p, e)}
                                             >
                                                 {copiedId === propId ? "Copied!" : "Copy YAML"}
                                             </mdui-button>
                                             <mdui-button
                                                 variant="outlined"
                                                 icon={showRawYAML[propId] ? "visibility_off" : "visibility"}
-                                                onClick={(e) => toggleRawYAML(propId, e)}
+                                                onClick={(e: MouseEvent) => toggleRawYAML(propId, e)}
                                             >
                                                 {showRawYAML[propId] ? "Hide Source" : "View Source"}
                                             </mdui-button>
@@ -493,14 +457,7 @@ export default function PropertyExplorer({ library }) {
                                             <div className="debug-code-viewer">
                                                 <pre 
                                                     className="debug-code-pre"
-                                                    dangerouslySetInnerHTML={{
-                                                        __html: highlightYAML(jsyaml.dump((() => {
-                                                            const clean = { ...p };
-                                                            delete clean.parentId;
-                                                            delete clean.fullId;
-                                                            return clean;
-                                                        })(), { indent: 2, lineWidth: -1 }))
-                                                    }}
+                                                    dangerouslySetInnerHTML={{ __html: highlightYAML(jsyaml.dump(sourceOf(p), { indent: 2, lineWidth: -1 })) }}
                                                 />
                                             </div>
                                         )}

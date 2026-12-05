@@ -3,7 +3,7 @@
    Everything that styles the print screen and printed output lives here.
 
    Tokens live in styles/tokens.css. Everything here is in the `print` layer, so it wins over app styles without
-   !important; the few exceptions beat inline styles or are in print-overrides.css.
+   !important; the few exceptions beat inline styles (each is commented) or are in print-overrides.css.
 
    2. Visibility helpers
    3. Page sheets & wrappers (preview + print)
@@ -37,7 +37,7 @@
 /* ==========================================================================
    3. PAGE SHEETS & WRAPPERS
    A wrapper reserves the page's aspect ratio in the preview; the page inside
-   is absolutely positioned at full size and scaled via an inline transform.
+   is absolutely positioned at full size and scaled through `--page-transform`, which the print components set inline.
    In print, both collapse to exact page dimensions.
    ========================================================================== */
 
@@ -75,6 +75,7 @@
   top: 0;
   left: 0;
   transform-origin: top left;
+  transform: var(--page-transform, none);
   background: var(--print-paper);
   box-shadow: var(--print-preview-shadow);
 }
@@ -96,7 +97,7 @@
 
   .print-mode :is(.print-page, .cps-page, .ucp-page) {
     position: relative;
-    transform: none !important;
+    transform: none;
     margin: 0;
     box-shadow: none;
     background: var(--print-paper);
@@ -837,13 +838,18 @@
   mdui-layout,
   .app-main-layout,
   .main-content {
-    height: auto !important;
-    margin: 0 !important;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: var(--print-paper);
+    display: block;
+    width: 100%;
+  }
+
+  /* mdui sets inline padding on the layout's main area (for the rail and drawers); only !important beats inline styles */
+  .app-main-layout {
     padding: 0 !important;
-    overflow: visible !important;
-    background: var(--print-paper) !important;
-    display: block !important;
-    width: 100% !important;
   }
 
   /* App chrome */
@@ -865,7 +871,7 @@
     margin: 0;
     display: block;
     width: 100%;
-    transform: none !important;
+    transform: none;
     border: none;
     background: none;
     overflow: visible;

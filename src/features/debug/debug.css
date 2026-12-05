@@ -12,7 +12,7 @@
   border: 1px solid rgb(var(--mdui-color-outline-variant));
   border-radius: var(--mdui-shape-corner-medium);
   background: rgb(var(--mdui-color-surface-container-low));
-  max-height: calc(100vh - 230px) !important;
+  max-height: calc(100vh - 230px);
 }
 
 .debug-code-toolbar {
@@ -79,6 +79,10 @@
 .yaml-key {
   color: rgb(var(--mdui-color-primary));
   font-weight: 600;
+}
+
+.yaml-colon {
+  opacity: 0.7;
 }
 
 .yaml-string {
@@ -256,7 +260,7 @@
 /* Error-colored button */
 
 .btn-error {
-  color: rgb(var(--mdui-color-error)) !important;
+  color: rgb(var(--mdui-color-error));
 }
 
 /* Property type badges */
@@ -294,15 +298,6 @@
 .prop-type-badge--slot {
   background-color: rgba(233, 30, 99, 0.15);
   color: var(--color-psychic);
-}
-
-.debug-search-field {
-  flex: 1;
-  max-width: 280px;
-}
-
-.debug-copy-icon--copied {
-  color: rgb(var(--mdui-color-primary));
 }
 
 .property-explorer-scrollable {
@@ -373,6 +368,16 @@
   border-radius: var(--mdui-shape-corner-medium);
 }
 
+.prop-filter-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.prop-filter-actions__apply {
+  flex: 1;
+}
+
 .prop-filter-row {
   display: flex;
   gap: var(--space-3);
@@ -402,6 +407,12 @@
   padding: 36px var(--space-3);
   opacity: 0.6;
   font-size: var(--mdui-typescale-body-medium-size, 0.9rem);
+}
+
+.prop-empty-state__icon {
+  font-size: 36px;
+  opacity: 0.5;
+  margin-bottom: 8px;
 }
 
 /* Individual property list item */

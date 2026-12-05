@@ -103,6 +103,27 @@
   align-items: center;
 }
 
+.recipe-icon--label {
+  font-size: 1rem;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.recipe-icon--paste {
+  font-size: 0.9rem;
+  margin-right: 4px;
+}
+
+.recipe-icon--error {
+  font-size: 1rem;
+  margin-right: 6px;
+}
+
+.recipe-icon--badge {
+  font-size: 0.85rem;
+  margin-right: 4px;
+}
+
 .recipe-code-box__label {
   font-size: 0.8rem;
   font-weight: 600;

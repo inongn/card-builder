@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { Dialog } from 'mdui/components/dialog.js';
 import { decodeRecipe, extractRecipeMeta } from '../../app/recipeCodec';
 import { getAssetUrl } from '../../ui/artwork';
 import 'mdui/components/dialog.js';
@@ -6,11 +7,27 @@ import 'mdui/components/button.js';
 import 'mdui/components/button-icon.js';
 import 'mdui/components/icon.js';
 
-export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
-    const dialogRef = useRef(null);
+interface RecipePreview {
+    name: string;
+    level: number;
+    image: string;
+    slotsCount: number;
+}
+
+interface ImportRecipeDialogProps {
+    open: boolean;
+    onClose: () => void;
+    /** Builds the character from the pasted code; a rejection is shown in the dialog. */
+    onImport: (code: string) => Promise<void> | void;
+}
+
+const messageOf = (err: unknown, fallback: string): string => (err instanceof Error && err.message) || fallback;
+
+export const ImportRecipeDialog = ({ open, onClose, onImport }: ImportRecipeDialogProps) => {
+    const dialogRef = useRef<Dialog>(null);
     const [rawInput, setRawInput] = useState('');
-    const [preview, setPreview] = useState(null);
-    const [error, setError] = useState(null);
+    const [preview, setPreview] = useState<RecipePreview | null>(null);
+    const [error, setError] = useState<string | null>(null);
     const [isDecoding, setIsDecoding] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,18 +63,16 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
 
                 const meta = extractRecipeMeta(recipe);
                 setPreview({
-                    recipe,
                     name: meta.name,
                     level: meta.level,
                     image: meta.image,
                     slotsCount: recipe.slots?.length || 0,
-                    inputsCount: recipe.inputs?.length || 0
                 });
                 setError(null);
             } catch (err) {
                 if (isCancelled) return;
                 setPreview(null);
-                setError(err.message || 'Invalid encoded recipe string');
+                setError(messageOf(err, 'Invalid encoded recipe string'));
             } finally {
                 if (!isCancelled) setIsDecoding(false);
             }
@@ -83,13 +98,13 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
     };
 
     const handleImportClick = async () => {
-        if (!preview?.recipe && !rawInput.trim()) return;
+        if (!preview && !rawInput.trim()) return;
         setIsSubmitting(true);
         try {
             await onImport(rawInput.trim());
             onClose();
         } catch (err) {
-            setError(err.message || 'Failed to import character');
+            setError(messageOf(err, 'Failed to import character'));
             setIsSubmitting(false);
         }
     };
@@ -104,7 +119,6 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
             ref={dialogRef}
             className="recipe-dialog import-recipe-dialog"
             headline="Import Character Recipe"
-            onClosed={onClose}
         >
             <div className="recipe-dialog__content">
                 <p className="recipe-dialog__desc">
@@ -122,7 +136,7 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
                             className="recipe-paste-btn"
                             onClick={handlePasteClipboard}
                         >
-                            <mdui-icon name="content_paste" style={{ fontSize: '0.9rem', marginRight: '4px' }}></mdui-icon>
+                            <mdui-icon name="content_paste" className="recipe-icon recipe-icon--paste"></mdui-icon>
                             Paste from Clipboard
                         </button>
                     </div>
@@ -147,7 +161,7 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
 
                 {error && !isDecoding && (
                     <div className="recipe-status-pill recipe-status-pill--error">
-                        <mdui-icon name="error_outline" style={{ fontSize: '1rem', marginRight: '6px' }}></mdui-icon>
+                        <mdui-icon name="error_outline" className="recipe-icon recipe-icon--error"></mdui-icon>
                         {error}
                     </div>
                 )}
@@ -155,7 +169,7 @@ export const ImportRecipeDialog = ({ open, onClose, onImport }) => {
                 {preview && !isDecoding && (
                     <div className="recipe-preview-card">
                         <div className="recipe-preview-card__badge">
-                            <mdui-icon name="check_circle" style={{ fontSize: '0.85rem', marginRight: '4px' }}></mdui-icon>
+                            <mdui-icon name="check_circle" className="recipe-icon recipe-icon--badge"></mdui-icon>
                             Valid Recipe Found
                         </div>
                         <div className="recipe-preview-card__body">
