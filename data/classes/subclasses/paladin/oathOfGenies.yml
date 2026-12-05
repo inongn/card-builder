@@ -15,16 +15,6 @@ children:
     target:
       - mirrorImage
       - phantasmalForce
-  - type: Reference
-    condition: $(meta.level >= 9)
-    target:
-      - fly
-      - gaseousForm
-  - type: Reference
-    condition: $(meta.level >= 13)
-    target:
-      - conjureMinorElementals
-      - summonElemental
   - id: elementalSmite
     type: Activity
     time: free action

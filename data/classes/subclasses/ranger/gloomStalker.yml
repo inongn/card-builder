@@ -56,12 +56,6 @@ children:
   - type: Reference
     target: ropeTrick
     condition: $(meta.level >= 5)
-  - type: Reference
-    target: fear
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target: greaterInvisibility
-    condition: $(meta.level >= 13)
   - id: umbralSightDarkvision
     type: Effect
     target: attributes.senses.darkvision

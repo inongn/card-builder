@@ -21,12 +21,6 @@ children:
   - type: Reference
     target: mistyStep
     condition: $(meta.level >= 5 && meta.level < 15)
-  - type: Reference
-    target: summonFey
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target: dimensionDoor
-    condition: $(meta.level >= 13)
   - id: otherworldlyGlamourPRF
     type: Effect
     target: skills.performance.bonus

@@ -52,8 +52,3 @@ children:
         type: tempHitPoints
       target:
         type: self
-  - id: perfectedGuardianReactionResource
-    type: Resource
-    name: Perfected Guardian Reaction Uses
-    quantity: $(Math.max(1, stats.int.mod))
-    condition: $(meta.level >= 15)

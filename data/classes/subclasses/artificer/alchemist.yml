@@ -19,16 +19,6 @@ children:
       - flamingSphere
       - melfsAcidArrow
     condition: $(meta.level >= 5)
-  - type: Reference
-    target:
-      - gaseousForm
-      - massHealingWord
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target:
-      - deathWard
-      - vitriolicSphere
-    condition: $(meta.level >= 13)
   - id: experimentalElixirResource
     name: Experimental Elixir
     type: Resource

@@ -12,14 +12,6 @@ children:
     condition: $(meta.level >= 5)
     target:
       - alterSelf
-  - type: Reference
-    condition: $(meta.level >= 9)
-    target:
-      - phantomSteed
-  - type: Reference
-    condition: $(meta.level >= 13)
-    target:
-      - dominateBeast
   - id: wrathOfTheWild
     type: Activity
     range: self
