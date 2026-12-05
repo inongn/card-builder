@@ -133,7 +133,7 @@ export default function DebugDrawer() {
     const drawerRef = useRef<NavigationDrawer>(null);
     const confirmRef = useRef<Dialog>(null);
     const sampleCount = useSampleCount();
-    const [activeTab, setActiveTab] = useState<'character' | 'recipe' | 'tree' | 'explorer' | 'tools'>('character');
+    const [activeTab, setActiveTab] = useState<'character' | 'recipe' | 'tree' | 'properties' | 'tools'>('character');
     const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
     // Sync drawer open state
@@ -239,7 +239,7 @@ export default function DebugDrawer() {
                     <mdui-tab value="character" onClick={() => setActiveTab('character')}>Character</mdui-tab>
                     <mdui-tab value="recipe" onClick={() => setActiveTab('recipe')}>Recipe</mdui-tab>
                     <mdui-tab value="tree" onClick={() => setActiveTab('tree')}>Tree</mdui-tab>
-                    <mdui-tab value="properties" onClick={() => setActiveTab('explorer')}>Properties</mdui-tab>
+                    <mdui-tab value="properties" onClick={() => setActiveTab('properties')}>Properties</mdui-tab>
                     <mdui-tab value="tools" onClick={() => setActiveTab('tools')}>Tools</mdui-tab>
                 </mdui-tabs>
 
@@ -258,7 +258,7 @@ export default function DebugDrawer() {
                         <EnhancedCodeViewer code={treeYaml} filename="property_tree.yml" />
                     )}
 
-                    {activeTab === 'explorer' && (
+                    {activeTab === 'properties' && (
                         <PropertyExplorer library={library} />
                     )}
 

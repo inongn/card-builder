@@ -1,6 +1,5 @@
 import type React from 'react';
 import type { Character, TreeNode } from '../../engine/build';
-import { INHERITED_ICON_BUTTON } from './iconButtonVariant';
 import type { StepStat } from './steps';
 import { StepTree } from './StepTree';
 import type { SelectableItem } from './StepTree';
@@ -83,7 +82,7 @@ export const StepNav = ({
                                     )}
                                 </div>
                                 {isAvailable && (
-                                    <mdui-button-icon icon={isActive ? "keyboard_arrow_up" : "keyboard_arrow_down"} variant={INHERITED_ICON_BUTTON}></mdui-button-icon>
+                                    <mdui-button-icon icon={isActive ? "keyboard_arrow_up" : "keyboard_arrow_down"} variant="standard"></mdui-button-icon>
                                 )}
                             </div>
                         </div>

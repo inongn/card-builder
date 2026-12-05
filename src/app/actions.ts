@@ -41,6 +41,8 @@ export function deleteSaved(id: CharacterId | null): void {
     if (id === null) return;
     if (isSampleId(id)) samples.remove(String(id));
     else characterRepository.remove(id);
+    // Forgets the id, so a builder reached again through history saves a new character instead of reviving this one.
+    if (navigation.getState().loadedCharacterId === id) patchNavigation({ loadedCharacterId: null });
 }
 
 /** Removes every stored character (debug). Samples are not stored and stay. */

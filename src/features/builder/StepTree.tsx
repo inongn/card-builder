@@ -3,7 +3,6 @@ import type { Character, TreeNode } from '../../engine/build';
 import { useLocale } from '../../i18n';
 import { abilityInputLabel } from './abilityLabels';
 import { builderActions } from './builderActions';
-import { INHERITED_ICON_BUTTON } from './iconButtonVariant';
 import { collectRenderableNodes, getItemUniqueId } from './nodes';
 import type { RenderableItem, StepItem } from './nodes';
 import { STEP_DEFINITIONS, MERGED_CATEGORIES, categorizeNode } from './steps';
@@ -102,7 +101,7 @@ export function StepTree({
                 <mdui-button-icon
                     icon="clear"
                     onClick={handleClearClick}
-                    variant={INHERITED_ICON_BUTTON}
+                    variant="standard"
                     slot="end-icon"
                 ></mdui-button-icon>
 
@@ -152,7 +151,7 @@ export function StepTree({
                 <mdui-button-icon
                     icon="clear"
                     onClick={handleClearAll}
-                    variant={INHERITED_ICON_BUTTON}
+                    variant="standard"
                     slot="end-icon"
                 ></mdui-button-icon>
                 {localizedGroupName}
@@ -197,7 +196,7 @@ export function StepTree({
                     <mdui-button-icon
                         icon="clear"
                         onClick={handleClearAll}
-                        variant={INHERITED_ICON_BUTTON}
+                        variant="standard"
                         slot="end-icon"
                     ></mdui-button-icon>
                 )}
@@ -262,7 +261,7 @@ export function StepTree({
                     <mdui-button-icon
                         icon="clear"
                         onClick={handleClearAll}
-                        variant={INHERITED_ICON_BUTTON}
+                        variant="standard"
                         slot="end-icon"
                     ></mdui-button-icon>
                 )}

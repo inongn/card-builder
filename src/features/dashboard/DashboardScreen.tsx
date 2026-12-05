@@ -49,8 +49,7 @@ export const DashboardScreen = () => {
                 clickable
                 onClick={() => handleOpenSaved(charSaved.id, charSaved.recipe, 'play')}
                 className="dashboard-hero-card"
-                // "tonal" is not an mdui card variant; the attribute is kept so the card renders exactly as before
-                variant={"tonal" as "filled"}
+                variant="outlined"
             >
                 <div className="dashboard-hero-card__media">
                     {heroImage ? (
