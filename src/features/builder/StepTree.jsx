@@ -1,31 +1,18 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { resolveOptionText } from '../engine/sheet';
-import { useLocale } from '../i18n';
-import 'mdui/components/collapse.js';
-import 'mdui/components/collapse-item.js';
+import React from 'react';
+import { useLocale } from '../../i18n';
+import { builderActions } from './builderActions';
+import { collectRenderableNodes, getItemUniqueId } from './nodes';
+import { STEP_DEFINITIONS, MERGED_CATEGORIES, categorizeNode } from './steps';
 import 'mdui/components/button-icon.js';
-import 'mdui/components/text-field.js';
-import 'mdui/components/select.js';
-import 'mdui/components/menu-item.js';
 import 'mdui/components/icon.js';
-import 'mdui/components/card.js';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 
-import { CATEGORIES, STEP_DEFINITIONS, getCategoryForStep, MATCHING_ORDER, collectRenderableNodes, categorizeNode, MERGED_CATEGORIES, getItemUniqueId } from '../utils/builderUtils.js';
-
-
-export default function PropertySelectionTree({
+/** The tree of steps shown under one category of the step navigation. */
+export function StepTree({
     tree,
     char,
-    onUpdateInput,
-    onFillSlot,
-    onClearSlot,
-    onGetSlotOptions,
     filterCategory,
     selectedSlotPath,
-    onSelectSlot,
-    onGetProperty
+    onSelectSlot
 }) {
     const { t, localize } = useLocale();
 
@@ -43,7 +30,7 @@ export default function PropertySelectionTree({
     };
 
     const renderInputCard = (item) => {
-        const { node, path } = item;
+        const { node } = item;
         const isActive = selectedSlotPath === getItemUniqueId(item);
         const isAbilityInput = node.name.match(/^(allocated|origin|asi)_/);
 
@@ -67,7 +54,7 @@ export default function PropertySelectionTree({
         return (
             <mdui-list-item
 
-                key={`input-card-${path.join('-')}`}
+                key={`input-card-${getItemUniqueId(item)}`}
                 onClick={handleCardClick}
                 active={isActive}
 
@@ -81,7 +68,7 @@ export default function PropertySelectionTree({
     };
 
     const renderSlot = (item) => {
-        const { node, path } = item;
+        const { node } = item;
         const filledValue = node.filled?.id
             ? localize(node.filled.id, 'name', node.filled?.displayName || node.filled?.name)
             : (node.filled?.displayName || node.filled?.name || '');
@@ -96,14 +83,12 @@ export default function PropertySelectionTree({
 
         const handleClearClick = (e) => {
             e.stopPropagation();
-            if (onClearSlot) {
-                onClearSlot(path);
-            }
+            builderActions.clearSlot(item.logicalPath);
         };
 
         return (
             <mdui-list-item
-                key={`slot-${path.join('-')}`}
+                key={`slot-${getItemUniqueId(item)}`}
                 onClick={handleCardClick}
 
                 active={isActive}
@@ -143,8 +128,8 @@ export default function PropertySelectionTree({
         const handleClearAll = (e) => {
             e.stopPropagation();
             groupItems.forEach(item => {
-                if (item.node.filled && onClearSlot) {
-                    onClearSlot(item.path);
+                if (item.node.filled) {
+                    builderActions.clearSlot(item.logicalPath);
                 }
             });
         };
@@ -196,8 +181,8 @@ export default function PropertySelectionTree({
         const handleClearAll = (e) => {
             e.stopPropagation();
             slotItems.forEach(item => {
-                if (item.node.filled && onClearSlot) {
-                    onClearSlot(item.path);
+                if (item.node.filled) {
+                    builderActions.clearSlot(item.logicalPath);
                 }
             });
         };
@@ -259,10 +244,10 @@ export default function PropertySelectionTree({
         const handleClearAll = (e) => {
             e.stopPropagation();
             allyItems.forEach(item => {
-                if (item.type === 'Input' && onUpdateInput) {
-                    onUpdateInput(item.path, '');
-                } else if (item.type === 'Slot' && item.node.filled && onClearSlot) {
-                    onClearSlot(item.path);
+                if (item.type === 'Input') {
+                    builderActions.setInput(item.logicalPath, '');
+                } else if (item.type === 'Slot' && item.node.filled) {
+                    builderActions.clearSlot(item.logicalPath);
                 }
             });
         };
@@ -297,7 +282,7 @@ export default function PropertySelectionTree({
                 if (!groups[baseName]) groups[baseName] = [];
                 groups[baseName].push(item);
             } else {
-                const key = `${item.type}-${item.path.join('-')}`;
+                const key = `${item.type}-${getItemUniqueId(item)}`;
                 groups[key] = [item];
             }
         });
@@ -372,53 +357,5 @@ export default function PropertySelectionTree({
                     });
                 })}
         </React.Fragment>
-    );
-}
-
-export const PropertySelectionDescription = ({ tree, char, filterCategory, onGetProperty }) => {
-    const category = CATEGORIES[filterCategory];
-
-    const renderableNodes = tree ? collectRenderableNodes(tree, char) : [];
-    const folderCards = renderableNodes.filter(item => {
-        if (categorizeNode(item) !== filterCategory) return false;
-        if (item.type !== 'Slot') return false;
-        if (!item.node.filled) return false;
-
-        let filled = item.node.filled;
-        let type = (filled.type || '').toLowerCase();
-
-        // If description is missing, look it up directly from the library using onGetProperty
-        if (!filled.description && onGetProperty) {
-            const fullProp = onGetProperty(filled.id);
-            if (fullProp) {
-                filled = fullProp;
-                type = (filled.type || '').toLowerCase();
-            }
-        }
-
-        // Augment the item with the full object so we render description correctly
-        item.fullFilled = {
-            ...filled,
-            displayName: resolveOptionText(char, filled.name),
-            description: resolveOptionText(char, filled.description)
-        };
-
-        return type === 'folder' && item.fullFilled.description;
-    });
-
-    if (!category && folderCards.length === 0) return null;
-
-    return (
-        <div className="property-selection-description">
-
-            {folderCards.map(item => (
-                <mdui-list-item key={item.path.join('-')} class="list-item">
-                    <span slot="header">{item.fullFilled.displayName || item.fullFilled.name}</span>
-                    <span slot="description">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{item.fullFilled.description}</ReactMarkdown>
-                    </span>
-                </mdui-list-item>
-            ))}
-        </div>
     );
 }

@@ -7,12 +7,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const db = compileData({ root }).db;
 
-const { createLibrary } = await import('../src/engine/library/index.ts');
-const { LegacyCharacterBuilder, LegacyLibraryView } = await import('../src/engine/compat/LegacyCharacterBuilder.ts');
-const { collectRenderableNodes } = await import('../src/utils/builderUtils.js');
+const { createDriver } = await import('./lib/sessionDriver.mjs');
+const { collectRenderableNodes } = await import('../src/features/builder/nodes.ts');
 const { encodeRecipe, decodeRecipe } = await import('../src/utils/recipeCodec.js');
 
-const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
+const driver = createDriver(db);
+const library = driver.library;
 
 function findUnfilledSlots(node, path = []) {
     const results = [];
@@ -99,8 +99,7 @@ function autoFill(builder, preferences = {}, maxPasses = 25) {
 }
 
 async function buildCharacter(def) {
-    const builder = new LegacyCharacterBuilder(library);
-    await builder.initialize();
+    const builder = driver.createBuilder();
 
     const updateInputById = (id, value) => {
         const inputNodes = [];
@@ -173,7 +172,7 @@ async function buildCharacter(def) {
     if (def.image) {
         const renderableNodes = collectRenderableNodes(builder.propertyTree, builder.characterData);
         const imageNode = renderableNodes.find(n => n.type === 'Input' && n.node.id === 'image');
-        if (imageNode) builder.updateInput(imageNode.path, def.image);
+        if (imageNode) builder.updateInput(imageNode.logicalPath, def.image);
     }
 
     const recipe = builder.getRecipe();

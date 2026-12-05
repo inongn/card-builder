@@ -18,10 +18,8 @@ const LEGACY_FILES = [
   'src/App.jsx',
   'src/components/DebugDrawer.jsx',
   'src/components/PropertyExplorer.jsx',
-  'src/components/PropertySelectionTree.jsx',
   'src/data/artworkData.js',
   'src/i18n.jsx',
-  'src/screens/BuilderScreen.jsx',
   'src/screens/DashboardScreen.jsx',
 ]
 
@@ -76,7 +74,7 @@ export default defineConfig([
     },
   },
   {
-    // Tests interoperate with the untyped legacy engine (the compat facade).
+    // Tests build partial fixtures of the open-shaped library nodes.
     files: ['tests/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',

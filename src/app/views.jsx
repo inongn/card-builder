@@ -2,29 +2,20 @@ import React, { Suspense, lazy } from 'react';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { PlayScreen } from '../features/play/PlayScreen';
 import * as actions from './actions';
-import { characterSession, slotTarget, useCharacter, usePropertyTree } from './characterSession';
+import { characterSession, useCharacter, usePropertyTree } from './characterSession';
 import { closeDebug, closeExport, closeImport, openExport, openImport, toggleDebug, useDialogs } from './dialogs';
 import { navigate, setIsNewCharacterCreation, setSelectedCategory, useNavigation } from './navigation';
 import { usePreference, preferences } from './preferences';
-import { requireLibrary, runtime } from './runtime';
+import { requireLibrary } from './runtime';
 import { useCharacterList } from './samples';
 import { toggleTheme, useIsDarkMode } from './theme';
 
-const BuilderScreen = lazy(() => import('../screens/BuilderScreen').then(m => ({ default: m.BuilderScreen })));
+const BuilderScreen = lazy(() => import('../features/builder').then(m => ({ default: m.BuilderScreen })));
 const PrintScreen = lazy(() => import('../features/print/PrintScreen').then(m => ({ default: m.PrintScreen })));
 const DebugDrawer = lazy(() => import('../components/DebugDrawer'));
 const ExportRecipeDialog = lazy(() => import('../components/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
 const ImportRecipeDialog = lazy(() => import('../components/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
 
-// Stable adapters between the screens' (path, id, logicalPath) calling convention and the session.
-const fillSlot = (path, propertyId, logicalPath) => characterSession.fillSlot(slotTarget(path, logicalPath), propertyId);
-const clearSlot = (path, logicalPath) => characterSession.clearSlot(slotTarget(path, logicalPath));
-const batchFill = (fills) => {
-    if (!fills || fills.length === 0) return;
-    characterSession.batchFill(fills.map(({ path, logicalPath, propertyId }) => ({ target: slotTarget(path, logicalPath), propertyId: propertyId || null })));
-};
-const getSlotOptions = (slot) => characterSession.getSlotOptions(slot);
-const getProperty = (id) => runtime.library?.getProperty(id);
 const openExportDialog = (subject) => openExport(subject);
 const openCurrentExport = () => openExport();
 const openPlayImport = () => openImport('play');
@@ -64,12 +55,6 @@ export function BuilderView() {
                 setSelectedCategory={setSelectedCategory}
                 propertyTree={propertyTree}
                 characterData={characterData}
-                handleUpdateInput={characterSession.setInput}
-                handleFillSlot={fillSlot}
-                handleClearSlot={clearSlot}
-                handleBatchFillSlots={batchFill}
-                handleGetSlotOptions={getSlotOptions}
-                onGetProperty={getProperty}
                 onNavigate={navigate}
                 onSave={actions.saveCharacter}
                 builderSource={builderSource}

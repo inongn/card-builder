@@ -5,3 +5,4 @@ export * from './activity';
 export * from './character';
 export * from './groups';
 export * from './statblock';
+export * from './optionSummary';

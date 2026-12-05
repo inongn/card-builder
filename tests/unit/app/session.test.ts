@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { LegacyCharacterBuilder } from '../../../src/engine/compat/LegacyCharacterBuilder';
-import { createCharacterSession, slotTarget } from '../../../src/app/characterSession';
+import { createCharacterSession } from '../../../src/app/characterSession';
 import { mini } from '../engine/build/helpers';
 
 const lib = mini(
@@ -17,14 +16,12 @@ const lib = mini(
 );
 
 async function session() {
-  const builder = new LegacyCharacterBuilder(lib);
-  await builder.initialize();
   const s = createCharacterSession();
-  s.attach(builder);
+  s.attach(lib);
   return s;
 }
 type Session = Awaited<ReturnType<typeof session>>;
-const pick = (n: number) => slotTarget(undefined, [{ id: 'pick', slotIndex: n }]);
+const pick = (n: number) => [{ id: 'pick', slotIndex: n }];
 const filled = (s: Session, n: number) => s.getState().tree!.children.filter(c => c.id === 'pick')[n].filled?.id;
 
 describe('characterSession', () => {
@@ -60,8 +57,8 @@ describe('characterSession', () => {
     const listener = vi.fn();
     s.subscribe(listener);
     s.batchFill([
-      { target: pick(0), propertyId: 'optA' },
-      { target: pick(1), propertyId: null },
+      { path: pick(0), propertyId: 'optA' },
+      { path: pick(1), propertyId: null },
     ]);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(filled(s, 0)).toBe('optA');
@@ -72,8 +69,7 @@ describe('characterSession', () => {
 
   it('setInput updates the recipe synchronously (no debounce)', async () => {
     const s = await session();
-    const lvl = s.getState().tree!.children.findIndex(c => c.id === 'lvl');
-    s.setInput([lvl], 5);
+    s.setInput([{ id: 'base' }, { id: 'lvl' }], 5);
     expect(s.getState().recipe.inputs).toEqual([{ path: [{ id: 'lvl' }], value: 5 }]);
   });
 
@@ -102,5 +98,40 @@ describe('characterSession', () => {
     s.refresh();
     expect(s.getState().revision).toBe(rev + 1);
     expect(filled(s, 0)).toBe('optA');
+  });
+  it('addresses slots by logical path with or without the root step and rejects wrong node types', async () => {
+    const s = await session();
+    s.fillSlot([{ id: 'base' }, { id: 'pick', slotIndex: 1 }], 'optB');
+    expect(filled(s, 1)).toBe('optB');
+    s.setInput([{ id: 'pick', slotIndex: 0 }], 9); // not an Input
+    expect(s.getState().recipe.inputs.some(i => i.value === 9)).toBe(false);
+    s.fillSlot([{ id: 'pick', slotIndex: 0 }], 'doesNotExist'); // unknown node
+    expect(filled(s, 0)).toBeUndefined();
+  });
+
+  it('resolves nested slots through a filled slot within one batch', async () => {
+    const s = await session();
+    s.batchFill([
+      { path: [{ id: 'cls' }], propertyId: 'wiz' },
+      { path: [{ id: 'cls' }, { id: 'cantrip' }], propertyId: 'optA' }, // not in the tree yet: still a valid address
+    ]);
+    expect(s.getState().recipe.slots.map(x => x.propertyId)).toEqual(['wiz', 'optA']);
+    expect(s.getState().character.meta.classId).toBe('wiz');
+    s.clearSlot([{ id: 'cls' }]);
+    expect(s.getState().recipe.slots).toEqual([]);
+  });
+
+  it('offers slot options without options already used elsewhere, keeping the slot own selection', async () => {
+    const s = await session();
+    s.fillSlot(pick(0), 'optA');
+    const slots = s.getState().tree!.children.filter(c => c.id === 'pick');
+    expect(s.getSlotOptions(slots[1]).map(o => o.id)).toEqual(['optB']);
+    expect(s.getSlotOptions(slots[0]).map(o => o.id).sort()).toEqual(['optA', 'optB']);
+  });
+
+  it('labels the published tree', async () => {
+    const s = await session();
+    const slot = s.getState().tree!.children.find(c => c.id === 'pick')!;
+    expect(slot).toMatchObject({ displayName: 'Pick #1', slotIndex: 0, type: 'Slot' });
   });
 });
