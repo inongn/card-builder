@@ -85,6 +85,17 @@ describe('resolveActivity', () => {
         ]);
     });
 
+    it('renders the short-rest line in Spanish, with the localized resource name', () => {
+        const rest = { id: 'shortRest', name: 'Short Rest', extra: [{ resourceId: 'rage', quantity: 1 }, { resourceId: 'rage', quantity: 2 }, { resourceId: 'rage', quantity: 'all' }] };
+        const es = (id: string | undefined, f: string, fb?: unknown) => (id === 'rage' && f === 'name' ? 'Furia' : fb);
+        const v = resolveActivity(rest, { character: char, localize: es, lang: 'es' });
+        expect(v.extra).toEqual([
+            { name: 'Furia', description: 'Restaura una carga de Furia.' },
+            { name: 'Furia', description: 'Restaura 2 cargas de Furia.' },
+            { name: 'Furia', description: 'Restaura todas las cargas de Furia.' },
+        ]);
+    });
+
     it('applies upcast for slotLevel and drops the spec so it is not applied twice', () => {
         const spell = {
             id: 'heal', name: 'Heal', resource: 'level1SpellSlot',

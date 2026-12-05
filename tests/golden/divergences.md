@@ -158,3 +158,10 @@ Engine corpora: `.mechanic` subtrees of the converted sites (allowlisted as `sch
 - Kept as keyed text (cannot be said without losing meaning): faerieFire, Light cleric:82, aberrantSpiritSlaad, distractingStrike, greatOldOne:75,
   shadows:40, trickery:24, lucky, heatMetal, wildMagic, bless and other block-level multi-target texts, astralEntityCrystal:68, enfeeblingShot and
   rayOfEnfeeblement (damage dealt halved), searingSmite, bestowCurse, wardingBond, most trigger sentences with positional detail.
+
+### Phase 3 follow-up: Spanish short-rest line (no golden file changes)
+
+The short-rest activity's resource lines (`Restore a Rage charge.`) were English in ES. They now come from
+`restoreChargeOne/Many/All` in `locales/es/terms.json`, and the resource name is localized by id. The golden corpora do not
+cover this line (0 diffs); approved as an ES improvement. EN unchanged.
+ES before: `Restore 2 Rage charges.`  after: `Restaura 2 cargas de Furia.` (also `Restaura una carga de Furia.`, `Restaura todas las cargas de Furia.`).

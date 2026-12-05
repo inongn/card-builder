@@ -123,7 +123,8 @@
     "damageImmunity": "{Type} Damage",
     "damageResistance": "{Type} Damage",
     "restoreChargeOne": "Restore a {name} charge.",
-    "restoreChargeMany": "Restore {quantity} {name} charges."
+    "restoreChargeMany": "Restore {quantity} {name} charges.",
+    "restoreChargeAll": "Restore all {name} charges."
   },
   "subclassAffixes": {
     "prefixes": [

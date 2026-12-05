@@ -112,7 +112,7 @@ export function resolveActivity(activity: Obj, opts: ResolveActivityOptions = {}
         const render = (line: unknown): unknown => {
             if (!isRestoreChargesLine(line)) return line;
             const resource = resources.find(r => r.id === line.resourceId);
-            return renderRestoreChargesLine(line, String(resource?.name ?? line.resourceId), lang);
+            return renderRestoreChargesLine(line, String(localize(line.resourceId, 'name', resource?.name ?? line.resourceId)), lang);
         };
         view.extra = Array.isArray(activity.extra) ? activity.extra.map(render) : render(activity.extra);
     }

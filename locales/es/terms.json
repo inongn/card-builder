@@ -122,8 +122,9 @@
     "recharge": "{name} (Recarga {value})",
     "damageImmunity": "Daño {type}",
     "damageResistance": "{Type}",
-    "restoreChargeOne": "Restore a {name} charge.",
-    "restoreChargeMany": "Restore {quantity} {name} charges."
+    "restoreChargeOne": "Restaura una carga de {name}.",
+    "restoreChargeMany": "Restaura {quantity} cargas de {name}.",
+    "restoreChargeAll": "Restaura todas las cargas de {name}."
   },
   "subclassAffixes": {
     "prefixes": [
