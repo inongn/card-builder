@@ -1,6 +1,6 @@
 # Mechanic schema v2: schematizing the text fallbacks
 
-Status: approved by the owner; scheduled as Phase 3d (see `phase-3-i18n.md`).
+Status: approved by the owner; scheduled as Phase 3d (see `phase-3-i18n.md`). **English wording changes approved** for converting near-structured sites (canonical phrasing, splitting compound sentences into several payloads); each changed EN sentence is reviewed in the golden diff and recorded as `schema-v2: <cluster>` before being baked into the baseline.
 
 ## Inventory (at `d5d70d3`)
 
@@ -48,7 +48,7 @@ Every payload gains an optional common **`duration`** using the existing `end:` 
 
 ## Rules for the migration
 
-1. English output must stay byte-identical: the EN fields of the formatter golden corpus are the guard. The EN renderer is written to reproduce the existing sentences from the structure.
+1. English output stays byte-identical except where a site is converted under the approved wording change: those EN diffs are listed per cluster (old sentence → new sentence) for review. Meaning must not change; only phrasing and sentence boundaries.
 2. Spanish output is expected to change where it previously came from regex translation; those diffs are reviewed per cluster and recorded in `tests/golden/allowed-diffs.json` with reason `schema-v2: <cluster>`.
 3. Migrate cluster by cluster with a codemod under `tools/codemods/` that proposes structured replacements for matching text; anything the codemod cannot match exactly stays text (Tier 2). No hand-waving: if a sentence has a clause the structure cannot express, it stays text.
 4. Schema (`data/schema/activityMechanic.schema.json`), describer IR, both renderers and the data change in the same commit per cluster.
