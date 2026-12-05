@@ -134,6 +134,7 @@
         "name": { "type": "string" },
         "trigger": { "$ref": "primitives.schema.json#/$defs/Trigger" },
         "text": { "type": "string" },
+        "prompt": { "$ref": "primitives.schema.json#/$defs/ChoicePrompt" },
         "mode": {
           "type": "string",
           "enum": ["succession", "choice"],
