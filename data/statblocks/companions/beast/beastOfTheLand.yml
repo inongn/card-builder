@@ -1,4 +1,6 @@
 type: Statblock
+subject: beast
+group: companions
 name: Beast of the Land
 tags: [primalCompanion]
 id: beastOfTheLand

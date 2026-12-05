@@ -1,5 +1,6 @@
 id: darkness
 type: Activity
+spellLevel: 2
 name: Darkness
 resource: level2SpellSlot
 tags:

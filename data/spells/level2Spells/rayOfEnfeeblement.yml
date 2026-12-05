@@ -1,5 +1,6 @@
 id: rayOfEnfeeblement
 type: Activity
+spellLevel: 2
 name: Ray of Enfeeblement
 resource: level2SpellSlot
 tags:

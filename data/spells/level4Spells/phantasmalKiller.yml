@@ -1,5 +1,6 @@
 id: phantasmalKiller
 type: Activity
+spellLevel: 4
 name: Phantasmal Killer
 resource: level4SpellSlot
 tags:

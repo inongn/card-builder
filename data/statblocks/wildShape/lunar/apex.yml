@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Depth Apex Beast
 id: wildShapeDepthApex
 summary: Sharks, barracudas, and orcas that swim fast and sense prey, striking wounded foes with advantage.
@@ -7,7 +11,7 @@ repeatable: true
 size: "$(meta.level >= 6 ? 'Large' : 'Medium')"
 category: wildShape
 classification: Beast
-ac: "$(12 + Math.floor((stats.wis.score - 10) / 2))"
+ac: "$(12 + stats.wis.mod)"
 movement:
   walk: 5
   swim: 60
@@ -40,7 +44,7 @@ actions:
       attack:
         classification: melee
         type: weapon
-        bonus: "$((meta.level >= 5 ? 3 : 2) + Math.floor((stats.wis.score - 10) / 2))"
+        bonus: "$((meta.level >= 5 ? 3 : 2) + stats.wis.mod)"
       target:
         type: single
         range: reach 5 feet
@@ -49,6 +53,6 @@ actions:
           dice:
             count: "$(meta.level >= 6 ? 2 : 1)"
             sides: 8
-            bonus: "$(Math.floor((stats.wis.score - 10) / 2))"
+            bonus: "$(stats.wis.mod)"
           damageType: piercing
       text: "The attack roll has Advantage if the target doesn't have all its Hit Points."

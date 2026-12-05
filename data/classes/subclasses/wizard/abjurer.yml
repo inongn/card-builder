@@ -27,7 +27,7 @@ children:
       payloads:
         - type: text
           text: create a ward with $(2 * meta.level + stats.int.mod) Hit Points that absorbs damage taken; regains HP equal to twice the level of Abjuration spells cast or spell slots expended as a Bonus Action
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: projectedWard
     type: Activity
     duration: instantaneous
@@ -40,4 +40,4 @@ children:
       trigger:
         event: take_damage
       text: cause your Arcane Ward to absorb that damage
-    condition: $(meta.level >= 6)
+    minLevel: 6

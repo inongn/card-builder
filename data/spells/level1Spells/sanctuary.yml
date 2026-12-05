@@ -1,5 +1,6 @@
 id: sanctuary
 type: Activity
+spellLevel: 1
 name: Sanctuary
 resource: level1SpellSlot
 tags:

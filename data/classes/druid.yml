@@ -38,7 +38,7 @@ children:
     name: Druid Spells
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
-    target: 'druid NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'druid NOT cantrip NOT spellLevel>$(local.maxLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
   - id: speakWithAnimals
     type: Reference
@@ -52,24 +52,24 @@ children:
     type: Resource
     name: Channel Nature
     quantity: $(progression(0, 2, 2, 2, 2, 3, 3, 3))
-    condition: $(meta.level >= 2)
+    minLevel: 2
     sr: 1
   - id: wildCompanion
     type: Reference
     target: findFamiliar
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: wildCompanionCost
     type: Effect
     target: activities[id=findFamiliar].resource
     operation: set
     value: [wildShape, level1SpellSlot]
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: wildCompanionTime
     type: Effect
     target: activities[id=findFamiliar].time
     operation: set
     value: action
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: wildCompanionFey
     type: Effect
     target: activities[id=findFamiliar].mechanic.payloads
@@ -77,7 +77,7 @@ children:
     value:
       type: text
       text: can cast this spell through Wild Companion by expending a spell slot or a use of Wild Shape (no Material components); the familiar is a Fey and disappears when you finish a Long Rest
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: wildShapeForms
     type: Reference
     target:
@@ -90,7 +90,7 @@ children:
     range: self
     duration: $(meta.level / 2) hours
     resource: wildShape
-    condition: $(meta.level >= 2)
+    minLevel: 2
     mechanic:
       pattern: healing
       healing:
@@ -117,7 +117,7 @@ children:
       payloads:
         - type: text
           text: if you have no uses of Wild Shape left, regain one use (once on each of your turns)
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: wildResurgenceSpellSlot
     type: Activity
     name: Wild Resurgence (Gain Spell Slot)
@@ -133,12 +133,12 @@ children:
       payloads:
         - type: text
           text: expend one use of Wild Shape (no action required) to gain one level 1 spell slot, which you can't do again until you finish a Long Rest
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: wildResurgence
     type: Resource
     name: Wild Resurgence
     quantity: 1
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: druidSubclass
     type: Slot
     name: Druid Subclass
@@ -150,24 +150,24 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: elementalFury
     type: Slot
     name: Elemental Fury
     target: elementalFury OR classOption
     quantity: 1
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8
   - id: primalStrikeWildShape
     type: Effect
     target: statblocks[tags=wildShapeTemplate].actions
     operation: push
-    condition: $(meta.level >= 5)
+    minLevel: 5
     value:
       id: multiattack
       name: Multiattack

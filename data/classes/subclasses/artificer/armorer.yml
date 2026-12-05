@@ -13,18 +13,18 @@ children:
     target:
       - magicMissile
       - thunderwave
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - mirrorImage
       - shatter
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: armorModel
     name: Armor Model
     type: Slot
     target: armorModel
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5

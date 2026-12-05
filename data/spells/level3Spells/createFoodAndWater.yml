@@ -1,5 +1,6 @@
 id: createFoodAndWater
 type: Activity
+spellLevel: 3
 name: Create Food And Water
 resource: level3SpellSlot
 tags:

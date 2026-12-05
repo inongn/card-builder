@@ -1,5 +1,6 @@
 id: suggestion
 type: Activity
+spellLevel: 2
 name: Suggestion
 resource: level2SpellSlot
 tags:

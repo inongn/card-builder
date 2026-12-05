@@ -10,24 +10,24 @@ children:
       - enlargereduce
       - thaumaturgy
       - thunderwave
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - fear
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - fireShield
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - type: Reference
     target:
       - titanForm
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: titanMultiattack
     type: Effect
     target: statblocks[tags=titanFormTemplate].actions
     operation: push
-    condition: $(meta.level >= 5)
+    minLevel: 5
     value:
       id: multiattack
       name: Multiattack
@@ -44,7 +44,7 @@ children:
     type: Effect
     target: statblocks[tags=titanFormTemplate].traits
     operation: push
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value:
       name: Elemental Rend
       description: Whenever you hit with your Titan Form's Rend attack, you can cause it to deal your choice of Acid, Cold, Fire, Lightning, or Thunder damage rather than its normal damage type.
@@ -52,7 +52,7 @@ children:
     type: Effect
     target: statblocks[tags=titanFormTemplate].actions
     operation: push
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value:
       id: shockWave
       name: Shock Wave

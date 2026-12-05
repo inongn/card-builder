@@ -62,7 +62,7 @@ children:
   - type: Slot
     name: Paladin Spells
     id: paladinSpells
-    target: 'paladin NOT cantrip $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'paladin NOT cantrip NOT spellLevel>$(local.maxLevel)'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(2, 3, 4, 5, 6, 6, 7, 7))
@@ -71,24 +71,24 @@ children:
     name: Fighting Style
     quantity: 1
     target: fightingStyle OR blessedWarrior
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - type: Reference
     target: divineSmite
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: paladinsSmite
     type: Resource
     name: Paladin's Smite
     quantity: 1
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: paladinsSmiteCost
     type: Effect
     target: activities[id=divineSmite].resource
     operation: set
     value: [level1SpellSlot, paladinsSmite]
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: paladinSubclass
     name: Paladin Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: paladinSubclass
   - id: channelDivinity
@@ -96,7 +96,7 @@ children:
     name: Channel Divinity
     quantity: '$(2)'
     sr: 1
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: divineSense
     type: Activity
     name: Divine Sense
@@ -111,31 +111,31 @@ children:
       payloads:
         type: text
         text: detect the location of any Celestial, Fiend, or Undead and any consecrated or desecrated object within 60 feet
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: level4feat
     name: Level 4 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target: findSteed
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: faithfulSteed
     type: Resource
     name: Faithful Steed
     quantity: 1
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: faithfulSteedCost
     type: Effect
     target: activities[id=findSteed].resource
     operation: set
     value: [level2SpellSlot, faithfulSteed]
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: auraOfProtection
     type: Activity
     time: free action
@@ -161,10 +161,10 @@ children:
               stat: saves
               value: $(Math.max(1, stats.cha.mod))
               operation: add
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

@@ -1,5 +1,6 @@
 id: chromaticOrb
 type: Activity
+spellLevel: 1
 name: Chromatic Orb
 resource: level1SpellSlot
 tags:

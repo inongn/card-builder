@@ -1,4 +1,5 @@
 id: dash
+coreAction: true
 name: Dash
 type: Activity
 time: action

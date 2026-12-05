@@ -1,5 +1,6 @@
 id: alterSelf
 type: Activity
+spellLevel: 2
 name: Alter Self
 resource: level2SpellSlot
 tags:

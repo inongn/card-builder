@@ -3,6 +3,10 @@ id: wildShapeTemplate
 type: Folder
 children:
   - type: Statblock
+    subject: you
+    group: wildshapes
+    saveBonus:
+      con: 0
     name: Beast of Land
     tags: [wildShapeTemplate]
     id: wildShapeBeastOfLand
@@ -49,6 +53,10 @@ children:
                 - slashing
 
   - type: Statblock
+    subject: you
+    group: wildshapes
+    saveBonus:
+      con: 0
     name: Beast of the Sea
     tags: [wildShapeTemplate]
     id: wildShapeBeastOfTheSea
@@ -96,6 +104,10 @@ children:
                 - piercing
 
   - type: Statblock
+    subject: you
+    group: wildshapes
+    saveBonus:
+      con: 0
     name: Beast of the Sky
     tags: [wildShapeTemplate]
     id: wildShapeBeastOfTheSky

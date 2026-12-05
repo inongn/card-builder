@@ -1,5 +1,6 @@
 id: controlWater
 type: Activity
+spellLevel: 4
 name: Control Water
 resource: level4SpellSlot
 tags:

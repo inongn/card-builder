@@ -1,5 +1,6 @@
 id: shockingGrasp
 type: Activity
+spellLevel: 0
 name: Shocking Grasp
 tags:
   - evocation

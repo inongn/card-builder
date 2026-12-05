@@ -43,24 +43,24 @@ children:
                 count: 2
                 sides: $(attributes.martialArtsDie)
               damageType: poison
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target: poisonersKit
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: potentArsenalWeapon
     type: Effect
     name: Potent Arsenal
     target: activities[tags=weaponAttack].mechanic.hit.damageType
     operation: push
     value: acid
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: potentArsenalEnvenom
     type: Effect
     name: Potent Arsenal
     target: activities[id=envenomWeapon].mechanic.payloads.damageType
     operation: push
     value: acid
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: toxicTouch
     type: Activity
     name: Toxic Touch
@@ -95,4 +95,4 @@ children:
                 - type: restriction
                   blocks:
                     - lie
-    condition: $(meta.level >= 6)
+    minLevel: 6

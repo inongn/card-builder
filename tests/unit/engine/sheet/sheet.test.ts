@@ -142,7 +142,7 @@ describe('resolveActivity: evaluated mechanic', () => {
     });
 
     it('applies the Warlock Pact Magic upcast and keeps the spec for the label', () => {
-        const warlock = { ...char, meta: { level: 9 }, resources: [{ id: 'pactMagicSpellSlot' }] };
+        const warlock = { ...char, meta: { level: 9 }, attributes: { pactSlotLevel: 5 }, resources: [{ id: 'pactMagicSpellSlot' }] };
         const literal = { ...spell, mechanic: { ...spell.mechanic, hit: { ...spell.mechanic.hit, dice: { count: 2, sides: 8 } } } };
         const v = resolveActivity(literal, { character: warlock });
         expect(mech(v).hit.dice.count).toBe(2 + 4); // pact slot level 5, base level 1
@@ -174,7 +174,7 @@ describe('resolveSheet', () => {
 
     it('the build emits the structured short-rest line; the view renders it', () => {
         const r = build([
-            { id: 'shortRest', type: 'Activity', name: 'Short Rest' },
+            { id: 'shortRest', type: 'Activity', name: 'Short Rest', collects: 'sr' },
             { id: 'rage', type: 'Resource', name: 'Rage', quantity: 2, sr: 'all' },
         ]);
         const rest = resolveSheet(r.character).activities.find(a => a.id === 'shortRest')!;

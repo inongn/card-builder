@@ -1,4 +1,5 @@
 type: Statblock
+subject: vestige
 name: "Undead Vestige"
 tags: [vestigeCompanion]
 id: undeadVestige

@@ -6,5 +6,5 @@ tags:
 type: Effect
 target: activities[id=eldritchBlast].range
 operation: set
-condition: $(meta.level >= 2)
+minLevel: 2
 value: "$((meta.level * 30)+120) feet"

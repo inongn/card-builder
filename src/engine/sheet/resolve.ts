@@ -1,5 +1,6 @@
 import { isRestoreChargesLine, renderRestoreChargesLine } from '../../i18n/sheet';
 import { term } from '../../i18n/terms';
+import { spellSlotLevel } from '../dnd5e';
 import type { ExprContext, Scope } from '../expr';
 import { conditionHolds, evaluateActivityString, evaluateActivityTree, evaluateDisplay, evaluateText } from './evaluate';
 import type { ActivityTextEnv } from './evaluate';
@@ -105,11 +106,7 @@ export interface ResolveActivityOptions extends ResolveOptions {
     translations?: Obj | null;
 }
 
-const slotLevelOf = (resource: unknown): number => {
-    const id = Array.isArray(resource) ? resource[0] : resource;
-    const m = typeof id === 'string' ? id.match(/^level(\d+)SpellSlot$/) : null;
-    return m ? parseInt(m[1], 10) : 0;
-};
+const slotLevelOf = (resource: unknown): number => spellSlotLevel(Array.isArray(resource) ? resource[0] : resource);
 
 // Translated texts grouped by owner prefix (`<topNodeId>/<activityId>`), built once per translations object.
 const textIndex = new WeakMap<object, Map<string, string[]>>();

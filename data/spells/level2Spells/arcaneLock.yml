@@ -1,5 +1,6 @@
 id: arcaneLock
 type: Activity
+spellLevel: 2
 name: Arcane Lock
 resource: level2SpellSlot
 tags:

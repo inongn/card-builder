@@ -51,9 +51,9 @@ Resource 56, Trait 42, Input 26, Skill 18, Stat 6, Save 6, Form 1. `Meta`
 and `Extra` are accepted by the compiler but unused.
 
 Fields common to every node: `id`, `type`, `name`, `summary`,
-`description`, `tags` (array), `condition`, `variables`, `overwrite`,
-`children`, `form`. Not every type reads every one; the table says which
-matter.
+`description`, `tags` (array), `condition`, `minLevel`, `variables`,
+`overwrite`, `children`, `form`. Not every type reads every one; the table
+says which matter.
 
 ### 2.1 Folder
 
@@ -93,7 +93,7 @@ files, `value` in the older class files). A string or an array.
 # data/species/elf/drow.yml
 - type: Reference
   target: faerieFire
-  condition: $(meta.level >= 3)
+  minLevel: 3
   overwrite:
     resource: limited
 ```
@@ -198,11 +198,15 @@ Scalar cells defined once in `data/base.yml`.
   type: Skill
   stat: dex
   proficiency: 0
-  bonus: $(Math.floor(stats.dex.mod + attributes.prof * skills.acrobatics.proficiency))
 ```
 
 A Skill has `stat`, `proficiency` (0, 0.5, 1 or 2 for none, half, proficient,
-expertise) and `bonus`; a Save is analogous (`proficiency`, `bonus`).
+expertise); a Save is analogous. `bonus` is **derived by the engine** when
+the node does not state one: `floor(stats.<stat>.mod + attributes.prof *
+proficiency)`, written once in `src/engine/dnd5e/checks.ts`. An Effect that
+changes `proficiency` or `stat` therefore moves the bonus, and `add` on
+`.bonus` composes on top. A node that does state `bonus:` keeps it. A Skill
+or Save without `stat` is a `data:check` error (`check-no-stat`).
 Authors do not add Stats, Skills or Saves; they add Effects that change
 `skills.<id>.proficiency`, `.bonus`, `.min`, `.adv` and so on. The
 proficiency and expertise nodes live in `data/core/skills/*`
@@ -237,8 +241,19 @@ to `true` by every armor Folder in `data/equipment/armor/` (not by Unarmored or
 the shield); `heavyArmorWorn` is set to `true` only by the Heavy armors (Chain
 Mail, Ring Mail, Splint, Plate). Gate a feature on them with a `condition`:
 Unarmored Defense uses `!attributes.armorWorn`, Barbarian Fast Movement uses
-`meta.level >= 5 && !attributes.heavyArmorWorn`. A new armor Folder must add the
+`minLevel: 5` plus `condition: $(!attributes.heavyArmorWorn)`. A new armor Folder must add the
 matching Effects (`id: armorWornFlag`, and `id: heavyArmorWornFlag` for Heavy).
+
+Attributes the sheet and builder read by name (all data-defined):
+
+- `unarmoredAbilities`: the abilities added to the unarmored AC formula,
+  shown by the builder AC chip (`base.yml` default `[dex]`; Barbarian
+  `[dex, con]`, Monk `[dex, wis]`, Dance and Draconic `[dex, cha]`). A class
+  with a different unarmored formula sets it alongside its `ac` Effect.
+- `pactSlotLevel`: the level of Pact Magic slots (Warlock:
+  `$(Math.min(5, Math.ceil(meta.level / 2)))`). Present only for classes
+  with pact slots; upcasting and the sheet read it instead of parsing the
+  slot id.
 
 An Attribute is the only way to make a value that other expressions can
 read as `attributes.<id>`. Naming is global: two classes defining the same
@@ -255,13 +270,14 @@ A pool of uses.
 | `sr` | short rest recovery: absent or 0 = long rest only, `all` = everything on a short rest, N = N uses per short rest. **An expression is accepted** (`sr: $(progression(0, 1, 1, 2, 2, 2, 3, 3))`): it is evaluated like `quantity`, and the result is read as above |
 | `restore` | carried through, not rendered |
 | `icon` | cosmetic; real icons come from `src/features/sheet/termIcons.ts` keyed by resource id |
+| `hitDie` | `true` marks the Hit Dice pool, so the sheet appends the die size (`hitDice` in `base.yml`) |
 | `condition` | resource exists only when true |
 
 ```yaml
 # data/classes/fighter.yml
 - id: actionSurge
   type: Resource
-  condition: $(meta.level >= 2)
+  minLevel: 2
   name: Action Surge
   quantity: $(progression(0, 1, 1, 1, 1, 1, 1, 1))
   sr: all
@@ -290,14 +306,17 @@ reasoning is in [README.md](README.md). Fields:
 | `mechanic` | none | see [mechanic-reference.md](mechanic-reference.md) |
 | `summary` | none | one line. The narrative text a `{type: narrative, source: summary}` payload prints, the body of an Activity with no mechanic (first line) and the builder option-list text. Translated in `locales/es/data.json`. |
 | `description` | none | **not allowed on Activities** (`data:check` error `activity-description`). Say it in `summary` (narrative) or in the `mechanic` block. |
+| `spellLevel` | none | **required on every spell** (0 for cantrips, 1 to 9). Spells are exactly the Activities that carry it. Slot targets cap on it (`NOT spellLevel>$(local.maxLevel)`). `data:check`: `spell-level-missing`, `bad-spell-level`, `spell-level-mismatch` (against the `cantrip`/`levelNSpell` tag and the `levelNSpellSlot` resource) |
+| `coreAction` | none | `true` on the universal actions (Dash, Disengage, Hide, Dodge, Help, Ready, Study, Search, Influence): the play screen groups them as core actions |
+| `collects` | none | `sr` on the Short Rest Activity: the engine appends the structured restore lines for every Resource with an `sr` value to its `extra` |
 | `tags` | none | free vocabulary plus a few engine tags (section 6) |
-| `condition` | none | level gate etc. |
+| `condition`, `minLevel` | none | level gate etc. |
 | `extra` | none | list of `{name, description}` shown under the body (for example "Using a Higher-Level Spell Slot") |
 | `children` | none | nested nodes, normally Effects that apply only while the Activity is present (weapons put `wieldsLight` here) |
 | `subtype` | none | 2 uses (e.g. `Fighting Style Feature`); cosmetic |
 | `target` | none | 3 uses; unread |
 
-Not used anywhere: `uses`, `subject`, and the tags `innateLR`, `innateSR`,
+Not used anywhere: `uses`, and the tags `innateLR`, `innateSR`,
 `limitedLR`, `limitedSR`.
 
 The engine drops duplicate Activity ids from the character (except ids
@@ -372,9 +391,22 @@ removed. Entries in `actions`/`bonusActions`/`reactions` need `id` and
 Expressions inside a statblock evaluate against the character
 (`$(5 + 5 * meta.level)`, `$(12 + stats.int.mod)`).
 
-Grouping on the sheet uses tags: `primalCompanion`/`steed`/`familiar`
-become companions; `titanFormTemplate`/`wildShapeTemplate`/
-`lunarWildShape` become wild shapes; everything else is a summon.
+Two fields drive the sheet and formatter, read by name and never by id or
+tag:
+
+- `group: companions | wildshapes` puts the creature in that play-screen
+  group; no `group` means a summon. A `data:check` error `bad-statblock-group`
+  rejects other values.
+- `subject:` is the word the formatter uses for the creature in its
+  sentences (`beast`, `steed`, `familiar`, ...; default `creature`).
+  `bad-statblock-subject` rejects a non-string.
+
+Wild shape forms carry `saveBonus: {str: 0, dex: 0, con: 0}` (per-ability
+extra bonus added to the character's save). Features modify it with an
+Effect, for example the Moon Druid's
+`target: statblocks[group=wildshapes].saveBonus.con`, `add: $(stats.wis.mod)`,
+`minLevel: 6`. A form must state the key (even as 0) for an Effect to add
+to it. Use `stats.<x>.mod` rather than recomputing `(score - 10) / 2`.
 
 ```yaml
 # data/statblocks/companions/steelDefender.yml
@@ -399,7 +431,7 @@ A named passive feature with prose only (nothing to compute).
   type: Trait
   name: Evasion
   description: When you're subjected to an effect that allows you to make a Dexterity saving throw...
-  condition: $(meta.level >= 7)
+  minLevel: 7
 ```
 
 Traits appear in the sheet's feature list. A Trait can carry `extra` lines
@@ -427,8 +459,18 @@ where ancestors' conditions come first, so
 
 - features of a subclass folder that start at the subclass level (3) need
   no condition at all (the Slot that picks the subclass is gated);
-- only features that arrive at a later level need `condition:
-  $(meta.level >= N)`.
+- only features that arrive at a later level need a level gate, written
+  `minLevel: N` (below).
+
+`minLevel: N` (any node, a positive integer) is the declarative level gate:
+the node exists from character level N. The library folds it into the
+condition `$(meta.level >= N)` (joined with an own `condition` as
+`$(meta.level >= N && (<condition>))`), so it behaves exactly like that
+condition everywhere (`visible`, slot options, inherited by children).
+`data:check` rejects a non-integer or zero value (`bad-min-level`). Write
+`minLevel` for a pure level gate and keep `condition` for any other
+predicate (a compound such as `meta.level >= 3 && !attributes.armorWorn`
+stays a `condition`).
 
 A Reference's `condition` merges with the referenced node's own condition.
 `prerequisite` (text) and `prerequisiteCondition` (expression) on an option
@@ -558,7 +600,7 @@ does nothing (see archery in open-questions).
 
 ```yaml
 target: cantrip AND wizard
-target: 'wizard NOT cantrip $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+target: 'wizard NOT cantrip NOT spellLevel>$(local.maxLevel)'
 target: tool NOT gamingSet NOT musicalInstrument OR artisansToolsProficiency
 ```
 
@@ -569,13 +611,13 @@ Free vocabulary, with these exceptions that code reads:
 | Tag | Read by | Effect |
 | --- | --- | --- |
 | `weaponAttack` | engine, sheet | marks weapon Activities; mastery effects select on it; duplicates allowed |
-| `cantrip`, `level1Spell`..`level9Spell` | sheet, builder | spell kind and level chips |
+| `cantrip`, `level1Spell`..`level9Spell` | sheet, builder | spell kind and level chips (the numeric `spellLevel` field is what the engine uses; `data:check` keeps the two in sync) |
 | school names (`evocation`...) | sheet | school label |
 | `ritual` | sheet | appends "Ritual" |
 | `damageSpell`, `healingSpell` | builder | filter chips |
 | `<class>Subclass` (e.g. `fighterSubclass`) | builder | `isSubclassTag`: puts a Slot under the subclass step |
 | `class`, `species`, `background`, `feat` (and `originFeat`, `generalFeat`) | sheet | kind label |
-| `primalCompanion`, `steed`, `familiar`, `titanFormTemplate`, `wildShapeTemplate`, `lunarWildShape` | sheet | statblock grouping |
+| `primalCompanion`, `steed`, `familiar`, `titanFormTemplate`, `wildShapeTemplate`, `lunarWildShape` | queries only | label the template statblocks for References; the sheet groups by the `group` field |
 | `item`, armor tags (`lightArmor`, `mediumArmor`, `heavyArmor`) | builder | chips |
 | `restActivity` | print view | excludes the core rest activities from the printed list |
 
@@ -629,7 +671,14 @@ An Activity can use another feature's Resource: Tactical Mind has
   ability. `chooseCaster` uses the best of Wis, Cha and Int (the Elf lineage
   casting ability) instead of letting the player pick.
 - Pact Magic (Warlock): Resource `pactMagicSpellSlot` with `sr: all` and
-  an explicit `maxSpellLevel` attribute; upcast uses the Pact slot level.
+  an explicit `maxSpellLevel` attribute and `pactSlotLevel`; upcast uses
+  the Pact slot level.
+- Spell level: each spell Activity carries a numeric `spellLevel`; the
+  prepared-spells Slot filters with `NOT spellLevel>$(local.maxLevel)`
+  (Warlock `Math.min(5, local.maxLevel)`).
+- Engine rules a data set must satisfy live in the `dnd5e` ruleset layer
+  (`src/engine/dnd5e/`); the core (`src/engine/`) reaches it only through
+  `src/engine/ruleset.ts`.
 
 A caster class therefore needs: a `fullCaster`/`halfCaster`/
 `oneThirdCaster` Reference, an ability Reference, a cantrips Slot, and a

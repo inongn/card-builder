@@ -1,5 +1,6 @@
 id: vitriolicSphere
 type: Activity
+spellLevel: 4
 name: Vitriolic Sphere
 resource: level4SpellSlot
 tags:

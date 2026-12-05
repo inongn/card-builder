@@ -1,5 +1,6 @@
 id: nondetection
 type: Activity
+spellLevel: 3
 name: Nondetection
 resource: level3SpellSlot
 tags:

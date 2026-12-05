@@ -1,4 +1,5 @@
 id: study
+coreAction: true
 name: Study
 type: Activity
 time: action

@@ -1,5 +1,6 @@
 id: tashasHideousLaughter
 type: Activity
+spellLevel: 1
 name: Hideous Laughter
 resource: level1SpellSlot
 tags:

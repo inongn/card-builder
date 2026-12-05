@@ -12,17 +12,17 @@ children:
       - gentleRepose
       - rayOfEnfeeblement
       - spareTheDying
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - revivify
       - vampiricTouch
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - blight
       - deathWard
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: circleOfMortalityPull
     type: Effect
     name: Pull of Death
@@ -31,18 +31,18 @@ children:
     value:
       type: text
       text: once per turn, if the target is missing any Hit Points, deal extra 1d4 Necrotic damage
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: returnToLifeSpareTheDying
     type: Effect
     target: activities[id=spareTheDying].time
     operation: set
     value: bonus action
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: circleOfMortalityHealing
     type: Trait
     name: Circle of Mortality
     description: When restoring Hit Points to a creature at 0 Hit Points, use the highest possible roll for each die.
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: pathToTheGrave
     type: Activity
     duration: instantaneous
@@ -64,12 +64,12 @@ children:
           end: end_of_your_next_turn
         - type: text
           text: the curse ends early when you or an ally hits the target, dealing an extra $(meta.level) Necrotic or Radiant damage. 
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: sentinelAtDeathsDoor
     type: Resource
     name: Sentinel at Death's Door
     quantity: $(Math.max(1, stats.wis.mod))
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: sentinelAtDeathsDoor
     type: Activity
     name: Sentinel at Death's Door
@@ -88,4 +88,4 @@ children:
         - type: damageReduction
           amount: half
           cancelsCriticalHit: true
-    condition: $(meta.level >= 6)
+    minLevel: 6

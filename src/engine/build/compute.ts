@@ -1,6 +1,5 @@
 import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
-import { REPEATABLE_ACTIVITY_MARKER, createProficiencies, withIncludes } from '../rules';
 import { CELL_ROOTS, CellStore, isPlainObject } from './cells';
 import type { CellOp, CellRoot } from './cells';
 import { collectProps, mergedConditionText } from './collect';
@@ -8,6 +7,7 @@ import type { Prop } from './collect';
 import { applyLateEffect, conditionHolds } from './effects';
 import { evalOrText, own } from './expand';
 import { applyForms } from './forms';
+import { ruleset } from '../ruleset';
 import { slotMetadata, withVisibility } from './slots';
 import type { Character, Obj, Scope, TreeNode } from './types';
 import { DiagnosticSink } from './types';
@@ -23,7 +23,7 @@ const isCoreEffect = (p: Prop): boolean => {
 
 export function emptyCharacter(): Character {
     return {
-        meta: {}, stats: {}, attributes: { proficiencies: createProficiencies() }, skills: {}, saves: {},
+        meta: {}, stats: {}, attributes: {}, skills: {}, saves: {},
         resources: [], features: [], activities: [], statblocks: [], traits: [], forms: {}, transformations: {},
     };
 }
@@ -82,7 +82,7 @@ export function computeCharacter(tree: TreeNode, diag: DiagnosticSink): ComputeO
             case 'Save': {
                 const root: CellRoot = n.type === 'Skill' ? 'skills' : 'saves';
                 const fields = n.type === 'Skill' ? ['stat', 'proficiency', 'name', 'bonus', 'adv', 'dis'] : ['stat', 'bonus', 'proficiency', 'adv', 'dis'];
-                queue.push({ group: 2, idx, run: () => { for (const f of fields) put(root, n.id, [f], n[f]); } });
+                queue.push({ group: 2, idx, run: () => { for (const f of fields) put(root, n.id, [f], f === 'bonus' && n.bonus === undefined ? ruleset().checkBonus(root, n.id) : n[f]); } });
                 break;
             }
             case 'Effect':
@@ -111,8 +111,6 @@ export function computeCharacter(tree: TreeNode, diag: DiagnosticSink): ComputeO
     // ---- Scalars
     const scalars = store.materializeAll();
     for (const root of CELL_ROOTS) char[root] = scalars[root];
-    if (!char.attributes.proficiencies) char.attributes.proficiencies = createProficiencies();
-    withIncludes(char.attributes.proficiencies as object);
 
     // ---- Foundation (Form) + Content
     const forms: { id: string; prop: Prop }[] = [];
@@ -186,12 +184,12 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
                 if (n.restore && !existing.restore) existing.restore = n.restore;
                 if (sr !== undefined && existing.sr === undefined) existing.sr = sr;
             } else {
-                char.resources.push({ id: n.id, name: n.name, quantity: qty, icon: n.icon, color: n.color, restore: own(n.restore), sr });
+                char.resources.push({ id: n.id, name: n.name, quantity: qty, icon: n.icon, color: n.color, restore: own(n.restore), sr, hitDie: n.hitDie });
             }
             if (sr && sr !== 0 && sr !== '0') {
                 // Structured: the sheet view model renders the line per language (`i18n/sheet.ts`).
                 applyLateEffect(char, ctx, {
-                    target: 'activities[shortRest].extra', operation: 'push', scope: {},
+                    target: 'activities[collects=sr].extra', operation: 'push', scope: {},
                     value: { resourceId: n.id, quantity: sr },
                 }, diag);
             }
@@ -199,7 +197,7 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
         }
         case 'Activity': {
             const id = bakeLocals(n.id, scope, ctx);
-            if (char.activities.some(a => a.id === id) && !id.includes(REPEATABLE_ACTIVITY_MARKER)) break;
+            if (char.activities.some(a => a.id === id)) break;
             const clone = structuredClone(item());
             const extra = own(Array.isArray(n.extra) ? n.extra : n.extra ? [n.extra] : []);
             char.activities.push({

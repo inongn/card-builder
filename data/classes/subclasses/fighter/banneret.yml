@@ -9,7 +9,7 @@ children:
     target:
       - comprehendLanguages
       - chaCaster
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       time: 10 minutes
   - id: wellSpokenSkill
@@ -17,7 +17,7 @@ children:
     type: Slot
     target: insightProficiency OR intimidationProficiency OR persuasionProficiency OR performanceProficiency
     quantity: 1
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: groupRecoveryEffect
     type: Effect
     name: Group Recovery
@@ -36,7 +36,7 @@ children:
           sides: 4
           bonus: $(meta.level)
         type: hitPoints
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: teamTacticsEffect
     type: Effect
     name: Team Tactics
@@ -55,4 +55,4 @@ children:
             - check
             - save
           end: start_of_your_next_turn
-    condition: $(meta.level >= 7)
+    minLevel: 7

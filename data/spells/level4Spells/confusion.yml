@@ -1,5 +1,6 @@
 id: confusion
 type: Activity
+spellLevel: 4
 name: Confusion
 resource: level4SpellSlot
 tags:

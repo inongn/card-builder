@@ -1,5 +1,6 @@
 id: friends
 type: Activity
+spellLevel: 0
 name: Friends
 tags:
   - enchantment

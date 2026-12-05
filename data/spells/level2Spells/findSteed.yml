@@ -1,5 +1,6 @@
 id: findSteed
 type: Activity
+spellLevel: 2
 name: Find Steed
 tags:
   - level2Spell

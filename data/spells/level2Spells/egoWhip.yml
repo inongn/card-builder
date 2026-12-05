@@ -1,5 +1,6 @@
 id: egoWhip
 type: Activity
+spellLevel: 2
 name: Ego Whip
 resource: level2SpellSlot
 tags:

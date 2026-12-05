@@ -7,7 +7,7 @@ tags:
 children:
   - type: Reference
     target: guidance
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       range: 60 feet
   - id: spiritsFromBeyond
@@ -19,7 +19,7 @@ children:
       type: action
       actionType: general
       text: roll the Bardic Inspiration die to channel a random spirit
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: spiritChanneling
     type: Activity
     duration: instantaneous
@@ -99,7 +99,7 @@ children:
               operation: add
               value: 10
               text: while it has these temporary hit points, its Speed increases by 10 feet
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: spiritsFromBeyondLevel5Options
     type: Effect
     name: Spirits from Beyond (Level 5 Options)
@@ -143,21 +143,21 @@ children:
               sides: $(attributes.bardicDie)
             damageType: necrotic
             text: when the invisibility ends, each creature in a 5-foot Emanation must succeed on a DC $(attributes.spellcasting.save) Constitution saving throw or take 2d$(attributes.bardicDie) Necrotic damage
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: powerFromBeyondDamage
     type: Effect
     name: Power from Beyond (Damage)
     target: activities[tags=damageSpell NOT cantrip].mechanic.hit.dice.bonus
     operation: add
     value: $(stats.cha.mod)
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: powerFromBeyondDamageSave
     type: Effect
     name: Power from Beyond (Damage)
     target: activities[tags=damageSpell NOT cantrip].mechanic.failure.dice.bonus
     operation: add
     value: $(stats.cha.mod)
-    condition: $(meta.level >= 6)
+    minLevel: 6
 
   - id: powerFromBeyondHealing
     type: Effect
@@ -165,8 +165,8 @@ children:
     target: activities[tags=healingSpell].mechanic.healing.dice.bonus
     operation: add
     value: $(stats.cha.mod)
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - type: Reference
     target:
       - spiritGuardians
-    condition: $(meta.level >= 6)
+    minLevel: 6

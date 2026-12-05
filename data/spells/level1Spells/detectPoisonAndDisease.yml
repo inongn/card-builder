@@ -1,5 +1,6 @@
 id: detectPoisonAndDisease
 type: Activity
+spellLevel: 1
 name: Detect Poison and Disease
 resource: level1SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: passWithoutTrace
 type: Activity
+spellLevel: 2
 name: Pass without Trace
 resource: level2SpellSlot
 tags:

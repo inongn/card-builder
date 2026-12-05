@@ -1,5 +1,6 @@
 id: levitate
 type: Activity
+spellLevel: 2
 name: Levitate
 resource: level2SpellSlot
 tags:

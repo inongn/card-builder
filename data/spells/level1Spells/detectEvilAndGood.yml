@@ -1,5 +1,6 @@
 id: detectEvilAndGood
 type: Activity
+spellLevel: 1
 name: Detect Evil and Good
 resource: level1SpellSlot
 tags:

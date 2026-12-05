@@ -3,7 +3,7 @@ summary: "Become invisible in dim light or darkness when remaining still."
 name: One with Shadows
 tags:
   - eldritchInvocation
-condition: $(meta.level >= 5)
+minLevel: 5
 type: Folder
 children:
   - type: Reference

@@ -1,5 +1,6 @@
 id: flamingSphere
 type: Activity
+spellLevel: 2
 name: Flaming Sphere
 resource: level2SpellSlot
 tags:

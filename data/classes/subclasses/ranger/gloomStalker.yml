@@ -53,7 +53,7 @@ children:
     target: disguiseSelf
   - type: Reference
     target: ropeTrick
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: umbralSightDarkvision
     type: Effect
     target: attributes.senses.darkvision
@@ -77,4 +77,4 @@ children:
     name: Iron Mind
     quantity: 1
     target: wisSave OR intSave OR chaSave
-    condition: $(meta.level >= 7)
+    minLevel: 7

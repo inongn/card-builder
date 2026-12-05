@@ -40,18 +40,18 @@ children:
     type: Trait
     name: Overwhelming Necrosis
     description: Your Necromancy spells ignore Resistance to Necrotic damage.
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: undeadThralls
     type: Reference
     target: animateDead
-    condition: $(meta.level >= 6)
+    minLevel: 6
     overwrite:
       resource: limited
   - id: undeadThrallsDamageEffect
     type: Effect
     target: statblocks[classification=Undead].actions[tags=strike].mechanic.hit
     operation: push
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value:
       type: damage
       dice:

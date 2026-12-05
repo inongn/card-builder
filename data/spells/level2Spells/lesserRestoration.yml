@@ -1,5 +1,6 @@
 id: lesserRestoration
 type: Activity
+spellLevel: 2
 name: Lesser Restoration
 resource: level2SpellSlot
 tags:

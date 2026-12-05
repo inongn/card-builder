@@ -19,22 +19,14 @@ const byName = (a: Opt, b: Opt): number => nameOf(a).localeCompare(nameOf(b));
 // Option predicates
 // ---------------------------------------------------------------------------
 
+/** A spell is a node with a numeric `spellLevel` in data (0 = cantrip). */
 export function isSpell(node: Opt | null | undefined): boolean {
-    if (!node) return false;
-    const tags = Array.isArray(node.tags) ? node.tags : (node.tags ? [node.tags] : []);
-    return tags.some((t: unknown) => {
-        const lower = String(t).toLowerCase();
-        return lower === 'cantrip' || lower === 'spell' || /^level\d+spell$/i.test(lower) || lower.endsWith('spell');
-    });
+    return typeof node?.spellLevel === 'number';
 }
 
+/** The spell's level from its `spellLevel` field; 99 (sorted last) when it has none. */
 export function getSpellLevel(opt: Opt | null | undefined): number {
-    const tags = opt?.tags || [];
-    if (tags.includes('cantrip')) return 0;
-    for (let i = 1; i <= 9; i++) {
-        if (tags.includes(`level${i}Spell`)) return i;
-    }
-    return 99;
+    return typeof opt?.spellLevel === 'number' ? opt.spellLevel : 99;
 }
 
 /** Shield, as the options pane orders and groups equipment. */
@@ -223,11 +215,11 @@ export function sectionOptions(options: readonly Opt[], t: Translate): OptionRow
 
     if (options.some(opt => {
         const tags = opt.tags || [];
-        return tags.some((tag: string) => tag.includes('Feat') || tag === 'feat') || tags.includes('fightingStyle') || opt.id === 'blessedWarrior' || opt.id === 'druidicWarrior' || opt.id === 'arcaneWarrior';
+        return tags.some((tag: string) => tag.includes('Feat') || tag === 'feat') || tags.includes('fightingStyle');
     })) {
         return byCategory(opt => {
             const tags = opt.tags || [];
-            if (tags.includes('fightingStyle') || opt.id === 'blessedWarrior' || opt.id === 'druidicWarrior' || opt.id === 'arcaneWarrior') return t('builder.fightingStyles', 'Fighting Styles');
+            if (tags.includes('fightingStyle')) return t('builder.fightingStyles', 'Fighting Styles');
             if (tags.includes('feat')) return t('builder.steps.feats', 'Feats');
             return null;
         }, 'feat-header', cat => cat);
@@ -293,7 +285,7 @@ export function sortCategoryOptions(opts: Opt[], getProperty: GetProperty): Opt[
         return resolved.filter(isSpell).sort((a, b) => getSpellLevel(a) - getSpellLevel(b) || byName(a, b));
     }
 
-    const isFightingStyle = (opt: Opt): boolean => (opt.tags || []).includes('fightingStyle') || opt.id === 'blessedWarrior' || opt.id === 'druidicWarrior' || opt.id === 'arcaneWarrior';
+    const isFightingStyle = (opt: Opt): boolean => (opt.tags || []).includes('fightingStyle');
 
     if (resolved.some(opt => (opt.tags || []).some((t: string) => t.includes('feat') || t === 'fightingStyle') || isFightingStyle(opt))) {
         const featCategory = (opt: Opt): number => (isFightingStyle(opt) ? 0 : (opt.tags || []).includes('feat') ? 1 : 99);

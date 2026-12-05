@@ -1,5 +1,6 @@
 id: speakWithAnimals
 type: Activity
+spellLevel: 1
 name: Speak with Animals
 resource: level1SpellSlot
 tags:

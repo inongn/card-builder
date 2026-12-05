@@ -1,5 +1,6 @@
 id: protectionFromPoison
 type: Activity
+spellLevel: 2
 name: Protection from Poison
 resource: level2SpellSlot
 tags:

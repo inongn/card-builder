@@ -1,5 +1,6 @@
 id: featherFall
 type: Activity
+spellLevel: 1
 name: Feather Fall
 resource: level1SpellSlot
 tags:

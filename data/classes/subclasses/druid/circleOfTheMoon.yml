@@ -10,27 +10,27 @@ children:
       - cureWounds
       - moonbeam
       - starryWisp
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - conjureAnimals
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - fountOfMoonlight
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: lunarWildShape
     type: Slot
     name: Lunar Wild Shape
     quantity: '$(meta.level >= 8 ? 8 : meta.level >= 4 ? 6 : 4)'
     target: classOption OR lunarWildShape
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: moonCircleFormsTHP
     type: Effect
     target: activities[id=wildShapeActivity].mechanic.healing.dice.bonus
     operation: set
     value: $(meta.level * 3)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   # Structured beast forms: only Bludgeoning/Piercing/Slashing hit payloads change to Radiant
   # (e.g. the Crawler's Poison payload is untouched).
   - id: lunarRadianceStrike
@@ -38,4 +38,11 @@ children:
     target: statblocks[tags=lunarWildShape OR tags=wildShapeTemplate].actions[id=bestialStrike].mechanic.hit[damageType=bludgeoning OR damageType=piercing OR damageType=slashing].damageType
     operation: set
     value: radiant
-    condition: $(meta.level >= 6)
+    minLevel: 6
+  # Lunar Form (and Wild Shape in general): the form's Constitution saving throw also gains the Wisdom modifier.
+  - id: moonFormConSave
+    type: Effect
+    target: statblocks[group=wildshapes].saveBonus.con
+    operation: add
+    value: $(stats.wis.mod)
+    minLevel: 6

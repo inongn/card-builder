@@ -1,5 +1,6 @@
 id: wallOfFire
 type: Activity
+spellLevel: 4
 name: Wall of Fire
 resource: level4SpellSlot
 tags:

@@ -3,7 +3,7 @@ summary: "Cast Speak with Dead at will without expending spell slots."
 name: Whispers of the Grave
 tags:
   - eldritchInvocation
-condition: $(meta.level >= 7)
+minLevel: 7
 type: Folder
 children:
   - type: Reference

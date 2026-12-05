@@ -63,12 +63,12 @@ children:
       payloads:
         - type: text
           text: cast one of the level 1+ spells you have prepared from your Circle Spells feature without expending a spell slot
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: naturalRecoveryCast
     type: Resource
     name: Natural Recovery (Cast Spell)
     quantity: 1
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: naturalRecoveryRestore
     type: Activity
     name: Natural Recovery (Recover Slots)
@@ -86,9 +86,9 @@ children:
       payloads:
         - type: text
           text: choose expended spell slots to recover, with a combined level of up to $(Math.ceil(meta.level / 2)) and none of them level 6 or higher
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: naturalRecoveryRestore
     type: Resource
     name: Natural Recovery (Recover Slots)
     quantity: 1
-    condition: $(meta.level >= 6)
+    minLevel: 6

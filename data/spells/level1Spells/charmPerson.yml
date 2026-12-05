@@ -1,5 +1,6 @@
 id: charmPerson
 type: Activity
+spellLevel: 1
 name: Charm Person
 resource: level1SpellSlot
 tags:

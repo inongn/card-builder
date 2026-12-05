@@ -1,5 +1,6 @@
 id: lightningArrow
 type: Activity
+spellLevel: 3
 name: Lightning Arrow
 resource: level3SpellSlot
 tags:

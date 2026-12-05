@@ -1,5 +1,6 @@
 id: spareTheDying
 type: Activity
+spellLevel: 0
 name: Spare the Dying
 tags:
   - necromancy

@@ -1,5 +1,6 @@
 id: fireShield
 type: Activity
+spellLevel: 4
 name: Fire Shield
 resource: level4SpellSlot
 tags:

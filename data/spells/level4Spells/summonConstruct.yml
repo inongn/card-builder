@@ -5,6 +5,7 @@ tags:
   - wizard
 id: summonConstruct
 type: Activity
+spellLevel: 4
 name: Summon Construct
 time: action
 range: 90 feet

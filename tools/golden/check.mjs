@@ -8,7 +8,7 @@ import { GOLDEN_DIR, CORPUS_NAMES } from './corpora.mjs';
 import { serialize, readGz, walkFiles, diffJson, brief, briefPair } from './lib/stable.mjs';
 import { parseArgs, selectEntries } from './lib/run.mjs';
 
-const MAX_SHOWN = 20;
+const MAX_SHOWN = Number(process.env.GOLDEN_MAX_SHOWN) || 20;
 const args = parseArgs(process.argv.slice(2));
 const t0 = Date.now();
 

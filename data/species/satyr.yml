@@ -15,12 +15,12 @@ children:
       - friends
       - chooseCaster
   - type: Reference
-    condition: $(meta.level >= 3)
+    minLevel: 3
     target: charmPerson
     overwrite:
       tags: innateLR
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target: suggestion
     overwrite:
       tags: innateLR

@@ -6,12 +6,11 @@ const t = (_key: string, fallback?: string) => fallback ?? _key;
 const effect = (value: unknown, operation?: string) => ({ type: 'Effect', target: 'attributes.ac', value, ...(operation ? { operation } : {}) });
 
 describe('describeAc', () => {
-  it('describes unarmored defense by class and subclass', () => {
+  it('describes unarmored defense from the character attribute the features set', () => {
     const unarmored = { id: 'unarmored' };
-    expect(describeAc(unarmored, { class: 'Barbarian' })).toEqual({ kind: 'unarmored', abilities: ['dex', 'con'] });
-    expect(describeAc(unarmored, { class: 'monk' })).toEqual({ kind: 'unarmored', abilities: ['dex', 'wis'] });
-    expect(describeAc(unarmored, { class: 'sorcerer', sub: 'Draconic' })).toEqual({ kind: 'unarmored', abilities: ['dex', 'cha'] });
-    expect(describeAc({ tags: ['unarmored'] }, undefined)).toEqual({ kind: 'unarmored', abilities: ['dex'] });
+    expect(describeAc(unarmored, { unarmoredAbilities: ['dex', 'con'] })).toEqual({ kind: 'unarmored', abilities: ['dex', 'con'] });
+    expect(describeAc({ tags: ['unarmored'] }, { unarmoredAbilities: ['dex'] })).toEqual({ kind: 'unarmored', abilities: ['dex'] });
+    expect(describeAc({ tags: ['unarmored'] }, undefined)).toEqual({ kind: 'unarmored', abilities: [] });
   });
 
   it('classifies armor formulas', () => {
@@ -26,7 +25,7 @@ describe('describeAc', () => {
   });
 
   it('knows shields by tag and ignores other options', () => {
-    expect(describeAc({ tags: ['shieldEquipment'] }, {})).toEqual({ kind: 'bonus', text: '2' });
+    expect(describeAc({ tags: ['shieldEquipment'], children: [effect(2, 'add')] }, {})).toEqual({ kind: 'bonus', text: '2' });
     expect(describeAc({ id: 'sword' }, {})).toBeNull();
     expect(describeAc(null, {})).toBeNull();
   });
@@ -51,8 +50,8 @@ describe('describeDamage', () => {
 describe('formatting', () => {
   it('writes AC lines with the language ability names', () => {
     const barb = { id: 'unarmored' };
-    expect(formatAcCalculation(barb, { class: 'barbarian' }, t, 'en')).toBe('AC: 10 + Dexterity + Constitution');
-    expect(formatAcCalculation(barb, { class: 'barbarian' }, t, 'es')).toBe('AC: 10 + Destreza + Constitución');
+    expect(formatAcCalculation(barb, { unarmoredAbilities: ['dex', 'con'] }, t, 'en')).toBe('AC: 10 + Dexterity + Constitution');
+    expect(formatAcCalculation(barb, { unarmoredAbilities: ['dex', 'con'] }, t, 'es')).toBe('AC: 10 + Destreza + Constitución');
     const scale = { children: [effect('$(14 + Math.min(2, stats.dex.mod))', 'set')] };
     expect(formatAcCalculation(scale, {}, t, 'en')).toBe('AC: 14 + Dexterity, up to 2');
     expect(formatAcCalculation({ id: 'x' }, {}, t, 'en')).toBeNull();
@@ -68,8 +67,8 @@ describe('formatting', () => {
 
 describe('getOptionChips', () => {
   it('shows school and kind for spells', () => {
-    expect(getOptionChips({ id: 'fireBolt', tags: ['cantrip', 'evocation', 'damageSpell'] }, undefined, {}, t, 'en')).toEqual(['Evocation', 'Damage']);
-    expect(getOptionChips({ id: 'light', tags: ['cantrip'] }, undefined, {}, t, 'en')).toEqual(['Utility']);
+    expect(getOptionChips({ id: 'fireBolt', spellLevel: 0, tags: ['cantrip', 'evocation', 'damageSpell'] }, undefined, {}, t, 'en')).toEqual(['Evocation', 'Damage']);
+    expect(getOptionChips({ id: 'light', spellLevel: 0, tags: ['cantrip'] }, undefined, {}, t, 'en')).toEqual(['Utility']);
   });
 
   it('shows classification, properties and damage for weapons', () => {

@@ -1,5 +1,6 @@
 id: enemiesAbound
 type: Activity
+spellLevel: 3
 name: Enemies Abound
 resource: level3SpellSlot
 tags:

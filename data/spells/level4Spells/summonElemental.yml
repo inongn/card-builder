@@ -6,6 +6,7 @@ tags:
   - wizard
 id: summonElemental
 type: Activity
+spellLevel: 4
 name: Summon Elemental
 time: action
 range: 90 feet

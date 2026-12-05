@@ -1,5 +1,6 @@
 id: blight
 type: Activity
+spellLevel: 4
 name: Blight
 resource: level4SpellSlot
 tags:

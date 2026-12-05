@@ -12,11 +12,11 @@ children:
     target: druidcraft
   - type: Reference
     target: longstrider
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       resource: limited
   - type: Reference
     target: passWithoutTrace
-    condition: $(meta.level >= 5)
+    minLevel: 5
     overwrite:
       resource: limited

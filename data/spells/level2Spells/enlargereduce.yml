@@ -1,5 +1,6 @@
 id: enlargereduce
 type: Activity
+spellLevel: 2
 name: Enlarge/Reduce
 resource: level2SpellSlot
 tags:

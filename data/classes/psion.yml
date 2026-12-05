@@ -49,7 +49,7 @@ children:
           movementType: forced
           direction: push
           distance: 5d$(attributes.psiDice)
-    condition: $(meta.level >= 1)
+    minLevel: 1
   - id: subtleTelekinesis
     type: Reference
     target: mageHand
@@ -65,7 +65,7 @@ children:
   - id: psionPreparedSpells
     type: Slot
     name: Psion Prepared Spells
-    target: 'psion NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'psion NOT cantrip NOT spellLevel>$(local.maxLevel)'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
@@ -74,21 +74,21 @@ children:
     name: Psionic Discipline
     target: psionicDiscipline OR classOption
     quantity: '$(meta.level >= 5 ? 3 : 2)'
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: psionSubclass
     name: Psion Subclass
     type: Slot
     target: psionSubclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: level4feat
     name: Level 4 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

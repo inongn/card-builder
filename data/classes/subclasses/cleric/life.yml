@@ -14,24 +14,24 @@ children:
         target: activities[tags=healingSpell].mechanic.healing.dice.bonus
         operation: add
         value: $(2+(stats.wis.mod))
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - aid
       - bless
       - cureWounds
       - lesserRestoration
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - massHealingWord
       - revivify
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - auraOfLife
       - deathWard
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: preserveLife
     type: Activity
     name: Preserve Life
@@ -52,9 +52,9 @@ children:
         type: multiple
         range: $(range)
         filter: bloodied creatures
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: blessedHealer
     type: Trait
     name: Blessed Healer
     description: If you cast this on another creature, you regain $(2+(stats.wis.mod)) Hit Points.
-    condition: $(meta.level >= 6)
+    minLevel: 6

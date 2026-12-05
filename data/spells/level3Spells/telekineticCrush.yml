@@ -11,6 +11,7 @@ tags:
   - damageSpell
   - forceDamage
 type: Activity
+spellLevel: 3
 time: action
 range: 120 feet
 resource: level3SpellSlot

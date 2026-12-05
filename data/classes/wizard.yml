@@ -32,7 +32,7 @@ children:
   - type: Slot
     name: Wizard Prepared Spells
     id: wizardPreparedSpells
-    target: 'wizard NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'wizard NOT cantrip NOT spellLevel>$(local.maxLevel)'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
@@ -65,16 +65,16 @@ children:
     type: Trait
     name: Memorize Spell
     description: Whenever you finish a Short Rest, you can study your spellbook and replace one of the level 1+ Wizard spells you have prepared with another level 1+ spell from the book.
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: scholar
     type: Slot
     name: Scholar Skill Expertise
     quantity: 1
     target: arcanaExpertise OR historyExpertise OR insightExpertise OR investigationExpertise OR medicineExpertise OR natureExpertise OR religionExpertise
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: wizardSubclass
     name: Wizard Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: wizardSubclass
   - id: level4feat
@@ -82,10 +82,10 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

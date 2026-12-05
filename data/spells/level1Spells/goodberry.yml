@@ -1,5 +1,6 @@
 id: goodberry
 type: Activity
+spellLevel: 1
 name: Goodberry
 resource: level1SpellSlot
 tags:

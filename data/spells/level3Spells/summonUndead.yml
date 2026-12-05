@@ -5,6 +5,7 @@ tags:
   - wizard
 id: summonUndead
 type: Activity
+spellLevel: 3
 name: Summon Undead
 time: action
 range: 90 feet

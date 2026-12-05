@@ -11,20 +11,20 @@ children:
       - faerieFire
       - phantasmalForce
       - sleep
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - blink
       - plantGrowth
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - dominateBeast
       - greaterInvisibility
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - type: Reference
     target: mistyStep
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: mistyStepUses
     type: Effect
     target: activities[id=mistyStep].resource
@@ -72,7 +72,7 @@ children:
             modifierType: disadvantage
             targetRolls: attack
             text: Disadvantage on attacks against creatures other than you until the start of your next turn
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: stepsOfTheFeyLevel6Options
     type: Effect
     name: Steps of the Fey Level 6 Options
@@ -99,13 +99,13 @@ children:
               count: 2
               sides: 10
             damageType: psychic
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: stepsOfTheFey
     type: Resource
     name: Steps of the Fey
     quantity: $(Math.max(1, stats.cha.mod))
     sr: all
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: mistyEscape
     type: Activity
     name: Misty Escape
@@ -121,4 +121,4 @@ children:
       payloads:
         - type: cast
           spell: mistyStep
-    condition: $(meta.level >= 6)
+    minLevel: 6

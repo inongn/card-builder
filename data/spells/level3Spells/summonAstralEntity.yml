@@ -4,6 +4,7 @@ tags:
   - psion
 id: summonAstralEntity
 type: Activity
+spellLevel: 3
 name: Summon Astral Entity
 time: action
 range: 90 feet

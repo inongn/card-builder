@@ -37,4 +37,4 @@ children:
           modifierType: advantage
           targetRolls: attack
           text: gain Advantage on your next melee attack before the end of the current turn
-    condition: $(meta.level >= 6)
+    minLevel: 6

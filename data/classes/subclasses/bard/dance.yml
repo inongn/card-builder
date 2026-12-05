@@ -25,13 +25,16 @@ children:
       count: 1
       sides: $(attributes.bardicDie)
       bonus: $(attributes.finesse.bonus)
-    condition: $(meta.level >= 1)
+    minLevel: 1
   - id: unarmoredDefenseDance
     type: Effect
     target: attributes.ac
     operation: set
     value: $(10 + stats.dex.mod + stats.cha.mod)
     condition: $(!attributes.armorWorn && !attributes.shieldEquipped)
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex, cha]
   - id: inspiringMovement
     type: Activity
     name: Inspiring Movement
@@ -53,7 +56,7 @@ children:
           text: move up to $(Math.floor(attributes.movement.walk / 2 / 5) * 5) feet without provoking Opportunity Attacks
         - type: text
           text: one ally within 30 feet can also move up to half their Speed using their Reaction
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: tandemFootwork
     type: Activity
     time: free action
@@ -76,4 +79,4 @@ children:
           dice: 1d$(attributes.bardicDie)
           rolls:
             - kind: initiative
-    condition: $(meta.level >= 6)
+    minLevel: 6

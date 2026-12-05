@@ -20,31 +20,31 @@ children:
     target: charmPerson
   - type: Reference
     target: mistyStep
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: otherworldlyGlamourPRF
     type: Effect
     target: skills.performance.bonus
     operation: add
     value: $(stats.wis.mod)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: otherworldlyGlamourDEC
     type: Effect
     target: skills.deception.bonus
     operation: add
     value: $(stats.wis.mod)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: otherworldlyGlamourPER
     type: Effect
     target: skills.persuasion.bonus
     operation: add
     value: $(stats.wis.mod)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: otherworldlyGlamourITM
     type: Effect
     target: skills.intimidation.bonus
     operation: add
     value: $(stats.wis.mod)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: otherworldlyGlamourSkill
     type: Slot
     name: Otherworldly Glamour Skill
@@ -54,7 +54,7 @@ children:
     target:
       - charmedAdvantage
       - frightenedAdvantage
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: beguilingTwist
     type: Activity
     name: Beguiling Twist
@@ -78,4 +78,4 @@ children:
         - type: condition
           condition: frightened
           end: turn_repeat_save
-    condition: $(meta.level >= 7)
+    minLevel: 7

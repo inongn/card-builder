@@ -1,5 +1,6 @@
 id: jump
 type: Activity
+spellLevel: 1
 name: Jump
 resource: level1SpellSlot
 tags:

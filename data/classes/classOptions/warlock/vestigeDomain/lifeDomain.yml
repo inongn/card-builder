@@ -7,8 +7,8 @@ children:
   - type: Reference
     target: [cureWounds, bless, lesserRestoration, spiritualWeapon]
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target: [beaconOfHope, revivify]
   - type: Reference
-    condition: $(meta.level >= 7)
+    minLevel: 7
     target: [deathWard, guardianOfFaith]

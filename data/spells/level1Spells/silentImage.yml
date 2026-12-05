@@ -1,5 +1,6 @@
 id: silentImage
 type: Activity
+spellLevel: 1
 name: Silent Image
 resource: level1SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: sorcerousBurst
 type: Activity
+spellLevel: 0
 name: Sorcerous Burst
 tags:
   - evocation

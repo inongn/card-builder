@@ -11,17 +11,17 @@ children:
       - gustOfWind
       - rayOfFrost
       - thunderwave
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - lightningBolt
       - waterBreathing
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - controlWater
       - iceStorm
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: wrathOfTheSea
     type: Activity
     range: self
@@ -52,7 +52,7 @@ children:
               count: $(Math.max(1, stats.wis.mod))
               sides: 6
             damageType: cold
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: wrathOfTheSeaPushEffect
     type: Effect
     name: Wrath of the Sea (Level 6 Push)
@@ -63,10 +63,10 @@ children:
       movementType: forced
       direction: push
       distance: 15
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: aquaticAffinity
     type: Effect
     target: attributes.movement.swim
     operation: set
     value: $(attributes.movement.walk)
-    condition: $(meta.level >= 6)
+    minLevel: 6

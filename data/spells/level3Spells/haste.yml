@@ -1,5 +1,6 @@
 id: haste
 type: Activity
+spellLevel: 3
 name: Haste
 resource: level3SpellSlot
 tags:

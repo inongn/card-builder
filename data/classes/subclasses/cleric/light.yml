@@ -11,17 +11,17 @@ children:
       - faerieFire
       - scorchingRay
       - seeInvisibility
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - daylight
       - fireball
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - arcaneEye
       - wallOfFire
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: radianceOfTheDawn
     type: Activity
     name: Radiance of the Dawn
@@ -53,7 +53,7 @@ children:
       failureOrSuccess:
         type: text
         text: any magical Darkness in the area is dispelled
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: wardingFlare
     type: Activity
     name: Warding Flare
@@ -71,7 +71,7 @@ children:
       payloads:
         - type: text
           text: 'impose disadvantage on the roll.'
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: wardingFlareTempHP
     type: Effect
     name: Warding Flare (Level 6)
@@ -87,10 +87,10 @@ children:
           sides: 6
           bonus: $(stats.wis.mod)
         type: tempHitPoints
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: wardingFlare
     type: Resource
     name: Warding Flare
     quantity: $(Math.max(1, stats.wis.mod))
     sr: '$(meta.level >= 6 ? ''all'' : 0)'
-    condition: $(meta.level >= 3)
+    minLevel: 3

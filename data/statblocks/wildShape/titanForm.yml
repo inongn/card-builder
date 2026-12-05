@@ -3,6 +3,10 @@ id: titanForm
 type: Folder
 children:
   - type: Statblock
+    subject: you
+    group: wildshapes
+    saveBonus:
+      con: 0
     name: Behemoth
     tags: [titanFormTemplate]
     id: behemothTitanForm
@@ -69,6 +73,10 @@ children:
           text: "You expend a level 1+ spell slot."
 
   - type: Statblock
+    subject: you
+    group: wildshapes
+    saveBonus:
+      con: 0
     name: Leviathan
     tags: [titanFormTemplate]
     id: leviathanTitanForm
@@ -114,6 +122,10 @@ children:
               damageType: bludgeoning
 
   - type: Statblock
+    subject: you
+    group: wildshapes
+    saveBonus:
+      con: 0
     name: Insectoid
     tags: [titanFormTemplate]
     id: insectoidTitanForm

@@ -1,5 +1,6 @@
 id: charmMonster
 type: Activity
+spellLevel: 4
 name: Charm Monster
 resource: level4SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: heroism
 type: Activity
+spellLevel: 1
 name: Heroism
 resource: level1SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: wordOfRadiance
 type: Activity
+spellLevel: 0
 name: Word of Radiance
 tags:
   - evocation

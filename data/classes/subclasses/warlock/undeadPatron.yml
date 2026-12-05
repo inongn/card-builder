@@ -12,12 +12,12 @@ children:
       - phantasmalForce
       - rayOfSickness
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - speakWithDead
       - summonUndead
   - type: Reference
-    condition: $(meta.level >= 7)
+    minLevel: 7
     target:
       - greaterInvisibility
       - phantasmalKiller
@@ -61,7 +61,7 @@ children:
             - type: condition
               condition: frightened
               end: end_of_your_next_turn
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: formOfDread
     name: Form of Dread
     type: Resource
@@ -70,14 +70,14 @@ children:
     type: Trait
     name: Arcane Necrosis
     description: Your spells ignore Resistance to Necrotic damage.
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: necroticSpellConversion
     type: Effect
     name: Necrotic Spell Conversion
     target: activities[tags=warlock and tags=damageSpell].mechanic.hit.damageType
     operation: push
     value: necrotic
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: dreadedNecrosis
     type: Effect
     name: Dreaded Necrosis
@@ -87,4 +87,4 @@ children:
       - pattern: automatic
         name: Dreaded Necrosis
         text: Once per turn when you hit a creature and deal Necrotic damage while transformed, you can roll one additional damage die.
-    condition: $(meta.level >= 6)
+    minLevel: 6

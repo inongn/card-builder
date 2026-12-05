@@ -1,5 +1,6 @@
 id: bestowCurse
 type: Activity
+spellLevel: 3
 name: Bestow Curse
 resource: level3SpellSlot
 tags:

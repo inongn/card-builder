@@ -11,26 +11,26 @@ children:
     description: Choose two Wizard spells from the Illusion school, each no higher than level 2, and add them to your spellbook for free. In addition, whenever you gain access to a new level of spell slots, you can add one Wizard spell from the Illusion school to your spellbook for free, of a level for which you have spell slots.
   - type: Reference
     target: minorIllusion
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: improvedIllusionsRange
     type: Effect
     target: activities[tags=illusion AND NOT range=self AND NOT range=touch].range
     operation: add
     value: 60
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: improvedIllusionsMinorIllusionTime
     type: Effect
     target: activities[id=minorIllusion].time
     operation: set
     value: bonus action
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: improvedIllusionsNoVerbal
     type: Trait
     name: Improved Illusions
     description: You can cast Illusion spells without Verbal components.
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - summonBeast
       - summonFey
-    condition: $(meta.level >= 6)
+    minLevel: 6

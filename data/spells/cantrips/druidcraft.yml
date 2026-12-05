@@ -1,5 +1,6 @@
 id: druidcraft
 type: Activity
+spellLevel: 0
 name: Druidcraft
 tags:
   - transmutation

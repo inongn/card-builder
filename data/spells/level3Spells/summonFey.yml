@@ -7,6 +7,7 @@ tags:
   - wizard
 id: summonFey
 type: Activity
+spellLevel: 3
 name: Summon Fey
 time: action
 range: 90 feet

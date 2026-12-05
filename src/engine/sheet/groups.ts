@@ -1,3 +1,5 @@
+import { pactSlotLevel, spellSlotLevel } from '../dnd5e';
+
 type Obj = Record<string, unknown>;
 
 /** The action categories a sheet groups activities under, in display order. */
@@ -14,9 +16,6 @@ export const CATEGORY_LABEL_KEYS: Record<ActivityCategory, string> = {
     'other': 'activitySheet.otherActions',
 };
 
-/** Activities the play screen files under "core actions" (the printed sheets do not). */
-export const PLAY_CORE_IDS: readonly string[] = ['dash', 'disengage', 'hide', 'dodge', 'help', 'ready', 'study', 'search', 'influence'];
-
 export type GroupedActivities<A = Obj> = Record<ActivityCategory, A[]>;
 
 /** The resource ids an activity spends (`resource` or `resources`, one id or a list). */
@@ -32,11 +31,10 @@ export function resourceIdsOf(activity: Obj): string[] {
 export function availableResourceIds(activity: Obj, character: Obj | null | undefined): string[] {
     const resources = character?.resources as Obj[] | undefined;
     return resourceIdsOf(activity).filter(id => {
+        if (spellSlotLevel(id) === 0 || !resources) return true;
         const lower = id.toLowerCase();
-        if (!lower.includes('spellslot')) return true;
-        if (!resources) return true;
         const hasSpecific = resources.some(r => String(r.id || '').toLowerCase() === lower || String(r.name || '').toLowerCase() === lower);
-        return hasSpecific || resources.some(r => r.id === 'pactMagicSpellSlot');
+        return hasSpecific || pactSlotLevel(character) !== null;
     });
 }
 
@@ -56,11 +54,14 @@ export function sortByResource<A extends Obj>(activities: readonly A[] = []): A[
     });
 }
 
-/** Activities by category (`coreIds` file under "core"; otherwise the `time` field decides), each group sorted by resource. */
-export function groupActivities<A extends Obj>(activities: readonly A[] | null | undefined, coreIds: readonly string[] = []): GroupedActivities<A> {
+/**
+ * Activities by category, each group sorted by resource. The `time` field decides the category; with `withCore`
+ * (the play screen; the printed sheets do not) activities flagged `coreAction: true` in data file under "core".
+ */
+export function groupActivities<A extends Obj>(activities: readonly A[] | null | undefined, withCore = false): GroupedActivities<A> {
     const groups: GroupedActivities<A> = { 'core': [], 'action': [], 'bonus action': [], 'reaction': [], 'free action': [], 'other': [] };
     for (const activity of activities ?? []) {
-        if (coreIds.includes(String(activity.id || '').toLowerCase())) { groups.core.push(activity); continue; }
+        if (withCore && activity.coreAction === true) { groups.core.push(activity); continue; }
         const time = (typeof activity.time === 'string' ? activity.time.toLowerCase() : '') || 'other';
         (Object.hasOwn(groups, time) ? groups[time as ActivityCategory] : groups.other).push(activity);
     }
@@ -81,14 +82,12 @@ export function categoryOf(activity: Obj): ActivityCategory {
 
 export interface StatblockGroups<S = Obj> { companions: S[]; wildshapes: S[]; summons: S[] }
 
-/** The play screen's "allies and forms" buckets. */
+/** The play screen's "allies and forms" buckets: the statblock's `group` field (`companions`, `wildshapes`; others are summons). */
 export function groupStatblocks<S extends Obj>(statblocks: readonly S[] | null | undefined): StatblockGroups<S> {
     const groups: StatblockGroups<S> = { companions: [], wildshapes: [], summons: [] };
     for (const sb of statblocks ?? []) {
-        const tags = ((sb.tags as unknown[] | undefined) ?? []).map(t => String(t).toLowerCase());
-        const has = (tag: string) => tags.includes(tag.toLowerCase());
-        if (has('primalcompanion') || has('steed') || has('familiar')) groups.companions.push(sb);
-        else if (has('titanFormTemplate') || has('wildShapeTemplate') || has('lunarWildShape')) groups.wildshapes.push(sb);
+        if (sb.group === 'companions') groups.companions.push(sb);
+        else if (sb.group === 'wildshapes') groups.wildshapes.push(sb);
         else groups.summons.push(sb);
     }
     return groups;

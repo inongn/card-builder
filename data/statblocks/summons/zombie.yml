@@ -1,4 +1,5 @@
 type: Statblock
+subject: zombie
 name: Zombie
 tags:
   - summon

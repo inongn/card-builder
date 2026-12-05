@@ -1,5 +1,6 @@
 id: lightningBolt
 type: Activity
+spellLevel: 3
 name: Lightning Bolt
 resource: level3SpellSlot
 tags:

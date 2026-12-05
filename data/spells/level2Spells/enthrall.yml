@@ -1,5 +1,6 @@
 id: enthrall
 type: Activity
+spellLevel: 2
 name: Enthrall
 resource: level2SpellSlot
 tags:

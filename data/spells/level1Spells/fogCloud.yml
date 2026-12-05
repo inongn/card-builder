@@ -1,5 +1,6 @@
 id: fogCloud
 type: Activity
+spellLevel: 1
 name: Fog Cloud
 resource: level1SpellSlot
 tags:

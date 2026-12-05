@@ -1,5 +1,6 @@
 id: stoneShape
 type: Activity
+spellLevel: 4
 name: Stone Shape
 resource: level4SpellSlot
 tags:

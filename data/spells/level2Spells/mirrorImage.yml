@@ -1,5 +1,6 @@
 id: mirrorImage
 type: Activity
+spellLevel: 2
 name: Mirror Image
 resource: level2SpellSlot
 tags:

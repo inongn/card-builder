@@ -4,6 +4,7 @@ id: shortRest
 range: self
 time: 1 hour
 resource: hitDice
+collects: sr
 tags:
   - restActivity
 name: Short Rest

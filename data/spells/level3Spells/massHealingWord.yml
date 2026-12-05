@@ -1,5 +1,6 @@
 id: massHealingWord
 type: Activity
+spellLevel: 3
 name: Mass Healing Word
 resource: level3SpellSlot
 tags:

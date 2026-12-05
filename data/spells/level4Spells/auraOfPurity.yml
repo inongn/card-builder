@@ -1,5 +1,6 @@
 id: auraOfPurity
 type: Activity
+spellLevel: 4
 name: Aura of Purity
 resource: level4SpellSlot
 tags:

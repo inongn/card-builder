@@ -1,5 +1,6 @@
 id: continualFlame
 type: Activity
+spellLevel: 2
 name: Continual Flame
 resource: level2SpellSlot
 tags:

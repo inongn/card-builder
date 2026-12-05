@@ -1,5 +1,6 @@
 id: locateCreature
 type: Activity
+spellLevel: 4
 name: Locate Creature
 resource: level4SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: waterWalk
 type: Activity
+spellLevel: 3
 name: Water Walk
 resource: level3SpellSlot
 tags:

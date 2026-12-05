@@ -11,17 +11,17 @@ children:
       - featherFall
       - mistyStep
       - shatter
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - blink
       - haste
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - banishment
       - dimensionDoor
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: teleportationMistyStep
     type: Effect
     target: activities[id=mistyStep].resource
@@ -34,7 +34,7 @@ children:
     value:
       type: text
       text: "instead of pushing it, you can teleport it to an unoccupied horizontal space you can see within 30 feet of you."
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: teleporterCombat
     type: Effect
     target: activities[id=mistyStep].mechanic
@@ -42,4 +42,4 @@ children:
     value:
       pattern: automatic
       text: "You can cast one of your Psion cantrips with a casting time of an Action as part of this Bonus Action."
-    condition: $(meta.level >= 6)
+    minLevel: 6

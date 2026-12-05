@@ -13,17 +13,17 @@ children:
       - lesserRestoration
       - lightSpell
       - sacredFlame
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - daylight
       - revivify
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - guardianOfFaith
       - wallOfFire
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: healingLight
     type: Activity
     duration: instantaneous
@@ -42,20 +42,20 @@ children:
           sides: 6
         type: hitPoints
       text: per charge expended
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: healingLight
     type: Resource
     name: Healing Light
     quantity: $(1 + meta.level)
-    condition: $(meta.level >= 3)
+    minLevel: 3
     sr: 0
   - id: radiantSoulRes
     type: Reference
     target: radiantResistance
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: radiantSoulDamage
     type: Effect
     target: activities[tags=damageSpell AND (tags=radiantDamage OR tags=fireDamage)].mechanic.hit.dice.bonus
     operation: add
     value: $(stats.cha.mod)
-    condition: $(meta.level >= 6)
+    minLevel: 6

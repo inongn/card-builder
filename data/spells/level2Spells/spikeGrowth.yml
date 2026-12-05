@@ -1,5 +1,6 @@
 id: spikeGrowth
 type: Activity
+spellLevel: 2
 name: Spike Growth
 resource: level2SpellSlot
 tags:

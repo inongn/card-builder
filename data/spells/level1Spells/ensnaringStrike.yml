@@ -1,5 +1,6 @@
 id: ensnaringStrike
 type: Activity
+spellLevel: 1
 name: Ensnaring Strike
 resource: level1SpellSlot
 tags:

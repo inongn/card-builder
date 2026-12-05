@@ -1,5 +1,6 @@
 id: intellectFortress
 type: Activity
+spellLevel: 3
 name: Intellect Fortress
 resource: level3SpellSlot
 tags:

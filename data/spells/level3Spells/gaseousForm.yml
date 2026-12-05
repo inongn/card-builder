@@ -1,5 +1,6 @@
 id: gaseousForm
 type: Activity
+spellLevel: 3
 name: Gaseous Form
 resource: level3SpellSlot
 tags:

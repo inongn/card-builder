@@ -1,4 +1,6 @@
 type: Statblock
+subject: steed
+group: companions
 name: Fiend Steed
 tags: [steed]
 id: otherworldlySteedFiend

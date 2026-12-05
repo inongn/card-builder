@@ -35,7 +35,7 @@ children:
     target:
       - enhanceAbility
       - magicWeapon
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: peerlessAthlete
     type: Activity
     range: self
@@ -54,14 +54,14 @@ children:
     type: Effect
     target: attributes.movement.walk
     operation: add
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value: 10
   - id: auraOfAlacrity
     type: Effect
     name: Aura of Alacrity
     target: activities[id=auraOfProtection].mechanic.payloads
     operation: push
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value:
       type: statModifier
       stat: speed

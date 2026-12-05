@@ -11,17 +11,17 @@ children:
       - cureWounds
       - inflictWounds
       - lesserRestoration
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - auraOfVitality
       - haste
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - polymorph
       - stoneskin
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: mutableForm
     type: Activity
     name: Mutable Form
@@ -43,7 +43,7 @@ children:
             type: tempHitPoints
         - pattern: automatic
           text: your reach increases by 5 feet, your Speed increases by 5 feet, and when you cast a spell that has a range of Touch and a casting time of an Action, its range becomes 10 feet.
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: boneBlade
     type: Activity
     duration: instantaneous
@@ -72,7 +72,7 @@ children:
           damageType: piercing
         - type: text
           text: you have advantage on this attack roll if an unincapacitated ally is within 5 feet of the target
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: fleshMaul
     type: Activity
     duration: instantaneous
@@ -106,7 +106,7 @@ children:
             ability:
               - str
               - con
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: visceraLauncher
     type: Activity
     duration: instantaneous
@@ -141,11 +141,11 @@ children:
             at: onHit
             of: you
             oncePerTurn: true
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: fleshWarper
     type: Effect
     target: activities[id=mutableForm].mechanic.blocks
@@ -153,4 +153,4 @@ children:
     value: 
       - pattern: automatic
         text: Expend an additional Psionic Energy to gain a plus 2 bonus to AC.
-    condition: $(meta.level >= 6)
+    minLevel: 6

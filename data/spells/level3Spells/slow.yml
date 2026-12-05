@@ -1,5 +1,6 @@
 id: slow
 type: Activity
+spellLevel: 3
 name: Slow
 resource: level3SpellSlot
 tags:

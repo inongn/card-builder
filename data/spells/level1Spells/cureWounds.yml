@@ -1,5 +1,6 @@
 id: cureWounds
 type: Activity
+spellLevel: 1
 name: Cure Wounds
 resource: level1SpellSlot
 tags:

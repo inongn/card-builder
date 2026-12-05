@@ -1,5 +1,6 @@
 id: thaumaturgy
 type: Activity
+spellLevel: 0
 name: Thaumaturgy
 tags:
   - transmutation

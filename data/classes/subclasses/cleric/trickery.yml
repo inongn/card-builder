@@ -21,24 +21,24 @@ children:
           modifierType: advantage
           targetRolls: check
           text: Advantage on Dexterity (Stealth) checks until you finish a Long Rest or use this feature again
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - charmPerson
       - disguiseSelf
       - invisibility
       - passWithoutTrace
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - hypnoticPattern
       - nondetection
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - confusion
       - dimensionDoor
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: invokeDuplicity
     type: Activity
     name: Invoke Duplicity
@@ -59,4 +59,4 @@ children:
         - pattern: automatic
           name: Move
           text: "As a Bonus Action, move the illusion up to 30 feet to a space within 120 feet of you.$(meta.level >= 6 ? ' You can teleport to swap places with it.' : '')"
-    condition: $(meta.level >= 3)
+    minLevel: 3

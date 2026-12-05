@@ -1,5 +1,6 @@
 id: message
 type: Activity
+spellLevel: 0
 name: Message
 tags:
   - transmutation

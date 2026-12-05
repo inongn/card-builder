@@ -13,7 +13,7 @@ children:
     target:
       - holdPerson
       - mistyStep
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: vowOfEnmity
     type: Activity
     name: Vow of Enmity
@@ -41,4 +41,4 @@ children:
     value: 
       type: text
       text: Take an additional weapon attack. On a hit, you can reduce the creature's Speed to 0 until the end of the current turn, then move up to half your Speed as part of the same Reaction without provoking Opportunity Attacks
-    condition: $(meta.level >= 7)
+    minLevel: 7

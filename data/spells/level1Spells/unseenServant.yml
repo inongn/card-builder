@@ -1,5 +1,6 @@
 id: unseenServant
 type: Activity
+spellLevel: 1
 name: Unseen Servant
 resource: level1SpellSlot
 tags:

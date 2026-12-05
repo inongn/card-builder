@@ -32,13 +32,13 @@ children:
     target:
       - mistyStep
       - moonbeam
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: auraOfWarding
     type: Effect
     name: Aura of Warding
     target: activities[id=auraOfProtection].mechanic.payloads
     operation: push
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value:
       type: defense
       defense: resistance

@@ -15,6 +15,7 @@ type Obj = Record<string, unknown>;
 
 const KNOWN = new Set<string>(KNOWN_TYPES);
 const OPERATIONS = new Set<string>(EFFECT_OPERATIONS);
+const STATBLOCK_GROUPS = ['companions', 'wildshapes'];
 const STATBLOCK_SECTIONS = ['actions', 'bonusActions', 'reactions'] as const;
 
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -47,6 +48,8 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
     const diagnostics: Diagnostic[] = [];
     const activityResources: ActivityResourceEntry[] = [];
     const schemas = loadSchemas(root);
+    const termsPath = path.join(root, 'locales', 'en', 'terms.json');
+    const subjects = new Set<string>(fs.existsSync(termsPath) ? Object.keys((JSON.parse(fs.readFileSync(termsPath, 'utf8')) as { statblockSubjects?: object }).statblockSubjects ?? {}) : []);
 
     const report = (severity: Severity, code: string, f: LoadedFile, p: Path, nodeId: string, message: string): void => {
         diagnostics.push({ severity, code, file: f.file, line: lineAt(f, p), nodeId, message });
@@ -130,6 +133,10 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                 }
             }
 
+            if (node.minLevel !== undefined && !(Number.isInteger(node.minLevel) && (node.minLevel as number) >= 1)) {
+                report('error', 'bad-min-level', f, [...p, 'minLevel'], nodeId, `minLevel must be a positive integer, got ${JSON.stringify(node.minLevel)}`);
+            }
+
             switch (type) {
                 case 'Effect': checkEffect(node, p, nodeId); break;
                 case 'Reference': checkReference(node, p, nodeId); break;
@@ -140,6 +147,14 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                     if (node.description !== undefined) report('error', 'folder-description', f, [...p, 'description'], nodeId, 'Folder has a `description`, which is not used: write a one-sentence `summary`');
                     break;
                 case 'Statblock': checkStatblock(node, p, nodeId); break;
+                case 'Resource': checkFlag(node, 'hitDie', p, nodeId); break;
+                case 'Skill':
+                case 'Save':
+                    // The engine derives the `bonus` of a Skill/Save without one from its `stat` and `proficiency`.
+                    if (node.bonus === undefined && typeof node.stat !== 'string') {
+                        report('error', 'check-no-stat', f, p, nodeId, `${type} has neither a \`bonus\` nor a \`stat\` to derive it from`);
+                    }
+                    break;
                 default: break;
             }
 
@@ -196,7 +211,32 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
             }
         };
 
+        // `spellLevel` is the spell's level (0 = cantrip); the `cantrip` / `levelNSpell` tags and the slot resource must agree with it.
+        const checkSpellLevel = (n: Obj, p: Path, nodeId: string): void => {
+            const tags = Array.isArray(n.tags) ? n.tags.map(String) : [];
+            const tagLevels = tags.flatMap(t => (t === 'cantrip' ? [0] : /^level(\d)Spell$/.test(t) ? [Number(t[5])] : []));
+            const level = n.spellLevel;
+            if (level === undefined) {
+                if (tagLevels.length > 0) report('error', 'spell-level-missing', f, p, nodeId, `spell tagged ${tags.filter(t => t === 'cantrip' || /^level\dSpell$/.test(t)).join(', ')} has no spellLevel`);
+                return;
+            }
+            if (!(Number.isInteger(level) && (level as number) >= 0 && (level as number) <= 9)) {
+                report('error', 'bad-spell-level', f, [...p, 'spellLevel'], nodeId, `spellLevel must be an integer from 0 (cantrip) to 9, got ${JSON.stringify(level)}`);
+                return;
+            }
+            if (tagLevels.length !== 1 || tagLevels[0] !== level) {
+                report('error', 'spell-level-mismatch', f, [...p, 'spellLevel'], nodeId, `spellLevel ${String(level)} does not match the tags (${tagLevels.length === 0 ? 'none of cantrip / levelNSpell' : tagLevels.join(', ')})`);
+            }
+            const slot = typeof n.resource === 'string' ? /^level(\d)SpellSlot$/.exec(n.resource) : null;
+            if (slot && Number(slot[1]) !== level) {
+                report('error', 'spell-level-mismatch', f, [...p, 'spellLevel'], nodeId, `spellLevel ${String(level)} does not match the slot resource ${String(n.resource)}`);
+            }
+        };
+
         const checkActivity = (n: Obj, p: Path, nodeId: string): void => {
+            checkFlag(n, 'coreAction', p, nodeId);
+            checkSpellLevel(n, p, nodeId);
+            if (n.collects !== undefined && typeof n.collects !== 'string') report('error', 'bad-collects', f, [...p, 'collects'], nodeId, `collects must be a Resource field name (e.g. sr), got ${JSON.stringify(n.collects)}`);
             if (n.mechanic !== undefined) {
                 if (!schemas.mechanic(n.mechanic)) {
                     const errs = schemas.mechanic.errors ?? [];
@@ -222,7 +262,17 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
             }
         };
 
+        const checkFlag = (n: Obj, key: string, p: Path, nodeId: string): void => {
+            if (n[key] !== undefined && typeof n[key] !== 'boolean') report('error', 'bad-flag', f, [...p, key], nodeId, `${key} must be true or false, got ${JSON.stringify(n[key])}`);
+        };
+
         const checkStatblock = (n: Obj, p: Path, nodeId: string): void => {
+            if (n.group !== undefined && !STATBLOCK_GROUPS.includes(String(n.group))) {
+                report('error', 'bad-statblock-group', f, [...p, 'group'], nodeId, `statblock group must be one of ${STATBLOCK_GROUPS.join(', ')}, got ${JSON.stringify(n.group)}`);
+            }
+            if (n.subject !== undefined && !(typeof n.subject === 'string' && subjects.has(n.subject))) {
+                report('error', 'bad-statblock-subject', f, [...p, 'subject'], nodeId, `statblock subject must be a key of statblockSubjects in locales/en/terms.json (${[...subjects].join(', ')}), got ${JSON.stringify(n.subject)}`);
+            }
             for (const section of STATBLOCK_SECTIONS) {
                 const entries = n[section];
                 if (entries === undefined) continue;

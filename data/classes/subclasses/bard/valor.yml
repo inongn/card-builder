@@ -13,9 +13,9 @@ children:
     value:
       type: text
       text: "Defense: when hit by an attack roll, the target can use a Reaction to roll the die and add the result to AC. Offense: when hitting with an attack roll, the target can use a Reaction to roll the die and add the result to the damage roll."
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
-    condition: $(meta.level >= 3)
+    minLevel: 3
     target:
       - martialWeaponProficiency
       - mediumArmorTraining
@@ -24,4 +24,4 @@ children:
     target:
       - extraAttack
       - extraAttackCantrip
-    condition: $(meta.level >= 6)
+    minLevel: 6

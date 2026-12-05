@@ -13,6 +13,8 @@ import {
 
 const t = (_key: string, fallback?: string) => fallback ?? _key;
 const o = (id: string, tags: string[] = [], extra: Record<string, unknown> = {}) => ({ id, name: id, tags, ...extra });
+/** A spell: the level lives in the `spellLevel` field (the tags do not matter to the option lists). */
+const sp = (id: string, spellLevel: number) => o(id, [], { spellLevel });
 const slotItem = (id: string, target: string, filled?: string) => ({
   type: 'Slot' as const,
   node: { id, name: id, target, type: 'Slot', children: [], variables: {}, filled: filled ? { id: filled, name: filled } : null } as any,
@@ -21,12 +23,13 @@ const slotItem = (id: string, target: string, filled?: string) => ({
 const char = { meta: {}, attributes: {} } as any;
 
 describe('spells', () => {
-  it('recognises spell tags and levels', () => {
-    expect(isSpell(o('a', ['cantrip']))).toBe(true);
-    expect(isSpell(o('a', ['level3Spell']))).toBe(true);
+  it('recognises spells and their levels by the spellLevel field', () => {
+    expect(isSpell(sp('a', 0))).toBe(true);
+    expect(isSpell(sp('a', 3))).toBe(true);
+    expect(isSpell(o('a', ['level3Spell']))).toBe(false);
     expect(isSpell(o('a', ['feat']))).toBe(false);
-    expect(getSpellLevel(o('a', ['cantrip']))).toBe(0);
-    expect(getSpellLevel(o('a', ['level3Spell']))).toBe(3);
+    expect(getSpellLevel(sp('a', 0))).toBe(0);
+    expect(getSpellLevel(sp('a', 3))).toBe(3);
     expect(getSpellLevel(o('a', []))).toBe(99);
   });
 });
@@ -35,8 +38,8 @@ describe('sectionOptions', () => {
   const rows = (opts: any[]) => sectionOptions(opts, t).map(r => (r.kind === 'header' ? `# ${r.title}` : r.option.id));
 
   it('adds spell level headers only when several levels are present', () => {
-    expect(rows([o('a', ['cantrip']), o('b', ['level1Spell']), o('c', ['level1Spell'])])).toEqual(['# Cantrips', 'a', '# 1st Level Spells', 'b', 'c']);
-    expect(rows([o('a', ['cantrip']), o('b', ['cantrip'])])).toEqual(['a', 'b']);
+    expect(rows([sp('a', 0), sp('b', 1), sp('c', 1)])).toEqual(['# Cantrips', 'a', '# 1st Level Spells', 'b', 'c']);
+    expect(rows([sp('a', 0), sp('b', 0)])).toEqual(['a', 'b']);
   });
 
   it('groups feats and fighting styles', () => {
@@ -75,7 +78,7 @@ describe('slotItemOptions', () => {
 
   it('lists only spells, by level then name, when spells are offered', () => {
     const slot = slotItem('s', 'x');
-    const result = slotItemOptions(slot, () => [o('b', ['level1Spell']), o('z', ['cantrip']), o('a', ['level1Spell']), o('other')], undefined, char);
+    const result = slotItemOptions(slot, () => [sp('b', 1), sp('z', 0), sp('a', 1), o('other')], undefined, char);
     expect(result.map(r => r.id)).toEqual(['z', 'a', 'b']);
   });
 });

@@ -60,4 +60,4 @@ children:
           distance: 30
           text: to an unoccupied space within 5 feet of you
         - text: "you can reduce its Speed to 0 until the end of its turn"
-    condition: $(meta.level >= 6)
+    minLevel: 6

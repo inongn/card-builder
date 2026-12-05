@@ -5,6 +5,7 @@ tags:
   - ranger
 id: summonBeast
 type: Activity
+spellLevel: 2
 name: Summon Beast
 time: action
 range: 90 feet

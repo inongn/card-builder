@@ -1,5 +1,6 @@
 id: createOrDestroyWater
 type: Activity
+spellLevel: 1
 name: Create or Destroy Water
 resource: level1SpellSlot
 tags:

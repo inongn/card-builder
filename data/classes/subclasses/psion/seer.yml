@@ -11,17 +11,17 @@ children:
       - findTraps
       - guidingBolt
       - huntersMark
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - augury
       - seeInvisibility
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - arcaneEye
       - locateCreature
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: precognitiveDefense
     type: Effect
     target: attributes.ac
@@ -31,7 +31,7 @@ children:
   - id: splitSecondWarning
     type: Reference
     target: dexAdvantage
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: instantSlip
     type: Activity
     name: Instant Slip
@@ -49,7 +49,7 @@ children:
         - type: text
           text: gain 1d$(attributes.psiDice) to your AC
           duration: start_of_your_next_turn
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: foresightPropel
     type: Effect
     target: activities[id=telekineticPropel].mechanic
@@ -57,7 +57,7 @@ children:
     value:
       - pattern: automatic
         text: A willing target can use its Reaction to move up to half its Speed without provoking Opportunity Attacks and gains 1d$(attributes.psiDice) to its AC until the start of your next turn.
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: temporalGlitch
     type: Activity
     name: Temporal Glitch
@@ -82,4 +82,4 @@ children:
           saveFilter:
             ability: con
           text: add 1d$(attributes.psiDice) to the roll, potentially turning a fail into a success
-    condition: $(meta.level >= 6)
+    minLevel: 6

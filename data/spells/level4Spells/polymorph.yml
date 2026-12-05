@@ -1,5 +1,6 @@
 id: polymorph
 type: Activity
+spellLevel: 4
 name: Polymorph
 resource: level4SpellSlot
 tags:

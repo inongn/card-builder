@@ -1,5 +1,6 @@
 id: seeInvisibility
 type: Activity
+spellLevel: 2
 name: See Invisibility
 resource: level2SpellSlot
 tags:

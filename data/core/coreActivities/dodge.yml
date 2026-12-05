@@ -1,4 +1,5 @@
 id: dodge
+coreAction: true
 name: Dodge
 type: Activity
 time: action

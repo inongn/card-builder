@@ -1,5 +1,6 @@
 id: speakWithPlants
 type: Activity
+spellLevel: 3
 name: Speak with Plants
 resource: level3SpellSlot
 tags:

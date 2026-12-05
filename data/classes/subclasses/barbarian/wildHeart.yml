@@ -54,4 +54,4 @@ children:
     type: Slot
     target: classOption OR aspectOfTheWilds
     name: Aspect of the Wilds
-    condition: $(meta.level >= 6)
+    minLevel: 6

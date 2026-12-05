@@ -1,5 +1,6 @@
 id: guidingBolt
 type: Activity
+spellLevel: 1
 name: Guiding Bolt
 resource: level1SpellSlot
 tags:

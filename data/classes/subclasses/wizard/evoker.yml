@@ -23,4 +23,4 @@ children:
     type: Trait
     name: Sculpt Spells
     description: When you cast a spell that requires a Saving Throw, your allies automatically succeed on their saving throw and take no damage if they would normally take half.
-    condition: $(meta.level >= 6)
+    minLevel: 6

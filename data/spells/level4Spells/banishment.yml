@@ -1,5 +1,6 @@
 id: banishment
 type: Activity
+spellLevel: 4
 name: Banishment
 resource: level4SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: bladeWard
 type: Activity
+spellLevel: 0
 name: Blade Ward
 tags:
   - abjuration

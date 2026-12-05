@@ -10,8 +10,8 @@ type Translate = (key: string, fallback?: string) => string;
 const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 
 /** `AC: ...` line of an option (armor, shields), or null. */
-export function formatAcCalculation(option: Opt | null | undefined, meta: Opt | null | undefined, t: Translate, lang: string): string | null {
-    const ac = describeAc(option, meta);
+export function formatAcCalculation(option: Opt | null | undefined, attributes: Opt | null | undefined, t: Translate, lang: string): string | null {
+    const ac = describeAc(option, attributes);
     if (!ac) return null;
 
     const acLabel = t('builder.ac', 'AC');
@@ -157,7 +157,7 @@ export function getOptionChips(option: Opt, getProperty: GetProperty, characterD
         else if (tags.includes('heavyArmor')) chips.push(t('builder.chips.heavyArmor', 'Heavy'));
         else if (tags.includes('shieldEquipment') || fullOpt.id === 'shieldEquipment') chips.push(t('builder.chips.shield', 'Shield'));
 
-        const ac = formatAcCalculation(fullOpt, characterData?.meta, t, lang);
+        const ac = formatAcCalculation(fullOpt, characterData?.attributes, t, lang);
         if (ac) chips.push(ac);
     }
     return chips;

@@ -1,5 +1,6 @@
 id: clairvoyance
 type: Activity
+spellLevel: 3
 name: Clairvoyance
 resource: level3SpellSlot
 tags:

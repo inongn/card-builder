@@ -1,5 +1,6 @@
 id: giantInsect
 type: Activity
+spellLevel: 4
 name: Giant Insect
 time: action
 range: 60 feet

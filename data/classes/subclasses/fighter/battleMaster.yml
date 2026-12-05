@@ -45,4 +45,4 @@ children:
       payloads:
         - type: text
           text: discern certain strengths and weaknesses of a creature. You know whether the creature has Immunities, Resistances, or Vulnerabilities and what they are
-    condition: $(meta.level >= 7)
+    minLevel: 7

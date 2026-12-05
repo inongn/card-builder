@@ -11,7 +11,7 @@ children:
       - elementalism
       - thunderousSmite
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - mirrorImage
       - phantasmalForce
@@ -112,7 +112,7 @@ children:
     name: Aura of Elemental Shielding
     target: activities[id=auraOfProtection].mechanic.payloads
     operation: push
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value:
       type: text
       text: has Resistance to one damage type of your choice (Acid, Cold, Fire, Lightning, or Thunder); you can change the type at the start of each of your turns

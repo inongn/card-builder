@@ -126,7 +126,7 @@ that matches, apply the decision, copy the structure. The last section
   ```yaml
   - id: fighterSubclass
     name: Fighter Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: fighterSubclass
   ```
@@ -144,7 +144,7 @@ that matches, apply the decision, copy the structure. The last section
   - id: level6feat
     name: Level 6 Feat
     type: Slot
-    condition: $(meta.level >= 6)
+    minLevel: 6
     quantity: 1
     target: feat
   ```
@@ -171,14 +171,14 @@ that matches, apply the decision, copy the structure. The last section
 - Phrasing: any subclass.
 - Decision: Folder tagged `<class>Subclass`. Features at the subclass's
   first level need no `condition` (the folder is only chosen from level
-  3). Later features carry `condition: $(meta.level >= N)`.
+  3). Later features carry `minLevel: N`.
 - Example [data/classes/subclasses/fighter/champion.yml]:
   ```yaml
   - id: improvedCritical
     name: Improved Critical
     type: Trait
     description: You score a Critical Hit on a roll of 19 or 20. Then, you can move $(Math.floor(attributes.movement.walk / 2)) feet.
-    condition: $(meta.level >= 3)
+    minLevel: 3
   ```
   (This one does carry a redundant condition; both styles exist.)
 - Variants: one file per subclass; options go in
@@ -194,7 +194,7 @@ that matches, apply the decision, copy the structure. The last section
     name: Additional Fighting Style
     type: Slot
     target: fightingStyle OR arcaneWarrior
-    condition: $(meta.level >= 7)
+    minLevel: 7
     quantity: 1
   ```
 - Anti-pattern: bumping `quantity` of the original Slot with a
@@ -223,14 +223,14 @@ that matches, apply the decision, copy the structure. The last section
 
 - Phrasing: "At level 2 you gain ... " with a numeric pool.
 - Decision: either give the Resource a leading 0 in `progression` or add
-  `condition: $(meta.level >= N)`. The data does both together on
+  `minLevel: N`. The data does both together on
   features that also have text; a leading 0 alone suffices for a pure
   number.
 - Example [data/classes/fighter.yml]:
   ```yaml
   - id: actionSurge
     type: Resource
-    condition: $(meta.level >= 2)
+    minLevel: 2
     name: Action Surge
     quantity: $(progression(0, 1, 1, 1, 1, 1, 1, 1))
     sr: all
@@ -338,7 +338,7 @@ that matches, apply the decision, copy the structure. The last section
   ```yaml
   - type: Reference
     target: faerieFire
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       resource: limited
   ```
@@ -416,24 +416,22 @@ that matches, apply the decision, copy the structure. The last section
 
 - Phrasing: "You prepare 4 spells ... from the Wizard spell list; the
   highest spell level you can prepare is limited by your slots".
-- Decision: Slot with a dynamic query that excludes levels above
-  `maxLevel`, `variables.maxLevel: $(attributes.maxSpellLevel)`, and
+- Decision: Slot with a query that excludes spells whose numeric
+  `spellLevel` exceeds `maxLevel`, `variables.maxLevel:
+  $(attributes.maxSpellLevel)`, and
   `quantity: $(progression(...))`.
 - Example [data/classes/wizard.yml] (abridged):
   ```yaml
   - type: Slot
     name: Wizard Prepared Spells
     id: wizardPreparedSpells
-    target: 'wizard NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') ... $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'wizard NOT cantrip NOT spellLevel>$(local.maxLevel)'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
   ```
-- Edge: the tag is `level2Spell`; the cap lists only levels the class
-  can reach. Because the level cap here is 8 and no 5e class reaches
-  level 6 spells before level 11, the lines for levels 6 to 9 are dead but
-  harmless (data/review E3).
-- Anti-pattern: hand-listing every spell id.
+- Edge: every spell Activity must carry `spellLevel: N` (0 for cantrips);
+  a spell without it is a `data:check` error and would never match the cap.
 
 ### P26. Spell lists belong to the spell
 
@@ -461,7 +459,7 @@ that matches, apply the decision, copy the structure. The last section
     target:
       - aid
       - zoneOfTruth
-    condition: $(meta.level >= 5)
+    minLevel: 5
   ```
   The first pair has no condition (subclass starts at 3).
 
@@ -555,7 +553,7 @@ that matches, apply the decision, copy the structure. The last section
   type: Effect
   target: activities[id=eldritchBlast].mechanic.hit.dice.bonus
   operation: add
-  condition: $(meta.level >= 2)
+  minLevel: 2
   value: $(stats.cha.mod)
   ```
 - Variants: P60 (push a payload).
@@ -635,7 +633,7 @@ that matches, apply the decision, copy the structure. The last section
   - id: dangerSense
     type: Reference
     target: dexAdvantage
-    condition: $(meta.level >= 2)
+    minLevel: 2
   ```
 - Edge: condition advantages (`charmedAdvantage`, `blindedAdvantage`)
   push a condition name onto `attributes.advantages`; skill advantages set
@@ -686,7 +684,7 @@ that matches, apply the decision, copy the structure. The last section
     target: skills[proficiency>=1].min
     operation: set
     value: 10
-    condition: $(meta.level >= 7)
+    minLevel: 7
   ```
 - Anti-pattern: `rollModifier mode: floor`, which the renderer prints as
   "Disadvantage".
@@ -827,7 +825,7 @@ that matches, apply the decision, copy the structure. The last section
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   ```
   [data/core/coreExtras/extraAttack.yml]: `type: Trait`, "You can attack
   twice per turn."
@@ -1025,7 +1023,7 @@ that matches, apply the decision, copy the structure. The last section
     value:
       type: text
       text: "You can make ability checks using Acrobatics, Intimidation, ..."
-    condition: $(meta.level >= 3)
+    minLevel: 3
   ```
   [data/classes/fighter.yml] Tactical Shift pushes a whole block onto
   `activities[id=secondWind].mechanic`.
@@ -1044,7 +1042,7 @@ that matches, apply the decision, copy the structure. The last section
     target: activities[id=auraOfProtection].mechanic.payloads
     operation: push
     value: {type: defense, defense: immunity, conditions: [charmed]}
-    condition: $(meta.level >= 7)
+    minLevel: 7
   ```
 
 ### P62. Use a feature to buff your weapon for a duration
@@ -1120,7 +1118,7 @@ that matches, apply the decision, copy the structure. The last section
   $(...)` on the option; the Slot disables it.
 - Example [data/classes/classOptions/warlock/invocations/thirstingBlade.yml]:
   ```yaml
-  condition: $(meta.level >= 5)
+  minLevel: 5
   prerequisite: Pact of the Blade
   prerequisiteCondition: $(attributes.pactOfTheBlade == true)
   ```
@@ -1153,7 +1151,7 @@ that matches, apply the decision, copy the structure. The last section
       save: {ability: con, dc: $(attributes.cunningStrikeSave)}
       target: {inherit: trigger}
       failure: {type: condition, condition: poisoned, end: turn_repeat_save}
-    condition: $(meta.level >= 5)
+    minLevel: 5
   ```
   This lets options carry their own level conditions (Improved Poison
   Strike at a later level) without editing the parent Activity.

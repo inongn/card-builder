@@ -1,5 +1,6 @@
 id: ropeTrick
 type: Activity
+spellLevel: 2
 name: Rope Trick
 resource: level2SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: thornWhip
 type: Activity
+spellLevel: 0
 name: Thorn Whip
 tags:
   - transmutation

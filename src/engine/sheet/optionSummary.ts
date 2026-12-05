@@ -23,17 +23,15 @@ export type AcSummary =
     /** A literal that is not a formula. */
     | { kind: 'text'; text: string };
 
-/** What an option does to Armor Class, or null when it does not. `meta` is the character's meta (class, subclass). */
-export function describeAc(option: Obj | null | undefined, meta: Obj | null | undefined): AcSummary | null {
+/**
+ * What an option does to Armor Class, or null when it does not. `attributes` is the character's attributes: the
+ * Unarmored option lists `attributes.unarmoredAbilities`, which Unarmored Defense features set in data.
+ */
+export function describeAc(option: Obj | null | undefined, attributes: Obj | null | undefined): AcSummary | null {
     if (!option) return null;
 
     if (option.id === 'unarmored' || (option.tags || []).includes('unarmored')) {
-        const cls = String(meta?.class || '').toLowerCase();
-        const sub = String(meta?.sub || '').toLowerCase();
-        if (cls === 'barbarian') return { kind: 'unarmored', abilities: ['dex', 'con'] };
-        if (cls === 'monk') return { kind: 'unarmored', abilities: ['dex', 'wis'] };
-        if (sub === 'draconic' || sub === 'dance') return { kind: 'unarmored', abilities: ['dex', 'cha'] };
-        return { kind: 'unarmored', abilities: ['dex'] };
+        return { kind: 'unarmored', abilities: (attributes?.unarmoredAbilities as Ability[] | undefined) ?? [] };
     }
 
     const children: Obj[] = option.children || [];
@@ -64,7 +62,6 @@ export function describeAc(option: Obj | null | undefined, meta: Obj | null | un
         }
     }
 
-    if ((option.tags || []).includes('shieldEquipment') || option.id === 'shieldEquipment') return { kind: 'bonus', text: '2' };
     return null;
 }
 

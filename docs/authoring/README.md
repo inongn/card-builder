@@ -216,7 +216,7 @@ need engine work are in [open-questions.md](open-questions.md) section F.
   section 6.
 - Every option and feat gets a one-sentence `summary`; names are Title
   Case.
-- Level conditions: `condition: $(meta.level >= N)`; a subclass's first
+- Level gates: `minLevel: N`; a subclass's first
   features need none.
 - Do not edit `data/schema/` when porting content.
 

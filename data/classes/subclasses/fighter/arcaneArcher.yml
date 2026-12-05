@@ -10,14 +10,14 @@ children:
     name: Arcane Archer Lore Cantrip
     target: druidcraft OR prestidigitation
     quantity: 1
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       variables.classification: spellcasting
       tags:
         - fighterSpell
   - type: Reference
     target: intCaster
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - arcanaProficiency
@@ -28,13 +28,13 @@ children:
     name: Arcane Shot
     quantity: $(Math.max(1, stats.int.mod))
     sr: 1
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: arcaneShotOptions
     name: Arcane Shot Options
     type: Slot
     target: arcaneShotOption OR classOption
     quantity: '$(meta.level >= 7 ? 3 : 2)'
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: curvingShot
     type: Activity
     duration: instantaneous
@@ -48,7 +48,7 @@ children:
         attackFilter:
           classification: ranged
       text: make a new attack roll against a creature within 60 feet of the original target
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: magicalAmmunition
     type: Activity
     duration: instantaneous
@@ -77,4 +77,4 @@ children:
         - pattern: automatic
           name: Vine Shot
           text: a 60-foot-long vine grows from the ammunition, lasting 10 minutes
-    condition: $(meta.level >= 7)
+    minLevel: 7

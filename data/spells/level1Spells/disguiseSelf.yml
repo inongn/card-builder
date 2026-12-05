@@ -1,5 +1,6 @@
 id: disguiseSelf
 type: Activity
+spellLevel: 1
 name: Disguise Self
 resource: level1SpellSlot
 tags:

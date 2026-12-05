@@ -32,7 +32,7 @@ children:
   - type: Slot
     id: sorcererPreparedSpells
     name: Sorcerer Prepared Spells
-    target: 'sorcerer NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'sorcerer NOT cantrip NOT spellLevel>$(local.maxLevel)'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(2, 4, 6, 7, 9, 10, 11, 12))
@@ -50,17 +50,17 @@ children:
       payloads:
         - type: text
           text: "Gain a plus 1 bonus to your spell save DC, you have Advantage on the attack rolls of Sorcerer spells you cast$(meta.level >= 7 ? ', and you can use up to two Metamagic options on each spell you cast' : '')"
-    condition: $(meta.level >= 1)
+    minLevel: 1
   - id: innateSorcery
     type: Resource
     name: Innate Sorcery
     quantity: 2
-    condition: $(meta.level >= 1)
+    minLevel: 1
   - id: sorceryPoints
     type: Resource
     name: Sorcery Points
     quantity: $(meta.level)
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: convertSlotToPoints
     type: Activity
     name: Convert Spell Slot to Sorcery Points
@@ -76,7 +76,7 @@ children:
       payloads:
         - type: text
           text: expend a spell slot (no action required) to gain a number of Sorcery Points equal to the slot's level
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: createSpellSlot
     type: Activity
     name: Create Spell Slot
@@ -101,7 +101,7 @@ children:
         - pattern: automatic
           name: Level 4 slot (6 Sorcery Points, Sorcerer level 7+)
           text: create a level 4 spell slot by spending 6 Sorcery Points
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: sorcerousRestoration
     type: Activity
     name: Sorcerous Restoration
@@ -119,12 +119,12 @@ children:
       payloads:
         - type: text
           text: regain up to $(Math.floor(meta.level / 2)) expended Sorcery Points
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: sorcerousRestoration
     type: Resource
     name: Sorcerous Restoration
     quantity: 1
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: sorceryIncarnate
     type: Activity
     name: Sorcery Incarnate
@@ -140,10 +140,10 @@ children:
       payloads:
         - type: text
           text: if you have no uses of Innate Sorcery left, activate it anyway by spending 2 Sorcery Points
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: sorcererSubclass
     name: Sorcerer Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: sorcererSubclass
   - id: metamagic
@@ -151,16 +151,16 @@ children:
     name: Metamagic
     target: metamagic OR classOption
     quantity: '$(2)'
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: level4feat
     name: Level 4 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

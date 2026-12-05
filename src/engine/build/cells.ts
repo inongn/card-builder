@@ -1,6 +1,5 @@
 import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
-import { createProficiencies, withIncludes } from '../rules';
 import type { Obj, Scope } from './types';
 import { DiagnosticSink } from './types';
 
@@ -317,8 +316,6 @@ export class CellStore {
             skills: rootProxy('skills'), saves: rootProxy('saves'),
         };
         this.env = { ctx: this.ctx, diag, stack: [] };
-        // attributes.proficiencies always exists (legacy createEmptyCharacter).
-        this.contribute('attributes', 'proficiencies', { op: 'set', path: [], value: undefined, conds: [], scope: {}, kind: 'definition' }, true);
     }
 
     cell(root: CellRoot, key: string): Cell {
@@ -330,10 +327,8 @@ export class CellStore {
         return c;
     }
 
-    contribute(root: CellRoot, key: string, c: Contribution, seedProficiencies = false): void {
-        const cell = this.cell(root, key);
-        if (seedProficiencies) { cell.box[key] = createProficiencies(); return; }
-        cell.contributions.push(c);
+    contribute(root: CellRoot, key: string, c: Contribution): void {
+        this.cell(root, key).contributions.push(c);
     }
 
     private build(cell: Cell): void {
@@ -379,7 +374,6 @@ export class CellStore {
             }
             out[root] = o;
         }
-        if (out.attributes.proficiencies && typeof out.attributes.proficiencies === 'object') withIncludes(out.attributes.proficiencies as object);
         return out;
     }
 }

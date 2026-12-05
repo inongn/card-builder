@@ -1,5 +1,6 @@
 id: beaconOfHope
 type: Activity
+spellLevel: 3
 name: Beacon Of Hope
 resource: level3SpellSlot
 tags:

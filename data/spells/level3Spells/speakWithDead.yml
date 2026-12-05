@@ -1,5 +1,6 @@
 id: speakWithDead
 type: Activity
+spellLevel: 3
 name: Speak with Dead
 resource: level3SpellSlot
 tags:

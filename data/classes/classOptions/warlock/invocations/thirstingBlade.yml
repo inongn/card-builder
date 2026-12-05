@@ -3,7 +3,7 @@ summary: Attack twice with your pact weapon whenever you take the Attack action.
 name: Thirsting Blade
 tags:
   - eldritchInvocation
-condition: $(meta.level >= 5)
+minLevel: 5
 prerequisite: Pact of the Blade
 prerequisiteCondition: $(attributes.pactOfTheBlade == true)
 type: Folder

@@ -1,5 +1,6 @@
 id: acidSplash
 type: Activity
+spellLevel: 0
 name: Acid Splash
 tags:
   - evocation

@@ -1,5 +1,6 @@
 id: lifeInversionField
 type: Activity
+spellLevel: 4
 name: Life Inversion Field
 resource: level4SpellSlot
 tags:

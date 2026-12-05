@@ -1,5 +1,6 @@
 id: compelledDuel
 type: Activity
+spellLevel: 1
 name: Compelled Duel
 resource: level1SpellSlot
 tags:

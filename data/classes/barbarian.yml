@@ -92,20 +92,23 @@ children:
     operation: set
     value: $(10 + stats.dex.mod + stats.con.mod)
     condition: $(!attributes.armorWorn)
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex, con]
   - id: masteryProperties
     type: Reference
     target: masteryProperties
   - id: dangerSense
     type: Reference
     target: dexAdvantage
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: recklessAttack
     type: Activity
     time: free action
     duration: instantaneous
     range: self
     name: Reckless Attack
-    condition: $(meta.level >= 2)
+    minLevel: 2
     mechanic:
       pattern: automatic
       target:
@@ -127,7 +130,7 @@ children:
   - id: primalKnowledgeSkill
     type: Slot
     name: Primal Knowledge Skill Proficiency
-    condition: $(meta.level >= 3)
+    minLevel: 3
     quantity: 1
     target: animalHandlingProficiency OR athleticsProficiency OR intimidationProficiency OR natureProficiency OR perceptionProficiency OR survivalProficiency
   - id: primalKnowledge
@@ -138,7 +141,7 @@ children:
     value:
       type: text
       text: "You can make ability checks using Acrobatics, Intimidation, Perception, Stealth, or Survival with Strength"
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: primalKnowledgeAcr
     type: Effect
     form: rage
@@ -147,7 +150,7 @@ children:
     value: $(Math.floor(stats.str.mod + attributes.prof * skills.acrobatics.proficiency))
   - id: barbarianSubclass
     name: Barbarian Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: barbarianSubclass
   - id: level4feat
@@ -155,20 +158,21 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: fastMovement
     type: Effect
     target: attributes.movement.walk
     operation: add
-    condition: $(meta.level >= 5 && !attributes.heavyArmorWorn)
+    minLevel: 5
+    condition: $(!attributes.heavyArmorWorn)
     value: 10
   - type: Reference
     target: initiativeAdvantage
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: instinctivePounce
     type: Effect
     target: activities[id=rage].mechanic.payloads
@@ -177,10 +181,10 @@ children:
       type: movement
       movementType: allow
       distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

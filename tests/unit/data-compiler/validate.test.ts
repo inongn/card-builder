@@ -15,6 +15,8 @@ function scratch(files: Record<string, string>): string {
     const root = mkdtempSync(join(tmpdir(), 'aspida-data-'));
     dirs.push(root);
     cpSync(join(REPO, 'data', 'schema'), join(root, 'data', 'schema'), { recursive: true });
+    mkdirSync(join(root, 'locales', 'en'), { recursive: true });
+    cpSync(join(REPO, 'locales', 'en', 'terms.json'), join(root, 'locales', 'en', 'terms.json'));
     for (const [rel, text] of Object.entries(files)) {
         const abs = join(root, 'data', rel);
         mkdirSync(join(abs, '..'), { recursive: true });
@@ -49,6 +51,45 @@ describe('diagnostics', () => {
         });
         const e = errorsOf(ds, 'folder-description');
         expect(e.map(d => d.nodeId).sort()).toEqual(['a', 'c']);
+    });
+
+    it('rejects a minLevel that is not a positive integer', () => {
+        const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren:\n  - {id: b, type: Attribute, minLevel: 0}\n  - {id: c, type: Attribute, minLevel: x}\n  - {id: d, type: Attribute, minLevel: 3}\n' });
+        expect(errorsOf(ds, 'bad-min-level').map(d => d.nodeId)).toEqual(['b', 'c']);
+    });
+
+    it('checks the statblock group and subject, and the boolean node flags', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Folder\nchildren:\n'
+                + '  - {id: s1, type: Statblock, group: companions, subject: familiar}\n'
+                + '  - {id: s2, type: Statblock, group: pets}\n'
+                + '  - {id: s3, type: Statblock, subject: dragon}\n'
+                + '  - {id: r1, type: Resource, hitDie: yes please}\n'
+                + '  - {id: x1, type: Activity, summary: s, coreAction: sure}\n',
+        });
+        expect(errorsOf(ds, 'bad-statblock-group').map(d => d.nodeId)).toEqual(['s2']);
+        expect(errorsOf(ds, 'bad-statblock-subject').map(d => d.nodeId)).toEqual(['s3']);
+        expect(errorsOf(ds, 'bad-flag').map(d => d.nodeId)).toEqual(['r1', 'x1']);
+    });
+
+    it('checks spellLevel against the tags and the slot resource', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Activity\nsummary: s\nspellLevel: 3\nresource: level3SpellSlot\ntags: [level3Spell]\n',
+            'b.yml': 'id: b\ntype: Activity\nsummary: s\nspellLevel: 2\ntags: [level3Spell]\n',
+            'c.yml': 'id: c\ntype: Activity\nsummary: s\ntags: [cantrip]\n',
+            'd.yml': 'id: d\ntype: Activity\nsummary: s\nspellLevel: 1\nresource: level2SpellSlot\ntags: [level1Spell]\n',
+            'e.yml': 'id: e\ntype: Activity\nsummary: s\nspellLevel: 12\n',
+        });
+        expect(errorsOf(ds, 'spell-level-mismatch').map(d => d.nodeId).sort()).toEqual(['b', 'd']);
+        expect(errorsOf(ds, 'spell-level-missing').map(d => d.nodeId)).toEqual(['c']);
+        expect(errorsOf(ds, 'bad-spell-level').map(d => d.nodeId)).toEqual(['e']);
+    });
+
+    it('requires a stat on a Skill or Save without a bonus', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Folder\nchildren:\n  - {id: s1, type: Skill, stat: dex}\n  - {id: s2, type: Skill}\n  - {id: s3, type: Save, bonus: 2}\n  - {id: s4, type: Save}\n',
+        });
+        expect(errorsOf(ds, 'check-no-stat').map(d => d.nodeId)).toEqual(['s2', 's4']);
     });
 
     it('reports YAML parse failures with file:line', () => {

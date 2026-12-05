@@ -1,5 +1,6 @@
 id: callLightning
 type: Activity
+spellLevel: 3
 name: Call Lightning
 resource: level3SpellSlot
 tags:

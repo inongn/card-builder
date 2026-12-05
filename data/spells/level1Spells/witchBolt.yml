@@ -1,5 +1,6 @@
 id: witchBolt
 type: Activity
+spellLevel: 1
 name: Witch Bolt
 resource: level1SpellSlot
 tags:

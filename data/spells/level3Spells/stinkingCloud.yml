@@ -1,5 +1,6 @@
 id: stinkingCloud
 type: Activity
+spellLevel: 3
 name: Stinking Cloud
 resource: level3SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: rayOfSickness
 type: Activity
+spellLevel: 1
 name: Ray of Sickness
 resource: level1SpellSlot
 tags:

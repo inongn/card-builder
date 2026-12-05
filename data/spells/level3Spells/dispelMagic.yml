@@ -1,5 +1,6 @@
 id: dispelMagic
 type: Activity
+spellLevel: 3
 name: Dispel Magic
 resource: level3SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: sending
 type: Activity
+spellLevel: 3
 name: Sending
 resource: level3SpellSlot
 tags:

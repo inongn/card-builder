@@ -78,7 +78,7 @@ children:
         - type: statModifier
           stat: flySpeed
           value: $(attributes.movement.walk)
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: draconicAncestry
     name: Draconic Ancestry
     type: Slot

@@ -1,5 +1,6 @@
 id: grease
 type: Activity
+spellLevel: 1
 name: Grease
 resource: level1SpellSlot
 tags:

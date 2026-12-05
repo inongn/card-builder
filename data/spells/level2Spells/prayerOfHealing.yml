@@ -1,5 +1,6 @@
 id: prayerOfHealing
 type: Activity
+spellLevel: 2
 name: Prayer of Healing
 resource: level2SpellSlot
 tags:

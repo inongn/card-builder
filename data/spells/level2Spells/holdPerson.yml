@@ -1,5 +1,6 @@
 id: holdPerson
 type: Activity
+spellLevel: 2
 name: Hold Person
 resource: level2SpellSlot
 tags:

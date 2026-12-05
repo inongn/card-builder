@@ -1,5 +1,6 @@
 id: evardsBlackTentacles
 type: Activity
+spellLevel: 4
 name: Black Tentacles
 resource: level4SpellSlot
 tags:

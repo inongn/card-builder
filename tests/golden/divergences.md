@@ -360,3 +360,35 @@ Baseline regenerated after reviewing every diff (grouped by category; all intend
 - **Unresolved attributes (debug list only)**: an expression that is a bare `$(attributes.x)` which the context character does not have now prints `[x]` (`1d[superiorityDie]`) instead of `1d$(attributes.superiorityDie)` (about 70 activities in `formatter/debug-all-activities`, EN and ES). Sample characters are unchanged.
 - **Martial Weapon Training** (new general feat): inserted in the feat options, so the builder corpus (124 files) shifts later `slotOptions[].options[]` entries by one (ids, `requirementText`, `disabledReason`, `isDisabled` compare by index).
 - **Folders**: 131 Folders moved `description` -> first-sentence `summary` (the ES `description` became `summary` as well). No golden field changes (the builder corpus does not carry the Folder text).
+
+## System-as-data (recommendations 1-5, 9): data-shape changes only
+
+User-visible text, builder and codec corpora are unchanged. Engine-corpus changes are data-shape changes in the raw node dumps:
+
+- **`minLevel`.** `engine/debug-all-activities.json.gz` dumps the raw source nodes: 526 `condition: $(meta.level >= N)` fields became `minLevel: N`
+  (232 differences in that file, Activities only). The engine folds `minLevel` into the identical `condition` string when the library is built, so every built
+  character, builder option and formatter output is byte-identical.
+- **Content-id special cases become node fields** (recommendation 2). Added keys, all in the engine corpus only (text output is unchanged):
+  `coreAction: true` on the 9 core activities (`dash` ... `influence`; was `PLAY_CORE_IDS` in the sheet code), `collects: sr` on `shortRest` (the Resource `sr` line
+  goes to the activity that collects it; was the literal id `shortRest`), `group: companions | wildshapes` and `subject: <statblockSubjects key>` on the statblocks
+  (was tag and id matching in `groupStatblocks`, `isWildShape` and `getStatblockSubject`; 843 `subject` and 371 `group` additions in the character statblocks and in the
+  activities that carry them as children), `hitDie: true` on the `hitDice` Resource (`resources[].hitDie`; was a match on the id or the translated name).
+- **Wild Shape saving throws.** The Moon Druid rule (+ Wisdom modifier on the Constitution save of a form from level 6) moved from `statblockStatRows` into the data:
+  the Wild Shape statblocks declare `saveBonus: { con: 0 }` and the Circle of the Moon has the Effect `moonFormConSave`. Moon characters of level 6+ now carry
+  `statblocks[].saveBonus.con` equal to the Wisdom modifier (17 statblocks; the Bastion form adds it to its own `floor(level / 2)`), everyone else `con: 0`. The values the sheet shows are the same.
+- **Unarmored Defense abilities** (recommendation 3). New attribute `attributes.unarmoredAbilities` (base default `[dex]`; Barbarian `[dex, con]`, Monk `[dex, wis]`,
+  Dance `[dex, cha]`, Draconic `[dex, cha]`): present in every character of the engine corpus (732 additions). The builder's Unarmored chip reads it instead of
+  branching on the class name; the chip text is unchanged. Oath of the Genies and the Psion Seer also grant an unarmored AC formula (Cha, Int) but kept the plain
+  `10 + Dex` chip before and keep it now (no `unarmoredAbilities` on them; a data decision for the owner).
+- **Spell level as data** (recommendation 4). Every spell Activity (266) has a numeric `spellLevel` (0 = cantrip; checked against its `cantrip` / `levelNSpell` tag and
+  slot resource by `data:check`). Engine corpus: `spellLevel` appears on every spell activity of the characters (8,722 additions). Builder corpus: the same field in the option
+  records, and `slotOptions[].tagExpression` changed for the 14 spell-list slots, because their targets no longer unroll `NOT levelNSpell` per level but say
+  `NOT spellLevel>$(local.maxLevel)` (4,632 strings). Option ids, their number and their order are identical (the `NOT` form keeps the class-list order of the old query).
+  Warlock: new attribute `attributes.pactSlotLevel` (`min(5, ceil(level / 2))`; was computed in `upcast.ts`), present in the warlock samples; formatter output is unchanged
+  (the producer's synthetic warlock context sets the attribute instead of the Pact Magic resource).
+- **Engine core boundary** (recommendation 9). `engine/debug-all-activities.json.gz` no longer lists `attributes.proficiencies` of the empty character: the engine used to seed
+  the eight flags, now only `data/base.yml` defines them (every real character already had them from the data).
+- **Skill and saving throw bonuses** (recommendation 5). The 24 `bonus: $(Math.floor(stats.X.mod + attributes.prof * ...proficiency))` lines of `data/base.yml` are gone: the
+  engine derives the `bonus` of a Skill or Save that has none from its `stat` and `proficiency` (`engine/dnd5e/checks.ts`). Character values are identical (no golden change).
+  The 45 `Math.floor((stats.wis.score - 10) / 2)` in the lunar statblocks became `stats.wis.mod`: `engine/samples/sample_druid_moon.json.gz` lists the statblock action
+  expressions (`attack.bonus`, `hit[].dice.bonus`) that way; the evaluated numbers and all text are unchanged.

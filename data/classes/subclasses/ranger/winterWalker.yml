@@ -9,7 +9,7 @@ children:
     target:
       - iceKnife
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - holdPerson
   - id: bitingCold
@@ -72,4 +72,4 @@ children:
         count: $(stats.wis.mod)
         range: 60 feet
       text: targets have Advantage on saving throws to avoid or end the Frightened condition for 1 hour
-    condition: $(meta.level >= 7)
+    minLevel: 7

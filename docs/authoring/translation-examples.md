@@ -217,7 +217,7 @@ Reading guide:
   type: Effect
   target: attributes.movement.walk
   operation: add
-  condition: $(meta.level >= 5)
+  minLevel: 5
   value: 10
 ```
 
@@ -239,12 +239,12 @@ Reading guide:
   target: attributes.hp
   operation: add
   value: $(meta.level)
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
 
-**Why:** Two Effects; `condition: $(meta.level >= 3)` is how a feature appears at its level.
+**Why:** Two Effects; `minLevel: 3` is how a feature appears at its level.
 
 ### 11. Level gate
 
@@ -260,7 +260,7 @@ Reading guide:
   type: Slot
   quantity: 1
   target: feat
-  condition: $(meta.level >= 4)
+  minLevel: 4
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -377,7 +377,7 @@ mechanic:
 ```yaml
 - id: actionSurge
   type: Resource
-  condition: $(meta.level >= 2)
+  minLevel: 2
   name: Action Surge
   quantity: $(progression(0, 1, 1, 1, 1, 1, 1, 1))
   sr: all
@@ -403,7 +403,7 @@ mechanic:
   time: free action
   duration: Instantaneous
   resource: actionSurge
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: automatic
     target:
@@ -509,7 +509,7 @@ mechanic:
       type: action
       action: unarmedStrike
       count: '$(2)'
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** **Flurry of Blows.** You make two Unarmed Strikes.
@@ -542,7 +542,7 @@ mechanic:
         all:
           - disengage
           - dodge
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** **Patient Defense.** You take both the Disengage and Dodge actions.
@@ -583,7 +583,7 @@ mechanic:
           for:
             amount: 1
             unit: turn
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** **Step of the Wind.** You take both the Disengage and Dash actions, and your jump distance is doubled for the turn.
@@ -605,7 +605,7 @@ mechanic:
   time: bonus action
   range: self
   duration: Instantaneous
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: automatic
     target:
@@ -635,7 +635,7 @@ mechanic:
   time: bonus action
   range: self
   duration: Instantaneous
-  condition: $(meta.level >= 3)
+  minLevel: 3
   mechanic:
     pattern: automatic
     target:
@@ -694,7 +694,7 @@ mechanic:
   duration: instantaneous
   range: self
   name: Reckless Attack
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: automatic
     target:
@@ -802,7 +802,7 @@ mechanic:
     type: movement
     movementType: allow
     distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
-  condition: $(meta.level >= 7)
+  minLevel: 7
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -831,7 +831,7 @@ mechanic:
       movementType: allow
       distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
       provokesOpportunityAttacks: false
-  condition: $(meta.level >= 5)
+  minLevel: 5
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -856,7 +856,7 @@ mechanic:
       count: '$(Math.max(1, stats.wis.mod))'
       sides: 8
     damageType: radiant
-  condition: $(meta.level >= 5)
+  minLevel: 5
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -880,7 +880,7 @@ mechanic:
   value:
     type: text
     text: "You can make ability checks using Acrobatics, Intimidation, Perception, Stealth, or Survival with Strength"
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -903,7 +903,7 @@ mechanic:
   resource: secondWind
   time: free action
   name: Tactical Mind
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: automatic
     trigger:
@@ -939,7 +939,7 @@ mechanic:
   time: reaction
   range: self
   duration: Instantaneous
-  condition: $(meta.level >= 5)
+  minLevel: 5
   mechanic:
     trigger:
       event: be_hit
@@ -1090,7 +1090,7 @@ mechanic:
           type: damageReduction
           amount: 1d10+$(stats.dex.mod + meta.level)
           source: triggering
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Deflect Attacks.** _Trigger:_ When you are hit by an attack. _Response:_ You reduce the damage by 1d10+8.
@@ -1136,7 +1136,7 @@ mechanic:
           damageType: same type
         success:
           halfDamage: true
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Redirect Attacks.** _Condition:_ If you reduce the damage to 0 with Deflect Attacks. _Dexterity Saving Throw:_ DC $(attributes.monkSaveDC), one creature within 5 feet. _Failure:_ 2d$(attributes.martialArtsDie) Same type damage. _Success:_ Half damage.
@@ -1169,7 +1169,7 @@ mechanic:
       type: damageReduction
       amount: $(meta.level * 5)
       source: fall
-  condition: $(meta.level >= 4)
+  minLevel: 4
 ```
 
 **Rendered:** **Slow Fall.** _Trigger:_ When you fall. _Response:_ You reduce any fall damage you take by 40.
@@ -1213,7 +1213,7 @@ mechanic:
       - type: rollModifier
         modifierType: attacksAgainstAdvantage
         targetRolls: attack
-  condition: $(meta.level >= 5)
+  minLevel: 5
 ```
 
 **Rendered:** **Stunning Strike.** _Condition:_ When you hit a creature with an attack. _Constitution Saving Throw:_ DC $(attributes.monkSaveDC), the target. _Failure:_ The target has the Stunned condition until the end of your next turn. _Success:_ The target has its Speed halved until the start of your next turn, and attack rolls against the target have Advantage.
@@ -1268,7 +1268,7 @@ mechanic:
   duration: instantaneous
   range: self
   name: Cunning Strike
-  condition: $(meta.level >= 5)
+  minLevel: 5
   mechanic:
     mode: choice
     text: "When you deal Sneak Attack damage to a creature, you can choose to spend dice from the Sneak Attack to create one of the following effects:"
@@ -1304,7 +1304,7 @@ mechanic:
     failure:
       type: condition
       condition: prone
-  condition: $(meta.level >= 5)
+  minLevel: 5
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -1344,7 +1344,7 @@ mechanic:
             stat: saves
             value: $(Math.max(1, stats.cha.mod))
             operation: add
-  condition: $(meta.level >= 6)
+  minLevel: 6
 ```
 
 **Rendered:** **Aura of Protection.** A 10-foot-radius Emanation of protective aura appears centered on you. The target gains a +1 bonus to Saves.
@@ -1375,7 +1375,7 @@ mechanic:
     payloads:
       type: text
       text: detect the location of any Celestial, Fiend, or Undead and any consecrated or desecrated object within 60 feet
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Divine Sense.** You detect the location of any Celestial, Fiend, or Undead and any consecrated or desecrated object within 60 feet. _Duration:_ 10 minutes.
@@ -1432,7 +1432,7 @@ mechanic:
             - radiant
         success:
           halfDamage: true
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** **Divine Spark.** Choose one of the following:  > **Heal**: One creature within 30 feet regains 2d8 Hit Points.  > **Damage**: _Constitution Saving Throw:_ DC 17, one creature within 30 feet. _Failure:_ 2d8 Necrotic or Radiant damage. _Success:_ Half damage.
@@ -1475,7 +1475,7 @@ mechanic:
       - type: condition
         condition: incapacitated
         end: take_damage
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** **Turn Undead.** _Wisdom Saving Throw:_ DC 17, each undead in a 30-foot-radius Emanation centered on you. _Failure:_ Each target has the Frightened condition (ends if the target takes damage) and has the Incapacitated condition (ends if the target takes damage). _Duration:_ 1 minute.
@@ -1570,7 +1570,7 @@ children:
     payloads:
       - type: text
         text: "Gain a plus 1 bonus to your spell save DC, you have Advantage on the attack rolls of Sorcerer spells you cast$(meta.level >= 7 ? ', and you can use up to two Metamagic options on each spell you cast' : '')"
-  condition: $(meta.level >= 1)
+  minLevel: 1
 ```
 
 **Rendered:** **Innate Sorcery.** You gain a plus 1 bonus to your spell save DC, you have Advantage on the attack rolls of Sorcerer spells you cast, and you can use up to two Metamagic options on each spell you cast. _Duration:_ 1 minute.
@@ -1590,7 +1590,7 @@ children:
   type: Resource
   name: Sorcery Points
   quantity: $(meta.level)
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -1742,7 +1742,7 @@ name: Agonizing Blast
 type: Effect
 target: activities[id=eldritchBlast].mechanic.hit.dice.bonus
 operation: add
-condition: $(meta.level >= 2)
+minLevel: 2
 value: $(stats.cha.mod)
 ```
 
@@ -1760,7 +1760,7 @@ value: $(stats.cha.mod)
 id: thirstingBlade
 summary: Attack twice with your pact weapon whenever you take the Attack action.
 name: Thirsting Blade
-condition: $(meta.level >= 5)
+minLevel: 5
 prerequisite: Pact of the Blade
 prerequisiteCondition: $(attributes.pactOfTheBlade == true)
 type: Folder
@@ -1824,7 +1824,7 @@ children:
 id: eldritchSmite
 summary: Expend a spell slot to deal extra force damage and knock a target prone.
 name: Eldritch Smite
-condition: $(meta.level >= 5)
+minLevel: 5
 prerequisite: Pact of the Blade
 prerequisiteCondition: $(attributes.pactOfTheBlade == true)
 type: Folder
@@ -1896,7 +1896,7 @@ children:
 id: devilSight
 name: Devil's Sight
 summary: "See normally in darkness, both magical and nonmagical, to a distance of 120 feet."
-condition: $(meta.level >= 2)
+minLevel: 2
 type: Effect
 target: attributes.senses.darkvision
 operation: set
@@ -1967,7 +1967,7 @@ value: 120
     payloads:
       - type: text
         text: discern certain strengths and weaknesses of a creature. You know whether the creature has Immunities, Resistances, or Vulnerabilities and what they are
-  condition: $(meta.level >= 7)
+  minLevel: 7
 ```
 
 **Rendered:** **Know Your Enemy.** You discern certain strengths and weaknesses of a creature. You know whether the creature has Immunities, Resistances, or Vulnerabilities and what they are. _Range:_ 30 feet.
@@ -1987,7 +1987,7 @@ value: 120
   name: Improved Critical
   type: Trait
   description: You score a Critical Hit on a roll of 19 or 20. Then, you can move $(Math.floor(attributes.movement.walk / 2)) feet.
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -2054,7 +2054,7 @@ value:
   range: self
   duration: $(meta.level / 2) hours
   resource: wildShape
-  condition: $(meta.level >= 2)
+  minLevel: 2
   mechanic:
     pattern: healing
     healing:
@@ -2142,7 +2142,7 @@ value:
   target: activities[id=wildShapeActivity].mechanic.healing.dice.bonus
   operation: set
   value: $(meta.level * 3)
-  condition: $(meta.level >= 3)
+  minLevel: 3
 # Structured beast forms: only Bludgeoning/Piercing/Slashing hit payloads change to Radiant
 # (e.g. the Crawler's Poison payload is untouched).
 ```
@@ -2165,7 +2165,7 @@ value:
   target: statblocks[tags=lunarWildShape OR tags=wildShapeTemplate].actions[id=bestialStrike].mechanic.hit[damageType=bludgeoning OR damageType=piercing OR damageType=slashing].damageType
   operation: set
   value: radiant
-  condition: $(meta.level >= 6)
+  minLevel: 6
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -2186,7 +2186,7 @@ value:
   name: Lunar Wild Shape
   quantity: '$(meta.level >= 8 ? 8 : meta.level >= 4 ? 6 : 4)'
   target: classOption OR lunarWildShape
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -2204,7 +2204,7 @@ value:
   type: Effect
   target: statblocks[tags=wildShapeTemplate].actions
   operation: push
-  condition: $(meta.level >= 5)
+  minLevel: 5
   value:
     id: multiattack
     name: Multiattack
@@ -2785,12 +2785,12 @@ children:
     name: High Elf Cantrip
   - type: Reference
     target: detectMagic
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       resource: limited
   - type: Reference
     target: mistyStep
-    condition: $(meta.level >= 5)
+    minLevel: 5
     overwrite:
       resource: limited
 ```
@@ -2858,7 +2858,7 @@ children:
           condition: frightened
           end: end_of_your_next_turn
         text: 'Once per turn when dealing damage with an attack or spell, deal $(attributes.prof) extra Necrotic damage'
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Celestial Revelation.** Choose one of the following transformations: _Duration:_ 1 minute.  > **Heavenly Wings**: You gain a Fly Speed of 30 feet, and once per turn when dealing damage with an attack or spell, deal 3 extra Radiant damage.  > **Inner Radiance**: You shed Bright Light in a 10-foot radius and Dim Light for an additional 10 feet, and at the end of each turn, each creature within 10 feet takes 3 Radiant damage, and once per turn deal 3 extra Radiant damage.  > **Necrotic Shroud**: _Charisma Saving Thr
@@ -3522,7 +3522,7 @@ actions:
         sides: 6
       type: hitPoints
     text: per charge expended
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Healing Light.** One creature within 60 feet regains -1d6 Hit Points. Per charge expended.
@@ -3549,7 +3549,7 @@ actions:
   mechanic:
     pattern: automatic
     text: You form a telepathic connection between your mind and the mind of another to communicate telepathically while within $(Math.max(1, stats.cha.mod)) miles
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -3583,7 +3583,7 @@ actions:
     payloads:
       - type: text
         text: create a ward with $(2 * meta.level + stats.int.mod) Hit Points that absorbs damage taken; regains HP equal to twice the level of Abjuration spells cast or spell slots expended as a Bonus Action
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Arcane Ward.** When you cast a spell, you create a ward with 22 Hit Points that absorbs damage taken; regains HP equal to twice the level of Abjuration spells cast or spell slots expended as a Bonus Action.
@@ -3615,7 +3615,7 @@ actions:
     payloads:
       - type: text
         text: "roll 2d20s and record the numbers; replace any D20 Test made by you or a creature you see with one of these foretelling rolls"
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Portent.** When you long rest, you roll 2d20s and record the numbers; replace any D20 Test made by you or a creature you see with one of these foretelling rolls.
@@ -3761,7 +3761,7 @@ actions:
         modifierType: advantage
         targetRolls: attack
         text: gain Advantage on your next melee attack before the end of the current turn
-  condition: $(meta.level >= 6)
+  minLevel: 6
 ```
 
 **Rendered:** **Shadow Step.** You teleport up to 60 feet to an unoccupied space in Dim Light or Darkness and gain Advantage on your next melee attack before the end of the current turn. _Range:_ 60 feet.
@@ -3805,7 +3805,7 @@ actions:
         text: add a $(Math.max(1, stats.int.mod)) bonus to Concentration saving throws
       - type: text
         text: your speed increases by 10 feet, you gain Advantage on Acrobatics checks, and whenever you attack with a weapon with which you have proficiency, you can do so with a $(formatBonus(attributes.spellcasting.attack)) attack roll and a $(formatBonus(attributes.spellcasting.bonus)) damage bonus.
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Bladesong.** You gain a +1 bonus to AC and add a 6 bonus to Concentration saving throws, and your speed increases by 10 feet, you gain Advantage on Acrobatics checks, and whenever you attack with a weapon with which you have proficiency, you can do so with a +9 attack roll and a +6 damage bonus. _Duration:_ 1 minute.
@@ -3840,7 +3840,7 @@ actions:
         count: 0
         sides: 0
         bonus: $(meta.level + stats.cha.mod)
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** **Dark One's Blessing.** When you reduce an enemy to 0 Hit Points, you gain 7 Temporary Hit Points.
@@ -3879,7 +3879,7 @@ actions:
           - check
           - save
         text: apply 1d4 as a bonus or penalty (your choice) to the d20 roll
-  condition: $(meta.level >= 6)
+  minLevel: 6
 ```
 
 **Rendered:** **Bend Luck.** _Trigger:_ Immediately after another creature you can see rolls the d20 for a D20 Test. _Response:_ The target apply 1d4 as a bonus or penalty (your choice) to the d20 roll. _Range:_ 60 feet.
@@ -3899,12 +3899,12 @@ actions:
     - bless
     - cureWounds
     - lesserRestoration
-  condition: $(meta.level >= 3)
+  minLevel: 3
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
 
-**Why:** One `Reference` per row of the wiki table with `condition: $(meta.level >= N)`. Missing spells are silently skipped (see data-review D1).
+**Why:** One `Reference` per row of the wiki table with `minLevel: N`. Missing spells are silently skipped (see data-review D1).
 
 ### 126. Always-prepared + free once a day (not modelled)
 
@@ -3917,7 +3917,7 @@ actions:
 ```yaml
 - type: Reference
   target: divineSmite
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -3936,7 +3936,7 @@ actions:
 - id: wildCompanion
   type: Reference
   target: findFamiliar
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -3957,7 +3957,7 @@ actions:
   name: Channel Divinity
   quantity: '$(meta.level >= 6 ? 3 : 2)'
   sr: 1
-  condition: $(meta.level >= 2)
+  minLevel: 2
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -3974,7 +3974,7 @@ actions:
 - id: elementalAffinity
   type: Slot
   name: Elemental Affinity
-  condition: $(meta.level >= 6)
+  minLevel: 6
   target: classOptions OR elementalAffinity
 ```
 
@@ -3991,7 +3991,7 @@ actions:
 ```yaml
 - id: pyschicDefenses
   type: Reference
-  condition: $(meta.level >= 6)
+  minLevel: 6
   target:
     - psychicResistance
     - charmedAdvantage
@@ -4031,7 +4031,7 @@ actions:
 ```yaml
 - id: jackOfAllTrades
   type: Reference
-  condition: $(meta.level >= 2)
+  minLevel: 2
   target:
     - acrobaticsHalfProficiency
     - animalHandlingHalfProficiency
@@ -4058,7 +4058,7 @@ actions:
   target: skills[proficiency>=1].min
   operation: set
   value: 10
-  condition: $(meta.level >= 7)
+  minLevel: 7
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
@@ -4076,7 +4076,7 @@ actions:
   type: Trait
   name: Evasion
   description: When you're subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you instead take no damage if you succeed a ...
-  condition: $(meta.level >= 7)
+  minLevel: 7
 ```
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)

@@ -68,7 +68,7 @@ children:
       payloads:
         - type: text
           text: regain one expended use of Bardic Inspiration
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: spellcasting
     type: Reference
     target:
@@ -82,7 +82,7 @@ children:
   - id: bardSpells
     type: Slot
     name: Bard Prepared Spells
-    target: 'bard  $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''') NOT cantrip'
+    target: 'bard NOT cantrip NOT spellLevel>$(local.maxLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
@@ -91,10 +91,10 @@ children:
     type: Slot
     target: skillExpertise
     quantity: '$(2)'
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: jackOfAllTrades
     type: Reference
-    condition: $(meta.level >= 2)
+    minLevel: 2
     target:
       - acrobaticsHalfProficiency
       - animalHandlingHalfProficiency
@@ -118,13 +118,13 @@ children:
     name: Bard Subclass
     type: Slot
     target: bardSubclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: level4Feat
     name: Level 4 Feat
     type: Slot
     target: feat
     quantity: 1
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: countercharm
     type: Activity
     duration: instantaneous
@@ -146,10 +146,10 @@ children:
         - type: rollModifier
           modifierType: advantage
           targetRolls: save
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8Feat
     name: Level 8 Feat
     type: Slot
     target: feat
     quantity: 1
-    condition: $(meta.level >= 8)
+    minLevel: 8

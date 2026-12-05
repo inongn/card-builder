@@ -11,17 +11,17 @@ children:
       - alarm
       - lesserRestoration
       - protectionFromEvilAndGood
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - dispelMagic
       - protectionFromEnergy
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - freedomOfMovement
       - summonConstruct
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: restoreBalance
     type: Activity
     duration: instantaneous
@@ -36,12 +36,12 @@ children:
       target:
         type: self
       text: prevent the roll from being affected by Advantage or Disadvantage
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: restoreBalance
     type: Resource
     name: Restore Balance
     quantity: $(Math.max(1, stats.cha.mod))
-    condition: $(meta.level >= 3)
+    minLevel: 3
     sr: 0
   - id: bastionOfLaw
     type: Activity
@@ -58,4 +58,4 @@ children:
       payloads:
         - type: text
           text: gains a magical ward represented by d8s equal to the Sorcery Points spent; when taking damage, expend dice to reduce damage by the total rolled
-    condition: $(meta.level >= 6)
+    minLevel: 6

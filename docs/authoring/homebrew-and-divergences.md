@@ -52,7 +52,7 @@ Evidence base: the 2024 rules text on https://dnd2024.wikidot.com/ (fetched 2026
 | L2 | Spell data only covers levels 0-4 (261 spell files); slot Resources exist only for levels 1-4 (`data/core/spellSlots/`). Subclass spell lists stop at the level-7 row (level-4 spells). | `data/spells/`, `data/core/spellSlots/` |
 | L3 | Features of level 9+ are absent: Indomitable, Brutal Strike, Contact Patron, Mystic Arcanum, Magical Secrets, Epic Boons. Subclass features at 10+ are absent; subclass files have features at 3, 5-7 only. | all classes |
 | L4 | Shortcuts valid only to 8: Wild Shape hours `level / 2`, Superiority die constant `8` (d10 at 10), `maxSpellLevel` formulas, one-third caster `level >= 7 ? 2 : 1`. | `data/classes/druid.yml`, `data/classes/subclasses/fighter/battleMaster.yml`, `data/core/spellcasting/oneThirdCaster.yml` |
-| L5 | Level-gated slots/features use the idiom `condition: $(meta.level >= N)` rather than separate files, so raising the cap means editing arrays and adding conditions in place. | everywhere |
+| L5 | Level-gated slots/features use the idiom `minLevel: N` rather than separate files, so raising the cap means editing arrays and adding conditions in place. | everywhere |
 
 ### 1.4 UI / print constraints (weakest evidence; inferred)
 
@@ -73,7 +73,7 @@ Each principle has at least three instances in the data.
 4. **Counted uses are a Resource sharing the Activity\'s id**, linked by `resource:`; recharge via `sr: all | N | 0` (Action Surge, Rage, Second Wind, Breath Weapon, Stonecunning, Healing Light). Proficiency-bonus counts are `$(attributes.prof)`.
 5. **A choice is a Slot over a tag query; each option is its own tagged file** (maneuvers, invocations, metamagic, fighting styles, divine order, primal order, ancestries, lineages, circle spells by land type, aspect of the wilds, vestige domains).
 6. **Scale with `$(meta.level ...)` or `progression(8 values)`; never copy a table into prose.** Use a ternary for a two-step change (bard die), `progression` for columns (rage uses, sneak attack dice, focus points, favored enemy).
-7. **A level gate is a `condition: $(meta.level >= N)` on the node**, not a separate file (Action Surge, Aura of Protection, Stunning Strike, Flash of Genius).
+7. **A level gate is `minLevel: N` on the node**, not a separate file (Action Surge, Aura of Protection, Stunning Strike, Flash of Genius).
 8. **Free spell casting means Reference + `overwrite.resource`** (`null` at will, `limited` once a day) or an Effect that retargets the spell\'s `resource` (Fiendish Vigor, Otherworldly Leap, Master of Myriad Forms, High Elf, Favored Enemy).
 9. **Creatures are Statblocks with formulas on the character**, and a feature gives a command Activity or a Reference to them (Steel Defender, Primal Companion, Wild Shape templates, Summon spells, Vestige, Reanimated Companion).
 10. **If no payload type fits, write one sentence (`type: text` / `Trait`) rather than inventing structure** (Evasion, Innate Sorcery, Portent, Arcane Ward, Bardic Inspiration, Hex ability choice, Counterspell result). It still prints in the rendered text.

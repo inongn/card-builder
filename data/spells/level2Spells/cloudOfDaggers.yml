@@ -1,5 +1,6 @@
 id: cloudOfDaggers
 type: Activity
+spellLevel: 2
 name: Cloud Of Daggers
 resource: level2SpellSlot
 tags:

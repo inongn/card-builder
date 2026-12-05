@@ -1,14 +1,11 @@
 import { term } from '../../i18n/terms';
+import { checkBonus } from '../dnd5e';
 import { formatBonus } from '../expr';
 
 type Obj = Record<string, unknown>;
 
-export const isWildShape = (statblock: Obj): boolean => {
-    const tags = (statblock.tags as unknown[] | undefined) ?? [];
-    return statblock.category === 'wildShape' || tags.includes('lunarWildShape') || tags.includes('wildShapeTemplate');
-};
-
-const SAVE_KEYS: Record<string, string> = { str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma' };
+/** A form the character takes: its statblock is in the `wildshapes` group (data field `group`). */
+export const isWildShape = (statblock: Obj): boolean => statblock.group === 'wildshapes';
 
 export type StatRow =
     | { kind: 'score'; stat: string; score: number; mod: number; save: number; modText: string; saveText: string }
@@ -16,7 +13,7 @@ export type StatRow =
 
 /**
  * The ability row of a statblock. Saves default to the modifier; a wild shape keeps the character's saving throw
- * proficiencies (and Moon druid / toughness bonuses on Constitution).
+ * proficiencies. Further bonuses are data (`saveBonus`, which Effects may add to).
  */
 export function statblockStatRows(statblock: Obj, char?: Obj | null): StatRow[] {
     const stats = statblock.stats as Record<string, unknown> | undefined;
@@ -34,15 +31,8 @@ export function statblockStatRows(statblock: Obj, char?: Obj | null): StatRow[] 
             save = Number(saves[key]);
         } else if (wild && char) {
             const attributes = (char.attributes ?? {}) as Obj;
-            const meta = (char.meta ?? {}) as Obj;
-            if ((((char.saves as Obj | undefined)?.[SAVE_KEYS[key]] as Obj | undefined)?.proficiency as number || 0) > 0) save += Number(attributes.prof || 0);
-            if (key === 'con') {
-                if (attributes.increasedToughness !== undefined) save += Number(attributes.increasedToughness || 0);
-                else if (attributes.conSaveBonus !== undefined) save += Number(attributes.conSaveBonus || 0);
-                else if ((meta.sub === 'Circle of the Moon' || meta.sub === 'Moon') && (meta.level as number) >= 6) {
-                    save += Number((((char.stats as Obj | undefined)?.wis as Obj | undefined)?.mod as number) || 0);
-                }
-            }
+            const charSave = Object.values((char.saves ?? {}) as Record<string, Obj>).find(sv => sv.stat === key);
+            save = checkBonus(mod, Number(attributes.prof || 0), Number(charSave?.proficiency || 0));
         }
         if (bonuses && bonuses[key] !== undefined) save += Number(bonuses[key]) || 0;
         return { kind: 'score', stat, score, mod, save, modText: String(formatBonus(mod)), saveText: String(formatBonus(save)) };

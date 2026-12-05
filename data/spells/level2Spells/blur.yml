@@ -1,5 +1,6 @@
 id: blur
 type: Activity
+spellLevel: 2
 name: Blur
 resource: level2SpellSlot
 tags:

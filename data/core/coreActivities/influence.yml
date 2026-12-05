@@ -1,4 +1,5 @@
 id: influence
+coreAction: true
 name: Influence
 type: Activity
 time: action
