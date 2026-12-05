@@ -6,6 +6,7 @@ import { StatblockCard } from '../components/cards/StatblockCard';
 import { CompactPrintPage, CompactActivityPrintPage } from '../components/cards/CompactPrintPage';
 import { UltraCompactPrintPage, UltraCompactOverflowPage, UltraCompactStatblockPage } from '../components/print/UltraCompactPrintPage';
 import { useLocale } from '../i18n';
+import { preferences } from '../app/preferences';
 import 'mdui/components/button.js';
 import 'mdui/components/tooltip.js';
 import 'mdui/components/button-icon.js';
@@ -93,8 +94,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
 
     // Layout mode: 'compact' (landscape) | 'ultra-compact' (portrait)
     const [layoutMode, setLayoutMode] = useState(() => {
-        const stored = localStorage.getItem('print_layout_mode');
-        return stored === 'ultra-compact' ? 'ultra-compact' : 'compact';
+        return preferences.get().printLayoutMode;
     });
     const useCompactSheet = layoutMode === 'compact';
     const useCompactActivityLayout = layoutMode === 'compact';
@@ -103,7 +103,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
         const next = layoutMode === 'compact' ? 'ultra-compact' : 'compact';
         setCol1Placement({ resources: true, traits: true });
         setLayoutMode(next);
-        localStorage.setItem('print_layout_mode', next);
+        preferences.setPrintLayoutMode(next);
     };
 
     const layoutSwitcher = (

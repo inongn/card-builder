@@ -165,7 +165,7 @@ export default function DebugDrawer({
     sampleCharactersEnabled,
     handleToggleSampleCharacters,
     savedCharacters,
-    setSavedCharacters,
+    onClearCharacters,
     useActivitySheet,
     onToggleActivitySheet,
     onLoadDebugAllActivities
@@ -247,8 +247,7 @@ export default function DebugDrawer({
 
     // Handle Clearing All Saved Characters
     const handleClearAllCharacters = () => {
-        localStorage.setItem('saved_characters', JSON.stringify([]));
-        setSavedCharacters([]);
+        onClearCharacters();
         setConfirmClearOpen(false);
     };
 
