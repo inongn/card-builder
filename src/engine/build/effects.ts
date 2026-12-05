@@ -1,5 +1,4 @@
-import { legacyEvaluate } from '../expr';
-import { bakeLocalsForLegacyUi } from './legacyBridge';
+import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
 import { parseTarget, resolveTarget } from '../selector';
 import { evalOrText } from './expand';
@@ -41,7 +40,7 @@ export function applyLateEffect(char: Obj, ctx: ExprContext, eff: LateEffect, di
     const { path, substring } = typeof eff.target === 'string' ? splitSubstring(eff.target) : { path: eff.target, substring: null };
     const target = evalOrText(path, ctx, scope, diag, eff.id, 'target');
     if (typeof target !== 'string') return;
-    const dynamicValue = bakeLocalsForLegacyUi(value, scope, ctx);
+    const dynamicValue = bakeLocals(value, scope, ctx);
     const evaluate = (e: string, s: Scope): unknown => evalOrText(e, ctx, s);
     const resolve = (): { parent: Obj; key: string }[] =>
         resolveTarget(parseTarget(target), char, { createMissing: true, evaluate }) as { parent: Obj; key: string }[];

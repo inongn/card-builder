@@ -9,7 +9,7 @@ import type { ExprContext, Scope } from './types';
  * exists solely for:
  *   1. bare `local.x` strings with no `$(` (legacy `evaluate` returns them baked), and
  *   2. fields legacy leaves as templates for the UI after baking (activity `mechanic`),
- *      used by `build/legacyBridge.ts` until Phase 3.
+ *      (`build/legacyBridge.ts` was removed in Phase 3c).
  * As of this writing NO string in data/ relies on (1): every string containing `local.`
  * also contains `$(` (checked by tests/unit/engine/expr/data.test.ts). The users of (2) are the
  * `bakeVariables` calls on Activity/Statblock/Trait/Stat/Attribute fields in CharacterBuilder.

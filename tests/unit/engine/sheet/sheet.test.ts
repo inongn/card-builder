@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import {
+    conditionHolds, evaluateDisplay, evaluateText, isConditionMet, isPrerequisiteMet, resolveActivity, resolveOptionSummary,
+    resolveSheet, resolveStatblock, resolveTraits,
+} from '../../../../src/engine/sheet';
+import { cleanSubclassName } from '../../../../src/i18n/subclass';
+import { build } from '../build/helpers';
+
+const char = {
+    stats: { wis: { mod: 3 } },
+    attributes: { spellcasting: { save: 14 } },
+    meta: { level: 8 },
+    resources: [{ id: 'rage', name: 'Rage', quantity: 3 }],
+};
+
+const dict: Record<string, Record<string, string>> = {
+    sprite: { name: 'Duende', description: 'CD $(attributes.spellcasting.save)' },
+};
+const localize = (id: string | undefined, field: string, fallback?: unknown) => (id && dict[id]?.[field]) || fallback;
+
+describe('evaluateDisplay / evaluateText', () => {
+    it('resolves what it can and leaves the rest as text', () => {
+        expect(evaluateDisplay('DC $(attributes.spellcasting.save)', char)).toBe('DC 14');
+        expect(evaluateDisplay('$(attributes.nothing.deep)', char)).toBe('$(attributes.nothing.deep)');
+        expect(evaluateDisplay('2d$(attributes.psiDice)+$(stats.wis.mod)', char)).toBe('2d$(attributes.psiDice)+3');
+        expect(evaluateDisplay(7, char)).toBe(7);
+    });
+    it('evaluateText stringifies and passes plain text and non-strings through', () => {
+        expect(evaluateText('plain', char)).toBe('plain');
+        expect(evaluateText('$(meta.level + 1)', char)).toBe('9');
+        expect(evaluateText(undefined, char)).toBeUndefined();
+    });
+    it('scope supplies local.*', () => {
+        expect(evaluateText('DC $(local.dc)', char, { dc: 12 })).toBe('DC 12');
+    });
+    it('conditionHolds is strict: unresolved counts as not met', () => {
+        expect(conditionHolds('$(meta.level >= 5)', char)).toBe(true);
+        expect(conditionHolds('$(meta.level >= 9)', char)).toBe(false);
+        expect(isConditionMet(char, '$(unknown.thing.deep)')).toBe(false);
+        expect(isPrerequisiteMet(null, '$(false)')).toBe(true);
+        expect(isPrerequisiteMet(char, '$(false)')).toBe(false);
+    });
+    it('resolveOptionSummary collapses newlines after evaluating', () => {
+        expect(resolveOptionSummary(char, 'a\nDC $(attributes.spellcasting.save) ')).toBe('a DC 14');
+    });
+});
+
+describe('resolveTraits / resolveStatblock', () => {
+    it('localizes then evaluates', () => {
+        const out = resolveTraits([{ id: 'sprite', name: 'Sprite', description: 'x' }, { id: 'other', name: 'N', description: 'Level $(meta.level)' }], { character: char, localize });
+        expect(out).toEqual([
+            { id: 'sprite', name: 'Duende', description: 'CD 14' },
+            { id: 'other', name: 'N', description: 'Level 8' },
+        ]);
+    });
+    it('statblock: evaluated name and traits; term lookup for known trait names, character falls back to the statblock', () => {
+        const sb = { id: 'sprite', name: 'Sprite', stats: {}, attributes: { x: 2 }, traits: [{ name: 'Custom', description: 'AC $(attributes.x)' }] };
+        const v = resolveStatblock(sb, { localize });
+        expect(v.displayName).toBe('Duende');
+        expect(v.traits[0]).toMatchObject({ name: 'Custom', description: 'AC 2' });
+    });
+});
+
+describe('resolveActivity', () => {
+    const act = { id: 'sprite', name: 'Sprite', summary: 's', variables: { dc: 9 } };
+
+    it('localizes name/summary and evaluates the localized description', () => {
+        const d: Record<string, Record<string, string>> = { ...dict, sprite: { name: 'Duende', description: 'CD $(local.dc) / $(meta.level)' } };
+        const v = resolveActivity(act, { character: char, localize: (id, f, fb) => (id && d[id]?.[f]) || fb });
+        expect(v.name).toBe('Duende');
+        expect(v.summary).toBe('s');
+        expect(v.descriptionText).toBe('CD 9 / 8');
+        const plain = resolveActivity({ id: 'z', name: 'Z' }, { character: char });
+        expect(plain.descriptionText).toBeNull();
+        expect(plain.name).toBe('Z');
+    });
+
+    it('renders the structured restore-charges line per quantity', () => {
+        const rest = { id: 'shortRest', name: 'Short Rest', extra: [{ resourceId: 'rage', quantity: 1 }, { resourceId: 'rage', quantity: 2 }, { name: 'N', description: 'D' }] };
+        const v = resolveActivity(rest, { character: char });
+        expect(v.extra).toEqual([
+            { name: 'Rage', description: 'Restore a Rage charge.' },
+            { name: 'Rage', description: 'Restore 2 Rage charges.' },
+            { name: 'N', description: 'D' },
+        ]);
+    });
+
+    it('applies upcast for slotLevel and drops the spec so it is not applied twice', () => {
+        const spell = {
+            id: 'heal', name: 'Heal', resource: 'level1SpellSlot',
+            mechanic: { healing: { dice: { count: 1, sides: 8 } }, upcast: { modifications: [{ path: 'healing.dice.count', add: 1 }] } },
+        };
+        const v = resolveActivity(spell, { character: char, slotLevel: 3 });
+        expect((v.mechanic as any).healing.dice.count).toBe(3);
+        expect((v.mechanic as any).upcast).toBeUndefined();
+        expect((spell.mechanic as any).healing.dice.count).toBe(1); // input is not mutated
+        expect((resolveActivity(spell, { character: char }).mechanic as any).healing.dice.count).toBe(1);
+    });
+});
+
+describe('resolveSheet', () => {
+    it('resolves traits, activities and statblocks of a character', () => {
+        const c = { ...char, traits: [{ id: 'a', name: 'A', description: 'L$(meta.level)' }], activities: [{ id: 'x', name: 'X' }], statblocks: [{ id: 's', name: 'S', traits: [] }] };
+        const v = resolveSheet(c, {});
+        expect(v.traits[0].description).toBe('L8');
+        expect(v.activities).toHaveLength(1);
+        expect(v.statblocks[0].displayName).toBe('S');
+    });
+
+    it('the build emits the structured short-rest line; the view renders it', () => {
+        const r = build([
+            { id: 'shortRest', type: 'Activity', name: 'Short Rest' },
+            { id: 'rage', type: 'Resource', name: 'Rage', quantity: 2, sr: 'all' },
+        ]);
+        const rest = resolveSheet(r.character).activities.find(a => a.id === 'shortRest')!;
+        expect(rest.extra).toEqual([{ name: 'Rage', description: 'Restore all Rage charges.' }]);
+    });
+});
+
+describe('cleanSubclassName (locale data)', () => {
+    it('strips English and Spanish affixes', () => {
+        expect(cleanSubclassName('Path of the Berserker')).toBe('Berserker');
+        expect(cleanSubclassName('Circle of the Moon')).toBe('Moon');
+        expect(cleanSubclassName('Life Domain')).toBe('Life');
+        expect(cleanSubclassName('Wild Magic Sorcery')).toBe('Wild Magic');
+        expect(cleanSubclassName('Senda del Berserker')).toBe('Berserker');
+        expect(cleanSubclassName('Círculo de la Luna')).toBe('Luna');
+        expect(cleanSubclassName('Hechicería Salvaje')).toBe('Salvaje');
+        expect(cleanSubclassName(null)).toBeNull();
+    });
+});

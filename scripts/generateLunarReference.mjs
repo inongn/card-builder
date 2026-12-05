@@ -2,7 +2,12 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { ExpressionEvaluator } from '../src/engine/expr/index.ts';
+import { evaluateDisplay } from '../src/engine/sheet/index.ts';
+
+class ExpressionEvaluator {
+    constructor(ctx) { this.ctx = ctx; }
+    evaluate(expr, scope) { return evaluateDisplay(expr, this.ctx, scope); }
+}
 import { formatStatblockEntry, statblockEntryLabel } from '../src/utils/statblockFormatter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

@@ -11,16 +11,18 @@ import 'mdui/components/divider.js';
 
 import { AutoFitContent } from '../AutoFitContent';
 import { useLocale } from '../../i18n';
-import { evaluateText } from '../../utils/sheetUtils';
+import { resolveActivity } from '../../engine/sheet';
 
 export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) => {
     if (!activity) return null;
 
-    const { t, localize, formatMechanic } = useLocale();
+    const { t, lang, localize, formatMechanic } = useLocale();
     const isPlayMode = variant !== 'static';
     const RESOURCE_WRAP_THRESHOLD = 10;
     const [usedDots, setUsedDots] = useState(0);
 
+    const effectiveActivity = resolveActivity(activity, { character: char, localize, lang });
+    const extra = effectiveActivity.extra;
     const activityName = localize(activity.id, 'name', activity.name);
 
     const markdownComponents = {
@@ -83,18 +85,18 @@ export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) =
         return <React.Fragment key={resId}>{renderIcon(resId, false)}</React.Fragment>;
     };
 
-    const hasExtra = activity.extra && (
-        Array.isArray(activity.extra)
-            ? activity.extra.some(line => {
+    const hasExtra = extra && (
+        Array.isArray(extra)
+            ? extra.some(line => {
                 if (!line) return false;
                 if (typeof line === 'object') {
                     return (line.name && String(line.name).trim() !== '') || (line.description && String(line.description).trim() !== '');
                 }
                 return String(line).trim() !== '';
             })
-            : (typeof activity.extra === 'object'
-                ? (activity.extra.name && String(activity.extra.name).trim() !== '') || (activity.extra.description && String(activity.extra.description).trim() !== '')
-                : String(activity.extra).trim() !== '')
+            : (typeof extra === 'object'
+                ? (extra.name && String(extra.name).trim() !== '') || (extra.description && String(extra.description).trim() !== '')
+                : String(extra).trim() !== '')
     );
 
     const headerContent = (
@@ -233,14 +235,7 @@ export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) =
         return t('activityCard.coreFeature');
     };
 
-    const activitySummary = localize(activity.id, 'summary', activity.summary);
-    const effectiveActivity = {
-        ...activity,
-        name: activityName !== activity.name ? activityName : activity.name,
-        summary: activitySummary !== activity.summary ? activitySummary : activity.summary
-    };
-    const rawDescription = localize(activity.id, 'description', null);
-    const displayDescription = (rawDescription ? evaluateText(rawDescription, char) : null) || formatMechanic(effectiveActivity, char);
+    const displayDescription = effectiveActivity.descriptionText || formatMechanic(effectiveActivity, char);
 
     let subtitleText = getActivitySubtitle();
 
@@ -273,8 +268,8 @@ export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) =
                         {hasExtra && (
                             <div className="card-description extra">
                                 <mdui-divider></mdui-divider>
-                                {Array.isArray(activity.extra) ?
-                                    sortDescription(activity.extra).map((line, i) => (
+                                {Array.isArray(extra) ?
+                                    sortDescription(extra).map((line, i) => (
                                         <ReactMarkdown key={i} remarkPlugins={[remarkGfm]} components={markdownComponents}>
                                             {typeof line === 'object' && line !== null
                                                 ? `${line.name ? `**${line.name}.** ` : ''}${line.description || ''}`
@@ -282,9 +277,9 @@ export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) =
                                         </ReactMarkdown>
                                     )) :
                                     <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                                        {typeof activity.extra === 'object' && activity.extra !== null
-                                            ? `${activity.extra.name ? `**${activity.extra.name}.** ` : ''}${activity.extra.description || ''}`
-                                            : String(activity.extra)}
+                                        {typeof extra === 'object' && extra !== null
+                                            ? `${extra.name ? `**${extra.name}.** ` : ''}${extra.description || ''}`
+                                            : String(extra)}
                                     </ReactMarkdown>
                                 }
                             </div>
@@ -307,8 +302,8 @@ export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) =
                             <div className="card-description extra">
                                 <mdui-divider></mdui-divider>
 
-                                {Array.isArray(activity.extra) ?
-                                    sortDescription(activity.extra).map((line, i) => (
+                                {Array.isArray(extra) ?
+                                    sortDescription(extra).map((line, i) => (
                                         <ReactMarkdown key={i} remarkPlugins={[remarkGfm]} components={markdownComponents}>
                                             {typeof line === 'object' && line !== null
                                                 ? `${line.name ? `**${line.name}.** ` : ''}${line.description || ''}`
@@ -316,9 +311,9 @@ export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) =
                                         </ReactMarkdown>
                                     )) :
                                     <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                                        {typeof activity.extra === 'object' && activity.extra !== null
-                                            ? `${activity.extra.name ? `**${activity.extra.name}.** ` : ''}${activity.extra.description || ''}`
-                                            : String(activity.extra)}
+                                        {typeof extra === 'object' && extra !== null
+                                            ? `${extra.name ? `**${extra.name}.** ` : ''}${extra.description || ''}`
+                                            : String(extra)}
                                     </ReactMarkdown>
                                 }
                             </div>

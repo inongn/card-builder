@@ -79,10 +79,10 @@ export async function init() {
     const { db, files } = compileData({ root: ROOT });
     const { createLibrary } = await import(src('engine/library/index.ts'));
     const { LegacyCharacterBuilder, LegacyLibraryView } = await import(src('engine/compat/LegacyCharacterBuilder.ts'));
-    const { ExpressionEvaluator } = await import(src('engine/expr/index.ts'));
+    const sheetView = await import(src('engine/sheet/index.ts'));
     // The compiler output is the shared source array: give the engine its own copy.
     const lib = new LegacyLibraryView(createLibrary(JSON.parse(JSON.stringify(db))));
-    const engine = { CharacterBuilder: LegacyCharacterBuilder, ExpressionEvaluator };
+    const engine = { CharacterBuilder: LegacyCharacterBuilder, sheet: sheetView };
     const builder = new engine.CharacterBuilder(lib);
     await builder.initialize();
 
@@ -178,9 +178,12 @@ function listSlots(builder) {
 export function engineSnapshot(ctx, recipe) {
     const builder = build(ctx, recipe);
     const cd = builder.getCharacterData();
-    const ev = new ctx.engine.ExpressionEvaluator(cd);
+    const { evaluateDisplay, resolveActivity } = ctx.engine.sheet;
+    const ev = { evaluate: (text, scope) => evaluateDisplay(text, cd, scope) };
+    // Structured extra lines (`{ resourceId, quantity }`) are rendered (English) as the pre-3c build output had them.
+    const rendered = { ...cd, activities: (cd.activities || []).map(a => ({ ...a, extra: resolveActivity(a, { character: cd }).extra })) };
     return {
-        character: resolveTree(cd, {}, ev, false),
+        character: resolveTree(rendered, {}, ev, false),
         recipe: builder.getRecipe(),
         slots: listSlots(builder)
     };
@@ -268,8 +271,10 @@ function upcastContexts(activity, char) {
     return out;
 }
 
-function activityOutputs(ctx, activity, char) {
+function activityOutputs(ctx, rawActivity, char) {
     const f = formatters(ctx);
+    const { resolveActivity } = ctx.engine.sheet;
+    const activity = resolveActivity(rawActivity, { character: char });
     const loc = { en: localizer(ctx.data.en), es: localizer(ctx.data.es) };
     const out = {};
     const ucs = upcastContexts(activity, char);
@@ -280,15 +285,10 @@ function activityOutputs(ctx, activity, char) {
             for (const [label, c] of ucs) rec.upcast[label] = safe(() => f[lang](activity, c));
         }
         // ActivityCard.jsx: localized name/summary and an optional localized description that wins.
-        const activityName = loc[lang](activity.id, 'name', activity.name);
-        const activitySummary = loc[lang](activity.id, 'summary', activity.summary);
-        const effective = {
-            ...activity,
-            name: activityName !== activity.name ? activityName : activity.name,
-            summary: activitySummary !== activity.summary ? activitySummary : activity.summary
-        };
-        const rawDescription = loc[lang](activity.id, 'description', null);
-        rec.ui = safe(() => (rawDescription ? ctx.mods.sheet.evaluateText(rawDescription, char) : null) || f[lang](effective, char));
+        rec.ui = safe(() => {
+            const view = resolveActivity(rawActivity, { character: char, localize: loc[lang], lang });
+            return view.descriptionText || f[lang](view, char);
+        });
         out[lang] = rec;
     }
     return out;
@@ -297,7 +297,8 @@ function activityOutputs(ctx, activity, char) {
 function statblockOutputs(ctx, statblock, char) {
     const f = formatters(ctx);
     const loc = { en: localizer(ctx.data.en), es: localizer(ctx.data.es) };
-    const { sb, sheet, terms } = ctx.mods;
+    const { sb, terms } = ctx.mods;
+    const { evaluateText } = ctx.engine.sheet;
     const sections = {};
     for (const section of ['traits', 'actions', 'bonusActions', 'reactions']) {
         const list = Array.isArray(statblock[section]) ? statblock[section] : [];
@@ -313,14 +314,14 @@ function statblockOutputs(ctx, statblock, char) {
                 // StatblockCard.jsx trait rendering
                 rec.en.ui = safe(() => {
                     const raw = entry.description;
-                    return sheet.evaluateText(raw, char || statblock);
+                    return evaluateText(raw, char || statblock);
                 });
                 rec.es.ui = safe(() => {
                     const tr = terms.term('es', 'statblockTraits', entry.name)
                         || (entry.id ? { name: loc.es(entry.id, 'name', entry.name), description: loc.es(entry.id, 'description', entry.description) } : null);
                     const traitName = tr?.name || entry.name;
                     const rawDesc = tr?.description || entry.description;
-                    return { name: traitName, description: sheet.evaluateText(rawDesc, char || statblock) };
+                    return { name: traitName, description: evaluateText(rawDesc, char || statblock) };
                 });
             }
             return rec;
@@ -335,6 +336,7 @@ function statblockOutputs(ctx, statblock, char) {
 
 function sheetHelpers(ctx, char) {
     const { sheet, card } = ctx.mods;
+    const { resolveTraits } = ctx.engine.sheet;
     const loc = { en: localizer(ctx.data.en), es: localizer(ctx.data.es) };
     const meta = char.meta || {};
     const out = {};
@@ -362,8 +364,8 @@ function sheetHelpers(ctx, char) {
             info,
             traits: (char.traits || []).map(t => ({
                 id: t.id,
-                name: safe(() => sheet.evaluateText(localize(t.id, 'name', t.name), char)),
-                description: safe(() => sheet.evaluateText(localize(t.id, 'description', t.description), char))
+                name: safe(() => resolveTraits([t], { character: char, localize })[0].name),
+                description: safe(() => resolveTraits([t], { character: char, localize })[0].description)
             })),
             resources: (char.resources || []).map(r => ({
                 id: r.id,
@@ -382,7 +384,7 @@ export function formatterSnapshot(ctx, recipe) {
         activities: (char.activities || []).map(a => ({
             id: a.id,
             ...activityOutputs(ctx, a, char),
-            sortedExtra: Array.isArray(a.extra) ? ctx.mods.card.sortDescription(a.extra) : null
+            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.mods.card.sortDescription(x) : null; })()
         })),
         statblocks: (char.statblocks || []).map(s => statblockOutputs(ctx, s, char)),
         sheet: sheetHelpers(ctx, char)
@@ -399,7 +401,7 @@ export function debugFormatterSnapshot(ctx, contextRecipe) {
         activities: dbg.activities.map(a => ({
             id: a.id,
             ...activityOutputs(ctx, a, char),
-            sortedExtra: Array.isArray(a.extra) ? ctx.mods.card.sortDescription(a.extra) : null
+            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.mods.card.sortDescription(x) : null; })()
         }))
     };
 }

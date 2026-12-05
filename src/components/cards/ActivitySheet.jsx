@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { processDiceInChildren } from './DiceRoller';
 import { renderIcon } from '../../utils/cardUtils';
 import { useLocale } from '../../i18n';
+import { resolveActivity } from '../../engine/sheet';
 import 'mdui/components/card.js';
 import 'mdui/components/divider.js';
 
@@ -32,14 +33,9 @@ export const renderResourceIcon = (activity, char) => {
 export const ActivitySheetItem = memo(({ activity, char, printMode = false }) => {
   if (!activity) return null;
 
-  const { localize, formatMechanic } = useLocale();
+  const { lang, localize, formatMechanic } = useLocale();
   const localName = localize(activity.id, 'name', activity.name);
-  const localSummary = localize(activity.id, 'summary', activity.summary);
-  const effectiveActivity = {
-    ...activity,
-    name: localName !== activity.name ? localName : activity.name,
-    summary: localSummary !== activity.summary ? localSummary : activity.summary
-  };
+  const effectiveActivity = resolveActivity(activity, { character: char, localize, lang });
   const formattedLine = formatMechanic(effectiveActivity, char);
   const resourceIcon = renderResourceIcon(activity, char);
 

@@ -138,7 +138,7 @@ describe('collections and late effects', () => {
 
   it('resource short-rest restore pushes onto the shortRest activity that precedes it', () => {
     const r = build([act('shortRest'), { id: 'rage', type: 'Resource', name: 'Rage', quantity: 2, sr: 1 }]);
-    expect((r.character.activities[0].extra as any[])[0]).toEqual({ name: 'Rage', description: 'Restore a Rage charge.' });
+    expect((r.character.activities[0].extra as any[])[0]).toEqual({ resourceId: 'rage', quantity: 1 });
   });
 
   it('form-scoped effects land in transformations; unsupported targets warn', () => {

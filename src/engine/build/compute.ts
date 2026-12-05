@@ -1,4 +1,4 @@
-import { legacyEvaluate } from '../expr';
+import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
 import { IGNORED_ACTIVITY_IDS, REPEATABLE_ACTIVITY_MARKER, createProficiencies, withIncludes } from '../rules';
 import { CELL_ROOTS, CellStore, isPlainObject } from './cells';
@@ -8,7 +8,6 @@ import type { Prop } from './collect';
 import { applyLateEffect, conditionHolds } from './effects';
 import { evalOrText, own } from './expand';
 import { applyForms } from './forms';
-import { bakeLocalsForLegacyUi } from './legacyBridge';
 import { slotMetadata, withVisibility } from './slots';
 import type { Character, Obj, Scope, TreeNode } from './types';
 import { DiagnosticSink } from './types';
@@ -190,16 +189,16 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
                 char.resources.push({ id: n.id, name: n.name, quantity: qty, icon: n.icon, color: n.color, restore: own(n.restore), sr });
             }
             if (sr && sr !== 0 && sr !== '0') {
-                const one = sr === 1 || sr === '1';
+                // Structured: the sheet view model renders the line per language (`i18n/sheet.ts`).
                 applyLateEffect(char, ctx, {
                     target: 'activities[shortRest].extra', operation: 'push', scope: {},
-                    value: { name: n.name, description: `Restore ${!one ? String(sr) : 'a'} ${n.name} charge${!one ? 's' : ''}.` },
+                    value: { resourceId: n.id, quantity: sr },
                 }, diag);
             }
             break;
         }
         case 'Activity': {
-            const id = bakeLocalsForLegacyUi(n.id, scope, ctx);
+            const id = bakeLocals(n.id, scope, ctx);
             if (IGNORED_ACTIVITY_IDS.has(id)) break;
             if (char.activities.some(a => a.id === id) && !id.includes(REPEATABLE_ACTIVITY_MARKER)) break;
             const clone = structuredClone(item());
@@ -212,8 +211,8 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
                 range: clone.range || 'self',
                 duration: clone.duration || 'instantaneous',
                 resource: clone.resource || '',
-                tags: bakeLocalsForLegacyUi(n.tags, scope, ctx),
-                type: bakeLocalsForLegacyUi(n.subtype, scope, ctx),
+                tags: bakeLocals(n.tags, scope, ctx),
+                type: bakeLocals(n.subtype, scope, ctx),
                 description: own(n.description),
                 extra,
                 variables: { ...scope, ...((n.variables as Obj) || {}) },
@@ -225,9 +224,9 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
             const clone = structuredClone(item());
             char.statblocks.push({
                 ...clone,
-                id: bakeLocalsForLegacyUi(n.id, scope, ctx),
+                id: bakeLocals(n.id, scope, ctx),
                 name: evalOrText(n.name, ctx, scope),
-                tags: bakeLocalsForLegacyUi(n.tags, scope, ctx),
+                tags: bakeLocals(n.tags, scope, ctx),
                 variables: { ...scope, ...((n.variables as Obj) || {}) },
             });
             break;

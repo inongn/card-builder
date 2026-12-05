@@ -1,57 +1,7 @@
-import { ExpressionEvaluator } from '../engine/expr';
-import { DEFAULT_LANG, pattern, term } from '../i18n/terms.ts';
+import { cleanSubclassName } from '../i18n/subclass.ts';
+import { pattern, term } from '../i18n/terms.ts';
 
-/**
- * Strips title prefixes/suffixes to extract the core subclass name (works for EN and ES)
- */
-export function cleanSubclassName(name) {
-    if (!name || typeof name !== 'string') return name;
-
-    let clean = name.trim();
-
-    const prefixes = [
-        /^Path of (the )?/i,
-        /^College of (the )?/i,
-        /^Circle of (the )?/i,
-        /^Warrior of (the )?/i,
-        /^Oath of (the )?/i,
-        /^Patron (the )?/i,
-        /^(the )?Patron of (the )?/i,
-        // Spanish prefixes
-        /^Senda de(l| la| los| las)?\s+/i,
-        /^Colegio de(l| la| los| las)?\s+/i,
-        /^C[íi]rculo de(l| la| los| las)?\s+/i,
-        /^Guerrero de(l| la| los| las)?\s+/i,
-        /^Juramento de(l| la| los| las)?\s+/i,
-        /^Patr[oó]n de(l| la| los| las)?\s+/i,
-        /^Dominio de(l| la| los| las)?\s+/i
-    ];
-
-    for (const prefix of prefixes) {
-        clean = clean.replace(prefix, '');
-    }
-
-    clean = clean
-        .replace(/\s+Domain$/i, '')
-        .replace(/^Domain\s+/i, '')
-        .replace(/\s+Patron$/i, '')
-        .replace(/^Patron\s+/i, '')
-        .replace(/\s+Sorcery$/i, '')
-        .replace(/^Sorcery\s+/i, '')
-        .replace(/\s+Dominio$/i, '')
-        .replace(/^Dominio\s+/i, '')
-        .replace(/\s+Patr[oó]n$/i, '')
-        .replace(/^Patr[oó]n\s+/i, '')
-        .replace(/\s+Hechicer[íi]a$/i, '')
-        .replace(/^Hechicer[íi]a\s+/i, '')
-        .trim();
-
-    if (clean.length > 0) {
-        clean = clean.charAt(0).toUpperCase() + clean.slice(1);
-    }
-
-    return clean;
-}
+export { cleanSubclassName };
 
 /**
  * Converts a string to camelCase, safely stripping apostrophes first (e.g. "Thieves' Tools" -> "thievesTools")
@@ -69,7 +19,7 @@ export function toCamelCase(str) {
  */
 export function localizeSubclass(subName, subId, localize, lang) {
     if (!subName && !subId) return '';
-    if (lang !== 'es' || !localize) return subName ? cleanSubclassName(subName) : '';
+    if (!localize) return subName ? cleanSubclassName(subName) : '';
 
     if (subId) {
         const byId = localize(subId, 'name');
@@ -212,21 +162,7 @@ export function localizeSenseOrMovement(key, value, category, localize, lang) {
     const lower = key.toLowerCase();
     const capitalized = key.charAt(0).toUpperCase() + key.slice(1);
     let label = term(lang, category, lower);
-    if (!label && category === 'senses' && lang !== DEFAULT_LANG && localize) label = localize(lower, 'name');
+    if (!label && category === 'senses' && localize) label = localize(lower, 'name');
     const unit = typeof value === 'number' ? ` ${term(lang, 'units', 'feetShort')}` : '';
     return `${label || capitalized} (${value}${unit})`;
-}
-
-/**
- * Evaluates inline dynamic expressions like $(Math.floor(...)) inside localized text.
- */
-export function evaluateText(text, context) {
-    if (!text || typeof text !== 'string') return text;
-    if (!text.includes('$') && !text.includes('local.')) return text;
-    try {
-        const evaluator = new ExpressionEvaluator(context || {});
-        return String(evaluator.evaluate(text));
-    } catch (e) {
-        return text;
-    }
 }

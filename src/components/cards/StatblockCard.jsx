@@ -5,7 +5,7 @@ import { renderGridValue } from '../../utils/cardUtils';
 import { processDiceInChildren, DiceRoller } from './DiceRoller';
 import { formatBonus } from '../../engine/expr';
 import { formatStatblockEntry, statblockEntryLabel } from '../../utils/statblockFormatter.js';
-import { evaluateText } from '../../utils/sheetUtils.js';
+import { resolveStatblock } from '../../engine/sheet';
 import 'mdui/components/card.js';
 import 'mdui/components/collapse-item.js';
 import 'mdui/components/divider.js';
@@ -29,14 +29,12 @@ export const StatblockCard = memo(({ statblock, variant = 'collapsible', char })
         stats,
         category,
         senses,
-        traits = [],
         actions = [],
         bonusActions = [],
         reactions = []
     } = statblock;
 
-    const rawDisplayName = localize(statblock.id, 'name', name);
-    const displayName = evaluateText(rawDisplayName, char || statblock);
+    const { displayName, traits } = resolveStatblock(statblock, { character: char, localize, lang });
     const displaySize = term('sizes', size?.toLowerCase(), size);
     const displayClassif = term('creatureTypes', classification?.toLowerCase(), classification);
 
@@ -209,13 +207,9 @@ export const StatblockCard = memo(({ statblock, variant = 'collapsible', char })
                             <mdui-divider></mdui-divider>
                         </div>
                         {traits.map((trait, i) => {
-                            const traitTrans = term('statblockTraits', trait.name) || (trait.id ? { name: localize(trait.id, 'name', trait.name), description: localize(trait.id, 'description', trait.description) } : null);
-                            const traitName = traitTrans?.name || trait.name;
-                            const rawDesc = traitTrans?.description || trait.description;
-                            const traitDesc = evaluateText(rawDesc, char || statblock);
                             return (
                                 <div key={i}>
-                                    <strong>{traitName}.</strong> <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{traitDesc}</ReactMarkdown>
+                                    <strong>{trait.name}.</strong> <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{trait.description}</ReactMarkdown>
                                 </div>
                             );
                         })}
