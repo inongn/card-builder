@@ -4,14 +4,13 @@ Binding for every stylesheet in `src/`. Tokens live in `src/styles/tokens/`; the
 
 ## 1. Layers
 
-`src/styles/index.css` declares `@layer vendor, override, app, print;`.
+`src/styles/index.css` declares `@layer vendor, app, print;`.
 
 | Layer | Holds |
 |---|---|
 | `vendor` | `mdui/mdui.css` only |
 | `app` | everything else: `base.css` (reset, utilities, mdui theming), feature stylesheets |
 | `print` | `features/print/print.css` (wins over `app` by layer order, no `!important`) |
-| `override` | the few print declarations that must beat an `!important` in `app` (the earlier layer wins for `!important`). Should shrink to nothing. |
 
 Tokens and `@custom-media` are **unlayered** (`tokens.css`), imported first. Feature CSS is imported from `index.css` with `layer(app)`; a component's CSS lives next to the component (`features/<x>/<x>.css`).
 
@@ -47,7 +46,7 @@ Custom properties: `--<block>-<thing>` for component-local; scales are `--<categ
 
 ## 4. Selectors
 
-- No ids, no `!important` (exceptions: utilities that must beat component display rules, `prefers-reduced-motion`, the `override` layer; each with a one-line comment).
+- No ids, no `!important` (exceptions: utilities that must beat component display rules, `prefers-reduced-motion`, a declaration that must beat an inline style set by mdui; each with a one-line comment and, in a feature file, a `stylelint-disable-next-line`).
 - No qualified selectors (`div.foo`), no tag selectors except in `base.css` reset/typography/mdui element theming.
 - Max 3 compound selectors (`.print-mode .x .y`); prefer 1 (a single class). A two-compound rule is for state/context (`.mdui-theme-dark .x`, `.print-mode .x`).
 - Style a component through its own classes. Do not reach into another component's elements.
@@ -99,6 +98,3 @@ All print-only rules live in `features/print/` (layer `print`). Screen styleshee
 ### TODO (remove each ignore as it lands)
 
 - `src/features/builder/builder.css` (phase C2)
-- `src/features/sheet/sheet.css` (phase C2)
-- `src/features/print/print.css`, `print-overrides.css` (phase C2)
-- `src/features/debug/debug.css` (debug rewrite)
