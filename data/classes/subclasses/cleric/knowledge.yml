@@ -50,7 +50,6 @@ children:
     time: action
     range: self
     resource: channelDivinity
-    description: 'You cast one of the following spells without expending a spell slot or requiring Material components: *Comprehend Languages*, *Detect Magic*, *Detect Thoughts*, *Identify*, or *Mind Spike*.'
     mechanic:
       pattern: automatic
       target:
@@ -65,7 +64,6 @@ children:
     duration: instantaneous
     name: Unfettered Mind
     range: 60 feet
-    description: You gain telepathy out to 60 feet. When you use this telepathy, you can simultaneously contact up to $(Math.max(1, stats.wis.mod)) creatures.
     mechanic:
       pattern: automatic
       target:

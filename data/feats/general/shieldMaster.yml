@@ -18,7 +18,6 @@ children:
     duration: instantaneous
     time: bonus action
     range: 5 feet
-    description: If you attack a creature on your turn, you try to shove that creature with your Shield. The target must succeed on a DC $(8+attributes.prof+stats.str.mod) Strength saving throw or be knocked prone.
     mechanic:
       pattern: save
       save:
@@ -36,7 +35,6 @@ children:
     duration: instantaneous
     range: self
     time: reaction
-    description: If you're subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you take no damage if you succeed on the saving throw.
     mechanic:
       pattern: automatic
       trigger:

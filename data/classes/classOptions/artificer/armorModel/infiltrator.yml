@@ -14,12 +14,6 @@ children:
     tags:
       - weaponAttack
       - attack
-    description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack. On a hit, the target takes 1d6$(formatBonus(stats.int.mod)) Lightning damage.
-
-      Once on each of your turns when you hit a creature with the launcher, you can deal an extra 1d6 Lightning damage to that target.
-
-      $('')
     mechanic:
       pattern: attack
       attack:

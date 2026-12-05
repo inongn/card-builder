@@ -29,11 +29,6 @@ children:
     range: self
     duration: 1 minute
     resource: psionicEnergyDice
-    description: |
-      You psionically stretch your limbs for 1 minute and gain Temporary Hit Points equal to 1d$(attributes.psiDice)$(formatBonus(stats.int.mod)). While active, you gain the following benefits:
-      * **Reach.** Your reach increases by 5 feet.
-      * **Speed.** Your Speed increases by 5 feet.
-      * **Touch.** When you cast a spell that has a range of Touch and a casting time of an Action, its range becomes 10 feet.
     mechanic:
       mode: succession
       blocks:
@@ -59,8 +54,6 @@ children:
       - weaponAttack
       - attack
       - melee
-    description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack against a creature. On a hit, the target takes 1d8$(formatBonus(stats.int.mod)) Piercing damage. You have advantage on this attack roll if an unincapacitated ally is within 5 feet of the target.
     mechanic:
       pattern: attack
       attack:
@@ -90,8 +83,6 @@ children:
       - weaponAttack
       - attack
       - melee
-    description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack against a creature. On a hit, the target takes 1d10$(formatBonus(stats.int.mod)) Bludgeoning damage and the target has Disadvantage on its next Strength or Constitution saving throw before the start of its next turn.
     mechanic:
       pattern: attack
       attack:
@@ -126,8 +117,6 @@ children:
       - weaponAttack
       - attack
       - ranged
-    description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack against a creature. On a hit, the target takes 1d6$(formatBonus(stats.int.mod)) Acid damage. Once per turn, deal an extra 1d6 Acid damage.
     mechanic:
       pattern: attack
       attack:

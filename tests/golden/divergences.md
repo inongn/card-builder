@@ -254,3 +254,14 @@ samples are byte-identical in the recipe and in every golden file.
 beastOfTheSky, reanimatedCompanion, steelDefender). Engine corpus only: `statblocks[n].cr` / `.challenge` disappear in
 sample_ranger_beastMaster, sample_artificer_reanimator, sample_artificer_battleSmith and fuzz_54 (4 files, removals only). Formatter, builder and
 codec corpora: identical. The new `languages` / `vulnerabilities` lines are rendered by `StatblockCard` only, which no corpus covers.
+
+## Activity prose descriptions removed (ui-polish)
+
+438 Activities that have a structured `mechanic` (and no `narrative` payload) lost their prose `description` (147,905 characters of English; 175 of them are
+Activities nested in class/species/feat features, 263 are top-level). The sheet renders from the mechanic; the only reader of the prose was the builder
+option card, which prefers `summary` (every such Activity that a Slot can offer already has one; the 38 weapon attacks and Unarmed Strike carried
+only the suppressed "You strike with your ..." boilerplate). No summaries were added. `locales/es/data.json` had no `description` for these ids, so it is unchanged.
+
+- Engine corpus only (144 files: 84 samples + 60 fuzz): `character.activities[n].description` becomes `""` (10,544 differences, all of that one field,
+  checked mechanically: nothing else differs).
+- Formatter, builder and codec corpora: identical.

@@ -12,7 +12,6 @@ children:
     duration: instantaneous
     target: unarmed
     name: Unarmed Fighter
-    description: At the start of each of your turns, you can deal 1d4 Bludgeoning damage to one creature grappled by you.
     mechanic:
       pattern: automatic
       trigger:

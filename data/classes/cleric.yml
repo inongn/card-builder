@@ -57,7 +57,6 @@ children:
     range: 30 feet
     duration: Instantaneous
     resource: channelDivinity
-    description: 'You point your Holy Symbol at another creature you can see. Roll $(meta.level >= 7 ? ''2d8'' : ''1d8'')$(formatBonus(stats.wis.mod)). You either restore Hit Points to the creature equal to that total or force the creature to make a DC $(attributes.spellcasting.save) Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).'
     mechanic:
       mode: choice
       blocks:
@@ -99,7 +98,6 @@ children:
     range: 30 feet
     duration: 1 minute
     resource: channelDivinity
-    description: You present your Holy Symbol and censure Undead creatures. Each Undead of your choice within range must make a DC $(attributes.spellcasting.save) Wisdom saving throw. If the creature fails its save, it has the Frightened and Incapacitated conditions. It tries to move as far from you as it can on its turns. The effect ends early if it takes any damage, if you have the Incapacitated condition, or if you die.
     mechanic:
       pattern: save
       save:

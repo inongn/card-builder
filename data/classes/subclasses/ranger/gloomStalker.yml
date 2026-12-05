@@ -11,7 +11,6 @@ children:
     duration: instantaneous
     range: self
     name: Ambusher's Leap
-    description: At the start of your first turn of each combat, your speed increases by 10 feet until the end of that turn.
     mechanic:
       pattern: automatic
       target:
@@ -29,7 +28,6 @@ children:
     range: self
     name: Dreadful Strike
     resource: dreadfulStrike
-    description: 'Once per turn when you attack a creature and hit it with a weapon, you deal an extra 2d6 Psychic damage. '
     mechanic:
       pattern: automatic
       trigger:
@@ -67,7 +65,6 @@ children:
     duration: instantaneous
     range: self
     name: Umbral Sight
-    description: While entirely in Darkness, you have the Invisible condition to any creature that relies on Darkvision to see you in that Darkness.
     mechanic:
       pattern: automatic
       target:

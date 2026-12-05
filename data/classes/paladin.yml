@@ -37,7 +37,6 @@ children:
     range: touch
     duration: Instantaneous
     resource: layOnHands
-    description: 'You touch a creature (which could be yourself) and restore 5 Hit Points to it per charge expended. '
     mechanic:
       pattern: healing
       healing:
@@ -94,7 +93,6 @@ children:
     range: 60 feet
     duration: 10 minutes
     resource: channelDivinity
-    description: You open your awareness to detect Celestials, Fiends, and Undead. For the duration or until you have the Incapacitated condition, you know the location of any creature of those types within range, and you know its creature type. Within the same radius, you also detect the presence of any place or object that has been consecrated or desecrated, as with the Hallow spell.
     mechanic:
       pattern: automatic
       target:
@@ -122,7 +120,6 @@ children:
     duration: instantaneous
     name: Aura of Protection
     range: '10 feet'
-    description: You radiate a protective, unseeable aura. The aura is inactive while you have the Incapacitated condition. You and your allies in the aura gain a $(formatBonus(Math.max(1, stats.cha.mod))) bonus to saving throws.
     mechanic:
       mode: succession
       blocks:

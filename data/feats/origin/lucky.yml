@@ -17,7 +17,6 @@ children:
     duration: instantaneous
     range: self
     name: Luck
-    description: When you roll a d20 for a D20 Test, or a creature rolls a d20 for an attack roll against you, give yourself Advantage on the roll, or impose Disadvantage on the roll, respectively.
     mechanic:
       pattern: automatic
       target:

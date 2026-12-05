@@ -8,7 +8,6 @@ time: free action
 duration: instantaneous
 range: self
 resource: superiorityDice
-description: When you hit a creature with an attack roll, add 1d$(attributes.superiorityDie) to the attack's damage roll. The next attack roll against the target by an attacker other than you has Advantage if made before the start of your next turn.
 mechanic:
   pattern: automatic
   trigger:

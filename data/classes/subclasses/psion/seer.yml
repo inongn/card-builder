@@ -39,7 +39,6 @@ children:
     range: self
     duration: Instantaneous
     resource: psionicEnergyDice
-    description: When another creature damages you with an attack roll, reduce the damage by 1d$(attributes.psiDice)$(formatBonus(stats.int.mod)).
     mechanic:
       pattern: automatic
       trigger:
@@ -66,7 +65,6 @@ children:
     range: self
     duration: Instantaneous
     resource: psionicEnergyDice
-    description: When you or another creature within range fails a saving throw, add 1d$(attributes.psiDice) to the roll, potentially turning a fail into a success. The Psionic Energy is expended only if the check succeeds.
     mechanic:
       pattern: automatic
       trigger:

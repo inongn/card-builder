@@ -8,7 +8,6 @@ duration: instantaneous
 range: self
 time: free action
 resource: arcaneShot
-description: When you hit a creature with a weapon attack using a bow, add 2d6 Necrotic damage to the attack's damage roll. The target must succeed on a DC $(attributes.spellcasting.save) Constitution saving throw or have the damage of its weapon attacks halved until the start of your next turn.
 mechanic:
   pattern: save
   trigger:

@@ -54,7 +54,6 @@ children:
     time: bonus action
     range: 60 feet
     name: Command Vestige
-    description: You command your Vestige to take an action. The vestige acts during your turn and can move and use its Reaction on its own, but only takes the Dodge action unless you command it.
     mechanic:
       pattern: automatic
       target:

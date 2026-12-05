@@ -11,7 +11,6 @@ children:
     time: action
     range: 30 feet
     duration: instantaneous
-    description: You grant Advantage on Dexterity (Stealth) checks to yourself or a willing creature. The effect lasts until you finish a Long Rest or use this feature again.
     mechanic:
       pattern: automatic
       target:
@@ -47,14 +46,6 @@ children:
     range: 30 feet
     duration: 1 minute
     resource: channelDivinity
-    description: |
-      You create a visual illusion of yourself in an unoccupied space you can see within range. The illusion is animated and mimics your expressions and gestures. While it persists, you gain the following benefits:
-
-      **Cast Spells.** You can cast spells as though you were in the illusion's space, but you must use your own senses.
-
-      **Distract.** When you and the illusion are within 5 feet of a creature, attack rolls against it have Advantage.
-
-      **Move.** As a Bonus Action, move the illusion up to 30 feet to a space within 120 feet of you.$(meta.level >= 6 ? ' You can teleport to swap places with it.' : '')
     mechanic:
       mode: choice
       text: You create a visual illusion of yourself in an unoccupied space you can see within range. 

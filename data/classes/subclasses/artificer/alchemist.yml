@@ -30,20 +30,6 @@ children:
     name: Experimental Elixir
     time: bonus action
     resource: experimentalElixirResource
-    description: |
-      You drink the elixir or administer it to another creature within 5 feet of itself. The elixir has one of the following effects:
-
-      **1. Healing.** The drinker regains hit points equal to 2d8 plus your Intelligence modifier (2d8$(formatBonus(stats.int.mod))).
-
-      **2. Swiftness.** The drinker's Speed increases by 10 feet for 1 hour.
-
-      **3. Resilience.** The drinker gains a +1 bonus to AC for 10 minutes.
-
-      **4. Boldness.** The drinker rolls 1d4 and adds it to attack rolls and saving throws for 1 minute.
-
-      **5. Flight.** The drinker gains a Fly Speed of 10 feet for 10 minutes.
-
-      **6. Choice.** Choose one of the above.
     mechanic:
       mode: choice
       trigger:

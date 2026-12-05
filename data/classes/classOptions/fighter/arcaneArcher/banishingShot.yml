@@ -8,7 +8,6 @@ duration: instantaneous
 range: self
 time: free action
 resource: arcaneShot
-description: When you hit a creature with a weapon attack using a bow, you attempt to banish the target. The target must succeed on a DC $(attributes.spellcasting.save) Charisma saving throw or be banished to a harmless demiplane until the end of your next turn.
 mechanic:
   pattern: save
   trigger:

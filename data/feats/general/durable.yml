@@ -20,7 +20,6 @@ children:
     range: self
     resource: hitDice
     time: bonus action
-    description: You can expend one of your Hit Dice, roll the die, and regain a number of Hit Points equal to the roll.
     mechanic:
       pattern: healing
       target:
