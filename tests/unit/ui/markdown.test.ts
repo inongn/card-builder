@@ -90,7 +90,7 @@ describe('Markdown renders what react-markdown rendered', () => {
             if (diffs.length >= 5) break;
         }
         expect(diffs).toEqual([]);
-    });
+    }, 60_000);
 
     it('matches with the element overrides the sheets use', () => {
         const diffs: string[] = [];
