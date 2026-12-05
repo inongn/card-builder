@@ -3,7 +3,7 @@ import PropertySelectionTree from '../components/PropertySelectionTree';
 import { getAvailableCategories, isBuilderComplete, getCategoryStats, collectRenderableNodes, categorizeNode, STEP_DEFINITIONS, getCategoryForStep, MERGED_CATEGORIES, aggregateCategoryOptions, getMergedCategoryHardcodedNodes, findOptimalSlotForOption, findMatchingForChoices, getSlotAllowedMap, CATEGORIES, getItemUniqueId, isSameSlotItem, isSpell, getSpellLevel } from '../utils/builderUtils.js';
 import { ExpressionEvaluator } from '../engine/RpgEngine';
 import { hasAutoPickSetup, computeAutoPickChoices, computeAutoPickAbilities } from '../utils/autoPickUtils.js';
-import { formatActivityMechanic } from '../utils/mechanicFormatter';
+import { formatActivityMechanic } from '../i18n/mechanic';
 import { useLocale } from '../i18n';
 import { getSpeciesArtwork, getClassArtwork, getSubclassArtwork, getBackgroundArtwork, getAssetUrl } from '../data/artworkData.js';
 import { DAMAGE_TYPES_ES } from '../utils/sheetUtils.js';

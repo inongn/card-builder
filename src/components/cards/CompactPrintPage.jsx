@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { formatBonus } from '../../engine/RpgEngine';
 import { getIconInfo, renderIcon, getResourceRecovery } from '../../utils/cardUtils';
 import { AdvantageIndicator } from './AdvantageIndicator';
-import { formatActivityMechanic } from '../../utils/mechanicFormatter';
+import { formatActivityMechanic } from '../../i18n/mechanic';
 import { processDiceInChildren } from './DiceRoller';
 import { groupActivities, sortByResource, ActivitySheet } from './ActivitySheet';
 import { useLocale } from '../../i18n';

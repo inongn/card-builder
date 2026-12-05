@@ -9,6 +9,7 @@ Phase 3 is split so the formatter work can run before the new engine (2e) lands:
 | 3a | Mechanic describer + EN/ES renderers replacing the twin formatters | nothing (consumes legacy `characterData` shape) |
 | 3b | Locale data layout; dictionaries out of code; regex translation removed | 3a |
 | 3c | `engine/sheet`: resolved view model, `resolveActivity`; UI stops evaluating expressions | 2e merged |
+| 3d | Mechanic schema v2: structured payloads replace text fallbacks; residual text keyed by id | 3a merged (3d-prep can run before) |
 
 ## 3a. Describer and renderers (`src/i18n/mechanic/`)
 
@@ -32,3 +33,10 @@ Today `src/utils/mechanicFormatter.js` (EN, 2,054 lines) and `src/utils/mechanic
 ## 3c. Sheet view model (`src/engine/sheet/`)
 
 After 2e: `resolveSheet(character)` returns every display string evaluated; `resolveActivity(activity, { slotLevel })` applies upcast then evaluates the mechanic with the activity's scope (replacing `build/legacyBridge.ts` baking, which is deleted). UI files stop importing any evaluator (`evaluateText`, `new ExpressionEvaluator`). The Resource short-rest line becomes structured `{ resourceId, quantity }` rendered by i18n. `cleanSubclassName` regexes move to i18n.
+
+## 3d. Mechanic schema v2
+
+Approved by the owner. Full design, inventory and migration rules: `docs/v2/mechanic-schema-v2.md`.
+
+- **3d-prep** (no dependency): schema additions in `data/schema/activityMechanic.schema.json` (all new fields optional, so current data still validates) and `tools/codemods/mechanic-v2/`, a dry-run codemod that classifies every text site and proposes a structured replacement only where re-rendering it through the EN rules reproduces the exact English. Output: a report per cluster. No data or renderer change.
+- **3d-migrate** (after 3a): per cluster, in this order — narrative + id keying; duration, action, cast; rollModifier, damageReduction, restriction; damage timing, speed, light, sense; triggers, choice prompts. Each cluster commit changes schema, describer IR, both renderers and data together. EN formatter corpus identical; ES diffs recorded in `allowed-diffs.json` as `schema-v2: <cluster>` after review.

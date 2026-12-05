@@ -36,8 +36,6 @@ const LEGACY_FILES = [
   'src/screens/PrintScreen.jsx',
   'src/utils/cardUtils.jsx',
   'src/utils/diceUtils.js',
-  'src/utils/mechanicFormatter.js',
-  'src/utils/mechanicFormatterEs.js',
   'src/utils/sheetUtils.js',
 ]
 
@@ -48,6 +46,7 @@ const nodeFiles = [
   'tests/**/*.{js,mjs,cjs,jsx,ts,tsx}',
   'vite.config.ts',
   'eslint.config.js',
+  'playwright.config.js',
 ]
 
 export default defineConfig([
