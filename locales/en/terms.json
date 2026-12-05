@@ -120,7 +120,21 @@
     "rechargeShortOrLongRest": "{name} (Recharges after a Short or Long Rest)",
     "rechargeAfter": "{name} (Recharges {value})",
     "recharge": "{name} (Recharge {value})",
-    "damageImmunity": "{type} damage"
+    "damageImmunity": "{type} damage",
+    "restoreChargeOne": "Restore a {name} charge.",
+    "restoreChargeMany": "Restore {quantity} {name} charges."
+  },
+  "subclassAffixes": {
+    "prefixes": [
+      "^Path of (the )?",
+      "^College of (the )?",
+      "^Circle of (the )?",
+      "^Warrior of (the )?",
+      "^Oath of (the )?",
+      "^Patron (the )?",
+      "^(the )?Patron of (the )?"
+    ],
+    "words": ["Domain", "Patron", "Sorcery"]
   },
   "infobox": {
     "thievesTools": "Thieves' Tools",

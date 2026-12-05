@@ -1,4 +1,4 @@
-import { ExpressionEvaluator } from '../engine/expr';
+import { isConditionMet, isPrerequisiteMet } from '../engine/sheet';
 
 export const CATEGORIES = {
     origin: { title: 'Origin', icon: 'person', order: 1 },
@@ -89,7 +89,7 @@ export const MATCHING_ORDER = [
  * Safely evaluates whether a given node's condition evaluates to true,
  * mirroring the exact truthiness logic used in the CharacterBuilder.
  */
-export const isNodeConditionMet = (node, char, evaluator = null) => {
+export const isNodeConditionMet = (node, char) => {
     if (!node) return false;
 
     // Respect the visibility flag calculated by the CharacterBuilder engine
@@ -97,23 +97,16 @@ export const isNodeConditionMet = (node, char, evaluator = null) => {
 
     // If it has a condition and character data is available, evaluate strictly
     if (node.condition && char) {
-        try {
-            const ev = evaluator || new ExpressionEvaluator(char);
-            const result = ev.evaluate(node.condition);
-            // Strict truthiness: treat null, false, undefined, and unresolvable string expressions as false
-            return !!result && !(typeof result === 'string' && result.includes('$('));
-        } catch {
-            return false;
-        }
+        // Strict truthiness: null, false, undefined and unresolvable expressions are not met
+        return isConditionMet(char, node.condition);
     }
 
     return true;
 };
 
-export const collectRenderableNodes = (node, char, path = [], logicalPath = [], evaluator = null) => {
-    const ev = evaluator || (char ? new ExpressionEvaluator(char) : null);
+export const collectRenderableNodes = (node, char, path = [], logicalPath = []) => {
     const nodes = [];
-    if (!isNodeConditionMet(node, char, ev)) return nodes;
+    if (!isNodeConditionMet(node, char)) return nodes;
 
     const step = { id: node.id || node.name, slotIndex: node.slotIndex };
     const currentLogicalPath = [...logicalPath, step];
@@ -129,7 +122,7 @@ export const collectRenderableNodes = (node, char, path = [], logicalPath = [], 
 
     if (node.children && Array.isArray(node.children)) {
         node.children.forEach((child, index) => {
-            nodes.push(...collectRenderableNodes(child, char, [...path, index], currentLogicalPath, ev));
+            nodes.push(...collectRenderableNodes(child, char, [...path, index], currentLogicalPath));
         });
     }
     return nodes;
@@ -770,7 +763,6 @@ export const aggregateCategoryOptions = (slotItems = [], handleGetSlotOptions, o
 
     const optMap = new Map();
     const hardcodedOptionIds = new Set();
-    const evaluator = char ? new ExpressionEvaluator(char) : null;
 
     const formatReqText = (prereq) => {
         if (!prereq) return null;
@@ -810,8 +802,8 @@ export const aggregateCategoryOptions = (slotItems = [], handleGetSlotOptions, o
             let isRequirementMet = opt.isRequirementMet;
             if (requirementText === undefined && (fullOpt.prerequisite || fullOpt.prerequisiteCondition)) {
                 requirementText = formatReqText(fullOpt.prerequisite) || 'Prerequisites required';
-                if (fullOpt.prerequisiteCondition && evaluator) {
-                    isRequirementMet = Boolean(evaluator.evaluate(fullOpt.prerequisiteCondition));
+                if (fullOpt.prerequisiteCondition && char) {
+                    isRequirementMet = isPrerequisiteMet(char, fullOpt.prerequisiteCondition);
                 } else {
                     isRequirementMet = true;
                 }

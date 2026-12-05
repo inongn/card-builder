@@ -8,7 +8,8 @@ import { formatActivityMechanic } from '../../i18n/mechanic';
 import { processDiceInChildren } from './DiceRoller';
 import { groupActivities, sortByResource, ActivitySheet } from './ActivitySheet';
 import { useLocale } from '../../i18n';
-import { localizeSubclass, formatClassWithSubclass, localizeInfoboxValue, localizeSenseOrMovement, evaluateText } from '../../utils/sheetUtils';
+import { localizeSubclass, formatClassWithSubclass, localizeInfoboxValue, localizeSenseOrMovement } from '../../utils/sheetUtils';
+import { resolveActivity, resolveTraits } from '../../engine/sheet';
 
 import 'mdui/components/icon.js';
 
@@ -76,14 +77,9 @@ const getHitDieSuffix = (char, res, resKey) => {
 
 const CompactSheetItem = memo(({ activity, char }) => {
     if (!activity) return null;
-    const { localize, formatMechanic } = useLocale();
+    const { lang, localize, formatMechanic } = useLocale();
     const localName = localize(activity.id, 'name', activity.name);
-    const localSummary = localize(activity.id, 'summary', activity.summary);
-    const effectiveActivity = {
-        ...activity,
-        name: localName !== activity.name ? localName : activity.name,
-        summary: localSummary !== activity.summary ? localSummary : activity.summary
-    };
+    const effectiveActivity = resolveActivity(activity, { character: char, localize, lang });
     const formattedLine = formatMechanic(effectiveActivity, char);
     const rawResource = activity.resource || activity.resources;
     const resourceList = Array.isArray(rawResource) ? rawResource : (rawResource ? [rawResource] : []);
@@ -131,6 +127,7 @@ const SectionHeading = ({ label }) => (
 
 export const CompactLeftColumn = memo(({ char, leftColRef, showResources = false, showTraits = false, showIdentity = true }) => {
     const { t, localize, lang } = useLocale();
+    const traits = resolveTraits(char?.traits, { character: char, localize });
     const sortedResources = showResources ? sortResources(char.resources || []) : [];
 
     // Passive info rows
@@ -318,10 +315,10 @@ export const CompactLeftColumn = memo(({ char, leftColRef, showResources = false
                 <>
                     <SectionHeading label={t('compactPrint.traits')} />
                     <div className="cps-sheet-list">
-                        {char.traits.map((trait, i) => (
+                        {traits.map((trait, i) => (
                             <div className="cps-item" key={trait.id || i}>
                                 <div className="cps-content">
-                                    <strong>{evaluateText(localize(trait.id, 'name', trait.name), char)}.</strong>{' '}<em>{evaluateText(localize(trait.id, 'description', trait.description), char)}</em>
+                                    <strong>{trait.name}.</strong>{' '}<em>{trait.description}</em>
                                 </div>
                             </div>
                         ))}
@@ -336,6 +333,7 @@ export const CompactLeftColumn = memo(({ char, leftColRef, showResources = false
 
 const CompactRightColumn = memo(({ char }) => {
     const { t, localize, lang } = useLocale();
+    const traits = resolveTraits(char?.traits, { character: char, localize });
     const sortedResources = sortResources(char.resources || []);
 
     // Activities grouped by category
@@ -381,10 +379,10 @@ const CompactRightColumn = memo(({ char }) => {
                 <>
                     <SectionHeading label={t('compactPrint.traits')} />
                     <div className="cps-sheet-list">
-                        {char.traits.map((trait, i) => (
+                        {traits.map((trait, i) => (
                             <div className="cps-item" key={trait.id || i}>
                                 <div className="cps-content">
-                                    <strong>{evaluateText(localize(trait.id, 'name', trait.name), char)}.</strong>{' '}<em>{evaluateText(localize(trait.id, 'description', trait.description), char)}</em>
+                                    <strong>{trait.name}.</strong>{' '}<em>{trait.description}</em>
                                 </div>
                             </div>
                         ))}
@@ -427,6 +425,7 @@ export const CompactPrintPage = memo(({ char, style }) => {
 
 const CompactActivityRightColumn = memo(({ char, activitySlotRef, groupedActivities, showResources = true, showTraits = true }) => {
     const { t, localize, lang } = useLocale();
+    const traits = resolveTraits(char?.traits, { character: char, localize });
     const sortedResources = showResources ? [] : sortResources(char.resources || []);
     const renderTraits = !showTraits;
 
@@ -469,10 +468,10 @@ const CompactActivityRightColumn = memo(({ char, activitySlotRef, groupedActivit
                 <>
                     <SectionHeading label={t('compactPrint.traits')} />
                     <div className="cps-sheet-list">
-                        {char.traits.map((trait, i) => (
+                        {traits.map((trait, i) => (
                             <div className="cps-item" key={trait.id || i}>
                                 <div className="cps-content">
-                                    <strong>{evaluateText(localize(trait.id, 'name', trait.name), char)}.</strong>{' '}<em>{evaluateText(localize(trait.id, 'description', trait.description), char)}</em>
+                                    <strong>{trait.name}.</strong>{' '}<em>{trait.description}</em>
                                 </div>
                             </div>
                         ))}

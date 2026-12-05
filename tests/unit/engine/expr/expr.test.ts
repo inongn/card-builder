@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
     bakeLocals, clearCompileCache, compileBody, compileCacheSize, evaluate, evaluateBareLocal, evaluateOr, isSingleExpression,
-    ExpressionEvaluator, isStatic, legacyCoerce, legacyEvaluate, MAX_COMPILE_CACHE, parseTemplate, referencedRoots,
+    isStatic, legacyCoerce, legacyEvaluate, MAX_COMPILE_CACHE, parseTemplate, referencedRoots,
 } from '../../../../src/engine/expr';
+import { evaluateDisplay } from '../../../../src/engine/sheet';
 import { getMaxSpellLevel } from '../../../../src/engine/rules/spellcasting';
 import { collectDataStrings, loadDb } from './support';
 
@@ -140,7 +141,7 @@ describe('template inspection', () => {
 });
 
 describe('nested $( shapes found in data/', () => {
-    const ui = new ExpressionEvaluator(ctx);
+    const ui = { evaluate: (e: unknown, s?: Record<string, unknown>) => evaluateDisplay(e, ctx, s) };
     const check = (src: string, expected: unknown, local = {}) => {
         expect(val(src, local)).toEqual(expected);
         expect(ui.evaluate(src, local)).toEqual(expected); // UI evaluator agrees
@@ -209,7 +210,7 @@ describe('legacy quirks', () => {
     it('`return` ASI: a body starting with a newline evaluates to undefined', () => {
         const src = '$(\n1 + 1)';
         expect(evaluate(src, ctx).ok).toBe(false);
-        expect(new ExpressionEvaluator(ctx).evaluate(src)).toBe(src);
+        expect(evaluateDisplay(src, ctx)).toBe(src);
     });
     it('evaluateBareLocal bakes local. in strings without $(', () => {
         // expected values recorded from the removed legacy ExpressionEvaluator
@@ -230,9 +231,9 @@ describe('legacy quirks', () => {
     });
 });
 
-describe('UI ExpressionEvaluator', () => {
+describe('evaluateDisplay (sheet)', () => {
     it('resolves what it can right to left and leaves the rest as text (legacy partial resolution)', () => {
-        const ui = new ExpressionEvaluator(ctx);
+        const ui = { evaluate: (e: unknown, s?: Record<string, unknown>) => evaluateDisplay(e, ctx, s) };
         expect(ui.evaluate('2d$(attributes.psiDice)+$(stats.wis.mod)')).toBe('2d$(attributes.psiDice)+3');
         expect(ui.evaluate('$(attributes.nothing.deep)')).toBe('$(attributes.nothing.deep)');
         expect(ui.evaluate('DC $(attributes.spellcasting.save)')).toBe('DC 14');

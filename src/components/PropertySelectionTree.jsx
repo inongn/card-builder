@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ExpressionEvaluator } from '../engine/expr';
+import { resolveOptionText } from '../engine/sheet';
 import { useLocale } from '../i18n';
 import 'mdui/components/collapse.js';
 import 'mdui/components/collapse-item.js';
@@ -397,11 +397,10 @@ export const PropertySelectionDescription = ({ tree, char, filterCategory, onGet
         }
 
         // Augment the item with the full object so we render description correctly
-        const evaluator = new ExpressionEvaluator(char);
         item.fullFilled = {
             ...filled,
-            displayName: evaluator.evaluate(filled.name),
-            description: evaluator.evaluate(filled.description)
+            displayName: resolveOptionText(char, filled.name),
+            description: resolveOptionText(char, filled.description)
         };
 
         return type === 'folder' && item.fullFilled.description;

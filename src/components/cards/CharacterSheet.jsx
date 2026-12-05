@@ -4,7 +4,8 @@ import { getIconInfo, getResourceRecovery } from '../../utils/cardUtils';
 import { AdvantageIndicator } from './AdvantageIndicator';
 import { DiceRoller } from './DiceRoller';
 import { useLocale } from '../../i18n';
-import { localizeSubclass, formatClassWithSubclass, localizeInfoboxValue, localizeSenseOrMovement, evaluateText } from '../../utils/sheetUtils';
+import { localizeSubclass, formatClassWithSubclass, localizeInfoboxValue, localizeSenseOrMovement } from '../../utils/sheetUtils';
+import { resolveTraits } from '../../engine/sheet';
 
 import 'mdui/components/card.js';
 import 'mdui/components/chip.js';
@@ -44,6 +45,7 @@ function evaluateHpFormula(input) {
 
 export const CharacterSheet = memo(React.forwardRef(({ char, onNavigate, className, variant, interactive = true }, ref) => {
     const { t, localize, lang } = useLocale();
+    const traits = resolveTraits(char?.traits, { character: char, localize });
     const isPlayMode = variant !== 'static' && interactive !== false;
     const RESOURCE_WRAP_THRESHOLD = 10;
 
@@ -425,10 +427,10 @@ export const CharacterSheet = memo(React.forwardRef(({ char, onNavigate, classNa
                     {char.traits && char.traits.length > 0 && (
                         <mdui-card variant="filled" className="inner-card">
                             <div className="main-card-list">
-                                {char.traits.map((trait, i) => (
+                                {traits.map((trait, i) => (
                                     <div className="list-item trait-list-item" key={trait.id || i}>
-                                        <span className="trait-name">{evaluateText(localize(trait.id, 'name', trait.name), char)}</span>
-                                        <span className=" trait-description">{evaluateText(localize(trait.id, 'description', trait.description), char)}</span>
+                                        <span className="trait-name">{trait.name}</span>
+                                        <span className=" trait-description">{trait.description}</span>
                                     </div>
                                 ))}
                             </div>

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ExpressionEvaluator, legacyEvaluate, parseTemplate, referencedRoots } from '../../../../src/engine/expr';
+import { evaluateDisplay } from '../../../../src/engine/sheet';
+import { legacyEvaluate, parseTemplate, referencedRoots } from '../../../../src/engine/expr';
 import { buildSamples, collectDataStrings, loadDb, type BuiltCharacter, type DataString } from './support';
 
 // Replaces the former legacy-evaluator parity tests: whole-engine equivalence is held by the golden corpus
@@ -34,9 +35,9 @@ describe('data strings', () => {
     it('every data string evaluates without throwing on every sample (UI evaluator and legacyEvaluate)', () => {
         let resolved = 0;
         for (const c of chars) {
-            const ui = new ExpressionEvaluator(c.data);
+            
             for (const s of strings) {
-                expect(() => ui.evaluate(s.text, {})).not.toThrow();
+                expect(() => evaluateDisplay(s.text, c.data, {})).not.toThrow();
                 if (legacyEvaluate(s.text, c.data, {}).ok) resolved++;
             }
         }

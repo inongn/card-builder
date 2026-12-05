@@ -1,7 +1,7 @@
 import React from 'react';
 import PropertySelectionTree from '../components/PropertySelectionTree';
 import { getAvailableCategories, isBuilderComplete, getCategoryStats, collectRenderableNodes, categorizeNode, STEP_DEFINITIONS, getCategoryForStep, MERGED_CATEGORIES, aggregateCategoryOptions, getMergedCategoryHardcodedNodes, findOptimalSlotForOption, findMatchingForChoices, getSlotAllowedMap, CATEGORIES, getItemUniqueId, isSameSlotItem, isSpell, getSpellLevel } from '../utils/builderUtils.js';
-import { ExpressionEvaluator } from '../engine/expr';
+import { resolveOptionSummary, isPrerequisiteMet } from '../engine/sheet';
 import { hasAutoPickSetup, computeAutoPickChoices, computeAutoPickAbilities } from '../utils/autoPickUtils.js';
 import { formatActivityMechanic } from '../i18n/mechanic';
 import { useLocale } from '../i18n';
@@ -690,17 +690,7 @@ const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled
     const evaluatedSummary = React.useMemo(() => {
         const rawSummary = localize(fullOpt.id, 'summary', fullOpt.summary);
         if (rawSummary) {
-            const sumStr = String(rawSummary);
-            if (!sumStr.includes('$') && !sumStr.includes('local.')) {
-                return sumStr.replace(/\r?\n|\r/g, ' ').trim();
-            }
-            const evaluator = new ExpressionEvaluator(characterData);
-            try {
-                const evaluated = evaluator.evaluate(sumStr);
-                return String(evaluated).replace(/\r?\n|\r/g, ' ').trim();
-            } catch (e) {
-                return sumStr.replace(/\r?\n|\r/g, ' ').trim();
-            }
+            return resolveOptionSummary(characterData, rawSummary);
         }
 
         const rawText = localize(fullOpt.id, 'description', fullOpt.description);
@@ -709,17 +699,9 @@ const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled
         // Suppress generic "You strike with your X" boilerplate descriptions since the chip line handles weapon summaries
         if (rawText.includes('You strike with your')) return '';
 
-        let evaluated = rawText;
-        if (rawText.includes('$') || rawText.includes('local.')) {
-            const evaluator = new ExpressionEvaluator(characterData);
-            try {
-                evaluated = evaluator.evaluate(rawText);
-            } catch (e) {
-                console.error(e);
-            }
-        }
+        const evaluated = resolveOptionSummary(characterData, rawText);
 
-        const clean = String(evaluated).replace(/\r?\n|\r/g, ' ').trim();
+        const clean = evaluated;
         const match = clean.match(/^.*?[.!?](?:\s|$)/);
         return match ? match[0].trim() : clean;
     }, [fullOpt, characterData, localize]);
@@ -749,9 +731,8 @@ const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled
 
         const formatRequirementString = (rawText) => {
             if (!rawText) return rawText;
-            if (lang !== 'es') return rawText;
             if (rawText.toLowerCase() === 'prerequisites required') {
-                return t('builder.prerequisitesRequired', 'Requisitos previos requeridos');
+                return t('builder.prerequisitesRequired', 'Prerequisites required');
             }
             const match = rawText.match(/^(?:Requires|Prerequisite:?)\s*(.*)$/i);
             if (match) {
@@ -764,7 +745,7 @@ const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled
                 if (!localizedTarget && targetId === 'pactOfTheChain') {
                     localizedTarget = localize('pactOfTheChainFolder', 'name', null);
                 }
-                return `${t('builder.requires', 'Requiere')} ${localizedTarget || rawTarget}`;
+                return `${t('builder.requires', 'Requires')} ${localizedTarget || rawTarget}`;
             }
             return rawText;
         };
@@ -1273,8 +1254,7 @@ export const BuilderScreen = ({
                     ? (/^(requires|prerequisite:?)/i.test(rawPrereq) ? rawPrereq : `Requires ${rawPrereq}`)
                     : 'Prerequisites required';
                 if (fullOpt.prerequisiteCondition) {
-                    const ev = characterData ? new ExpressionEvaluator(characterData) : null;
-                    isRequirementMet = ev ? Boolean(ev.evaluate(fullOpt.prerequisiteCondition)) : true;
+                    isRequirementMet = isPrerequisiteMet(characterData, fullOpt.prerequisiteCondition);
                 } else {
                     isRequirementMet = true;
                 }

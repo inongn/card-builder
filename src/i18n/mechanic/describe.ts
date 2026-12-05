@@ -8,7 +8,8 @@
  * the translated form of each free-text field into `Text.tr` and to evaluate in the
  * translated activity's scope; without it the IR is the authored (English) one.
  */
-import { ExpressionEvaluator, formatBonus } from '../../engine/expr';
+import { formatBonus } from '../../engine/expr';
+import { evaluateDisplay } from '../../engine/sheet/evaluate';
 import type {
     Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,
@@ -120,7 +121,7 @@ export function describeMechanic(
     const mechLabels: Record<string, string> = translations?.$mechanic?.labels || {};
     const phrases: Record<string, string> | undefined = translations?.$mechanic?.phrases;
 
-    const evaluator = new ExpressionEvaluator(characterData || {});
+    const evaluator = { evaluate: (expr: unknown, scope?: Raw) => evaluateDisplay(expr, characterData || {}, scope) };
     const activityId = activity.id || '';
     const transEntry = translations?.[activityId] || (activity.name ? translations?.[activity.name] : null);
     const summary = transEntry?.summary || activity.summary || '';
