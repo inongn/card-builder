@@ -19,17 +19,39 @@ export interface ResolveOptions {
     lang?: string;
 }
 
-export interface TraitView { id?: string; name: unknown; description: unknown }
+/** A structured line a trait collects from Effects (`traits[id=...].extra`), localized by its `id` and evaluated. */
+export interface TraitExtraLine { id?: string; name: string; description: string }
 
-/** Sheet traits: localized, then evaluated against the character. */
+export interface TraitView { id?: string; name: unknown; description: unknown; extra: TraitExtraLine[] }
+
+const isExtraLine = (v: unknown): v is Obj => typeof v === 'object' && v !== null && typeof (v as Obj).description === 'string';
+
+/**
+ * Sheet traits: localized, then evaluated against the character. Structured `extra` lines are localized by their id
+ * and folded into the sentence of the trait's `<id>Extra` pattern (`extraAttackExtra`: "You can attack twice per turn,
+ * and you can replace one attack with A or B."); a trait without such a pattern gets the lines appended as sentences.
+ */
 export function resolveTraits(traits: readonly Obj[] | undefined, opts: ResolveOptions = {}): TraitView[] {
     const localize = opts.localize ?? identity;
+    const lang = opts.lang ?? 'en';
     const ctx = opts.character as ExprContext | null | undefined;
-    return (traits ?? []).map(t => ({
-        id: t.id as string | undefined,
-        name: evaluateText(localize(t.id as string, 'name', t.name), ctx),
-        description: evaluateText(localize(t.id as string, 'description', t.description), ctx),
-    }));
+    return (traits ?? []).map(t => {
+        const extra: TraitExtraLine[] = (Array.isArray(t.extra) ? t.extra : []).filter(isExtraLine).map(line => ({
+            id: line.id as string | undefined,
+            name: String(evaluateText(localize(line.id as string, 'name', line.name), ctx) ?? ''),
+            description: String(evaluateText(localize(line.id as string, 'description', line.description), ctx) ?? ''),
+        }));
+        let description = evaluateText(localize(t.id as string, 'description', t.description), ctx);
+        if (extra.length > 0 && typeof description === 'string') {
+            const base = description;
+            const layout = term<string>(lang, 'patterns', String(t.id) + 'Extra');
+            if (layout) {
+                const options = new Intl.ListFormat(lang, { style: 'long', type: 'disjunction' }).format(extra.map(l => l.description));
+                description = layout.replace('{base}', () => base.replace(/\.\s*$/, '')).replace('{options}', () => options);
+            } else description = [base, ...extra.map(l => l.description)].join(' ');
+        }
+        return { id: t.id as string | undefined, name: evaluateText(localize(t.id as string, 'name', t.name), ctx), description, extra };
+    });
 }
 
 export interface StatblockTraitView extends Obj { name: unknown; description: unknown }

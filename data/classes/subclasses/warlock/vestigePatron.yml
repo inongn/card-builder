@@ -39,10 +39,15 @@ children:
     condition: $(!attributes.thirstingBlade)
   - id: vestigeCompanionExtraAttack
     type: Effect
-    target: traits[id=extraAttack].description["per turn."]
-    operation: replace
+    name: Command Vestige
+    description: a command to your Vestige to take an action in its stat block
+    target: traits[id=extraAttack].extra
+    operation: push
     condition: $(attributes.thirstingBlade == true)
-    value: "per turn, and you can replace one attack with a command to your Vestige to take an action in its stat block."
+    value:
+      id: vestigeCompanionExtraAttack
+      name: Command Vestige
+      description: a command to your Vestige to take an action in its stat block
   - id: commandVestige
     type: Activity
     duration: instantaneous

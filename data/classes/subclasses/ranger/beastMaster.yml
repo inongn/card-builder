@@ -34,10 +34,15 @@ children:
     condition: $(meta.level < 5)
   - id: commandCompanionExtraAttack
     type: Effect
-    target: traits[id=extraAttack].description["per turn."]
-    operation: replace
+    name: Command Primal Companion
+    description: "a command to your Primal Companion beast to take the Beast's Strike action$(meta.level >= 11 ? ' twice' : '')"
+    target: traits[id=extraAttack].extra
+    operation: push
     condition: $(meta.level >= 5)
-    value: "per turn, and you can replace one attack with a command to your Primal Companion beast to take the Beast's Strike action$(meta.level >= 11 ? ' twice' : '')."
+    value:
+      id: commandCompanionExtraAttack
+      name: Command Primal Companion
+      description: "a command to your Primal Companion beast to take the Beast's Strike action$(meta.level >= 11 ? ' twice' : '')"
   - id: commandPrimalCompanion
     type: Activity
     duration: instantaneous

@@ -124,7 +124,8 @@
     "damageResistance": "{Type}",
     "restoreChargeOne": "Restaura una carga de {name}.",
     "restoreChargeMany": "Restaura {quantity} cargas de {name}.",
-    "restoreChargeAll": "Restaura todas las cargas de {name}."
+    "restoreChargeAll": "Restaura todas las cargas de {name}.",
+    "extraAttackExtra": "{base}. Puedes reemplazar uno de esos ataques con {options}."
   },
   "subclassAffixes": {
     "prefixes": [

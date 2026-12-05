@@ -376,8 +376,8 @@ function sheetHelpers(ctx, char) {
             info,
             traits: (char.traits || []).map(t => ({
                 id: t.id,
-                name: safe(() => resolveTraits([t], { character: char, localize })[0].name),
-                description: safe(() => resolveTraits([t], { character: char, localize })[0].description)
+                name: safe(() => resolveTraits([t], { character: char, localize, lang })[0].name),
+                description: safe(() => resolveTraits([t], { character: char, localize, lang })[0].description)
             })),
             resources: (char.resources || []).map(r => ({
                 id: r.id,

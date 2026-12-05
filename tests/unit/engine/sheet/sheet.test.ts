@@ -50,8 +50,8 @@ describe('resolveTraits / resolveStatblock', () => {
     it('localizes then evaluates', () => {
         const out = resolveTraits([{ id: 'sprite', name: 'Sprite', description: 'x' }, { id: 'other', name: 'N', description: 'Level $(meta.level)' }], { character: char, localize });
         expect(out).toEqual([
-            { id: 'sprite', name: 'Duende', description: 'CD 14' },
-            { id: 'other', name: 'N', description: 'Level 8' },
+            { id: 'sprite', name: 'Duende', description: 'CD 14', extra: [] },
+            { id: 'other', name: 'N', description: 'Level 8', extra: [] },
         ]);
     });
     it('statblock: evaluated name and traits; term lookup for known trait names, character falls back to the statblock', () => {

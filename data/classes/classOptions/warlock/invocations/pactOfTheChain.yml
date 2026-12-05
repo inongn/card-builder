@@ -17,7 +17,12 @@ children:
     condition: $(!attributes.thirstingBlade)
   - id: pactOfTheChainExtraAttack
     type: Effect
-    target: traits[id=extraAttack].description["per turn."]
-    operation: replace
+    name: Command Familiar
+    description: a command to your familiar to make one attack of its own with its Reaction
+    target: traits[id=extraAttack].extra
+    operation: push
     condition: $(attributes.thirstingBlade == true)
-    value: "per turn, and you can replace one attack with a command to your familiar to make one attack of its own with its Reaction."
+    value:
+      id: pactOfTheChainExtraAttack
+      name: Command Familiar
+      description: a command to your familiar to make one attack of its own with its Reaction

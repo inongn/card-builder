@@ -127,7 +127,7 @@ const SectionHeading = ({ label }) => (
 
 export const CompactLeftColumn = memo(({ char, leftColRef, showResources = false, showTraits = false, showIdentity = true }) => {
     const { t, localize, lang } = useLocale();
-    const traits = resolveTraits(char?.traits, { character: char, localize });
+    const traits = resolveTraits(char?.traits, { character: char, localize, lang });
     const sortedResources = showResources ? sortResources(char.resources || []) : [];
 
     // Passive info rows
@@ -333,7 +333,7 @@ export const CompactLeftColumn = memo(({ char, leftColRef, showResources = false
 
 const CompactRightColumn = memo(({ char }) => {
     const { t, localize, lang } = useLocale();
-    const traits = resolveTraits(char?.traits, { character: char, localize });
+    const traits = resolveTraits(char?.traits, { character: char, localize, lang });
     const sortedResources = sortResources(char.resources || []);
 
     // Activities grouped by category
@@ -425,7 +425,7 @@ export const CompactPrintPage = memo(({ char, style }) => {
 
 const CompactActivityRightColumn = memo(({ char, activitySlotRef, groupedActivities, showResources = true, showTraits = true }) => {
     const { t, localize, lang } = useLocale();
-    const traits = resolveTraits(char?.traits, { character: char, localize });
+    const traits = resolveTraits(char?.traits, { character: char, localize, lang });
     const sortedResources = showResources ? [] : sortResources(char.resources || []);
     const renderTraits = !showTraits;
 

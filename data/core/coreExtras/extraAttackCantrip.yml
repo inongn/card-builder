@@ -1,5 +1,10 @@
 type: Effect
 id: extraAttackCantrip
-target: traits[id=extraAttack].description["per turn."]
-operation: replace
-value: "per turn, and you can replace one attack with a cantrip."
+name: Cantrip
+description: a cantrip
+target: traits[id=extraAttack].extra
+operation: push
+value:
+  id: extraAttackCantrip
+  name: Cantrip
+  description: a cantrip
