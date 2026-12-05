@@ -1,5 +1,5 @@
 // mdui styles and the components the app shell and screens rely on (registered once, before first render).
-import 'mdui/mdui.css';
+import '../styles/vendor.css';
 import 'mdui';
 
 import 'mdui/components/navigation-rail.js';

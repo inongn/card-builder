@@ -16,22 +16,11 @@ import { defineConfig, globalIgnores } from 'eslint/config'
  */
 const LEGACY_FILES = [
   'src/App.jsx',
-  'src/components/AutoFitContent.jsx',
   'src/components/DebugDrawer.jsx',
   'src/components/PropertyExplorer.jsx',
-  'src/components/cards/ActivityCard.jsx',
-  'src/components/cards/ActivitySheet.jsx',
-  'src/components/cards/CharacterSheet.jsx',
-  'src/components/cards/CompactPrintPage.jsx',
-  'src/components/cards/DiceRoller.jsx',
-  'src/components/cards/StatblockCard.jsx',
   'src/data/artworkData.js',
   'src/i18n.jsx',
   'src/screens/DashboardScreen.jsx',
-  'src/screens/PrintScreen.jsx',
-  'src/utils/cardUtils.jsx',
-  'src/utils/diceUtils.js',
-  'src/utils/sheetUtils.js',
 ]
 
 // Build tooling and config: not shipped, runs in Node.

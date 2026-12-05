@@ -2,7 +2,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compileData } from '../../../tools/data-compiler/index';
 import { extractEnglishLocale } from '../../../tools/data-compiler/locale';
-import { localizeInfoboxValue } from '../../../src/utils/sheetUtils.js';
+import { localizeInfoboxValue } from '../../../src/i18n/infobox';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const { db, files } = compileData({ root: ROOT });

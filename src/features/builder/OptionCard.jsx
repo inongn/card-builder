@@ -1,6 +1,5 @@
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { Markdown } from '../../ui/markdown/Markdown';
 import { resolveOptionSummary } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { getSpeciesArtwork, getClassArtwork, getSubclassArtwork, getBackgroundArtwork } from '../../data/artworkData.js';
@@ -13,7 +12,7 @@ const OptionSummary = React.memo(function OptionSummary({ text }) {
     if (!/[*_`\\[\]]/.test(text)) {
         return <p style={{ margin: 0 }}>{text}</p>;
     }
-    return <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>;
+    return <Markdown>{text}</Markdown>;
 });
 
 export const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled, onClick, characterData }) {

@@ -2,7 +2,9 @@
    PRINT STYLESHEET
    Everything that styles the print screen and printed output lives here.
 
-   1. Design tokens
+   Tokens live in styles/tokens.css. Everything here is in the `print` layer, so it wins over app styles without
+   !important; the few exceptions beat inline styles or are in print-overrides.css.
+
    2. Visibility helpers
    3. Page sheets & wrappers (preview + print)
    4. Card pages (card grid, legacy card overrides, statblocks)
@@ -15,75 +17,20 @@
 
 
 /* ==========================================================================
-   1. DESIGN TOKENS
-   ========================================================================== */
-
-:root {
-  /* Page geometry (US Letter) */
-  --print-page-margin: 0.25in;
-  --print-landscape-w: 11in;
-  --print-landscape-h: 8.5in;
-  --print-portrait-w: 8.5in;
-  --print-portrait-h: 11in;
-
-  /* Ink & paper */
-  --print-paper: #fff;
-  --print-ink: #111;
-  --print-ink-emphasis: #444;
-  --print-ink-muted: #555;
-  --print-ink-subtle: #777;
-
-  /* Rules & borders */
-  --print-rule: #ccc;
-  --print-rule-soft: #e8e8e8;
-  --print-rule-strong: #999;
-
-  /* Typography */
-  --print-font: 'Google Sans Flex', sans-serif;
-  --print-font-width: "wdth" 60;
-  --print-fs-label: 0.58rem;
-  --print-fs-body: 0.78rem;
-  --print-fs-heading: 0.7rem;
-  --print-fs-stat: 0.95rem;
-  --print-fs-title: 1.05rem;
-  --print-fs-card: 0.8rem;
-  --print-fs-card-lg: 0.9rem;
-  --print-lh-tight: 1.25;
-  --print-lh-body: 1.3;
-  --print-tracking-label: 0.04em;
-  --print-tracking-heading: 0.06em;
-
-  /* Spacing */
-  --print-gap-1: 2px;
-  --print-gap-2: var(--space-1);
-  --print-gap-3: 6px;
-  --print-row-pad: 1px 4px;
-  --print-slot-pad: 8px 10px;
-
-  /* Shape & icons */
-  --print-radius: 6px;
-  --print-radius-card: 12px;
-  --print-icon-size: 12px;
-  --print-icon-size-sm: 10px;
-  --print-preview-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-
-/* ==========================================================================
    2. VISIBILITY HELPERS
    ========================================================================== */
 
 .show-on-print {
-  display: none !important;
+  display: none;
   /* intentional: hidden outside print */
 }
 
 .print-mode .show-on-print {
-  display: flex !important;
+  display: flex;
 }
 
 .print-mode .hide-on-print {
-  display: none !important;
+  display: none;
 }
 
 
@@ -134,12 +81,12 @@
 
 @media print {
   .print-mode :is(.print-page-wrapper, .ucp-page-wrapper) {
-    width: var(--page-w) !important;
-    height: var(--page-h) !important;
-    max-width: none !important;
-    margin: 0 !important;
-    aspect-ratio: auto !important;
-    background: var(--print-paper) !important;
+    width: var(--page-w);
+    height: var(--page-h);
+    max-width: none;
+    margin: 0;
+    aspect-ratio: auto;
+    background: var(--print-paper);
     break-after: page;
   }
 
@@ -148,12 +95,12 @@
   }
 
   .print-mode :is(.print-page, .cps-page, .ucp-page) {
-    position: relative !important;
+    position: relative;
     transform: none !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    background: var(--print-paper) !important;
-    overflow: hidden !important;
+    margin: 0;
+    box-shadow: none;
+    background: var(--print-paper);
+    overflow: hidden;
   }
 }
 
@@ -179,11 +126,11 @@
 }
 
 .print-mode .action-card-print-slot {
-  height: 100% !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .print-mode .main-card {
@@ -197,71 +144,71 @@
 .print-mode .card-container,
 .print-mode .main-card,
 .print-mode mdui-card {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  background: var(--print-paper) !important;
-  color: black !important;
-  border: 1px solid var(--print-rule) !important;
-  box-shadow: none !important;
-  border-radius: var(--print-radius-card) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  background: var(--print-paper);
+  color: black;
+  border: 1px solid var(--print-rule);
+  box-shadow: none;
+  border-radius: var(--print-radius-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Static cards and the main card are square-cornered on paper */
 .print-mode .static-card,
 .print-mode .main-card {
-  border-style: solid !important;
-  border-radius: 0 !important;
+  border-style: solid;
+  border-radius: 0;
 }
 
 .print-mode .inner-card {
-  height: min-content !important;
+  height: min-content;
 }
 
 .print-mode .card-header {
-  flex-shrink: 0 !important;
-  display: grid !important;
-  text-align: left !important;
+  flex-shrink: 0;
+  display: grid;
+  text-align: left;
 }
 
 .print-mode .card-content {
-  flex: 1 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .print-mode .card-description,
 .print-mode .card-content {
   font-size: var(--print-fs-body);
-  font-family: var(--print-font) !important;
-  font-variation-settings: var(--print-font-width) !important;
+  font-family: var(--print-font);
+  font-variation-settings: var(--print-font-width);
 }
 
 .print-mode .card-description-paragraph:last-child {
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 
 .print-mode .card-grid {
-  flex-shrink: 0 !important;
-  margin: var(--print-gap-2) 0 !important;
+  flex-shrink: 0;
+  margin: var(--print-gap-2) 0;
 }
 
 .print-mode .grid-value-chip {
-  background-color: var(--print-paper) !important;
-  color: black !important;
-  font-size: var(--mdui-typescale-label-medium-size, 0.8rem) !important;
+  background-color: var(--print-paper);
+  color: black;
+  font-size: var(--mdui-typescale-label-medium-size, 0.8rem);
 }
 
 .print-mode .icon-accent,
 .print-mode mdui-icon[style*="var(--color-accent)"] {
-  color: var(--print-ink-subtle) !important;
+  color: var(--print-ink-subtle) !important; /* beats the inline colour */
 }
 
 .print-mode .card-description.extra,
@@ -280,21 +227,21 @@
 /* Character-sheet card: play-only widgets are replaced by static values */
 .print-mode .stat-box-row,
 .print-mode .resource-dots {
-  display: none !important;
+  display: none;
 }
 
 .print-mode .saves-list {
-  display: flex !important;
-  flex-direction: column !important;
-  grid-template-rows: none !important;
-  grid-auto-flow: row !important;
+  display: flex;
+  flex-direction: column;
+  grid-template-rows: none;
+  grid-auto-flow: row;
 }
 
 .print-mode .resource-qty {
-  display: inline-block !important;
+  display: inline-block;
   font-weight: 700;
   font-size: var(--print-fs-card-lg);
-  color: var(--print-ink) !important;
+  color: var(--print-ink);
   text-align: center;
   min-width: 18px;
   flex-shrink: 0;
@@ -304,16 +251,16 @@
   display: inline-block;
   font-weight: 700;
   font-size: var(--print-fs-card);
-  color: var(--print-ink-muted) !important;
+  color: var(--print-ink-muted);
   text-align: center;
   min-width: 40px;
   flex-shrink: 0;
 }
 
 .print-mode .trait-list-item {
-  font-size: var(--print-fs-card) !important;
-  line-height: var(--print-lh-body) !important;
-  color: var(--print-ink) !important;
+  font-size: var(--print-fs-card);
+  line-height: var(--print-lh-body);
+  color: var(--print-ink);
 }
 
 
@@ -326,18 +273,18 @@
 /* Section heading: small caps label with a hairline underneath */
 .print-mode .cps-heading,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .title-primary {
-  font-size: var(--print-fs-heading) !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: var(--print-tracking-heading) !important;
-  color: var(--print-ink-muted) !important;
-  margin-bottom: 1px !important;
-  padding: 0 0 1px !important;
-  border-bottom: 1px solid var(--print-rule) !important;
+  font-size: var(--print-fs-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--print-tracking-heading);
+  color: var(--print-ink-muted);
+  margin-bottom: 1px;
+  padding: 0 0 1px;
+  border-bottom: 1px solid var(--print-rule);
 }
 
 .print-mode .cps-heading {
-  margin-top: var(--print-gap-2) !important;
+  margin-top: var(--print-gap-2);
 }
 
 /* Item / row: plain line separated by a hairline, no card chrome */
@@ -345,14 +292,14 @@
 .print-mode .cps-skill-row,
 .print-mode .cps-save-row,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item {
-  border-bottom: 1px solid var(--print-rule-soft) !important;
+  border-bottom: 1px solid var(--print-rule-soft);
 }
 
 .print-mode .cps-item:last-child,
 .print-mode .cps-skill-row:last-child,
 .print-mode .cps-save-row:last-child,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item:last-child {
-  border-bottom: none !important;
+  border-bottom: none;
 }
 
 /* Body text */
@@ -360,8 +307,8 @@
 .print-mode .cps-skill-row,
 .print-mode .cps-save-row,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-content {
-  font-family: var(--print-font) !important;
-  font-variation-settings: var(--print-font-width) !important;
+  font-family: var(--print-font);
+  font-variation-settings: var(--print-font-width);
   font-size: var(--print-fs-body);
   line-height: var(--print-lh-body);
   color: var(--print-ink);
@@ -371,19 +318,19 @@
 .print-mode .cps-line strong,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-line strong {
   font-weight: 700;
-  color: var(--print-ink) !important;
+  color: var(--print-ink);
 }
 
 .print-mode .cps-line em,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-line em {
   font-style: italic;
-  color: var(--print-ink-emphasis) !important;
+  color: var(--print-ink-emphasis);
 }
 
 /* Resource / activity icons: small, keep their colour */
 .print-mode .cps-icon mdui-icon,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-icon mdui-icon {
-  font-size: var(--print-icon-size) !important;
+  font-size: var(--print-icon-size);
 }
 
 /* Resource quantity & recovery badges */
@@ -416,15 +363,15 @@
 /* Half-page frame (also used by the compact sheet's left panel) */
 .print-mode :is(.activity-sheet-print-slot, .compact-charsheet-print-slot) {
   grid-row: 1 / span 1;
-  height: 100% !important;
-  overflow: hidden !important;
+  height: 100%;
+  overflow: hidden;
   /* never scroll — clip at the page edge */
-  border: 1px solid var(--print-rule) !important;
-  border-radius: 0 !important;
-  padding: var(--print-slot-pad) !important;
-  background: var(--print-paper) !important;
-  color: black !important;
-  box-sizing: border-box !important;
+  border: 1px solid var(--print-rule);
+  border-radius: 0;
+  padding: var(--print-slot-pad);
+  background: var(--print-paper);
+  color: black;
+  box-sizing: border-box;
 }
 
 .print-mode .cps-activity-slot {
@@ -437,67 +384,67 @@
 }
 
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-container {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: var(--print-gap-3) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--print-gap-3);
 }
 
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .aside-card-group {
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-list {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item {
   display: block;
-  padding: var(--print-row-pad) !important;
-  margin-bottom: 0 !important;
-  gap: var(--print-gap-3) !important;
-  background: transparent !important;
-  border: none;
-  border-radius: 0 !important;
-  transition: none !important;
+  padding: var(--print-row-pad);
+  margin-bottom: 0;
+  gap: var(--print-gap-3);
+  border-top: none;
+  border-right: none;
+  border-left: none;
+  border-radius: 0;
+  transition: none;
   /* no web hover transition */
 }
 
 /* No hover highlight on paper */
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item:hover {
-  background: transparent !important;
   border-color: transparent;
   border-bottom-color: var(--print-rule-soft);
 }
 
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-icon {
-  margin-top: 0 !important;
-  margin-right: var(--print-gap-3) !important;
-  line-height: 0.9 !important;
+  margin-top: 0;
+  margin-right: var(--print-gap-3);
+  line-height: 0.9;
 }
 
 /* Neutralise accent-coloured text only — icon colours are left alone */
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) :is(.activity-sheet-content, .activity-sheet-line, .activity-sheet-line span, .activity-sheet-line p) {
-  color: var(--print-ink) !important;
+  color: var(--print-ink);
 }
 
 /* Two-column page layout: card slot | activity slot */
 .print-mode .print-grid.activity-sheet-2x1-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  grid-template-rows: 1fr !important;
-  gap: 0 !important;
-  height: 100% !important;
-  width: 100% !important;
-  overflow: hidden !important;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr;
+  gap: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
 }
 
 .print-mode .activity-sheet-2x1-grid .main-card-print-slot {
-  grid-column: 1 / span 1 !important;
-  grid-row: 1 / span 1 !important;
-  height: 100% !important;
-  overflow: hidden !important;
+  grid-column: 1 / span 1;
+  grid-row: 1 / span 1;
+  height: 100%;
+  overflow: hidden;
 }
 
 
@@ -684,7 +631,7 @@
 }
 
 .print-mode .cps-prof-icon {
-  font-size: var(--print-icon-size-sm) !important;
+  font-size: var(--print-icon-size-sm);
   color: var(--print-ink-muted);
 }
 
@@ -797,56 +744,56 @@
 
 /* Statblock card auto-fit and print styling */
 .print-mode .statblock-card .statblock-content-wrapper {
-  flex: 1 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .print-mode .statblock-card .auto-fit-container {
-  flex: 1 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .print-mode .statblock-card .auto-fit-inner {
-  display: block !important;
-  height: auto !important;
-  width: 100% !important;
-  line-height: 1.25 !important;
+  display: block;
+  height: auto;
+  width: 100%;
+  line-height: 1.25;
 }
 
 .print-mode .statblock-card .auto-fit-inner,
 .print-mode .statblock-card .auto-fit-inner *,
 .print-mode .statblock-card .auto-fit-inner .card-content,
 .print-mode .statblock-card .auto-fit-inner .card-description {
-  font-size: inherit !important;
+  font-size: inherit !important; /* beats the inline size the auto-fit sets */
 }
 
 .print-mode .statblock-card .auto-fit-inner .card-content {
-  display: block !important;
-  flex: none !important;
-  min-height: auto !important;
-  height: auto !important;
-  overflow: visible !important;
-  padding: 0 !important;
+  display: block;
+  flex: none;
+  min-height: auto;
+  height: auto;
+  overflow: visible;
+  padding: 0;
 }
 
 .print-mode .statblock-card .statblock-section-header {
-  font-size: 0.85em !important;
-  margin-top: 3px !important;
-  margin-bottom: 2px !important;
+  font-size: 0.85em;
+  margin-top: 3px;
+  margin-bottom: 2px;
 }
 
 .print-mode .statblock-card mdui-divider {
-  margin: 2px 0 !important;
+  margin: 2px 0;
 }
 
 .print-mode .auto-fit-inner .card-description {
-  font-size: inherit !important;
+  font-size: inherit;
 }
 
 
@@ -858,24 +805,24 @@
 /* Suppress interactive play styling in print output */
 @media print {
   .dice-roller {
-    background: none !important;
-    border: none !important;
-    padding: 0 !important;
-    color: inherit !important;
-    box-shadow: none !important;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    box-shadow: none;
   }
 
   .dice-roller .dice-icon {
-    display: none !important;
+    display: none;
   }
 
   .hp-input {
-    border-bottom: none !important;
-    background: none !important;
+    border-bottom: none;
+    background: none;
   }
 
   .resource-dot-interactive {
-    cursor: default !important;
+    cursor: default;
   }
 }
 
@@ -906,22 +853,22 @@
   .header-nav,
   mdui-fab,
   .hide-on-print {
-    display: none !important;
+    display: none;
   }
 
   .show-on-print {
-    display: block !important;
+    display: block;
   }
 
   .print-screen {
-    padding: 0 !important;
-    margin: 0 !important;
-    display: block !important;
-    width: 100% !important;
+    padding: 0;
+    margin: 0;
+    display: block;
+    width: 100%;
     transform: none !important;
-    border: none !important;
-    background: none !important;
-    overflow: visible !important;
+    border: none;
+    background: none;
+    overflow: visible;
   }
 
   .print-content {
@@ -929,7 +876,7 @@
   }
 
   * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

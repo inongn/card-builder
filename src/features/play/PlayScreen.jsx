@@ -1,10 +1,11 @@
 import React from 'react';
-import { CharacterSheet } from '../components/cards/CharacterSheet';
-import { ActivityCard } from '../components/cards/ActivityCard';
-import { ActivitySheet, sortByResource } from '../components/cards/ActivitySheet';
-import { StatblockCard } from '../components/cards/StatblockCard';
-import { getAssetUrl } from '../data/artworkData';
-import { useLocale } from '../i18n';
+import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
+import { getAssetUrl } from '../../data/artworkData';
+import { useLocale } from '../../i18n';
+import { ActivityCard } from '../sheet/ActivityCard';
+import { ActivitySheet } from '../sheet/ActivitySheet';
+import { CharacterSheet } from '../sheet/CharacterSheet';
+import { StatblockCard } from '../sheet/StatblockCard';
 import 'mdui/components/button.js';
 import 'mdui/components/icon.js';
 import 'mdui/components/avatar.js';
@@ -46,78 +47,8 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
         };
     }, []);
 
-    // Group activities by their 'time' property
-    const groupedActivities = React.useMemo(() => {
-        const coreIds = ['dash', 'disengage', 'hide', 'dodge', 'help', 'ready', 'study', 'search', 'influence'];
-        const groups = {
-            'core': [],
-            'action': [],
-            'bonus action': [],
-            'reaction': [],
-            'free action': [],
-            'other': []
-        };
-
-        characterData.activities.forEach((activity) => {
-
-
-            const id = (activity.id || '').toLowerCase();
-            if (coreIds.includes(id)) {
-                groups['core'].push(activity);
-                return;
-            }
-
-            const time = activity.time?.toLowerCase() || 'other';
-
-            // Normalize the time value to match our categories
-            if (groups[time]) {
-                groups[time].push(activity);
-            } else {
-                groups['other'].push(activity);
-            }
-        });
-
-        // Sub-sort each group by resource (no resource first)
-        Object.keys(groups).forEach(key => {
-            groups[key] = sortByResource(groups[key]);
-        });
-
-        return groups;
-    }, [characterData.activities]);
-
-    const groupedAllies = React.useMemo(() => {
-        const statblocks = characterData.statblocks || [];
-        const groups = {
-            companions: [],
-            wildshapes: [],
-            summons: []
-        };
-
-        statblocks.forEach(sb => {
-            const tags = sb.tags || [];
-            const hasTag = (tag) => tags.some(t => String(t).toLowerCase() === tag.toLowerCase());
-
-            if (hasTag('primalcompanion') || hasTag('steed') || hasTag('familiar')) {
-                groups.companions.push(sb);
-            } else if (hasTag('titanFormTemplate') || hasTag('wildShapeTemplate') || hasTag('lunarWildShape')) {
-                groups.wildshapes.push(sb);
-            } else {
-                groups.summons.push(sb);
-            }
-        });
-
-        return groups;
-    }, [characterData.statblocks]);
-
-    // Define the order and display names for categories
-    const activityCategories = [
-        { key: 'core', label: t('activitySheet.coreActions') },
-        { key: 'action', label: t('activitySheet.actions') },
-        { key: 'bonus action', label: t('activitySheet.bonusActions') },
-        { key: 'reaction', label: t('activitySheet.reactions') },
-        { key: 'free action', label: t('activitySheet.specialActions') },
-        { key: 'other', label: t('activitySheet.otherActions') }
-    ];
+    const groupedActivities = React.useMemo(() => groupActivities(characterData.activities, PLAY_CORE_IDS), [characterData.activities]);
+    const groupedAllies = React.useMemo(() => groupStatblocks(characterData.statblocks), [characterData.statblocks]);
 
     const allyCategories = [
         { key: 'companions', label: t('categories.companions') },
@@ -166,18 +97,18 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
 
             <div className="content play-content">
                 <div className="play-content-main">
-                    <CharacterSheet char={characterData} ref={mainCardRef} className="main-card" onNavigate={onNavigate} />
+                    <CharacterSheet char={characterData} ref={mainCardRef} className="main-card" />
                 </div>
                 <div className="play-content-aside" ref={asideRef}>
                     {useActivitySheet ? (
                         <ActivitySheet groupedActivities={groupedActivities} characterData={characterData} />
                     ) : (
-                        activityCategories.map(({ key, label }) => {
+                        CATEGORY_ORDER.map(key => {
                             const activities = groupedActivities[key];
                             if (activities.length === 0) return null;
                             return (
                                 <div key={key} className="aside-card-group">
-                                    <div className="title-primary">{label}</div>
+                                    <div className="title-primary">{t(CATEGORY_LABEL_KEYS[key])}</div>
                                     <mdui-collapse accordion>
                                         {activities.map((item, i) => (
                                             <ActivityCard key={`${item.id || 'activity'}-${i}`} activity={item} char={characterData} />

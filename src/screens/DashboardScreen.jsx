@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { getAssetUrl } from '../data/artworkData';
 import { useLocale } from '../i18n';
-import { localizeSubclass, formatClassWithSubclass } from '../utils/sheetUtils';
+import { localizeSubclass, formatClassWithSubclass } from '../i18n/infobox';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu.js';
 import 'mdui/components/menu-item.js';
@@ -69,7 +69,7 @@ export const DashboardScreen = ({
         const displaySpecies = (charSaved.species && localize(charSaved.speciesId || charSaved.species.toLowerCase(), 'name', charSaved.species)) || charSaved.species;
         const displayBg = (charSaved.background && localize(charSaved.backgroundId || charSaved.background.toLowerCase(), 'name', charSaved.background)) || charSaved.background;
         const displayClass = (charSaved.class && localize(charSaved.classId || charSaved.class.toLowerCase(), 'name', charSaved.class)) || charSaved.class;
-        const displaySub = localizeSubclass(charSaved.sub, charSaved.subId, localize, lang);
+        const displaySub = localizeSubclass(charSaved.sub, charSaved.subId, localize);
 
         const bgSpecies = [displaySpecies, displayBg].filter(Boolean).join(' ');
         const classStr = formatClassWithSubclass(displayClass, displaySub, lang);
@@ -164,7 +164,7 @@ export const DashboardScreen = ({
                             const displaySpecies = (featuredCharacter.species && localize(featuredCharacter.speciesId || featuredCharacter.species.toLowerCase(), 'name', featuredCharacter.species)) || featuredCharacter.species;
                             const displayBg = (featuredCharacter.background && localize(featuredCharacter.backgroundId || featuredCharacter.background.toLowerCase(), 'name', featuredCharacter.background)) || featuredCharacter.background;
                             const displayClass = (featuredCharacter.class && localize(featuredCharacter.classId || featuredCharacter.class.toLowerCase(), 'name', featuredCharacter.class)) || featuredCharacter.class;
-                            const displaySub = localizeSubclass(featuredCharacter.sub, featuredCharacter.subId, localize, lang);
+                            const displaySub = localizeSubclass(featuredCharacter.sub, featuredCharacter.subId, localize);
 
                             const bgSpecies = [displaySpecies, displayBg].filter(Boolean).join(' ');
                             const classStr = formatClassWithSubclass(displayClass, displaySub, lang);

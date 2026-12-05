@@ -11,8 +11,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor-mdui': ['mdui'],
-          'vendor-markdown': ['react-markdown', 'remark-gfm']
+          'vendor-mdui': ['mdui']
         }
       }
     }
