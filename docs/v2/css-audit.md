@@ -15,7 +15,7 @@ Card-view note: the owner is dropping the card view (the activity sheet becomes 
 | `dashboard/dashboard.css` | C1 | 401 | 320 | 73 -> 0 | 15 -> 0 | 8 -> 0 | 10 -> 0 | 0 | 0 |
 | `share/dialogs.css` | C1 | 286 | 313 | 78 -> 0 | 18 -> 0 | 0 | 9 -> 0 | 0 | 0 |
 | `play/play.css` | C1 | 56 | 54 | 4 -> 0 | 0 | 1 -> 0 | 0 | 0 | 0 |
-| `builder/builder.css` | C2 | 953 | | 121 | 33 | 9 | 15 | 0 | 0 |
+| `builder/builder.css` | C2 | 953 | 790 | 121 -> 0 | 33 -> 0 | 9 -> 0 | 15 -> 0 | 0 | 0 |
 | `sheet/sheet.css` | C2 | 611 | | 64 | 10 | 2 | 11 | 3 | 0 |
 | `print/print.css` | C2 | 888 | | 37 | 0 (uses `--print-*`) | 0 | 10 | 3 | 0 |
 | `print/print-overrides.css` | C2 | 8 | | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -341,7 +341,7 @@ Dead = no use in `src/**/*.ts(x)`, `tests/`, `index.html` (dynamic names such as
 | `dashboard.css` | `.featured-hero__fallback` `background-color`/`color` use `var(--mdui-color-*, #333)` on RGB triplets: the declaration is invalid at computed-value time, so it renders as `transparent` / inherited | removed (identical render); see candidates |
 | `dialogs.css` | `animation: fadeIn 0.2s ease-out` references a keyframe that exists nowhere | removed |
 | `play.css` | `display: grid`, `gap`, repeated in the phone media block; `-webkit-overflow-scrolling` | removed |
-| `builder.css` (C2) | `.builder-content`, `.card-media-placeholder`, `.card-vertical__content`, `.category-section`, `.image-dropzone`, `.image-preview`, `.image-preview-card`, `.option-item-body/-desc/-meta/-title`, `.preset-label`, `.resource-total`, `.stepper-portrait-item`, `.surface-card__body/__header/__label/__value` (`surface-card` itself is used by debug) | C2 to delete after re-grep |
+| `builder.css` (C2) | `.builder-content`, `.card-media-placeholder`, `.card-vertical__content`, `.category-section`, `.image-dropzone`, `.image-preview`, `.image-preview-card`, `.option-item-body/-desc/-meta/-title`, `.preset-label`, `.resource-total`, `.stepper-portrait-item`, `.surface-card__body/__header/__label/__value` (`surface-card` itself is used by debug) | removed (C2); also all `.surface-card*` (no TSX uses it, debug included) and the `.dark` slider rules (no `.dark` class exists) |
 | `sheet.css` (C2) | `.main-card-subtitle`, `.resource-list`, `.subtitle-line`, `.subtitle-separator`, `.weapon-item` | C2 |
 | `print.css` (C2) | `.header-nav`, `.main-content`; **[card-view]** card slots | C2 |
 | `debug.css` | `.debug-drawer`; `prop-type-badge--*` are dynamic (alive) | debug agent |
@@ -354,7 +354,7 @@ Duplicated: the dashboard row and the featured banner repeat the same subtitle s
 | File | Max compound selectors | Notes |
 |---|---|---|
 | all C1 files | 2 | 2 only for `.mdui-theme-light/dark .x`, `.x > *`, `.play-content__aside .title-primary` |
-| `builder.css` | 2 | 20 two-part selectors; 1 `::part` |
+| `builder.css` | 2 | 2 only for state/context (`.x.is-y .z`, `.x .y` inside a block); 1 `::part` |
 | `sheet.css` | 3 | 15 two-part, 1 three-part |
 | `print.css` | 4 | 123 two-part (`.print-mode .x`), 18 three-part, 4 four-part (`.print-mode .statblock-card .auto-fit-inner *` / `.card-content` / `.card-description`) |
 | `debug.css` | 2 | |
@@ -411,8 +411,8 @@ Raw breakpoints in use: `(max-width: 890px)` x5 and `(min-width: 891px)` x4 (an 
 | `dashboard.css` `.featured-hero__fallback` | `var(--mdui-color-surface-container-highest, #333)` on a triplet | `transparent`, inherited colour | surface-container-highest bg, on-surface-variant text; visible only for a phone banner without portrait |
 | `dialogs.css` `.recipe-preview-card` | `animation: fadeIn` without keyframes | none | a 0.2s fade-in |
 | `sheet.css:218` (C2) | `var(--mdui-color-primary, #b00020)` as a colour | invalid, falls back to inherited | `rgb(var(--mdui-color-primary))` |
-| `builder.css` (C2) | `#ffffff`/`#fff` text colours, fixed black/white alphas | | |
-| sheet/builder transitions | `var(--mdui-motion-duration-short1, 150ms)` | 50ms | 150ms |
+| `builder.css` | `.dark .custom-slider-tick` (and zone variants) never matched: no element carries `.dark` (mdui uses `.mdui-theme-dark`) | tick is black at 15% alpha in both themes | white tick in dark mode |
+| sheet transitions | `var(--mdui-motion-duration-short1, 150ms)` | 50ms | 150ms |
 
 ## 10. Normalization candidates (off-scale values kept as named local properties)
 
@@ -451,6 +451,19 @@ Not snapped. Impact is an estimate of the visible change if snapped to the neare
 | easing `ease` / `ease-out` everywhere | all | `--mdui-motion-easing-standard` (a different curve) | subtle motion only |
 | `0.5px` tracking | dashboard, dialogs (`--tracking-uppercase`) | `--tracking-wide` 0.05em | sub-pixel |
 | breakpoint 890/891 | tokens/media.css | mdui `md` 840 | 50px band changes layout |
+| `0.825rem`, line-height `1.35` | builder `--card-vertical-media-body-size`, `--card-vertical-media-body-line-height` | `--font-size-md` 0.85 / `--line-height-snug` 1.4 | 0.4px, ~1px per line |
+| `1.2rem`, line-height `1.25` | builder `--card-vertical-headline-size`, `--card-vertical-headline-line-height` | `--font-size-2xl` 1.1 / `--line-height-tight` 1.2 | 1.6px, <1px per line |
+| `0.95rem` | builder `--portrait-picker-title-size` | `--font-size-lg` 0.9 / `--font-size-xl` 1 | 0.8px |
+| shadows `0 4px 14px .12`, `0 1px 3px .6`, `0 1px 2px .6/.7`, `0 2px 4px .25` | builder `--card-vertical-shadow`, `--card-vertical-*-shadow`, `--custom-slider-thumb-shadow` | `--mdui-elevation-level1`/`level2` (different look) | visible |
+| `1.5px` border | builder `--custom-slider-cap-border-width` | `--border-width-hairline` 1 / `-thick` 2 | 0.5px |
+| `36px` | builder `--stepper-indicator-size` | `--space-7` 40 / `--space-6` 32 | indicator and connector geometry |
+| `30px` | builder `--stepper-body-indent-mobile` | `--space-6` 32 | 2px |
+| `22px` | builder `--custom-slider-thumb-size` | `--space-4-5` 20 / `--space-5` 24 | 1-2px |
+| `72px`, `80px` | builder `--options-list-clearance`, `--builder-screen-main-clearance` | `--space-9` 64 / none | scroll end gap (FAB clearance) |
+| `88px` | builder `--options-list-row-estimate` | none (`contain-intrinsic-size`, no visual effect) | none |
+| `350px`, `320px` | builder `--instructions-panel-min-height`, `--instructions-panel-text-width` | none | panel height / text measure |
+| `90px`, `380px` | builder `--portrait-picker-cell-min`, `--portrait-picker-max-height` | none | thumbnail columns, grid height |
+| gradients with `4px`/`8px` stripes | builder `--custom-slider-inactive-hatch`, `--custom-slider-cap-hatch` | none | n/a |
 | `rem` spacing -> px tokens | dashboard margins (1rem/2rem/.25rem/.75rem/1.25rem/1.5rem) | same value at the default 16px root | none at default font size; with a user-enlarged root font they no longer scale |
 
 C2 files (builder, sheet, print) and debug add roughly the same families: see section 2 for every value; the notable off-scale groups are font sizes `0.6/0.7/0.78/0.82/0.825/0.84/0.88/0.95/1.05/1.2/1.4` rem, line heights `1.1/1.25/1.3/1.35/1.45/1.6/0.9`, radii `6/14/20px`, spacings `3px/5px/10px/14px/17px/20px/30px/36px/40px/72px/80px/100px`, border widths `0.5px/1.5px`, shadows (10 distinct), durations `120ms`, and `.55`/`.65`/`.7`/`.85` alphas.

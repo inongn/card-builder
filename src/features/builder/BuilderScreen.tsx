@@ -164,7 +164,7 @@ export const BuilderScreen = () => {
     };
 
     return (
-        <div className={`container builder-screen ${isMobileOptionsActive ? 'options-active' : ''}`}>
+        <div className={`container builder-screen ${isMobileOptionsActive ? 'is-options-active' : ''}`}>
             <mdui-top-app-bar
                 variant="small"
             >
@@ -173,7 +173,7 @@ export const BuilderScreen = () => {
                 {topAppBarRightAction}
             </mdui-top-app-bar>
 
-            <div className="builder-layout">
+            <div className="builder-screen__layout">
                 <StepNav
                     categories={categories}
                     availableCategories={availableCategories}
@@ -192,7 +192,7 @@ export const BuilderScreen = () => {
 
                 {/* Right panel: scrollable options list or instructions */}
                 <div
-                    className="builder-main"
+                    className="builder-screen__main"
                     key={displaySlotItem ? getItemUniqueId(displaySlotItem) : 'instructions'}
                 >
                     {renderOptionsPane()}
@@ -200,12 +200,12 @@ export const BuilderScreen = () => {
             </div>
 
             {isMobile && (isMobileOverlayActive || isComplete) && (
-                <div className="desktop-hidden builder-mobile-fab-container">
+                <div className="desktop-hidden builder-screen__fabs">
                     {isMobileOverlayActive && (
                         <mdui-fab
                             icon="arrow_back"
                             onClick={handlePreviousClick}
-                            className="builder-mobile-fab-prev"
+                            className="builder-screen__fab"
                         >
                             {t('builder.previous', 'Previous')}
                         </mdui-fab>
@@ -219,7 +219,7 @@ export const BuilderScreen = () => {
                         }
                         disabled={isMobileOverlayActive && (!isCurrentSelectionFilled && !isComplete) ? true : undefined}
                         onClick={isMobileOverlayActive ? handleNextOrSaveClick : onSave}
-                        className="builder-mobile-fab"
+                        className="builder-screen__fab"
                     >
                         {nextButtonLabel}
                     </mdui-fab>

@@ -40,6 +40,7 @@ export const AllyPane = ({ allyItem, characterData, nextButton }: { allyItem: St
                             </div>,
                             <div key={`input-${item.node.id || item.node.name}`} className="ally-input">
                                 <mdui-text-field
+                                    className="ally-input__field"
                                     variant="outlined"
                                     type="text"
                                     value={String(val)}

@@ -157,10 +157,10 @@ export async function openDebug(page) {
 const CATEGORIES = ['origin', 'class', 'abilities', 'arsenal'];
 
 async function ensureCategory(page, cat) {
-  const item = page.locator(`.step-item[value="${cat}"]`);
-  const active = await item.evaluate(e => e.classList.contains('active'));
+  const item = page.locator(`.stepper__item[value="${cat}"]`);
+  const active = await item.evaluate(e => e.classList.contains('is-active'));
   if (!active) {
-    await item.locator('.step-header-container').click();
+    await item.locator('.stepper__row').click();
     await page.waitForTimeout(300);
     await settle(page);
   }

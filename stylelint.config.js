@@ -9,7 +9,6 @@ export default {
   files: ['src/**/*.css'],
   // TODO(css-conventions.md): remove each entry as its stylesheet is converted
   ignoreFiles: [
-    'src/features/builder/builder.css',
     'src/features/sheet/sheet.css',
     'src/features/print/print.css',
     'src/features/print/print-overrides.css',

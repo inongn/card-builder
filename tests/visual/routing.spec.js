@@ -47,14 +47,14 @@ test.describe('hash routing', () => {
     await editFromPlay(page);
     expect(await hashOf(page)).toMatch(/^#\/builder\/\w+/);
 
-    await page.locator('.step-item[value="class"] .step-header-container').click();
+    await page.locator('.stepper__item[value="class"] .stepper__row').click();
     await expect.poll(() => hashOf(page)).toBe('#/builder/class');
     const entries = await entryCount(page);
 
     await page.reload();
     await page.locator('.builder-screen').waitFor();
     expect(await hashOf(page)).toBe('#/builder/class');
-    await expect(page.locator('.step-item[value="class"]')).toHaveClass(/active/);
+    await expect(page.locator('.stepper__item[value="class"]')).toHaveClass(/is-active/);
     // the restored draft is the character being edited
     await expect(page.locator('.builder-screen')).toContainText(/Wizard/i);
     expect(await entryCount(page)).toBe(entries);

@@ -14,7 +14,8 @@ export interface StatSliderProps {
 }
 
 /** Position and size of a track segment, in percent of the track. */
-const segment = (left: number, width: number): React.CSSProperties => ({ left: `${left}%`, width: `${width}%` });
+const segment = (left: number, width: number): React.CSSProperties =>
+    ({ '--custom-slider-segment-left': `${left}%`, '--custom-slider-segment-width': `${width}%` } as React.CSSProperties);
 
 /** Thumb and fill positions as CSS custom properties, so a drag can move them without waiting for a render. */
 const positions = (value: number, creationMin: number, pct: (v: number) => number) => ({
@@ -50,8 +51,8 @@ export const StatSlider = ({
 
         // Immediate DOM updates for lag-free sliding
         const { left, fillWidth } = positions(clamped, creationMin, pct);
-        trackRef.current?.style.setProperty('--slider-left', left);
-        trackRef.current?.style.setProperty('--slider-fill', fillWidth);
+        trackRef.current?.style.setProperty('--custom-slider-left', left);
+        trackRef.current?.style.setProperty('--custom-slider-fill', fillWidth);
 
         if (clamped !== value) {
             onChange(clamped);
@@ -83,19 +84,19 @@ export const StatSlider = ({
 
     return (
         <div
-            className="custom-slider-container"
+            className="custom-slider"
             ref={trackRef}
-            style={{ '--slider-left': thumbLeft, '--slider-fill': fillWidth } as React.CSSProperties}
+            style={{ '--custom-slider-left': thumbLeft, '--custom-slider-fill': fillWidth } as React.CSSProperties}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
         >
-            <div className="custom-slider-track">
+            <div className="custom-slider__track">
                 {/* 0 - creationMin Inactive Left */}
                 {creationMin > minScale && (
                     <div
-                        className="custom-slider-segment inactive-left"
+                        className="custom-slider__segment custom-slider__segment--inactive-left"
                         style={segment(0, pct(creationMin))}
                     />
                 )}
@@ -103,7 +104,7 @@ export const StatSlider = ({
                 {/* Point Buy Zone */}
                 {pointBuyMax > creationMin && (
                     <div
-                        className="custom-slider-segment active-zone point-buy-zone"
+                        className="custom-slider__segment custom-slider__segment--zone"
                         style={segment(pct(creationMin), pct(pointBuyMax) - pct(creationMin))}
                     />
                 )}
@@ -111,7 +112,7 @@ export const StatSlider = ({
                 {/* Origin Zone */}
                 {originMax > pointBuyMax && (
                     <div
-                        className="custom-slider-segment active-zone origin-zone"
+                        className="custom-slider__segment custom-slider__segment--zone"
                         style={segment(pct(pointBuyMax), pct(originMax) - pct(pointBuyMax))}
                     />
                 )}
@@ -119,7 +120,7 @@ export const StatSlider = ({
                 {/* ASI Zone */}
                 {creationMax > originMax && (
                     <div
-                        className="custom-slider-segment active-zone asi-zone"
+                        className="custom-slider__segment custom-slider__segment--zone"
                         style={segment(pct(originMax), pct(creationMax) - pct(originMax))}
                     />
                 )}
@@ -127,7 +128,7 @@ export const StatSlider = ({
                 {/* dynamicMax - creationMax Budget Capped */}
                 {showCap && (
                     <div
-                        className="custom-slider-segment budget-capped"
+                        className="custom-slider__segment custom-slider__segment--budget-capped"
                         style={segment(pct(dynamicMax), pct(creationMax) - pct(dynamicMax))}
                     />
                 )}
@@ -135,26 +136,26 @@ export const StatSlider = ({
                 {/* creationMax - maxScale Inactive Right */}
                 {creationMax < maxScale && (
                     <div
-                        className="custom-slider-segment inactive-right"
+                        className="custom-slider__segment custom-slider__segment--inactive-right"
                         style={segment(pct(creationMax), 100 - pct(creationMax))}
                     />
                 )}
 
                 {/* Active fill from creationMin to currentValue */}
                 <div
-                    className="custom-slider-segment fill"
-                    style={{ left: `${pct(creationMin)}%` }}
+                    className="custom-slider__segment custom-slider__segment--fill"
+                    style={{ '--custom-slider-segment-left': `${pct(creationMin)}%` } as React.CSSProperties}
                 />
 
                 {/* Tickmarks */}
-                <div className="custom-slider-tickmarks">
+                <div className="custom-slider__tickmarks">
                     {ticks.map(tick => (
-                        <div key={tick} className="custom-slider-tick" />
+                        <div key={tick} className="custom-slider__tick" />
                     ))}
                 </div>
 
                 {/* Thumb */}
-                <div className="custom-slider-thumb" />
+                <div className="custom-slider__thumb" />
             </div>
         </div>
     );

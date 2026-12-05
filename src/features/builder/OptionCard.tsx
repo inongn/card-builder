@@ -149,9 +149,9 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
             onClick={handleCardClick}
             className="card-vertical-item"
         >
-            <div slot="custom" className={`card-vertical option-card-vertical ${isSelected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`}>
+            <div slot="custom" className={`card-vertical option-card-vertical ${isSelected ? 'is-selected' : ''} ${disabled ? 'is-disabled' : ''}`}>
                 {artworkUrl ? (
-                    <div className="card-vertical__media" style={{ '--card-artwork': `url(${artworkUrl})` } as React.CSSProperties}>
+                    <div className="card-vertical__media" style={{ '--card-vertical-artwork': `url(${artworkUrl})` } as React.CSSProperties}>
                         <div className="card-vertical__media-overlay" />
                         {isSelected && (
                             <div className="card-selected-badge">
