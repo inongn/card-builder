@@ -346,3 +346,11 @@ User-visible text, builder and codec corpora are unchanged. Engine-corpus change
 - **`minLevel`.** `engine/debug-all-activities.json.gz` dumps the raw source nodes: 526 `condition: $(meta.level >= N)` fields became `minLevel: N`
   (232 differences in that file, Activities only). The engine folds `minLevel` into the identical `condition` string when the library is built, so every built
   character, builder option and formatter output is byte-identical.
+- **Content-id special cases become node fields** (recommendation 2). Added keys, all in the engine corpus only (text output is unchanged):
+  `coreAction: true` on the 9 core activities (`dash` ... `influence`; was `PLAY_CORE_IDS` in the sheet code), `collects: sr` on `shortRest` (the Resource `sr` line
+  goes to the activity that collects it; was the literal id `shortRest`), `group: companions | wildshapes` and `subject: <statblockSubjects key>` on the statblocks
+  (was tag and id matching in `groupStatblocks`, `isWildShape` and `getStatblockSubject`; 843 `subject` and 371 `group` additions in the character statblocks and in the
+  activities that carry them as children), `hitDie: true` on the `hitDice` Resource (`resources[].hitDie`; was a match on the id or the translated name).
+- **Wild Shape saving throws.** The Moon Druid rule (+ Wisdom modifier on the Constitution save of a form from level 6) moved from `statblockStatRows` into the data:
+  the Wild Shape statblocks declare `saveBonus: { con: 0 }` and the Circle of the Moon has the Effect `moonFormConSave`. Moon characters of level 6+ now carry
+  `statblocks[].saveBonus.con` equal to the Wisdom modifier (17 statblocks; the Bastion form adds it to its own `floor(level / 2)`), everyone else `con: 0`. The values the sheet shows are the same.

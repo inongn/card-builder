@@ -408,6 +408,7 @@ children:
   - type: Resource
     id: hitDice
     name: Hit Dice
+    hitDie: true
     quantity: $(meta.level)
 
   - type: Slot

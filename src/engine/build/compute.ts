@@ -1,6 +1,6 @@
 import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
-import { REPEATABLE_ACTIVITY_MARKER, createProficiencies, withIncludes } from '../rules';
+import { createProficiencies, withIncludes } from '../rules';
 import { CELL_ROOTS, CellStore, isPlainObject } from './cells';
 import type { CellOp, CellRoot } from './cells';
 import { collectProps, mergedConditionText } from './collect';
@@ -186,12 +186,12 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
                 if (n.restore && !existing.restore) existing.restore = n.restore;
                 if (sr !== undefined && existing.sr === undefined) existing.sr = sr;
             } else {
-                char.resources.push({ id: n.id, name: n.name, quantity: qty, icon: n.icon, color: n.color, restore: own(n.restore), sr });
+                char.resources.push({ id: n.id, name: n.name, quantity: qty, icon: n.icon, color: n.color, restore: own(n.restore), sr, hitDie: n.hitDie });
             }
             if (sr && sr !== 0 && sr !== '0') {
                 // Structured: the sheet view model renders the line per language (`i18n/sheet.ts`).
                 applyLateEffect(char, ctx, {
-                    target: 'activities[shortRest].extra', operation: 'push', scope: {},
+                    target: 'activities[collects=sr].extra', operation: 'push', scope: {},
                     value: { resourceId: n.id, quantity: sr },
                 }, diag);
             }
@@ -199,7 +199,7 @@ function applyContent(char: Character, ctx: ExprContext, p: Prop, diag: Diagnost
         }
         case 'Activity': {
             const id = bakeLocals(n.id, scope, ctx);
-            if (char.activities.some(a => a.id === id) && !id.includes(REPEATABLE_ACTIVITY_MARKER)) break;
+            if (char.activities.some(a => a.id === id)) break;
             const clone = structuredClone(item());
             const extra = own(Array.isArray(n.extra) ? n.extra : n.extra ? [n.extra] : []);
             char.activities.push({

@@ -223,11 +223,11 @@ export function sectionOptions(options: readonly Opt[], t: Translate): OptionRow
 
     if (options.some(opt => {
         const tags = opt.tags || [];
-        return tags.some((tag: string) => tag.includes('Feat') || tag === 'feat') || tags.includes('fightingStyle') || opt.id === 'blessedWarrior' || opt.id === 'druidicWarrior' || opt.id === 'arcaneWarrior';
+        return tags.some((tag: string) => tag.includes('Feat') || tag === 'feat') || tags.includes('fightingStyle');
     })) {
         return byCategory(opt => {
             const tags = opt.tags || [];
-            if (tags.includes('fightingStyle') || opt.id === 'blessedWarrior' || opt.id === 'druidicWarrior' || opt.id === 'arcaneWarrior') return t('builder.fightingStyles', 'Fighting Styles');
+            if (tags.includes('fightingStyle')) return t('builder.fightingStyles', 'Fighting Styles');
             if (tags.includes('feat')) return t('builder.steps.feats', 'Feats');
             return null;
         }, 'feat-header', cat => cat);
@@ -293,7 +293,7 @@ export function sortCategoryOptions(opts: Opt[], getProperty: GetProperty): Opt[
         return resolved.filter(isSpell).sort((a, b) => getSpellLevel(a) - getSpellLevel(b) || byName(a, b));
     }
 
-    const isFightingStyle = (opt: Opt): boolean => (opt.tags || []).includes('fightingStyle') || opt.id === 'blessedWarrior' || opt.id === 'druidicWarrior' || opt.id === 'arcaneWarrior';
+    const isFightingStyle = (opt: Opt): boolean => (opt.tags || []).includes('fightingStyle');
 
     if (resolved.some(opt => (opt.tags || []).some((t: string) => t.includes('feat') || t === 'fightingStyle') || isFightingStyle(opt))) {
         const featCategory = (opt: Opt): number => (isFightingStyle(opt) ? 0 : (opt.tags || []).includes('feat') ? 1 : 99);

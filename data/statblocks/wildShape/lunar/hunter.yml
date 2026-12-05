@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Pack Hunter Beast
 id: wildShapePackHunter
 summary: Wolves, hyenas, and jackals that fight alongside allies, bite foes down, and press the attack.

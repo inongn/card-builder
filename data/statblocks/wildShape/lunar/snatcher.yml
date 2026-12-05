@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Aerial Snatcher Beast
 id: wildShapeAerialSnatcher
 summary: Giant eagles and vultures that seize foes in their talons, then swoop away and drop them.

@@ -39,3 +39,10 @@ children:
     operation: set
     value: radiant
     minLevel: 6
+  # Lunar Form (and Wild Shape in general): the form's Constitution saving throw also gains the Wisdom modifier.
+  - id: moonFormConSave
+    type: Effect
+    target: statblocks[group=wildshapes].saveBonus.con
+    operation: add
+    value: $(stats.wis.mod)
+    minLevel: 6

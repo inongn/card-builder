@@ -117,10 +117,10 @@ export function sortResources(resources: readonly Obj[] = []): Obj[] {
     return [...others, ...slots];
 }
 
-function hitDieSuffix(char: Obj, res: Obj, key: string): string {
-    const isHitDice = res.id === 'hitDice' || key === 'hitDice' || res.name === 'Hit Dice' || res.name === 'Dados de Golpe';
+/** The ` (d8+3)` suffix of the resource flagged `hitDie: true` in data (the character's Hit Dice). */
+function hitDieSuffix(char: Obj, res: Obj): string {
     const attributes = (char.attributes ?? {}) as Obj;
-    if (!isHitDice || !attributes.hitDie) return '';
+    if (res.hitDie !== true || !attributes.hitDie) return '';
     const rawDie = String(attributes.hitDie);
     const die = rawDie.startsWith('d') ? rawDie : `d${rawDie}`;
     const conMod = ((char.stats as Obj | undefined)?.con as Obj | undefined)?.mod as number | undefined;
@@ -136,7 +136,7 @@ export function resolveResources(char: Obj, { localize, lang }: SheetLocale): Re
             name: localize(key, 'name', res.name || res.id) as string,
             quantity: Number(res.quantity) || 0,
             recovery: resourceRecovery(res, lang),
-            hitDieSuffix: hitDieSuffix(char, res, key),
+            hitDieSuffix: hitDieSuffix(char, res),
         };
     });
 }

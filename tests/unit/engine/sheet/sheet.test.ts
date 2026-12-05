@@ -174,7 +174,7 @@ describe('resolveSheet', () => {
 
     it('the build emits the structured short-rest line; the view renders it', () => {
         const r = build([
-            { id: 'shortRest', type: 'Activity', name: 'Short Rest' },
+            { id: 'shortRest', type: 'Activity', name: 'Short Rest', collects: 'sr' },
             { id: 'rage', type: 'Resource', name: 'Rage', quantity: 2, sr: 'all' },
         ]);
         const rest = resolveSheet(r.character).activities.find(a => a.id === 'shortRest')!;

@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Depth Apex Beast
 id: wildShapeDepthApex
 summary: Sharks, barracudas, and orcas that swim fast and sense prey, striking wounded foes with advantage.

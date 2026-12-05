@@ -1,4 +1,6 @@
 type: Statblock
+subject: familiar
+group: companions
 name: "$(meta.familiarname || meta.familiarName || 'Otherworldly Familiar')"
 tags: [familiar]
 id: otherworldlyFamiliarWaterFiend

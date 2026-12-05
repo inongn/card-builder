@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Subterranean Excavator Beast
 id: wildShapeExcavator
 summary: Giant badgers and moles that tunnel underground and burst out to ambush and topple foes.

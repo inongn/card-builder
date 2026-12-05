@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Heavy Mauler Beast
 id: wildShapeHeavyMauler
 summary: Bears, apes, and gorillas that climb and tear into foes with two powerful strikes.

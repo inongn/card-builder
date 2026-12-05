@@ -15,6 +15,8 @@ function scratch(files: Record<string, string>): string {
     const root = mkdtempSync(join(tmpdir(), 'aspida-data-'));
     dirs.push(root);
     cpSync(join(REPO, 'data', 'schema'), join(root, 'data', 'schema'), { recursive: true });
+    mkdirSync(join(root, 'locales', 'en'), { recursive: true });
+    cpSync(join(REPO, 'locales', 'en', 'terms.json'), join(root, 'locales', 'en', 'terms.json'));
     for (const [rel, text] of Object.entries(files)) {
         const abs = join(root, 'data', rel);
         mkdirSync(join(abs, '..'), { recursive: true });
@@ -45,6 +47,20 @@ describe('diagnostics', () => {
     it('rejects a minLevel that is not a positive integer', () => {
         const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren:\n  - {id: b, type: Attribute, minLevel: 0}\n  - {id: c, type: Attribute, minLevel: x}\n  - {id: d, type: Attribute, minLevel: 3}\n' });
         expect(errorsOf(ds, 'bad-min-level').map(d => d.nodeId)).toEqual(['b', 'c']);
+    });
+
+    it('checks the statblock group and subject, and the boolean node flags', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Folder\nchildren:\n'
+                + '  - {id: s1, type: Statblock, group: companions, subject: familiar}\n'
+                + '  - {id: s2, type: Statblock, group: pets}\n'
+                + '  - {id: s3, type: Statblock, subject: dragon}\n'
+                + '  - {id: r1, type: Resource, hitDie: yes please}\n'
+                + '  - {id: x1, type: Activity, summary: s, coreAction: sure}\n',
+        });
+        expect(errorsOf(ds, 'bad-statblock-group').map(d => d.nodeId)).toEqual(['s2']);
+        expect(errorsOf(ds, 'bad-statblock-subject').map(d => d.nodeId)).toEqual(['s3']);
+        expect(errorsOf(ds, 'bad-flag').map(d => d.nodeId)).toEqual(['r1', 'x1']);
     });
 
     it('reports YAML parse failures with file:line', () => {

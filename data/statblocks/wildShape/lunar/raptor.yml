@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Flyby Raptor Beast
 id: wildShapeFlybyRaptor
 summary: Owls, bats, and pteranodons that fly swiftly, strike with keen senses, and dodge away from danger.

@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Trampling Charger Beast
 id: wildShapeTramplingCharger
 summary: Boars, rhinos, and elk that gore with a running charge, knock foes down, and trample them.

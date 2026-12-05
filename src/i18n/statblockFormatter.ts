@@ -26,9 +26,8 @@ export interface StatblockEntry {
 
 /** The owning statblock: the fields that decide the subject and form the expression scope. */
 export interface StatblockLike {
-  id?: string;
-  category?: string;
-  tags?: string | string[];
+  /** Key of `statblockSubjects` in the terms: how the creature is referred to (data field `subject`; default `creature`). */
+  subject?: string;
   variables?: Record<string, unknown>;
 }
 
@@ -84,29 +83,7 @@ export function statblockEntryLabel(entry: StatblockEntry | null | undefined, lo
 export function getStatblockSubject(statblock: StatblockLike | null | undefined, locale = 'en'): string | undefined {
   const subject = (key: string) => term(locale, 'statblockSubjects', key);
   if (!statblock) return subject('you');
-  const id = statblock.id || '';
-  const tags = Array.isArray(statblock.tags) ? statblock.tags : (statblock.tags ? [statblock.tags] : []);
-  const cat = statblock.category || '';
-
-  if (cat === 'wildShape' || id === 'wildShapeTemplate' || id === 'titanForm') return subject('you');
-  if (id === 'steelDefender' || tags.includes('steelDefender')) return subject('defender');
-  if (tags.includes('steed') || id.startsWith('otherworldlySteed')) return subject('steed');
-  if (tags.includes('familiar') || tags.includes('familiarOption') || id.startsWith('otherworldlyFamiliar') || id.startsWith('familiar')) {
-    return subject('familiar');
-  }
-  if (tags.includes('vestige') || id.endsWith('Vestige')) return subject('vestige');
-  if (tags.includes('primalCompanion') || id.startsWith('beastOf')) return subject('beast');
-  if (id === 'reanimatedCompanion') return subject('companion');
-
-  if (cat === 'summon' || tags.includes('summon')) {
-    if (id === 'skeleton' || tags.includes('skeletonTemplate')) return subject('skeleton');
-    if (id === 'zombie' || tags.includes('zombieTemplate')) return subject('zombie');
-    return subject('spirit');
-  }
-
-  if (cat === 'companion' || tags.includes('companion')) return subject('companion');
-
-  return subject('creature');
+  return subject(statblock.subject || 'creature');
 }
 
 /**

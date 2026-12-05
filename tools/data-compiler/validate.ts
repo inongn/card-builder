@@ -15,6 +15,7 @@ type Obj = Record<string, unknown>;
 
 const KNOWN = new Set<string>(KNOWN_TYPES);
 const OPERATIONS = new Set<string>(EFFECT_OPERATIONS);
+const STATBLOCK_GROUPS = ['companions', 'wildshapes'];
 const STATBLOCK_SECTIONS = ['actions', 'bonusActions', 'reactions'] as const;
 
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -47,6 +48,8 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
     const diagnostics: Diagnostic[] = [];
     const activityResources: ActivityResourceEntry[] = [];
     const schemas = loadSchemas(root);
+    const termsPath = path.join(root, 'locales', 'en', 'terms.json');
+    const subjects = new Set<string>(fs.existsSync(termsPath) ? Object.keys((JSON.parse(fs.readFileSync(termsPath, 'utf8')) as { statblockSubjects?: object }).statblockSubjects ?? {}) : []);
 
     const report = (severity: Severity, code: string, f: LoadedFile, p: Path, nodeId: string, message: string): void => {
         diagnostics.push({ severity, code, file: f.file, line: lineAt(f, p), nodeId, message });
@@ -140,6 +143,7 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                 case 'Slot': checkSlot(node, p, nodeId); break;
                 case 'Activity': checkActivity(node, p, nodeId); break;
                 case 'Statblock': checkStatblock(node, p, nodeId); break;
+                case 'Resource': checkFlag(node, 'hitDie', p, nodeId); break;
                 default: break;
             }
 
@@ -197,6 +201,8 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
         };
 
         const checkActivity = (n: Obj, p: Path, nodeId: string): void => {
+            checkFlag(n, 'coreAction', p, nodeId);
+            if (n.collects !== undefined && typeof n.collects !== 'string') report('error', 'bad-collects', f, [...p, 'collects'], nodeId, `collects must be a Resource field name (e.g. sr), got ${JSON.stringify(n.collects)}`);
             if (n.mechanic !== undefined) {
                 if (!schemas.mechanic(n.mechanic)) {
                     const errs = schemas.mechanic.errors ?? [];
@@ -222,7 +228,17 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
             }
         };
 
+        const checkFlag = (n: Obj, key: string, p: Path, nodeId: string): void => {
+            if (n[key] !== undefined && typeof n[key] !== 'boolean') report('error', 'bad-flag', f, [...p, key], nodeId, `${key} must be true or false, got ${JSON.stringify(n[key])}`);
+        };
+
         const checkStatblock = (n: Obj, p: Path, nodeId: string): void => {
+            if (n.group !== undefined && !STATBLOCK_GROUPS.includes(String(n.group))) {
+                report('error', 'bad-statblock-group', f, [...p, 'group'], nodeId, `statblock group must be one of ${STATBLOCK_GROUPS.join(', ')}, got ${JSON.stringify(n.group)}`);
+            }
+            if (n.subject !== undefined && !(typeof n.subject === 'string' && subjects.has(n.subject))) {
+                report('error', 'bad-statblock-subject', f, [...p, 'subject'], nodeId, `statblock subject must be a key of statblockSubjects in locales/en/terms.json (${[...subjects].join(', ')}), got ${JSON.stringify(n.subject)}`);
+            }
             for (const section of STATBLOCK_SECTIONS) {
                 const entries = n[section];
                 if (entries === undefined) continue;

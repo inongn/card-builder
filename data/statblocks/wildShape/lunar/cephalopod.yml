@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Cephalopod Beast
 id: wildShapeCephalopod
 summary: Octopuses and squids that grapple and restrain foes with long arms, then escape in a cloud of ink.

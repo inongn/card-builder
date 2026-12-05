@@ -1,4 +1,8 @@
 type: Statblock
+subject: you
+group: wildshapes
+saveBonus:
+  con: 0
 name: Amphibious Constrictor Beast
 id: wildShapeAmphibiousConstrictor
 summary: Crocodiles, constrictor snakes, and giant toads that grapple, restrain, and crush their prey.

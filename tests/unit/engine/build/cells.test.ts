@@ -136,8 +136,8 @@ describe('collections and late effects', () => {
     expect(a.description).toBe('Hit per round. done');
   });
 
-  it('resource short-rest restore pushes onto the shortRest activity that precedes it', () => {
-    const r = build([act('shortRest'), { id: 'rage', type: 'Resource', name: 'Rage', quantity: 2, sr: 1 }]);
+  it('resource short-rest restore pushes onto the activity that collects sr and precedes it', () => {
+    const r = build([act('shortRest', { collects: 'sr' }), { id: 'rage', type: 'Resource', name: 'Rage', quantity: 2, sr: 1 }]);
     expect((r.character.activities[0].extra as any[])[0]).toEqual({ resourceId: 'rage', quantity: 1 });
   });
 

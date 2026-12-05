@@ -1,4 +1,5 @@
 id: disengage
+coreAction: true
 name: Disengage
 type: Activity
 time: action

@@ -4,7 +4,7 @@ import { useCharacter } from '../../app/characterSession';
 import { openExport, toggleDebug } from '../../app/dialogs';
 import { navigate, navigateBack, useNavigation } from '../../app/navigation';
 import { toggleTheme, useIsDarkMode } from '../../app/theme';
-import { PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
+import { groupActivities, groupStatblocks } from '../../engine/sheet';
 import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
 import { ActivitySheet } from '../sheet/ActivitySheet';
@@ -41,7 +41,7 @@ export const PlayScreen = () => {
         return () => observer.disconnect();
     }, []);
 
-    const groupedActivities = useMemo(() => groupActivities(characterData.activities, PLAY_CORE_IDS), [characterData.activities]);
+    const groupedActivities = useMemo(() => groupActivities(characterData.activities, true), [characterData.activities]);
     const groupedAllies = useMemo(() => groupStatblocks(characterData.statblocks), [characterData.statblocks]);
 
     const allyCategories: { key: 'companions' | 'wildshapes' | 'summons'; label: string }[] = [

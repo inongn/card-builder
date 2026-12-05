@@ -1,4 +1,5 @@
 id: hide
+coreAction: true
 name: Hide
 type: Activity
 time: action
