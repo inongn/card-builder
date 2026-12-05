@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Cold Damage
 id: coldImmunity
-name: Cold Immunity
+name: Cold Damage

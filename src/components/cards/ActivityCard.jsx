@@ -16,12 +16,12 @@ import { resolveActivity } from '../../engine/sheet';
 export const ActivityCard = memo(({ activity, variant = 'collapsible', char }) => {
     if (!activity) return null;
 
-    const { t, lang, localize, formatMechanic } = useLocale();
+    const { t, lang, localize, translations, formatMechanic } = useLocale();
     const isPlayMode = variant !== 'static';
     const RESOURCE_WRAP_THRESHOLD = 10;
     const [usedDots, setUsedDots] = useState(0);
 
-    const effectiveActivity = resolveActivity(activity, { character: char, localize, lang });
+    const effectiveActivity = resolveActivity(activity, { character: char, localize, lang, translations });
     const extra = effectiveActivity.extra;
     const activityName = localize(activity.id, 'name', activity.name);
 

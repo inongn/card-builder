@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatActivityMechanic, formatActivityMechanicEs } from '../../../../src/i18n/mechanic';
+import { formatActivityMechanic, formatActivityMechanicEs } from './resolved';
 
 // Cluster 4 of mechanic schema v2: statModifier (multiply, jump, reach), damage timing/extra, light, sense, defense (all/except).
 const ch = { meta: { level: 5 }, attributes: {}, resources: [], activities: [] };

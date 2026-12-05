@@ -6,6 +6,7 @@
  * Entries with a `mechanic` are rendered through the mechanic formatter; entries
  * without one fall back to their (already evaluated) `description` prose.
  */
+import { resolveActivity } from '../engine/sheet';
 import { formatActivityMechanic } from '../i18n/mechanic';
 import { pattern, term, termMap } from '../i18n/terms.ts';
 
@@ -88,7 +89,7 @@ export function getStatblockSubject(statblock, locale = 'en') {
  * @param {string} section      'actions' | 'bonusActions' | 'reactions'
  * @param {Function} [formatter] Locale-aware `(activity, characterData) => string`.
  */
-export function formatStatblockEntry(entry, statblock, characterData, section = 'actions', formatter = formatActivityMechanic) {
+export function formatStatblockEntry(entry, statblock, characterData, section = 'actions', formatter = (activity, character) => formatActivityMechanic(resolveActivity(activity, { character }), character)) {
   if (!entry) return '';
   if (!entry.mechanic) return entry.description || '';
 

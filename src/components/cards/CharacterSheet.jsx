@@ -45,7 +45,7 @@ function evaluateHpFormula(input) {
 
 export const CharacterSheet = memo(React.forwardRef(({ char, onNavigate, className, variant, interactive = true }, ref) => {
     const { t, localize, lang } = useLocale();
-    const traits = resolveTraits(char?.traits, { character: char, localize });
+    const traits = resolveTraits(char?.traits, { character: char, localize, lang });
     const isPlayMode = variant !== 'static' && interactive !== false;
     const RESOURCE_WRAP_THRESHOLD = 10;
 

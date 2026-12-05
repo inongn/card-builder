@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Necrotic Damage
 id: necroticImmunity
-name: Necrotic Immunity
+name: Necrotic Damage

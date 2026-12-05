@@ -5,4 +5,4 @@ operation: push
 value: Piercing Damage
 target: attributes.resistances
 id: piercingResistance
-name: Piercing Resistance
+name: Piercing Damage

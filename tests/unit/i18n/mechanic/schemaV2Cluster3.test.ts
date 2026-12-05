@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatActivityMechanic, formatActivityMechanicEs } from '../../../../src/i18n/mechanic';
+import { formatActivityMechanic, formatActivityMechanicEs } from './resolved';
 
 // Cluster 3 of mechanic schema v2: rollModifier, damageReduction, restriction (both languages).
 const lc = (s: string) => s.toLowerCase();

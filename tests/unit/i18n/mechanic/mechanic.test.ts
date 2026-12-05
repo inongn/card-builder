@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeMechanic, formatActivityMechanic, formatActivityMechanicEs, formatMechanic, renderEn, renderEs } from '../../../../src/i18n/mechanic';
+import { describeMechanic, formatActivityMechanic, formatActivityMechanicEs, formatMechanic, renderEn, renderEs } from './resolved';
 import type { Block, MechanicIR } from '../../../../src/i18n/mechanic';
 import * as f from './fixtures';
 

@@ -33,9 +33,9 @@ export const renderResourceIcon = (activity, char) => {
 export const ActivitySheetItem = memo(({ activity, char, printMode = false }) => {
   if (!activity) return null;
 
-  const { lang, localize, formatMechanic } = useLocale();
+  const { lang, localize, translations, formatMechanic } = useLocale();
   const localName = localize(activity.id, 'name', activity.name);
-  const effectiveActivity = resolveActivity(activity, { character: char, localize, lang });
+  const effectiveActivity = resolveActivity(activity, { character: char, localize, lang, translations });
   const formattedLine = formatMechanic(effectiveActivity, char);
   const resourceIcon = renderResourceIcon(activity, char);
 

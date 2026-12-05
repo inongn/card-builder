@@ -5,4 +5,4 @@ operation: push
 value: Force Damage
 target: attributes.resistances
 id: forceResistance
-name: Force Resistance
+name: Force Damage

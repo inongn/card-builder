@@ -3,4 +3,4 @@ operation: push
 target: attributes.immunities
 value: Psychic Damage
 id: psychicImmunity
-name: Psychic Immunity
+name: Psychic Damage

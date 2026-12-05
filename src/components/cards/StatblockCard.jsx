@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { renderGridValue } from '../../utils/cardUtils';
 import { processDiceInChildren, DiceRoller } from './DiceRoller';
 import { formatBonus } from '../../engine/expr';
+import { resolveActivity } from '../../engine/sheet';
 import { formatStatblockEntry, statblockEntryLabel } from '../../utils/statblockFormatter.js';
 import { resolveStatblock } from '../../engine/sheet';
 import 'mdui/components/card.js';
@@ -15,7 +16,9 @@ import { useLocale } from '../../i18n';
 export const StatblockCard = memo(({ statblock, variant = 'collapsible', char }) => {
     if (!statblock) return null;
 
-    const { t, lang, localize, formatMechanic, term } = useLocale();
+    const { t, lang, localize, translations, formatMechanic: describeResolved, term } = useLocale();
+    // Statblock entries are synthesized activities: resolve them like any other before describing.
+    const formatMechanic = (activity, character) => describeResolved(resolveActivity(activity, { character, localize, lang, translations }), character);
     const isPlayMode = variant !== 'static';
     const isWildShape = statblock.category === 'wildShape' || statblock.tags?.includes('lunarWildShape') || statblock.tags?.includes('wildShapeTemplate');
 
