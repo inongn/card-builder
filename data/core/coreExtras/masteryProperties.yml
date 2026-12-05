@@ -7,7 +7,7 @@ children:
     operation: push
     value:
       type: damage
-      dice: $(attributes.prof)
+      dice: $(Math.max(0, stats.str.mod))
     id: graze
     name: Graze
   - type: Effect

@@ -5,6 +5,9 @@ tags:
   - level2Spell
   - conjuration
   - paladin
+time: 10 minutes
+range: 30 feet
+duration: instantaneous
 summary: You summon an otherworldly spirit that takes the form of a loyal mount.
 children:
   - type: Slot

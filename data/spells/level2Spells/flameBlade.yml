@@ -7,7 +7,7 @@ tags:
   - evocation
   - druid
   - sorcerer
-time: action
+time: bonus action
 range: self
 duration: concentration, up to 10 minutes
 summary: You evoke a fiery blade of light in your hand.

@@ -49,7 +49,7 @@ children:
   - type: Effect
     target: activities[id=huntersMark].resource
     operation: set
-    value: favoredEnemy
+    value: [level1SpellSlot, favoredEnemy]
   - id: deftExplorerExpertise
     type: Slot
     name: Deft Explorer Expertise

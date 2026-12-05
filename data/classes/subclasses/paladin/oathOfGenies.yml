@@ -101,6 +101,7 @@ children:
     target: attributes.ac
     operation: set
     value: $(10 + stats.dex.mod + stats.cha.mod)
+    condition: $(!attributes.armorWorn)
   - id: geniesSplendorSkill
     type: Slot
     name: Genie's Splendor Skill

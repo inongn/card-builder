@@ -15,9 +15,12 @@ children:
     value: 30
   - type: Reference
     target:
-      - primordialLanguage
       - guidance
       - chooseCaster
+  - id: primordialLanguage
+    name: Primordial
+    type: Trait
+    description: You can speak, read, and write Primordial in addition to Common.
   - type: Reference
     condition: $(meta.level >= 3)
     target: fogCloud

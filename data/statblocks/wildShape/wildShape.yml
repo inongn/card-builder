@@ -1,5 +1,6 @@
 name: Wild Shape Templates
 id: wildShapeTemplate
+type: Folder
 children:
   - type: Statblock
     name: Beast of Land

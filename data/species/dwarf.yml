@@ -19,7 +19,7 @@ children:
     target: attributes.hp
     name: Dwarven Toughness
     operation: add
-    value: 1
+    value: $(meta.level)
   - id: stonecunning
     type: Activity
     name: Stonecunning

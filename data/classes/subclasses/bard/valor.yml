@@ -24,4 +24,4 @@ children:
     target:
       - extraAttack
       - extraAttackCantrip
-    condition: $(meta.level >= 5)
+    condition: $(meta.level >= 6)

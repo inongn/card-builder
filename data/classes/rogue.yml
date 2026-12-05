@@ -32,6 +32,10 @@ children:
     name: Expertise
     quantity: 2
     target: skillExpertise
+  - id: thievesCant
+    type: Trait
+    name: Thieves' Cant
+    description: You know Thieves' Cant and one other language of your choice. Languages are not tracked by the builder; note them on your sheet.
   - id: sneakAttackDice
     type: Attribute
     value: $(progression(1, 1, 2, 2, 3, 3, 4, 4))

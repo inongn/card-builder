@@ -19,14 +19,14 @@ children:
       payloads:
         - type: statModifier
           stat: ac
-          value: $(Math.min(1, stats.int.mod))
+          value: $(Math.max(1, stats.int.mod))
           operation: add
         - type: rollModifier
           modifierType: add
           dice:
             count: 0
             sides: 0
-            bonus: $(Math.min(1, stats.int.mod))
+            bonus: $(Math.max(1, stats.int.mod))
           targetRolls: save
           saveFilter:
             ability: con
@@ -51,4 +51,4 @@ children:
     target:
       - extraAttack
       - extraAttackCantrip
-    condition: $(meta.level >= 5)
+    condition: $(meta.level >= 6)

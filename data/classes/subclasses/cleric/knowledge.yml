@@ -40,6 +40,7 @@ children:
     condition: $(meta.level >= 5)
   - type: Reference
     target:
+      - arcaneEye
       - banishment
       - confusion
     condition: $(meta.level >= 7)

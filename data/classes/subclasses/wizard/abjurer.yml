@@ -5,6 +5,10 @@ type: Folder
 tags:
   - wizardSubclass
 children:
+  - id: abjurationSavant
+    type: Trait
+    name: Abjuration Savant
+    description: Choose two Wizard spells from the Abjuration school, each no higher than level 2, and add them to your spellbook for free. In addition, whenever you gain access to a new level of spell slots, you can add one Wizard spell from the Abjuration school to your spellbook for free, of a level for which you have spell slots.
   - id: arcaneWard
     type: Activity
     time: free action

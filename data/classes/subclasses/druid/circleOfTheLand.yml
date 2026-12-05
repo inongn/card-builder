@@ -48,3 +48,47 @@ children:
           target:
             type: single
             filter: creature of your choice in the area
+  - id: naturalRecoveryCast
+    type: Activity
+    name: Natural Recovery (Cast Spell)
+    summary: Cast one prepared Circle spell without a spell slot.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: naturalRecoveryCast
+    mechanic:
+      pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: cast one of the level 1+ spells you have prepared from your Circle Spells feature without expending a spell slot
+    condition: $(meta.level >= 6)
+  - id: naturalRecoveryCast
+    type: Resource
+    name: Natural Recovery (Cast Spell)
+    quantity: 1
+    condition: $(meta.level >= 6)
+  - id: naturalRecoveryRestore
+    type: Activity
+    name: Natural Recovery (Recover Slots)
+    summary: After a Short Rest, recover expended spell slots.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: naturalRecoveryRestore
+    mechanic:
+      pattern: automatic
+      trigger:
+        event: short_rest
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: choose expended spell slots to recover, with a combined level of up to $(Math.ceil(meta.level / 2)) and none of them level 6 or higher
+    condition: $(meta.level >= 6)
+  - id: naturalRecoveryRestore
+    type: Resource
+    name: Natural Recovery (Recover Slots)
+    quantity: 1
+    condition: $(meta.level >= 6)

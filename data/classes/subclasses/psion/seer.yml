@@ -27,7 +27,7 @@ children:
     target: attributes.ac
     operation: set
     value: $(10 + stats.dex.mod + stats.int.mod)
-    condition: $(meta.level >= 3)
+    condition: $(meta.level >= 3 && !attributes.armorWorn)
   - id: splitSecondWarning
     type: Reference
     target: dexAdvantage

@@ -6,6 +6,9 @@ tags:
   - conjuration
   - wizard
   - ritual
+time: 1 hour
+range: 10 feet
+duration: instantaneous
 summary: You gain the service of an otherworldly spirit that takes an animal form.
 children:
   - id: familiarName
@@ -17,7 +20,7 @@ children:
     id: familiarType
     name: Familiar Type
     quantity: 1
-    target: "familiarCelestial OR familiarFey OR familiarFiend $(meta.subId == 'necromancer' ? 'OR familiarUndead' : '')"
+    target: "$(meta.classId == 'druid' ? 'familiarFey' : 'familiarCelestial OR familiarFey OR familiarFiend') $(meta.subId == 'necromancer' ? 'OR familiarUndead' : '')"
   - type: Slot
     id: familiarEnvironment
     name: Familiar Environment

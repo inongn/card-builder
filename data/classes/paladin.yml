@@ -75,6 +75,17 @@ children:
   - type: Reference
     target: divineSmite
     condition: $(meta.level >= 2)
+  - id: paladinsSmite
+    type: Resource
+    name: Paladin's Smite
+    quantity: 1
+    condition: $(meta.level >= 2)
+  - id: paladinsSmiteCost
+    type: Effect
+    target: activities[id=divineSmite].resource
+    operation: set
+    value: [level1SpellSlot, paladinsSmite]
+    condition: $(meta.level >= 2)
   - id: paladinSubclass
     name: Paladin Subclass
     condition: $(meta.level >= 3)
@@ -113,6 +124,17 @@ children:
     condition: $(meta.level >= 5)
   - type: Reference
     target: findSteed
+    condition: $(meta.level >= 5)
+  - id: faithfulSteed
+    type: Resource
+    name: Faithful Steed
+    quantity: 1
+    condition: $(meta.level >= 5)
+  - id: faithfulSteedCost
+    type: Effect
+    target: activities[id=findSteed].resource
+    operation: set
+    value: [level2SpellSlot, faithfulSteed]
     condition: $(meta.level >= 5)
   - id: auraOfProtection
     type: Activity

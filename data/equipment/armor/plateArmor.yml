@@ -9,3 +9,8 @@ children:
     value: 18
   - type: Reference
     target: stealthDisadvantage
+  - type: Effect
+    id: armorWornFlag
+    target: attributes.armorWorn
+    operation: set
+    value: true

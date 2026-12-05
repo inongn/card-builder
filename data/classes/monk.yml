@@ -75,12 +75,40 @@ children:
     target: attributes.ac
     operation: set
     value: $(10 + stats.dex.mod + stats.wis.mod)
+    condition: $(!attributes.armorWorn && !attributes.shieldEquipped)
   - id: focusPoints
     type: Resource
     condition: $(meta.level >= 2)
     name: Focus Points
     quantity: $(progression(0, 2, 3, 4, 5, 6, 7, 8))
     sr: all
+  - id: uncannyMetabolism
+    type: Activity
+    name: Uncanny Metabolism
+    summary: When you roll Initiative, regain all Focus Points and heal.
+    time: free action
+    range: self
+    duration: instantaneous
+    resource: uncannyMetabolism
+    mechanic:
+      pattern: healing
+      trigger:
+        event: roll_initiative
+      healing:
+        dice:
+          count: 1
+          sides: $(attributes.martialArtsDie)
+          bonus: $(meta.level)
+        type: hitPoints
+      target:
+        type: self
+      text: and you regain all expended Focus Points
+    condition: $(meta.level >= 2)
+  - id: uncannyMetabolism
+    type: Resource
+    name: Uncanny Metabolism
+    quantity: 1
+    condition: $(meta.level >= 2)
   - id: monkSaveDC
     type: Attribute
     value: $(8 + stats.wis.mod + attributes.prof)

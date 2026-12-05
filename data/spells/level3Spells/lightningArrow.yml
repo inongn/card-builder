@@ -1,0 +1,60 @@
+id: lightningArrow
+type: Activity
+name: Lightning Arrow
+resource: level3SpellSlot
+tags:
+  - level3Spell
+  - transmutation
+  - ranger
+  - saveSpell
+  - damageSpell
+  - lightningDamage
+time: bonus action
+range: self
+duration: instantaneous
+summary: Your ranged weapon attack becomes a lightning bolt that also arcs to nearby creatures.
+extra:
+  - name: Using a Higher-Level Spell Slot
+    description: The damage for both effects increases by 1d8 for each spell slot level above 3.
+mechanic:
+  mode: succession
+  blocks:
+    - pattern: automatic
+      trigger:
+        event:
+          - hit_with_attack
+          - miss_with_attack
+        attackFilter:
+          type: weapon
+          classification: ranged
+      target:
+        inherit: trigger
+      payloads:
+        - type: damage
+          dice:
+            count: 4
+            sides: 8
+          damageType: lightning
+        - type: text
+          text: the target takes half as much damage if the attack misses, instead of the attack's own damage or effects
+    - pattern: save
+      save:
+        ability: dex
+        dc: $(attributes.spellcasting.save)
+      target:
+        text: each creature within 10 feet of the target
+      failure:
+        type: damage
+        dice:
+          count: 2
+          sides: 8
+        damageType: lightning
+      success:
+        halfDamage: true
+  upcast:
+    resourceStep: 1
+    modifications:
+      - path: blocks[0].payloads[0].dice.count
+        add: 1
+      - path: blocks[1].failure.dice.count
+        add: 1

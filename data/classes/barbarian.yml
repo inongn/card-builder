@@ -91,6 +91,7 @@ children:
     target: attributes.ac
     operation: set
     value: $(10 + stats.dex.mod + stats.con.mod)
+    condition: $(!attributes.armorWorn)
   - id: masteryProperties
     type: Reference
     target: masteryProperties

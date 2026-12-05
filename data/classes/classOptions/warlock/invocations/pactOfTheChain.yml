@@ -3,7 +3,7 @@ summary: Gain an upgraded imp, pseudodragon, quasit, or sprite familiar.
 name: Pact of the Chain
 tags:
   - eldritchInvocation
-type: Attribute
+type: Folder
 children:
   - id: pactOfTheChain
     type: Attribute
