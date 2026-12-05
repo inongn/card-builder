@@ -1,13 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import fs from 'fs'
-
 import { VitePWA } from 'vite-plugin-pwa'
 
-import { bundle } from './scripts/bundleData.js'
-
-// Run once on startup
-bundle();
+import { aspidaData } from './tools/data-compiler/vite-plugin'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -23,10 +18,11 @@ export default defineConfig({
     }
   },
   plugins: [
+    aspidaData(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'shield.svg', 'icon-512.svg', 'db.json'],
+      includeAssets: ['favicon.ico', 'shield.svg', 'icon-512.svg'],
       manifest: {
         name: 'Aspida: D&D Character Sheet Generator',
         short_name: 'Aspida',
@@ -70,26 +66,6 @@ export default defineConfig({
         ]
       }
     }),
-    {
-      name: 'yaml-manager',
-      handleHotUpdate({ file, server }) {
-        if (file.includes('/data/') && (file.endsWith('.yml') || file.endsWith('.yaml'))) {
-          // Rebundle on any yaml change
-          bundle();
-
-          const content = fs.readFileSync(file, 'utf8');
-          server.ws.send({
-            type: 'custom',
-            event: 'yaml-update',
-            data: {
-              path: file,
-              content: content
-            }
-          });
-          return [];
-        }
-      }
-    }
   ],
   server: {
     watch: {

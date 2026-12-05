@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "extract:locales": "node scripts/extractLocaleData.js && node scripts/generateSpanishData.js",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "data:check": "tsx tools/data-compiler/cli.ts check",
+    "data:emit": "tsx tools/data-compiler/cli.ts emit"
   },
   "dependencies": {
     "js-yaml": "^4.1.1",
@@ -26,15 +28,18 @@
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
+    "ajv": "^8.20.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "sharp": "^0.35.3",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^7.2.4",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

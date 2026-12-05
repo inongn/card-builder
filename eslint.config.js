@@ -46,7 +46,7 @@ const nodeFiles = [
   'scripts/**/*.{js,mjs,cjs}',
   'tools/**/*.{js,mjs,cjs,ts}',
   'tests/**/*.{js,mjs,cjs,jsx,ts,tsx}',
-  'vite.config.js',
+  'vite.config.ts',
   'eslint.config.js',
 ]
 

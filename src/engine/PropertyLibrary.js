@@ -1,5 +1,3 @@
-import jsyaml from 'js-yaml';
-
 /**
  * Loads and indexes all properties from data files
  */
@@ -17,7 +15,9 @@ export class PropertyLibrary {
     async loadFromData() {
         try {
             console.log('Fetching database...');
-            const response = await fetch(`${import.meta.env.BASE_URL}db.json`);
+            // URL of the db JSON compiled at build time by tools/data-compiler (hashed asset in builds).
+            const { default: dbUrl } = await import('virtual:aspida/db');
+            const response = await fetch(dbUrl);
             if (!response.ok) throw new Error('Failed to load db.json');
 
             const db = await response.json();
@@ -59,25 +59,21 @@ export class PropertyLibrary {
     }
 
     /**
-     * Reload or update a property from new raw content (Hot Module Replacement)
+     * Replace a property with an already parsed node (hot data update).
+     * Drops the old node's tag-index entries before re-adding it.
      */
-    reloadProperty(id, content, path = null) {
-        try {
-            const property = jsyaml.load(content);
-            property.id = property.id || id;
+    replaceProperty(property, path = null) {
+        const id = property.id;
 
-            // Clear old parsed cache and tags
-            this.properties.delete(id);
-            this.byTag.forEach((ids) => {
-                const index = ids.indexOf(id);
-                if (index !== -1) ids.splice(index, 1);
-            });
+        // Clear old parsed cache and tags
+        this.properties.delete(id);
+        this.byTag.forEach((ids) => {
+            const index = ids.indexOf(id);
+            if (index !== -1) ids.splice(index, 1);
+        });
 
-            // Re-process
-            this.addParsedProperty(property, path);
-        } catch (e) {
-            console.error('Error hot-reloading property:', id, e);
-        }
+        // Re-process
+        this.addParsedProperty(property, path);
     }
 
     /**
