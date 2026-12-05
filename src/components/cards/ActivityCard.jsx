@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { renderGridValue, renderIcon, sortDescription } from '../../utils/cardUtils';
 import { processDiceInChildren } from './DiceRoller';
-import { formatActivityMechanic } from '../../utils/mechanicFormatter';
+import { formatActivityMechanic } from '../../i18n/mechanic';
 
 import 'mdui/components/card.js';
 import 'mdui/components/collapse-item.js';

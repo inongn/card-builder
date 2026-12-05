@@ -6,7 +6,7 @@
  * Entries with a `mechanic` are rendered through the mechanic formatter; entries
  * without one fall back to their (already evaluated) `description` prose.
  */
-import { formatActivityMechanic } from './mechanicFormatter.js';
+import { formatActivityMechanic } from '../i18n/mechanic';
 
 export const ACTION_NAMES_ES = {
   beastsStrike: "Ataque de la Bestia",
