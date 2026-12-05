@@ -5,7 +5,7 @@ tags:
   - feat
   - generalFeat
 type: Folder
-condition: $(meta.level >= 8 || (meta.level > 6 && meta.class == "Fighter"))
+condition: $(meta.level >= 8 || (meta.level > 6 && meta.classId == 'fighter'))
 prerequisite: ASI I
 prerequisiteCondition: $(attributes.asiFlag == true)
 children:

@@ -18,4 +18,4 @@ children:
     target: attributes.ac
     operation: add
     value: 1
-    condition: "stats.dex.mod >= 3"
+    condition: $(stats.dex.mod >= 3)

@@ -2,7 +2,7 @@ id: familiarUndead
 type: Folder
 name: Undead
 tags: [familiarOption]
-condition: $(meta.sub == 'Necromancer')
+condition: $(meta.subId == 'necromancer')
 children:
   - type: Effect
     target: meta.familiarType

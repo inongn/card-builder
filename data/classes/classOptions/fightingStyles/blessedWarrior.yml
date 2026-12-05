@@ -4,7 +4,7 @@ summary: "Learn two cleric cantrips of your choice."
 type: Folder
 tags:
   - fightingStyle
-condition: $(meta.class == 'Paladin' || meta.class == 'paladin')
+condition: $(meta.classId == 'paladin')
 children:
   - type: Slot
     name: Blessed Warrior Cantrips
