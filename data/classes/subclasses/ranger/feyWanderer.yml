@@ -14,22 +14,13 @@ children:
       type: damage
       dice:
         count: 1
-        sides: '$(meta.level >= 11 ? 6 : 4)'
+        sides: '$(4)'
       damageType: psychic
   - type: Reference
     target: charmPerson
   - type: Reference
     target: mistyStep
-    condition: $(meta.level >= 5 && meta.level < 15)
-  - type: Reference
-    target: summonFey
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target: dimensionDoor
-    condition: $(meta.level >= 13)
-  - type: Reference
-    target: mislead
-    condition: $(meta.level >= 17)
+    condition: $(meta.level >= 5)
   - id: otherworldlyGlamourPRF
     type: Effect
     target: skills.performance.bonus

@@ -18,21 +18,6 @@ children:
     condition: $(meta.level >= 5)
   - type: Reference
     target:
-      - animateDead
-      - lightningBolt
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target:
-      - blight
-      - deathWard
-    condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - antilifeShell
-      - raiseDead
-    condition: $(meta.level >= 17)
-  - type: Reference
-    target:
       - alchemistsTools
   - id: joltToLifeResource
     type: Resource
@@ -49,7 +34,7 @@ children:
     description: |
       Revive a target with Spare the Dying. The target regains $(meta.level) Hit Points.
 
-      Additionally, each creature of your choice in a 10-foot Emanation originating from the target makes a DC $(attributes.spellcasting.save) Dexterity saving throw. On a failed save, it takes $(meta.level >= 17 ? '4d4' : meta.level >= 11 ? '3d4' : '2d4') Lightning damage, or half as much on a successful one.
+      Additionally, each creature of your choice in a 10-foot Emanation originating from the target makes a DC $(attributes.spellcasting.save) Dexterity saving throw. On a failed save, it takes 2d4 Lightning damage, or half as much on a successful one.
     mechanic:
       mode: succession
       blocks:
@@ -79,7 +64,7 @@ children:
           failure:
             type: damage
             dice:
-              count: '$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : 2)'
+              count: '$(2)'
               sides: 4
             damageType: lightning
           success:

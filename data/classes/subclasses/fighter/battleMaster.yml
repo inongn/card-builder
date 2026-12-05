@@ -7,7 +7,7 @@ type: Folder
 children:
   - id: superiorityDie
     type: Attribute
-    value: '$(meta.level >= 18 ? 12 : meta.level >= 10 ? 10 : 8)'
+    value: '$(8)'
   - id: superioritySave
     type: Attribute
     value: $(8 + attributes.prof + Math.max(stats.str.mod, stats.dex.mod))
@@ -15,7 +15,7 @@ children:
     type: Slot
     name: Maneuvers
     target: classOption OR maneuver
-    quantity: $(progression(0,0,3,3,3,3,5,5,5,7,7,7,7,7,9))
+    quantity: $(progression(0, 0, 3, 3, 3, 3, 5, 5))
   - id: studentOfWarSkill
     name: Student of War Skill Proficiency
     type: Slot
@@ -29,7 +29,7 @@ children:
   - id: superiorityDice
     name: Combat Superiority
     type: Resource
-    quantity: '$(meta.level >= 15 ? 6 : meta.level >= 7 ? 5 : 4)'
+    quantity: '$(meta.level >= 7 ? 5 : 4)'
     sr: all
   - id: knowYourEnemy
     name: Know Your Enemy

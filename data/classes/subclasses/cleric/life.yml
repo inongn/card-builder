@@ -32,11 +32,6 @@ children:
       - auraOfLife
       - deathWard
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - greaterRestoration
-      - massCureWounds
-    condition: $(meta.level >= 9)
   - id: preserveLife
     type: Activity
     name: Preserve Life

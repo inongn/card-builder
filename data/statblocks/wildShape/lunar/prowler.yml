@@ -2,7 +2,7 @@ type: Statblock
 name: Ambush Prowler Beast
 id: wildShapeAmbushProwler
 summary: Panthers, tigers, and lions that climb, pounce from stealth, and slip away after striking.
-tags: [lunarWildShape, classOption]
+tags: [lunarWildShape]
 repeatable: true
 size: "$(meta.level >= 6 ? 'Large' : 'Medium')"
 category: wildShape

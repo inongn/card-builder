@@ -19,7 +19,7 @@ range: 120 feet
 duration: instantaneous
 summary: You unleash an unpredictable burst of elemental magic.
 description: |
-  You cast sorcerous energy at one creature or object within range. Make a $(formatBonus(attributes.spellcasting.attack)) ranged spell attack against the target. On a hit, the target takes $(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)d8 damage of a type you choose: Acid, Cold, Fire, Lightning, Poison, Psychic, or Thunder.
+  You cast sorcerous energy at one creature or object within range. Make a $(formatBonus(attributes.spellcasting.attack)) ranged spell attack against the target. On a hit, the target takes $(meta.level >= 5 ? 2 : 1)d8 damage of a type you choose: Acid, Cold, Fire, Lightning, Poison, Psychic, or Thunder.
 
   If you roll an 8 on a d8 for this spell, you can roll another d8, and add it to the damage. When you cast this spell, the maximum number of these d8s you can add to the spell's damage equals $(attributes.spellcasting.bonus).
 mechanic:
@@ -36,7 +36,7 @@ mechanic:
       hit:
         - type: damage
           dice:
-            count: '$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)'
+            count: '$(meta.level >= 5 ? 2 : 1)'
             sides: 8
           damageType:
             - acid

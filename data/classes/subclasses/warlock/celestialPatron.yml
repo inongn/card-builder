@@ -11,7 +11,7 @@ children:
       - cureWounds
       - guidingBolt
       - lesserRestoration
-      - light
+      - lightSpell
       - sacredFlame
     condition: $(meta.level >= 3)
   - type: Reference
@@ -24,11 +24,6 @@ children:
       - guardianOfFaith
       - wallOfFire
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - greaterRestoration
-      - summonCelestial
-    condition: $(meta.level >= 9)
   - id: healingLight
     type: Activity
     duration: instantaneous

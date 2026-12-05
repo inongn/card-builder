@@ -21,11 +21,6 @@ children:
     target:
       - greaterInvisibility
       - phantasmalKiller
-  - type: Reference
-    condition: $(meta.level >= 9)
-    target:
-      - contagion
-      - creation
   - id: eyesOfTheDark
     type: Effect
     target: attributes.senses.darkvision

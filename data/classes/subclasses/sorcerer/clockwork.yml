@@ -22,11 +22,6 @@ children:
       - freedomOfMovement
       - summonConstruct
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - greaterRestoration
-      - wallOfForce
-    condition: $(meta.level >= 9)
   - id: restoreBalance
     type: Activity
     duration: instantaneous

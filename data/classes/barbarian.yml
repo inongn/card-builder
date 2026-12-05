@@ -29,7 +29,7 @@ children:
     target: animalHandlingProficiency OR athleticsProficiency OR intimidationProficiency OR natureProficiency OR perceptionProficiency OR survivalProficiency
   - id: rageDamage
     type: Attribute
-    value: $(progression(2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4))
+    value: $(progression(2, 2, 2, 2, 2, 2, 2, 2))
   - id: rage
     type: Activity
     name: Rage
@@ -84,7 +84,7 @@ children:
   - id: rage
     type: Resource
     name: Rage
-    quantity: $(progression(2,2,3,3,3,4,4,4,4,4,4,5,5,5,5,5,6,6,6,6))
+    quantity: $(progression(2, 2, 3, 3, 3, 4, 4, 4))
     sr: 1
   - id: unarmoredDefense
     type: Effect

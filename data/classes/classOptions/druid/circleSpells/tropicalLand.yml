@@ -5,7 +5,7 @@ tags: [circleLand]
 type: Folder
 children:
   - type: Reference
-    target: [acidSpash, rayOfSickness, web]
+    target: [acidSplash, rayOfSickness, web]
   - type: Reference
     condition: $(meta.level >= 5)
     target: stinkingCloud

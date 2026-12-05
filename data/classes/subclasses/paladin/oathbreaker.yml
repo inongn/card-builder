@@ -14,21 +14,6 @@ children:
     target:
       - crownOfMadness
       - darkness
-  - type: Reference
-    condition: $(meta.level >= 9)
-    target:
-      - fear
-      - summonUndead
-  - type: Reference
-    condition: $(meta.level >= 13)
-    target:
-      - blight
-      - phantasmalKiller
-  - type: Reference
-    condition: $(meta.level >= 17)
-    target:
-      - contagion
-      - steelWindStrike
   - id: conjureUndead
     type: Activity
     duration: instantaneous

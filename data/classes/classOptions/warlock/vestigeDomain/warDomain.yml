@@ -12,6 +12,3 @@ children:
   - type: Reference
     condition: $(meta.level >= 7)
     target: [freedomOfMovement, stoneskin]
-  - type: Reference
-    condition: $(meta.level >= 9)
-    target: [flameStrike, holdMonster]

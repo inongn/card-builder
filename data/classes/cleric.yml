@@ -31,14 +31,14 @@ children:
     name: Cleric Cantrips
     id: clericCantrips
     target: cantrip AND cleric
-    quantity: '$(meta.level >= 10 ? 5 : meta.level >= 4 ? 4 : 3)'
+    quantity: '$(meta.level >= 4 ? 4 : 3)'
   - type: Slot
     name: Cleric Prepared Spells
     id: clericPreparedSpells
     target: 'cleric NOT cantrip $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
-    quantity: $(progression(4,5,6,7,9,10,11,12,14,15,16,16,17,17,18,18,19,20,21,22))
+    quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
   - id: divineOrder
     type: Slot
     name: Divine Order
@@ -47,7 +47,7 @@ children:
   - id: channelDivinity
     type: Resource
     name: Channel Divinity
-    quantity: '$(meta.level >= 18 ? 4 : meta.level >= 6 ? 3 : 2)'
+    quantity: '$(meta.level >= 6 ? 3 : 2)'
     sr: 1
     condition: $(meta.level >= 2)
   - id: divineSpark
@@ -57,7 +57,7 @@ children:
     range: 30 feet
     duration: Instantaneous
     resource: channelDivinity
-    description: 'You point your Holy Symbol at another creature you can see. Roll $(meta.level >= 18 ? ''4d8'' : meta.level >= 13 ? ''3d8'' : meta.level >= 7 ? ''2d8'' : ''1d8'')$(formatBonus(stats.wis.mod)). You either restore Hit Points to the creature equal to that total or force the creature to make a DC $(attributes.spellcasting.save) Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).'
+    description: 'You point your Holy Symbol at another creature you can see. Roll $(meta.level >= 7 ? ''2d8'' : ''1d8'')$(formatBonus(stats.wis.mod)). You either restore Hit Points to the creature equal to that total or force the creature to make a DC $(attributes.spellcasting.save) Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).'
     mechanic:
       mode: choice
       blocks:
@@ -68,7 +68,7 @@ children:
             range: $(range)
           healing:
             dice:
-              count: '$(meta.level >= 18 ? 4 : meta.level >= 13 ? 3 : meta.level >= 7 ? 2 : 1)'
+              count: '$(meta.level >= 7 ? 2 : 1)'
               sides: 8
               bonus: $(stats.wis.mod)
             type: hitPoints
@@ -83,7 +83,7 @@ children:
           failure:
             type: damage
             dice:
-              count: '$(meta.level >= 18 ? 4 : meta.level >= 13 ? 3 : meta.level >= 7 ? 2 : 1)'
+              count: '$(meta.level >= 7 ? 2 : 1)'
               sides: 8
               bonus: $(stats.wis.mod)
             damageType:
@@ -145,7 +145,7 @@ children:
     condition: $(meta.level >= 5)
   - id: blessedStrikes
     type: Slot
-    name: Blessed Strikesp
+    name: Blessed Strikes
     quantity: 1
     target: blessedStrikes OR classOption
     condition: $(meta.level >= 7)

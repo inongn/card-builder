@@ -22,11 +22,6 @@ children:
       - confusion
       - summonAberration
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - modifyMemory
-      - telekinesis
-    condition: $(meta.level >= 9)
   - id: awakenedMind
     type: Activity
     name: Awakened Mind

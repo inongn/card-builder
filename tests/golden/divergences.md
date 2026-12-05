@@ -184,3 +184,45 @@ and localizes each by id (ES entries added to `locales/es/data.json`). Two effec
 - Formatter corpus, ES (6 samples), visible improvement: the ES trait text used to ignore the replacement entirely; now it names the options.
   Before: `Cuando lleves a cabo la acción de atacar en tu turno, podrás hacer dos ataques en lugar de uno.`
   After:  `... dos ataques en lugar de uno. Puedes reemplazar uno de esos ataques con un truco.`
+
+### Data cleanup: reference typos fixed (baseline regenerated)
+
+Four references pointed at ids that do not exist; they now resolve, so the characters that use them gain the spell
+(data-review D2): `tropicalLand.yml` `acidSpash` -> `acidSplash` (Circle of the Land: Tropical druids), `druid.yml`
+`SpeakWithAnimals` -> `speakWithAnimals` (all druids), `undeadPatron.yml` `blindnessDeafness` -> `blindnessdeafness`
+(Undead warlock, 2nd-level always-prepared; the spell id itself is unchanged), `celestialPatron.yml` `light` ->
+`lightSpell` (Celestial warlock gains the Light cantrip for free; the cantrip slot no longer offers it, so a character that had
+picked it in that slot now has the slot pending). D3: the duplicate Effect id in `oathOfGlory.yml` is two halves of one feature
+(+10 speed, and a payload push on Aura of Protection) with different targets, so the speed half was renamed
+`auraOfAlacritySpeed` (the named half keeps `auraOfAlacrity`, which the ES locale keys); no output change.
+
+- Files: engine, formatter and builder corpora for `sample_druid_*` (titan, land, moon, sea, stars), `sample_warlock_celestial`,
+  `sample_warlock_undead` (engine + formatter), and `engine/fuzz/fuzz_04`. All differences are the added activities/spell entries,
+  shifted array indices after them, and the Celestial cantrip slot change. No other file changed.
+
+### Data cleanup: lunar Wild Shape forms no longer tagged `classOption`; "Blessed Strikesp" typo (baseline regenerated)
+
+The 12 `data/statblocks/wildShape/lunar/*.yml` statblocks were tagged `[lunarWildShape, classOption]`, the only nodes tagged
+`classOption`, so every slot with a `... OR classOption` target (Blessed Strikes, Elemental Fury, Maneuver, Aspect of the Wilds,
+circleLand, ...) offered all 12 Wild Shape forms. The tag was removed; the Moon druid's `classOption OR lunarWildShape` slot still
+matches them through `lunarWildShape` (its builder `slotOptions` entry is unchanged in every Moon sample: the only Moon-sample diff
+is the Elemental Fury slot losing the 12 forms). `cleric.yml` slot name `Blessed Strikesp` -> `Blessed Strikes` (no ES entry existed).
+
+- Builder corpus (46 sample files, 20 fuzz files): wrong options removed from non-Moon slots; where the sample autoPick or fuzz recipe
+  had picked a Wild Shape form into such a slot, that slot is now unfilled, autoPick picks a proper option (e.g. Divine Strike for the
+  Blessed Strikes slot) and category pending counts change accordingly.
+- Engine corpus (15 fuzz files): recipes whose random fill chose a Wild Shape form in a non-Moon slot lose that statblock and the slot
+  is `filled: null`. No sample engine file changed.
+
+### Data cleanup: expression branches only reachable above level 8 simplified (baseline regenerated)
+
+120 template strings in 50 data files lost ternary branches whose tests are constant over levels 1-8
+(`$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)` -> `$(meta.level >= 5 ? 2 : 1)`, `$(meta.level >= 9 ? 4 : 2)` -> `$(2)`,
+`(meta.level >= 9 ? 1 : 0)` -> dropped term, and templates inside longer text that became a constant were inlined:
+`$(meta.level >= 13 ? 60 : 5) feet` -> `5 feet`). Four Spanish mechanic texts that embed the same templates were edited the same way
+and re-stamped with the new English source hash.
+
+- Engine corpus only (120 files, `~` changes of raw template strings, no additions or removals): the engine corpus stores unevaluated
+  `mechanic.*` strings and activity descriptions (`dice.count`, `target.range`, `payloads.value`, `text`, ...). Every old/new pair
+  evaluates identically (same value and same type through `legacyEvaluate`) at levels 1-8 (checked for all 120 pairs).
+- Formatter corpus (evaluated text, EN and ES), builder and codec corpora: identical.

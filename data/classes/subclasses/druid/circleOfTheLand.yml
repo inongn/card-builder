@@ -33,7 +33,7 @@ children:
           failure:
             type: damage
             dice:
-              count: '$(meta.level >= 14 ? 4 : meta.level >= 10 ? 3 : 2)'
+              count: '$(2)'
               sides: 6
             damageType: necrotic
           success:
@@ -41,7 +41,7 @@ children:
         - pattern: healing
           healing:
             dice:
-              count: '$(meta.level >= 14 ? 4 : meta.level >= 10 ? 3 : 2)'
+              count: '$(2)'
               sides: 6
               bonus: 0
             type: hitPoints

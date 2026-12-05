@@ -37,21 +37,6 @@ children:
       - enhanceAbility
       - magicWeapon
     condition: $(meta.level >= 5)
-  - type: Reference
-    target:
-      - haste
-      - protectionFromEnergy
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target:
-      - compulsion
-      - freedomOfMovement
-    condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - legendLore
-      - yolandesRegalPresence
-    condition: $(meta.level >= 17)
   - id: peerlessAthlete
     type: Activity
     range: self
@@ -67,7 +52,7 @@ children:
       payloads:
         - type: text
           text: have Advantage on Strength (Athletics) and Dexterity (Acrobatics) checks, and the distance of your Long and High Jumps increases by 10 feet
-  - id: auraOfAlacrity
+  - id: auraOfAlacritySpeed
     type: Effect
     target: attributes.movement.walk
     operation: add

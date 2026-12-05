@@ -34,21 +34,6 @@ children:
       - mistyStep
       - moonbeam
     condition: $(meta.level >= 5)
-  - type: Reference
-    target:
-      - plantGrowth
-      - protectionFromEnergy
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target:
-      - iceStorm
-      - stoneskin
-    condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - communeWithNature
-      - treeStride
-    condition: $(meta.level >= 17)
   - id: auraOfWarding
     type: Effect
     name: Aura of Warding

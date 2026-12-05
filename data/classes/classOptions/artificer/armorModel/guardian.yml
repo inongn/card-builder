@@ -15,7 +15,7 @@ children:
       - weaponAttack
       - attack
     description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof + (meta.level >= 9 ? 1 : 0))) attack. On a hit, the target takes $(meta.level >= 15 ? '1d10' : '1d8')$(formatBonus(stats.int.mod + (meta.level >= 9 ? 1 : 0))) Thunder damage.
+      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack. On a hit, the target takes 1d8$(formatBonus(stats.int.mod)) Thunder damage.
 
       A creature hit by the pulse has Disadvantage on attack rolls against targets other than you until the start of your next turn.
     mechanic:
@@ -23,7 +23,7 @@ children:
       attack:
         classification: melee
         type: weapon
-        bonus: '$(stats.int.mod + attributes.prof + (meta.level >= 9 ? 1 : 0))'
+        bonus: '$(stats.int.mod + attributes.prof)'
       target:
         type: single
         range: 5 feet
@@ -31,8 +31,8 @@ children:
         type: damage
         dice:
           count: 1
-          sides: '$(meta.level >= 15 ? 10 : 8)'
-          bonus: '$(stats.int.mod + (meta.level >= 9 ? 1 : 0))'
+          sides: '$(8)'
+          bonus: '$(stats.int.mod)'
         damageType: thunder
   - id: defensiveField
     type: Activity
@@ -52,8 +52,3 @@ children:
         type: tempHitPoints
       target:
         type: self
-  - id: perfectedGuardianReactionResource
-    type: Resource
-    name: Perfected Guardian Reaction Uses
-    quantity: $(Math.max(1, stats.int.mod))
-    condition: $(meta.level >= 15)

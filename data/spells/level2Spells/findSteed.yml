@@ -12,7 +12,7 @@ children:
     name: Otherworldly Steed
     target: otherworldlySteedCelestial OR otherworldlySteedFey OR otherworldlySteedFiend OR classOption
     variables:
-      maxLevel: '$(meta.level >= 17 ? 5 : meta.level >= 13 ? 4 : meta.level >= 9 ? 3 : meta.level >= 5 ? 2 : 1)'
+      maxLevel: '$(meta.level >= 5 ? 2 : 1)'
       target: findSteedActivity
   - id: steedName
     type: Input

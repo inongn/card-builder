@@ -3358,12 +3358,6 @@
     "name": "Percepción",
     "summary": "Mediante una combinación de sentidos, darse cuenta de algo que es fácil pasar por alto."
   },
-  "perfectedGuardianReactionResource": {
-    "name": "Usos de Reacción de Guardián Perfeccionado"
-  },
-  "perfectedInfiltratorFlightResource": {
-    "name": "Usos de Vuelo de Infiltrador Perfeccionado"
-  },
   "performance": {
     "name": "Interpretación"
   },

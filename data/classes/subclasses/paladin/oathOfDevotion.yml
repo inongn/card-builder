@@ -14,21 +14,6 @@ children:
       - aid
       - zoneOfTruth
     condition: $(meta.level >= 5)
-  - type: Reference
-    target:
-      - beaconOfHope
-      - dispelMagic
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target:
-      - freedomOfMovement
-      - guardianOfFaith
-    condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - commune
-      - flameStrike
-    condition: $(meta.level >= 17)
   - id: sacredWeapon
     type: Activity
     range: self

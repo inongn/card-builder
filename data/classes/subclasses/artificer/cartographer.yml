@@ -20,21 +20,6 @@ children:
       - locateObject
       - mindSpike
     condition: $(meta.level >= 5)
-  - type: Reference
-    target:
-      - callLightning
-      - clairvoyance
-    condition: $(meta.level >= 9)
-  - type: Reference
-    target:
-      - banishment
-      - locateCreature
-    condition: $(meta.level >= 13)
-  - type: Reference
-    target:
-      - scrying
-      - teleportationCircle
-    condition: $(meta.level >= 17)
   - id: adventurersAtlas
     type: Activity
     duration: instantaneous

@@ -35,14 +35,14 @@ children:
   - id: commandCompanionExtraAttack
     type: Effect
     name: Command Primal Companion
-    description: "a command to your Primal Companion beast to take the Beast's Strike action$(meta.level >= 11 ? ' twice' : '')"
+    description: "a command to your Primal Companion beast to take the Beast's Strike action"
     target: traits[id=extraAttack].extra
     operation: push
     condition: $(meta.level >= 5)
     value:
       id: commandCompanionExtraAttack
       name: Command Primal Companion
-      description: "a command to your Primal Companion beast to take the Beast's Strike action$(meta.level >= 11 ? ' twice' : '')"
+      description: "a command to your Primal Companion beast to take the Beast's Strike action"
   - id: commandPrimalCompanion
     type: Activity
     duration: instantaneous

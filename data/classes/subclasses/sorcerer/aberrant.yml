@@ -23,11 +23,6 @@ children:
       - evardsBlackTentacles
       - summonAberration
     condition: $(meta.level >= 7)
-  - type: Reference
-    target:
-      - rarysTelepathicBond
-      - telekinesis
-    condition: $(meta.level >= 9)
   - id: pyschicDefenses
     type: Reference
     condition: $(meta.level >= 6)
