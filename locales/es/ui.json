@@ -213,7 +213,13 @@
       "shield": "Escudo",
       "martial": "Marcial",
       "simple": "Simple"
-    }
+    },
+    "upTo": ", hasta ",
+    "fromSource": "De {name}",
+    "referenced": "Referenciado",
+    "review": "Revisar",
+    "assignN": "Asignar {n}",
+    "pickN": "Elegir {n}"
   },
   "stats": {
     "str": "Fuerza",

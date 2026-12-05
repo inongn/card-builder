@@ -1,0 +1,129 @@
+{
+  "abilities": {
+    "str": "Strength",
+    "dex": "Dexterity",
+    "con": "Constitution",
+    "int": "Intelligence",
+    "wis": "Wisdom",
+    "cha": "Charisma"
+  },
+  "damageTypes": {
+    "acid": "Acid",
+    "bludgeoning": "Bludgeoning",
+    "cold": "Cold",
+    "fire": "Fire",
+    "force": "Force",
+    "lightning": "Lightning",
+    "necrotic": "Necrotic",
+    "piercing": "Piercing",
+    "poison": "Poison",
+    "psychic": "Psychic",
+    "radiant": "Radiant",
+    "slashing": "Slashing",
+    "thunder": "Thunder"
+  },
+  "conditions": {
+    "blinded": "Blinded",
+    "charmed": "Charmed",
+    "deafened": "Deafened",
+    "frightened": "Frightened",
+    "grappled": "Grappled",
+    "incapacitated": "Incapacitated",
+    "invisible": "Invisible",
+    "paralyzed": "Paralyzed",
+    "petrified": "Petrified",
+    "poisoned": "Poisoned",
+    "prone": "Prone",
+    "restrained": "Restrained",
+    "stunned": "Stunned",
+    "unconscious": "Unconscious",
+    "exhaustion": "Exhaustion"
+  },
+  "senses": {
+    "darkvision": "Darkvision",
+    "blindsight": "Blindsight",
+    "tremorsense": "Tremorsense",
+    "truesight": "Truesight"
+  },
+  "movement": {
+    "fly": "Fly",
+    "swim": "Swim",
+    "climb": "Climb",
+    "burrow": "Burrow",
+    "walk": "Walk"
+  },
+  "sizes": {
+    "tiny": "Tiny",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "huge": "Huge",
+    "gargantuan": "Gargantuan"
+  },
+  "creatureTypes": {
+    "aberration": "Aberration",
+    "beast": "Beast",
+    "celestial": "Celestial",
+    "construct": "Construct",
+    "dragon": "Dragon",
+    "elemental": "Elemental",
+    "fey": "Fey",
+    "fiend": "Fiend",
+    "giant": "Giant",
+    "humanoid": "Humanoid",
+    "monstrosity": "Monstrosity",
+    "ooze": "Ooze",
+    "plant": "Plant",
+    "undead": "Undead"
+  },
+  "statblockMovement": {
+    "walk": "walk",
+    "swim": "swim",
+    "fly": "fly",
+    "climb": "climb",
+    "burrow": "burrow"
+  },
+  "statblockSenses": {
+    "darkvision": "darkvision",
+    "blindsight": "blindsight",
+    "tremorsense": "tremorsense",
+    "truesight": "truesight"
+  },
+  "recovery": {
+    "LR": "LR",
+    "SR": "SR"
+  },
+  "advantage": {
+    "adv": "A",
+    "dis": "D"
+  },
+  "units": {
+    "feet": "feet",
+    "feetShort": "ft"
+  },
+  "statblockSubjects": {
+    "you": "You",
+    "defender": "The defender",
+    "steed": "The steed",
+    "familiar": "The familiar",
+    "vestige": "The vestige",
+    "beast": "The beast",
+    "companion": "The companion",
+    "skeleton": "The skeleton",
+    "zombie": "The zombie",
+    "spirit": "The spirit",
+    "creature": "The creature"
+  },
+  "patterns": {
+    "classWithSubclass": "{sub} {class}",
+    "rechargeLongRest": "{name} (Recharges after a Long Rest)",
+    "rechargeShortOrLongRest": "{name} (Recharges after a Short or Long Rest)",
+    "rechargeAfter": "{name} (Recharges {value})",
+    "recharge": "{name} (Recharge {value})",
+    "damageImmunity": "{type} damage"
+  },
+  "infobox": {
+    "thievesTools": "Thieves' Tools",
+    "deathSaves": "Death Saves"
+  }
+}

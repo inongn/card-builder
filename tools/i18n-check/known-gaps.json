@@ -1,0 +1,27 @@
+{
+  "es": {
+    "data.json": [
+      "aasimar.name",
+      "actor.name",
+      "con.name",
+      "criminal.name",
+      "eldritchCannonProtector.name",
+      "elvenLineageDrow.name",
+      "familiarCelestial.name",
+      "fiendishLegacyInfernal.name",
+      "gith.name",
+      "githLineageGithyanki.name",
+      "githLineageGithzerai.name",
+      "int.name",
+      "noble.name",
+      "protector.name",
+      "shillelagh.name",
+      "trance.name"
+    ],
+    "mechanic.json texts": [
+      "$(description)",
+      "$(summary)",
+      "along with its rider, to an unoccupied space of your choice"
+    ]
+  }
+}
