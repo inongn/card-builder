@@ -76,17 +76,15 @@ test.describe('desktop light en', () => {
     });
   }
 
-  for (const activitySheet of ['true', 'false']) {
-    test(`play activity-sheet=${activitySheet}`, async ({ page }) => {
-      await prepare(page, { activitySheet });
-      await gotoApp(page, { theme: true });
-      await openCharacter(page, WIZARD);
-      await shot(page, `play-wizard-activitysheet-${activitySheet}`);
-      await page.locator('.play-content__aside').evaluate(e => { e.scrollTop = e.scrollHeight; });
-      await settle(page);
-      await shot(page, `play-wizard-activitysheet-${activitySheet}-aside-bottom`);
-    });
-  }
+  test('play activity-sheet=true', async ({ page }) => {
+    await prepare(page);
+    await gotoApp(page, { theme: true });
+    await openCharacter(page, WIZARD);
+    await shot(page, 'play-wizard-activitysheet-true');
+    await page.locator('.play-content__aside').evaluate(e => { e.scrollTop = e.scrollHeight; });
+    await settle(page);
+    await shot(page, 'play-wizard-activitysheet-true-aside-bottom');
+  });
 
   test('play fighter', async ({ page }) => {
     await prepare(page);

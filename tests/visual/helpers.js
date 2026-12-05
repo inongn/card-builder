@@ -12,12 +12,11 @@ const FREEZE_CSS = '*,*::before,*::after{animation:none!important;transition:non
 /**
  * Seed localStorage + freeze time + inject the animation-freeze stylesheet, all before page scripts run.
  */
-export async function prepare(page, { locale = 'en', activitySheet = 'true', printLayoutMode } = {}) {
+export async function prepare(page, { locale = 'en', printLayoutMode } = {}) {
   await page.clock.setFixedTime(FIXED_TIME);
-  await page.addInitScript(({ locale, activitySheet, printLayoutMode, css }) => {
+  await page.addInitScript(({ locale, printLayoutMode, css }) => {
     localStorage.setItem('sample_characters_enabled', 'true');
     localStorage.setItem('aspida_locale', locale);
-    localStorage.setItem('use_activity_sheet', activitySheet);
     if (printLayoutMode) localStorage.setItem('print_layout_mode', printLayoutMode);
     const inject = () => {
       const s = document.createElement('style');
@@ -27,7 +26,7 @@ export async function prepare(page, { locale = 'en', activitySheet = 'true', pri
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
     else inject();
-  }, { locale, activitySheet, printLayoutMode, css: FREEZE_CSS });
+  }, { locale, printLayoutMode, css: FREEZE_CSS });
 }
 
 /** Record every third-party request made by the page (font files etc). */

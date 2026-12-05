@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-    activityKind, availableResourceIds, categoryOf, extraMarkdown, groupActivities, groupStatblocks, isLimitedUse,
+    availableResourceIds, categoryOf, groupActivities, groupStatblocks,
     PLAY_CORE_IDS, proficiencyIcon, resolveIdentity, resolveInfoRows, resolveResources, resolveSaves, resolveSkills,
-    resourceDotsPerRow, resourceRecovery, sortActivitiesByCategory, sortByResource, sortDescription, sortResources,
+    resourceDotsPerRow, resourceRecovery, sortActivitiesByCategory, sortByResource, sortResources,
     statblockSenses, statblockSpeeds, statblockStatRows,
 } from '../../../../src/engine/sheet';
 import { evaluateHpFormula } from '../../../../src/features/sheet/playState';
@@ -120,35 +120,6 @@ describe('identity, info, resources, proficiencies', () => {
         expect(proficiencyIcon(0.5, 'save')).toBe('circle_circle');
         expect(resolveSkills(char, locale)[0]).toMatchObject({ key: 'acrobatics', name: 'Acrobatics', statAbbr: 'DEX', icon: 'add_circle' });
         expect(resolveSaves(char, locale)[0]).toMatchObject({ key: 'str', name: 'Str', icon: 'circle', adv: true });
-    });
-});
-
-describe('activity kind and extra lines', () => {
-    it('classifies spells, attacks and features', () => {
-        expect(activityKind({ id: 'greatWeaponAttack' })).toEqual({ kind: 'weaponAttack' });
-        expect(activityKind({ tags: ['cantrip', 'evocation', 'spell'] })).toEqual({ kind: 'cantrip', school: 'Evocation' });
-        expect(activityKind({ tags: ['level3Spell', 'illusion'] })).toEqual({ kind: 'spell', school: 'Illusion', level: '3' });
-        expect(activityKind({ tags: ['spell'], resource: 'level2SpellSlot' })).toEqual({ kind: 'spell', school: '', level: '2' });
-        expect(activityKind({ tags: ['species'], sourceAncestry: [{ id: 'x', tags: ['feat'] }] })).toEqual({ kind: 'featBenefit' });
-        expect(activityKind({ tags: ['species'] })).toEqual({ kind: 'speciesTrait' });
-        expect(activityKind({ sourceAncestry: [{ id: 'barbarianSubclass' }] })).toEqual({ kind: 'subclassFeature' });
-        expect(activityKind({ tags: ['class'] })).toEqual({ kind: 'classFeature' });
-        expect(activityKind({})).toEqual({ kind: 'coreFeature' });
-    });
-
-    it('detects limited-use activities', () => {
-        expect(isLimitedUse({ uses: 1 })).toBe(true);
-        expect(isLimitedUse({ tags: ['limitedSR'] })).toBe(true);
-        expect(isLimitedUse({ uses: 3 })).toBe(false);
-    });
-
-    it('orders hit lines before miss lines and builds the Markdown of extras', () => {
-        const lines = [{ description: 'On a miss: half.' }, { name: 'Rider', description: 'Plain.' }, { description: 'On a Hit: 1d8.' }];
-        expect(sortDescription(lines).map(l => l.description)).toEqual(['On a Hit: 1d8.', 'On a miss: half.', 'Plain.']);
-        expect(extraMarkdown(lines)).toEqual(['On a Hit: 1d8.', 'On a miss: half.', '**Rider.** Plain.']);
-        expect(extraMarkdown('text')).toEqual(['text']);
-        expect(extraMarkdown([{ name: ' ', description: '' }, ''])).toEqual([]);
-        expect(extraMarkdown(null)).toEqual([]);
     });
 });
 

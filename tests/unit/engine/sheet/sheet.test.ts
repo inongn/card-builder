@@ -65,14 +65,12 @@ describe('resolveTraits / resolveStatblock', () => {
 describe('resolveActivity', () => {
     const act = { id: 'sprite', name: 'Sprite', summary: 's', variables: { dc: 9 } };
 
-    it('localizes name/summary and evaluates the localized description', () => {
+    it('localizes name and summary', () => {
         const d: Record<string, Record<string, string>> = { ...dict, sprite: { name: 'Duende', description: 'CD $(local.dc) / $(meta.level)' } };
         const v = resolveActivity(act, { character: char, localize: (id, f, fb) => (id && d[id]?.[f]) || fb });
         expect(v.name).toBe('Duende');
         expect(v.summary).toBe('s');
-        expect(v.descriptionText).toBe('CD 9 / 8');
         const plain = resolveActivity({ id: 'z', name: 'Z' }, { character: char });
-        expect(plain.descriptionText).toBeNull();
         expect(plain.name).toBe('Z');
     });
 

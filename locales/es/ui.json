@@ -41,18 +41,6 @@
     "level": "Nivel",
     "unknownClass": "Clase Desconocida"
   },
-  "activityCard": {
-    "or": "o",
-    "weaponAttack": "Ataque con Arma",
-    "cantrip": "Truco",
-    "spell": "Hechizo",
-    "featBenefit": "Beneficio de Dote",
-    "speciesTrait": "Rasgo de Especie",
-    "subclassFeature": "Rasgo de Subclase",
-    "classFeature": "Rasgo de Clase",
-    "coreFeature": "Rasgo Base",
-    "level": "Nivel"
-  },
   "activitySheet": {
     "coreActions": "Acciones Básicas",
     "actions": "Acciones",
@@ -90,12 +78,7 @@
     "wildShapes": "Formas Salvajes",
     "summons": "Invocaciones"
   },
-  "recovery": {
-    "lr": "DL",
-    "sr": "DC"
-  },
   "language": {
-    "name": "Español",
     "switchTo": "English"
   },
   "builder": {

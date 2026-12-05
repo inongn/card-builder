@@ -5139,40 +5139,8 @@
     "name": "Defensa Sin Armadura",
     "summary": "Añade tu modificador a la Clase de Armadura cuando no lleves armadura"
   },
-  "fontOfMagic": {
-    "name": "Fuente de Magia",
-    "summary": "Aprovecha tus puntos de hechicería para crear espacios de conjuro o alimentar metamagia"
-  },
-  "pactBoon": {
-    "name": "Pacto del Brujo",
-    "summary": "Un regalo especial concedido por tu patrón de otro mundo"
-  },
-  "arcaneRecovery": {
-    "name": "Recuperación Arcana",
-    "summary": "Recupera algunos de tus espacios de conjuro gastados durante un descanso corto"
-  },
   "spellcasting": {
     "name": "Lanzamiento de Conjuros",
     "summary": "Lanza conjuros utilizando tu poder mágico"
-  },
-  "feyAncestry": {
-    "name": "Ascendencia Feérica",
-    "summary": "Tienes ventaja en tiradas de salvación para evitar o terminar la condición Hechizado"
-  },
-  "dwarvenResilience": {
-    "name": "Resistencia Enana",
-    "summary": "Tienes ventaja en tiradas de salvación contra Veneno y resistencia al daño por veneno"
-  },
-  "halflingLuck": {
-    "name": "Suerte de Mediano",
-    "summary": "Cuando saques un 1 en d20 para tirada de ataque, prueba de característica o salvación, puedes volver a tirar"
-  },
-  "brave": {
-    "name": "Valiente",
-    "summary": "Tienes ventaja en tiradas de salvación para evitar o terminar la condición Asustado"
-  },
-  "nimble": {
-    "name": "Agilidad de Mediano",
-    "summary": "Puedes moverte a través del espacio de cualquier criatura de tamaño superior al tuyo"
   }
 }

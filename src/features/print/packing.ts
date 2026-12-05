@@ -1,8 +1,9 @@
+import type { PrintOrientation } from '../../app/preferences';
 import { categoryOf, sortActivitiesByCategory } from '../../engine/sheet';
 
 export type Activity = Record<string, unknown>;
 
-/** Whether resources and traits still sit in the first column of the compact activity layout. */
+/** Whether resources and traits still sit in the first column of the landscape layout. */
 export interface Col1Placement { resources: boolean; traits: boolean }
 
 /**
@@ -14,7 +15,7 @@ export interface PackState {
     slots: Activity[][] | null;
     /** Activities pushed out of the last slot, waiting for a new slot. */
     deferred: Activity[];
-    /** Ultra-compact only: 'ideal' (regular actions in col 2, the rest in col 3) falls back to 'generic' spillover. */
+    /** Portrait only: 'ideal' (regular actions in col 2, the rest in col 3) falls back to 'generic' spillover. */
     stage: 'ideal' | 'generic';
     placement: Col1Placement;
 }
@@ -28,18 +29,12 @@ export const initialPackState: PackState = {
 
 /** What the DOM showed for the current state, all measured in unscaled page pixels. */
 export interface Probe {
-    /** The first column's content is taller than the column (compact activity layout). */
+    /** The first column's content is taller than the column (landscape layout). */
     col1Overflows: boolean;
-    /** Ultra-compact 'ideal' stage: whether column 2 / column 3 overflow; null while a slot is not mounted. */
+    /** Portrait 'ideal' stage: whether column 2 / column 3 overflow; null while a slot is not mounted. */
     ideal: { col2Over: boolean; col3Over: boolean } | null;
     /** The last slot: its item count, the first item sticking out of it, and the category group of that item. */
     slot: { itemCount: number; overflowIdx: number; group: { start: number; end: number } | null } | null;
-}
-
-export interface PackFlags {
-    /** Compact landscape layout (column 1 may shed resources and traits). */
-    compactActivityLayout: boolean;
-    ultraCompact: boolean;
 }
 
 const REGULAR = ['core', 'action'];
@@ -51,11 +46,11 @@ function openDeferredSlot(state: PackState): PackState {
 }
 
 /** One packing pass: the next state for what was measured, or `state` itself once nothing changes any more. */
-export function packStep(state: PackState, activities: readonly Activity[], probe: Probe, flags: PackFlags): PackState {
+export function packStep(state: PackState, activities: readonly Activity[], probe: Probe, orientation: PrintOrientation): PackState {
     const { slots, deferred, stage, placement } = state;
 
     // Column 1 sheds traits first, then resources, until it fits
-    if (flags.compactActivityLayout && probe.col1Overflows) {
+    if (orientation === 'landscape' && probe.col1Overflows) {
         if (placement.traits) return { ...state, placement: { resources: true, traits: false } };
         if (placement.resources) return { ...state, placement: { resources: false, traits: false } };
     }
@@ -63,7 +58,7 @@ export function packStep(state: PackState, activities: readonly Activity[], prob
     const all = sortActivitiesByCategory(activities);
     if (all.length === 0) return state;
 
-    if (flags.ultraCompact && stage === 'ideal') {
+    if (orientation === 'portrait' && stage === 'ideal') {
         const regular = all.filter(a => REGULAR.includes(categoryOf(a)));
         const others = all.filter(a => !REGULAR.includes(categoryOf(a)));
         if (others.length === 0) return { ...state, stage: 'generic' };

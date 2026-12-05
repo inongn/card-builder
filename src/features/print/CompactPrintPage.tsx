@@ -2,16 +2,13 @@ import { memo } from 'react';
 import type { CSSProperties, Ref } from 'react';
 import type { Character } from '../../engine/build';
 import { formatBonus as formatBonusRaw } from '../../engine/expr';
-import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, groupActivities, sortActivitiesByCategory } from '../../engine/sheet';
 import type { GroupedActivities, InfoRow, ResourceView, TraitView } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { getIconInfo } from '../sheet/termIcons';
 
-import { ActivityMarkdown } from '../sheet/ActivityLine';
 import { ActivitySheet } from '../sheet/ActivitySheet';
 import { AdvantageIndicator } from '../sheet/AdvantageIndicator';
-import { TermIcons } from '../sheet/TermIcons';
-import { useActivityLine } from '../sheet/useActivityLine';
+import { StatblockCard } from '../sheet/StatblockCard';
 import { useSheetView } from '../sheet/useSheetView';
 import 'mdui/components/icon.js';
 
@@ -104,22 +101,6 @@ function InfoSection({ rows }: { rows: InfoRow[] }) {
         </>
     );
 }
-
-// ── Compact activity-style item ───────────────────────────────────────────────
-
-const CompactSheetLine = ({ activity, char }: { activity: Obj; char: Character }) => {
-    const { name, text, resource } = useActivityLine(activity, char);
-    return (
-        <div className="cps-item">
-            {resource && <div className="cps-icon"><TermIcons text={resource} /></div>}
-            <div className="cps-content">
-                <ActivityMarkdown text={text} name={name} interactive={false} lineClass="cps-line" extraClass="cps-extra" />
-            </div>
-        </div>
-    );
-};
-
-const CompactSheetItem = memo(({ activity, char }: { activity: Obj | null; char: Character }) => (activity ? <CompactSheetLine activity={activity} char={char} /> : null));
 
 // ── Left column: name, combat, HP, resources?, skills, saves, info, traits? ──
 
@@ -230,46 +211,6 @@ export const CompactLeftColumn = memo(({ char, leftColRef, showResources = false
     );
 });
 
-// ── Right column: resources, traits, activities by category ──────────────────
-
-const CompactRightColumn = memo(({ char }: { char: Character }) => {
-    const { t } = useLocale();
-    const { resources, traits } = useSheetView(char);
-    const grouped = groupActivities(sortActivitiesByCategory(char.activities || []));
-
-    return (
-        <div className="cps-right-col">
-            <ResourceSection resources={resources} />
-            <TraitSection traits={traits} />
-            {CATEGORY_ORDER.map(key => {
-                const activities = grouped[key] || [];
-                if (activities.length === 0) return null;
-                return (
-                    <div key={key} className="aside-card-group">
-                        <SectionHeading label={t(CATEGORY_LABEL_KEYS[key])} />
-                        <div className="cps-sheet-list">
-                            {activities.map((act, idx) => (
-                                <CompactSheetItem key={`${act.id || 'act'}-${idx}`} activity={act} char={char} />
-                            ))}
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
-    );
-});
-
-/** One landscape page: identity, vitals and skills on the left, resources, traits and every activity on the right. */
-export const CompactPrintPage = memo(({ char, style }: { char: Character | null; style?: CSSProperties }) => {
-    if (!char) return null;
-    return (
-        <div className="cps-page" style={style}>
-            <CompactLeftColumn char={char} showResources={false} showTraits={false} />
-            <CompactRightColumn char={char} />
-        </div>
-    );
-});
-
 // ── Right column of the compact activity layout ──────────────────────────────
 
 const CompactActivityRightColumn = memo(({ char, activitySlotRef, groupedActivities, showResources = true, showTraits = true }: {
@@ -341,3 +282,39 @@ export const CompactActivityPrintPage = memo(({
         </div>
     );
 });
+
+type Grouped = GroupedActivities<Obj> | null;
+
+/** A landscape continuation page: two activity-sheet columns, the spillover of the pages before it. */
+export const CompactOverflowPage = memo(({ char, style, leftRef, rightRef, leftActivities, rightActivities }: {
+    char: Character;
+    style?: CSSProperties;
+    leftRef: Ref<HTMLDivElement>;
+    rightRef: Ref<HTMLDivElement>;
+    leftActivities: Grouped;
+    rightActivities: Grouped;
+}) => (
+    <div className="print-page" style={style}>
+        <div className="print-grid activity-sheet-2x1-grid">
+            <div className="activity-sheet-print-slot" ref={leftRef}>
+                {leftActivities && <ActivitySheet groupedActivities={leftActivities} characterData={char} printMode={true} />}
+            </div>
+            <div className="activity-sheet-print-slot" ref={rightRef}>
+                {rightActivities && <ActivitySheet groupedActivities={rightActivities} characterData={char} printMode={true} />}
+            </div>
+        </div>
+    </div>
+));
+
+/** A landscape page of up to six statblock cards (3 x 2). */
+export const CompactStatblockPage = memo(({ statblocks, style, char }: { statblocks: Obj[]; style?: CSSProperties; char: Character }) => (
+    <div className="print-page" style={style}>
+        <div className="print-grid">
+            {statblocks.map((card, i) => (
+                <div key={i} className="action-card-print-slot">
+                    <StatblockCard statblock={card} variant="static" char={char} />
+                </div>
+            ))}
+        </div>
+    </div>
+));

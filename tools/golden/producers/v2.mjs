@@ -5,7 +5,7 @@
 //
 // Everything returned from here is plain JSON (the harness normalizes it anyway).
 // Some logic mirrors React components that cannot be imported in Node
-// (ActivityCard/StatblockCard text selection); each such block says which component it mirrors.
+// (StatblockCard text selection); each such block says which component it mirrors.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -253,7 +253,6 @@ function activityOutputs(ctx, rawActivity, char) {
     const f = formatters(ctx);
     const { resolveActivity } = ctx.engine.sheet;
     const activity = resolveActivity(rawActivity, { character: char });
-    const loc = { en: localizer(ctx.data.en), es: localizer(ctx.data.es) };
     const out = {};
     const ucs = upcastContexts(activity, char);
     for (const lang of ['en', 'es']) {
@@ -262,11 +261,6 @@ function activityOutputs(ctx, rawActivity, char) {
             rec.upcast = {};
             for (const [label, c] of ucs) rec.upcast[label] = safe(() => f[lang](rawActivity, c));
         }
-        // ActivityCard.jsx: localized name/summary and an optional localized description that wins.
-        rec.ui = safe(() => {
-            const view = resolveActivity(rawActivity, { character: char, localize: loc[lang], lang, translations: ctx.data[lang] });
-            return view.descriptionText || f.describe[lang](view, char);
-        });
         out[lang] = rec;
     }
     return out;
@@ -360,8 +354,7 @@ export function formatterSnapshot(ctx, recipe) {
     return {
         activities: (char.activities || []).map(a => ({
             id: a.id,
-            ...activityOutputs(ctx, a, char),
-            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.engine.sheet.sortDescription(x) : null; })()
+            ...activityOutputs(ctx, a, char)
         })),
         statblocks: (char.statblocks || []).map(s => statblockOutputs(ctx, s, char)),
         sheet: sheetHelpers(ctx, char)
@@ -376,8 +369,7 @@ export function debugFormatterSnapshot(ctx, contextRecipe) {
         contextMeta: { class: char.meta?.class, level: char.meta?.level },
         activities: dbg.activities.map(a => ({
             id: a.id,
-            ...activityOutputs(ctx, a, char),
-            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.engine.sheet.sortDescription(x) : null; })()
+            ...activityOutputs(ctx, a, char)
         }))
     };
 }
