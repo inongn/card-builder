@@ -1,5 +1,6 @@
 id: freedomOfMovement
 type: Activity
+spellLevel: 4
 name: Freedom of Movement
 resource: level4SpellSlot
 tags:

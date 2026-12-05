@@ -1,7 +1,7 @@
 import { legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
 import type { LibNode, Library } from '../library';
-import { cleanSubclassName, isSubclassTag } from '../rules';
+import { ruleset } from '../ruleset';
 import { evalOrText } from './expand';
 import type { FilledInfo, Obj, TreeNode } from './types';
 
@@ -14,7 +14,7 @@ function findFilledSlot(node: TreeNode, key: string): FilledInfo | null {
                 child.id === key ||
                 slotTarget === key ||
                 filledTags.includes(key) ||
-                (key === 'sub' && filledTags.some(isSubclassTag));
+                (key === 'sub' && filledTags.some(ruleset().isSubclassTag));
             if (isMatch) return child.filled;
         }
         const found = findFilledSlot(child, key);
@@ -35,7 +35,7 @@ export function slotMetadata(tree: TreeNode): Obj {
     const cls = findFilledSlot(tree, 'class');
     if (cls) { meta.class = nameOf(cls); meta.classId = cls.id; }
     const sub = findFilledSlot(tree, 'sub');
-    if (sub) { meta.sub = cleanSubclassName(sub.displayName || sub.name || sub.id); meta.subId = sub.id; }
+    if (sub) { meta.sub = ruleset().cleanSubclassName(sub.displayName || sub.name || sub.id); meta.subId = sub.id; }
     return meta;
 }
 
@@ -44,7 +44,7 @@ export function findSubclassName(node: TreeNode): unknown {
     for (const child of node.children) {
         if (child.type === 'Slot' && child.filled) {
             const tags = (child.filled.tags ?? []) as unknown[];
-            if (tags.some(isSubclassTag)) return child.filled.displayName || child.filled.name || null;
+            if (tags.some(ruleset().isSubclassTag)) return child.filled.displayName || child.filled.name || null;
         }
         const found = findSubclassName(child);
         if (found) return found;

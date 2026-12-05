@@ -1,5 +1,6 @@
 id: raulothimsPsychicLance
 type: Activity
+spellLevel: 4
 name: Psychic Lance
 resource: level4SpellSlot
 tags:

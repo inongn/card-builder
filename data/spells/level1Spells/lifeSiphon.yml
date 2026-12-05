@@ -1,5 +1,6 @@
 id: lifeSiphon
 type: Activity
+spellLevel: 1
 name: Life Siphon
 resource: level1SpellSlot
 tags:

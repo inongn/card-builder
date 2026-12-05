@@ -1,5 +1,6 @@
 id: shieldOfFaith
 type: Activity
+spellLevel: 1
 name: Shield of Faith
 resource: level1SpellSlot
 tags:

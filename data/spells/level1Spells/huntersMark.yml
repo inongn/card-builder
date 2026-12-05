@@ -1,5 +1,6 @@
 id: huntersMark
 type: Activity
+spellLevel: 1
 name: Hunter's Mark
 resource: level1SpellSlot
 tags:

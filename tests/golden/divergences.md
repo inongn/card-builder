@@ -358,3 +358,11 @@ User-visible text, builder and codec corpora are unchanged. Engine-corpus change
   Dance `[dex, cha]`, Draconic `[dex, cha]`): present in every character of the engine corpus (732 additions). The builder's Unarmored chip reads it instead of
   branching on the class name; the chip text is unchanged. Oath of the Genies and the Psion Seer also grant an unarmored AC formula (Cha, Int) but kept the plain
   `10 + Dex` chip before and keep it now (no `unarmoredAbilities` on them; a data decision for the owner).
+- **Spell level as data** (recommendation 4). Every spell Activity (266) has a numeric `spellLevel` (0 = cantrip; checked against its `cantrip` / `levelNSpell` tag and
+  slot resource by `data:check`). Engine corpus: `spellLevel` appears on every spell activity of the characters (8,722 additions). Builder corpus: the same field in the option
+  records, and `slotOptions[].tagExpression` changed for the 14 spell-list slots, because their targets no longer unroll `NOT levelNSpell` per level but say
+  `NOT spellLevel>$(local.maxLevel)` (4,632 strings). Option ids, their number and their order are identical (the `NOT` form keeps the class-list order of the old query).
+  Warlock: new attribute `attributes.pactSlotLevel` (`min(5, ceil(level / 2))`; was computed in `upcast.ts`), present in the warlock samples; formatter output is unchanged
+  (the producer's synthetic warlock context sets the attribute instead of the Pact Magic resource).
+- **Engine core boundary** (recommendation 9). `engine/debug-all-activities.json.gz` no longer lists `attributes.proficiencies` of the empty character: the engine used to seed
+  the eight flags, now only `data/base.yml` defines them (every real character already had them from the data).

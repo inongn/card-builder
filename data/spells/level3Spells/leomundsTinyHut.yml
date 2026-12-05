@@ -1,5 +1,6 @@
 id: leomundsTinyHut
 type: Activity
+spellLevel: 3
 name: Tiny Hut
 resource: level3SpellSlot
 tags:

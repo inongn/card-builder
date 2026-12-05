@@ -1,5 +1,6 @@
 id: staggeringSmite
 type: Activity
+spellLevel: 4
 name: Staggering Smite
 resource: level4SpellSlot
 tags:

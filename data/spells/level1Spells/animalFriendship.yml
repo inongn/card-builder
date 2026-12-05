@@ -1,5 +1,6 @@
 id: animalFriendship
 type: Activity
+spellLevel: 1
 name: Animal Friendship
 resource: level1SpellSlot
 tags:

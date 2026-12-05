@@ -6,6 +6,7 @@ tags:
   - psion
 id: summonAberration
 type: Activity
+spellLevel: 4
 name: Summon Aberration
 time: action
 range: 90 feet

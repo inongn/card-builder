@@ -1,5 +1,6 @@
 id: auraOfVitality
 type: Activity
+spellLevel: 3
 name: Aura of Vitality
 resource: level3SpellSlot
 tags:

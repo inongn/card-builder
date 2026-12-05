@@ -1,5 +1,6 @@
 id: resistance
 type: Activity
+spellLevel: 0
 name: Resistance
 tags:
   - abjuration

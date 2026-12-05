@@ -1,5 +1,6 @@
 id: colorSpray
 type: Activity
+spellLevel: 1
 name: Color Spray
 resource: level1SpellSlot
 tags:

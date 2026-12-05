@@ -1,5 +1,6 @@
 id: majorImage
 type: Activity
+spellLevel: 3
 name: Major Image
 resource: level3SpellSlot
 tags:

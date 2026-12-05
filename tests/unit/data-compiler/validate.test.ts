@@ -63,6 +63,19 @@ describe('diagnostics', () => {
         expect(errorsOf(ds, 'bad-flag').map(d => d.nodeId)).toEqual(['r1', 'x1']);
     });
 
+    it('checks spellLevel against the tags and the slot resource', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Activity\nsummary: s\nspellLevel: 3\nresource: level3SpellSlot\ntags: [level3Spell]\n',
+            'b.yml': 'id: b\ntype: Activity\nsummary: s\nspellLevel: 2\ntags: [level3Spell]\n',
+            'c.yml': 'id: c\ntype: Activity\nsummary: s\ntags: [cantrip]\n',
+            'd.yml': 'id: d\ntype: Activity\nsummary: s\nspellLevel: 1\nresource: level2SpellSlot\ntags: [level1Spell]\n',
+            'e.yml': 'id: e\ntype: Activity\nsummary: s\nspellLevel: 12\n',
+        });
+        expect(errorsOf(ds, 'spell-level-mismatch').map(d => d.nodeId).sort()).toEqual(['b', 'd']);
+        expect(errorsOf(ds, 'spell-level-missing').map(d => d.nodeId)).toEqual(['c']);
+        expect(errorsOf(ds, 'bad-spell-level').map(d => d.nodeId)).toEqual(['e']);
+    });
+
     it('reports YAML parse failures with file:line', () => {
         const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren: [\n' });
         const e = errorsOf(ds, 'yaml-parse');

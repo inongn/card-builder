@@ -1,5 +1,6 @@
 id: expeditiousRetreat
 type: Activity
+spellLevel: 1
 name: Expeditious Retreat
 resource: level1SpellSlot
 tags:

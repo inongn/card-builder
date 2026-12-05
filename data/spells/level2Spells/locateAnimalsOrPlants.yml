@@ -1,5 +1,6 @@
 id: locateAnimalsOrPlants
 type: Activity
+spellLevel: 2
 name: Locate Animals or Plants
 resource: level2SpellSlot
 tags:

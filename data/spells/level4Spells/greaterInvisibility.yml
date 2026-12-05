@@ -1,5 +1,6 @@
 id: greaterInvisibility
 type: Activity
+spellLevel: 4
 name: Greater Invisibility
 resource: level4SpellSlot
 tags:

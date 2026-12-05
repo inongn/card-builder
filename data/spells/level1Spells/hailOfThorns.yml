@@ -1,5 +1,6 @@
 id: hailOfThorns
 type: Activity
+spellLevel: 1
 name: Hail of Thorns
 resource: level1SpellSlot
 tags:

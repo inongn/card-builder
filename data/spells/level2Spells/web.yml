@@ -1,5 +1,6 @@
 id: web
 type: Activity
+spellLevel: 2
 name: Web
 resource: level2SpellSlot
 tags:

@@ -1,6 +1,5 @@
 import { bakeLocals, legacyEvaluate } from '../expr';
 import type { ExprContext } from '../expr';
-import { createProficiencies, withIncludes } from '../rules';
 import { CELL_ROOTS, CellStore, isPlainObject } from './cells';
 import type { CellOp, CellRoot } from './cells';
 import { collectProps, mergedConditionText } from './collect';
@@ -23,7 +22,7 @@ const isCoreEffect = (p: Prop): boolean => {
 
 export function emptyCharacter(): Character {
     return {
-        meta: {}, stats: {}, attributes: { proficiencies: createProficiencies() }, skills: {}, saves: {},
+        meta: {}, stats: {}, attributes: {}, skills: {}, saves: {},
         resources: [], features: [], activities: [], statblocks: [], traits: [], forms: {}, transformations: {},
     };
 }
@@ -111,8 +110,6 @@ export function computeCharacter(tree: TreeNode, diag: DiagnosticSink): ComputeO
     // ---- Scalars
     const scalars = store.materializeAll();
     for (const root of CELL_ROOTS) char[root] = scalars[root];
-    if (!char.attributes.proficiencies) char.attributes.proficiencies = createProficiencies();
-    withIncludes(char.attributes.proficiencies as object);
 
     // ---- Foundation (Form) + Content
     const forms: { id: string; prop: Prop }[] = [];

@@ -1,5 +1,6 @@
 id: starryWisp
 type: Activity
+spellLevel: 0
 name: Starry Wisp
 tags:
   - evocation

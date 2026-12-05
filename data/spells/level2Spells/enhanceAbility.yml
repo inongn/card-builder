@@ -1,5 +1,6 @@
 id: enhanceAbility
 type: Activity
+spellLevel: 2
 name: Enhance Ability
 resource: level2SpellSlot
 tags:

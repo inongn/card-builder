@@ -1,5 +1,6 @@
 id: meldIntoStone
 type: Activity
+spellLevel: 3
 name: Meld into Stone
 resource: level3SpellSlot
 tags:

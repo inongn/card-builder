@@ -1,5 +1,6 @@
 id: poisonSpray
 type: Activity
+spellLevel: 0
 name: Poison Spray
 tags:
   - necromancy

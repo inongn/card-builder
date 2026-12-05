@@ -1,5 +1,6 @@
 id: zoneOfTruth
 type: Activity
+spellLevel: 2
 name: Zone of Truth
 resource: level2SpellSlot
 tags:

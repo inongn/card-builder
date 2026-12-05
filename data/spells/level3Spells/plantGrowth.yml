@@ -1,5 +1,6 @@
 id: plantGrowth
 type: Activity
+spellLevel: 3
 name: Plant Growth
 resource: level3SpellSlot
 tags:

@@ -19,22 +19,14 @@ const byName = (a: Opt, b: Opt): number => nameOf(a).localeCompare(nameOf(b));
 // Option predicates
 // ---------------------------------------------------------------------------
 
+/** A spell is a node with a numeric `spellLevel` in data (0 = cantrip). */
 export function isSpell(node: Opt | null | undefined): boolean {
-    if (!node) return false;
-    const tags = Array.isArray(node.tags) ? node.tags : (node.tags ? [node.tags] : []);
-    return tags.some((t: unknown) => {
-        const lower = String(t).toLowerCase();
-        return lower === 'cantrip' || lower === 'spell' || /^level\d+spell$/i.test(lower) || lower.endsWith('spell');
-    });
+    return typeof node?.spellLevel === 'number';
 }
 
+/** The spell's level from its `spellLevel` field; 99 (sorted last) when it has none. */
 export function getSpellLevel(opt: Opt | null | undefined): number {
-    const tags = opt?.tags || [];
-    if (tags.includes('cantrip')) return 0;
-    for (let i = 1; i <= 9; i++) {
-        if (tags.includes(`level${i}Spell`)) return i;
-    }
-    return 99;
+    return typeof opt?.spellLevel === 'number' ? opt.spellLevel : 99;
 }
 
 /** Shield, as the options pane orders and groups equipment. */

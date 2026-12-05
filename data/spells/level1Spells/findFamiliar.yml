@@ -1,5 +1,6 @@
 id: findFamiliar
 type: Activity
+spellLevel: 1
 name: Find Familiar
 tags:
   - level1Spell

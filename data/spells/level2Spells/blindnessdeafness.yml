@@ -1,5 +1,6 @@
 id: blindnessdeafness
 type: Activity
+spellLevel: 2
 name: Blindness/Deafness
 resource: level2SpellSlot
 tags:

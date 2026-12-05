@@ -1,5 +1,6 @@
 id: auraOfLife
 type: Activity
+spellLevel: 4
 name: Aura of Life
 resource: level4SpellSlot
 tags:

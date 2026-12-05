@@ -1,5 +1,6 @@
 id: arcaneEye
 type: Activity
+spellLevel: 4
 name: Arcane Eye
 resource: level4SpellSlot
 tags:

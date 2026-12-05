@@ -1,5 +1,6 @@
 id: wardingBond
 type: Activity
+spellLevel: 2
 name: Warding Bond
 resource: level2SpellSlot
 tags:

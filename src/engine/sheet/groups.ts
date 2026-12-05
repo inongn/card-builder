@@ -1,3 +1,5 @@
+import { pactSlotLevel, spellSlotLevel } from '../dnd5e';
+
 type Obj = Record<string, unknown>;
 
 /** The action categories a sheet groups activities under, in display order. */
@@ -29,11 +31,10 @@ export function resourceIdsOf(activity: Obj): string[] {
 export function availableResourceIds(activity: Obj, character: Obj | null | undefined): string[] {
     const resources = character?.resources as Obj[] | undefined;
     return resourceIdsOf(activity).filter(id => {
+        if (spellSlotLevel(id) === 0 || !resources) return true;
         const lower = id.toLowerCase();
-        if (!lower.includes('spellslot')) return true;
-        if (!resources) return true;
         const hasSpecific = resources.some(r => String(r.id || '').toLowerCase() === lower || String(r.name || '').toLowerCase() === lower);
-        return hasSpecific || resources.some(r => r.id === 'pactMagicSpellSlot');
+        return hasSpecific || pactSlotLevel(character) !== null;
     });
 }
 

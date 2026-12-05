@@ -51,7 +51,7 @@ export const warlockUpcast = {
     },
 };
 export const warlock = {
-    meta: { level: 5 }, attributes: { spellcasting: { attack: 7, save: 15 } },
+    meta: { level: 5 }, attributes: { spellcasting: { attack: 7, save: 15 }, pactSlotLevel: 3 },
     resources: [{ id: 'pactMagicSpellSlot' }], activities: [],
 };
 

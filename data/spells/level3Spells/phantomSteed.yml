@@ -1,5 +1,6 @@
 id: phantomSteed
 type: Activity
+spellLevel: 3
 name: Phantom Steed
 resource: level3SpellSlot
 tags:

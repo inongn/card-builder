@@ -1,3 +1,4 @@
+import { spellSlotLevel } from '../dnd5e';
 import { formatClassWithSubclass, localizeInfoboxValue, localizeSenseOrMovement, localizeSubclass } from '../../i18n/infobox';
 import { term } from '../../i18n/terms';
 import type { Localize } from './resolve';
@@ -101,13 +102,13 @@ export function resourceRecovery(res: Obj | undefined, lang: string): string {
 export function sortResources(resources: readonly Obj[] = []): Obj[] {
     const slots: Obj[] = [];
     const others: Obj[] = [];
-    for (const res of resources) (/^level\d+SpellSlot$/.test(String(res.id || '')) ? slots : others).push(res);
+    for (const res of resources) (spellSlotLevel(res.id) > 0 ? slots : others).push(res);
     const quantity = (r: Obj) => Number(r.quantity) || 0;
     const rowSize = (r: Obj) => {
         const q = quantity(r);
         return q <= RESOURCE_WRAP_THRESHOLD ? q : Math.ceil(q / Math.ceil(q / RESOURCE_WRAP_THRESHOLD));
     };
-    const level = (r: Obj) => parseInt(String(r.id || '').match(/\d+/)?.[0] || '0');
+    const level = (r: Obj) => spellSlotLevel(r.id);
     slots.sort((a, b) => level(a) - level(b));
     others.sort((a, b) => {
         if (rowSize(b) !== rowSize(a)) return rowSize(b) - rowSize(a);

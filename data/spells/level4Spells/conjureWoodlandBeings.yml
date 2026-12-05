@@ -1,5 +1,6 @@
 id: conjureWoodlandBeings
 type: Activity
+spellLevel: 4
 name: Conjure Woodland Beings
 resource: level4SpellSlot
 tags:

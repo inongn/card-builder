@@ -1,5 +1,6 @@
 id: beastSense
 type: Activity
+spellLevel: 2
 name: Beast Sense
 resource: level2SpellSlot
 tags:

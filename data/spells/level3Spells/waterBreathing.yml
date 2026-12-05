@@ -1,5 +1,6 @@
 id: waterBreathing
 type: Activity
+spellLevel: 3
 name: Water Breathing
 resource: level3SpellSlot
 tags:

@@ -61,7 +61,7 @@ describe('available resources', () => {
         expect(availableResourceIds({ resource: ['level2SpellSlot', 'level1SpellSlot', 'rage'] }, char)).toEqual(['level1SpellSlot', 'rage']);
     });
     it('Pact Magic spends any slot level', () => {
-        expect(availableResourceIds({ resource: 'level3SpellSlot' }, { resources: [{ id: 'pactMagicSpellSlot' }] })).toEqual(['level3SpellSlot']);
+        expect(availableResourceIds({ resource: 'level3SpellSlot' }, { attributes: { pactSlotLevel: 2 }, resources: [{ id: 'pactMagicSpellSlot' }] })).toEqual(['level3SpellSlot']);
     });
 });
 

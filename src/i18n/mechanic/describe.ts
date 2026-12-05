@@ -8,6 +8,7 @@
  * nothing itself. No React/DOM here. Pass `opts.translations` (the ES `data.json`) for the translated
  * labels and names; without it the IR is the authored (English) one.
  */
+import { highestSlotLevel, pactSlotLevel, spellSlotLevel } from '../../engine/dnd5e';
 import { formatBonus } from '../../engine/expr';
 import { resolveUpcastPath, resourceIdOf } from '../../engine/sheet/upcast';
 import type {
@@ -35,12 +36,7 @@ export const PAYLOAD_ORDER: Record<string, number> = {
 
 /** Highest spell slot level of the character (0 without slots). */
 export function computeMaxSlotLevel(characterData: Raw): number {
-    let max = 0;
-    for (const r of (characterData?.resources || [])) {
-        const m = (r.id || '').match(/^level(\d+)SpellSlot$/);
-        if (m) max = Math.max(max, parseInt(m[1], 10));
-    }
-    return max;
+    return highestSlotLevel(characterData?.resources);
 }
 
 const asList = (v: Raw): Raw[] => (Array.isArray(v) ? v : [v]);
@@ -549,11 +545,10 @@ export function describeMechanic(
         ? { mode: 'succession', blocks: mech0 }
         : (Array.isArray(mech0.blocks) && !mech0.mode ? { mode: 'succession', ...mech0 } : mech0);
     const spec = mechanic.upcast ?? mech0.upcast ?? null;
-    const isWarlock = !!characterData?.resources?.some((r: Raw) => r.id === 'pactMagicSpellSlot');
+    const isWarlock = pactSlotLevel(characterData) !== null;
     const effective = mechanic;
 
-    const baseMatch = resourceIdOf(activity).match(/^level(\d+)SpellSlot$/);
-    const baseLevel = baseMatch ? parseInt(baseMatch[1], 10) : 0;
+    const baseLevel = spellSlotLevel(resourceIdOf(activity));
     const upcast = spec && !isWarlock && baseLevel > 0 && computeMaxSlotLevel(characterData) > baseLevel
         ? describeUpcastLabel(spec, effective) : null;
 

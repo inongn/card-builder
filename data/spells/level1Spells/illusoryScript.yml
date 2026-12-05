@@ -1,5 +1,6 @@
 id: illusoryScript
 type: Activity
+spellLevel: 1
 name: Illusory Script
 resource: level1SpellSlot
 tags:

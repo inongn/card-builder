@@ -67,8 +67,8 @@ describe('formatting', () => {
 
 describe('getOptionChips', () => {
   it('shows school and kind for spells', () => {
-    expect(getOptionChips({ id: 'fireBolt', tags: ['cantrip', 'evocation', 'damageSpell'] }, undefined, {}, t, 'en')).toEqual(['Evocation', 'Damage']);
-    expect(getOptionChips({ id: 'light', tags: ['cantrip'] }, undefined, {}, t, 'en')).toEqual(['Utility']);
+    expect(getOptionChips({ id: 'fireBolt', spellLevel: 0, tags: ['cantrip', 'evocation', 'damageSpell'] }, undefined, {}, t, 'en')).toEqual(['Evocation', 'Damage']);
+    expect(getOptionChips({ id: 'light', spellLevel: 0, tags: ['cantrip'] }, undefined, {}, t, 'en')).toEqual(['Utility']);
   });
 
   it('shows classification, properties and damage for weapons', () => {

@@ -1,5 +1,6 @@
 id: mistyStep
 type: Activity
+spellLevel: 2
 name: Misty Step
 resource: level2SpellSlot
 tags:

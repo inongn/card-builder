@@ -26,3 +26,25 @@ export function getMaxSpellLevel(context: SpellLevelContext | null | undefined):
     const level = Number(meta.level || 1);
     return Math.min(9, Math.ceil(level / 2));
 }
+
+/** The level a spell slot Resource id stands for (`level3SpellSlot` is 3); 0 for any other id. */
+export function spellSlotLevel(resourceId: unknown): number {
+    const m = typeof resourceId === 'string' ? /^level(\d+)SpellSlot$/.exec(resourceId) : null;
+    return m ? parseInt(m[1], 10) : 0;
+}
+
+/** Highest spell slot level among a character's resources (0 without slots). */
+export function highestSlotLevel(resources: ReadonlyArray<{ id?: unknown }> | null | undefined): number {
+    let max = 0;
+    for (const r of resources ?? []) max = Math.max(max, spellSlotLevel(r.id));
+    return max;
+}
+
+/**
+ * The level of the character's Pact Magic slots (`attributes.pactSlotLevel`, set by the class in data), or null for
+ * a character without Pact Magic.
+ */
+export function pactSlotLevel(character: { attributes?: Record<string, unknown> | null } | null | undefined): number | null {
+    const level = character?.attributes?.pactSlotLevel;
+    return level === undefined || level === null ? null : Number(level);
+}

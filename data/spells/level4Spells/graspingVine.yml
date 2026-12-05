@@ -1,5 +1,6 @@
 id: graspingVine
 type: Activity
+spellLevel: 4
 name: Grasping Vine
 resource: level4SpellSlot
 tags:

@@ -4,7 +4,7 @@ import {
     isStatic, legacyCoerce, legacyEvaluate, MAX_COMPILE_CACHE, parseTemplate, referencedRoots,
 } from '../../../../src/engine/expr';
 import { evaluateDisplay } from '../../../../src/engine/sheet';
-import { getMaxSpellLevel } from '../../../../src/engine/rules/spellcasting';
+import { getMaxSpellLevel } from '../../../../src/engine/dnd5e/spellcasting';
 import { collectDataStrings, loadDb } from './support';
 
 const ctx = {

@@ -1,5 +1,6 @@
 id: magicWeapon
 type: Activity
+spellLevel: 2
 name: Magic Weapon
 resource: level2SpellSlot
 tags:

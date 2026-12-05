@@ -1,5 +1,6 @@
 id: barkskin
 type: Activity
+spellLevel: 2
 name: Barkskin
 resource: level2SpellSlot
 tags:

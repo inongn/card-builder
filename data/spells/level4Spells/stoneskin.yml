@@ -1,5 +1,6 @@
 id: stoneskin
 type: Activity
+spellLevel: 4
 name: Stoneskin
 resource: level4SpellSlot
 tags:

@@ -1,7 +1,7 @@
 import type { Library } from '../library';
 import { cloneRecipe } from '../recipe';
 import type { InputEntry, PathStep, Recipe, SlotEntry } from '../recipe';
-import { roundDistancesInObject } from '../rules';
+import { ruleset } from '../ruleset';
 import { computeCharacter } from './compute';
 import { emptyCharacter } from './compute';
 import { expand, indexRecipe } from './expand';
@@ -94,7 +94,7 @@ export function buildCharacter(lib: Library, recipe: Recipe): BuildResult {
     if (!result) throw new Error('unreachable');
     const { tree, character, sink, compute } = result;
     if (!converged) sink.add({ severity: 'error', code: 'no-converge', message: `Build did not converge after ${MAX_ITER} rounds` });
-    roundDistancesInObject(character as Obj);
+    ruleset().finalize(character as Obj);
     return {
         tree,
         character,

@@ -1,5 +1,6 @@
 id: lightSpell
 type: Activity
+spellLevel: 0
 name: Light
 tags:
   - evocation

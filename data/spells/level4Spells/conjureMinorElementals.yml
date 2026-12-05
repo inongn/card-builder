@@ -1,5 +1,6 @@
 id: conjureMinorElementals
 type: Activity
+spellLevel: 4
 name: Conjure Minor Elementals
 resource: level4SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: darkvision
 type: Activity
+spellLevel: 2
 name: Darkvision
 resource: level2SpellSlot
 tags:

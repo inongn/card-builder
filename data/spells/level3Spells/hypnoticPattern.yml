@@ -1,5 +1,6 @@
 id: hypnoticPattern
 type: Activity
+spellLevel: 3
 name: Hypnotic Pattern
 resource: level3SpellSlot
 tags:

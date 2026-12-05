@@ -1,5 +1,6 @@
 id: mordenkainensFaithfulHound
 type: Activity
+spellLevel: 4
 name: Faithful Hound
 resource: level4SpellSlot
 tags:

@@ -5,6 +5,7 @@ tags:
   - wizard
 id: animateDead
 type: Activity
+spellLevel: 3
 name: Animate Dead
 resource: level3SpellSlot
 time: 1 minute

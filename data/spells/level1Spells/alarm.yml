@@ -1,5 +1,6 @@
 id: alarm
 type: Activity
+spellLevel: 1
 name: Alarm
 resource: level1SpellSlot
 tags:

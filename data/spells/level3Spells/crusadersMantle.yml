@@ -1,5 +1,6 @@
 id: crusadersMantle
 type: Activity
+spellLevel: 3
 name: Crusader's Mantle
 resource: level3SpellSlot
 tags:

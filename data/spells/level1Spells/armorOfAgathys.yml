@@ -1,5 +1,6 @@
 id: armorOfAgathys
 type: Activity
+spellLevel: 1
 name: Eldritch Armor
 resource: level1SpellSlot
 tags:

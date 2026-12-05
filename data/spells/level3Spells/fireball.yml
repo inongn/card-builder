@@ -1,5 +1,6 @@
 id: fireball
 type: Activity
+spellLevel: 3
 name: Fireball
 resource: level3SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: divineFavor
 type: Activity
+spellLevel: 1
 name: Divine Favor
 resource: level1SpellSlot
 tags:

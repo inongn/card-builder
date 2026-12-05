@@ -1,5 +1,6 @@
 id: conjureAnimals
 type: Activity
+spellLevel: 3
 name: Conjure Animals
 resource: level3SpellSlot
 tags:

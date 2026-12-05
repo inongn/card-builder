@@ -1,5 +1,6 @@
 id: fountOfMoonlight
 type: Activity
+spellLevel: 4
 name: Fount of Moonlight
 resource: level4SpellSlot
 tags:

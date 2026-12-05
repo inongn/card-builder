@@ -1,5 +1,6 @@
 id: otilukesResilientSphere
 type: Activity
+spellLevel: 4
 name: Resilient Sphere
 resource: level4SpellSlot
 tags:

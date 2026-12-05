@@ -82,7 +82,7 @@ children:
   - id: bardSpells
     type: Slot
     name: Bard Prepared Spells
-    target: 'bard  $(local.maxLevel < 9 ? ''NOT level9Spell'' : '''') $(local.maxLevel < 8 ? ''NOT level8Spell'' : '''') $(local.maxLevel < 7 ? ''NOT level7Spell'' : '''') $(local.maxLevel < 6 ? ''NOT level6Spell'' : '''') $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''') NOT cantrip'
+    target: 'bard NOT cantrip NOT spellLevel>$(local.maxLevel)'
     quantity: $(progression(4, 5, 6, 7, 9, 10, 11, 12))
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'

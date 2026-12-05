@@ -1,5 +1,6 @@
 id: flameBlade
 type: Activity
+spellLevel: 2
 name: Flame Blade
 resource: level2SpellSlot
 tags:

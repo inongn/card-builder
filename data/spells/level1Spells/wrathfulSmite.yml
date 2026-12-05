@@ -1,5 +1,6 @@
 id: wrathfulSmite
 type: Activity
+spellLevel: 1
 name: Wrathful Smite
 resource: level1SpellSlot
 tags:

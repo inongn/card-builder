@@ -1,5 +1,6 @@
 id: revivify
 type: Activity
+spellLevel: 3
 name: Revivify
 resource: level3SpellSlot
 tags:

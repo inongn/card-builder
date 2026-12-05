@@ -1,4 +1,4 @@
-import { getMaxSpellLevel } from '../rules/spellcasting';
+import { ruleset } from '../ruleset';
 import type { ExprContext, Scope } from './types';
 
 /**
@@ -15,15 +15,14 @@ import type { ExprContext, Scope } from './types';
  * `bakeVariables` calls on Activity/Statblock/Trait/Stat/Attribute fields in CharacterBuilder.
  */
 
-/** Effective scope as legacy builds it: `maxLevel` defaults to the max spell level of the context. */
-export function withMaxLevel(local: Scope | null | undefined, ctx: ExprContext): Scope {
-    const scope = local ?? {};
-    return scope.maxLevel !== undefined ? scope : { maxLevel: getMaxSpellLevel(ctx), ...scope };
+/** Effective `local` scope: the node's own entries over the ruleset's defaults (D&D: `maxLevel`). */
+export function withDefaultLocal(local: Scope | null | undefined, ctx: ExprContext): Scope {
+    return { ...ruleset().defaultLocal(ctx), ...(local ?? {}) };
 }
 
 /** Port of `bakeVariables`: replaces `local.a.b` with its value in strings, recursively through arrays/objects. */
 export function bakeLocals<T>(val: T, scope: Scope, ctx: ExprContext = {}): T {
-    return bake(val, withMaxLevel(scope, ctx)) as T;
+    return bake(val, withDefaultLocal(scope, ctx)) as T;
 }
 
 function bake(val: unknown, scope: Scope): unknown {
@@ -69,5 +68,5 @@ function bake(val: unknown, scope: Scope): unknown {
  */
 export function evaluateBareLocal(src: string, local: Scope | null | undefined, ctx: ExprContext = {}): string {
     if (!src.includes('local.')) return src;
-    return bake(src, withMaxLevel(local, ctx)) as string;
+    return bake(src, withDefaultLocal(local, ctx)) as string;
 }

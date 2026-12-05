@@ -1,5 +1,6 @@
 id: detectThoughts
 type: Activity
+spellLevel: 2
 name: Detect Thoughts
 resource: level2SpellSlot
 tags:

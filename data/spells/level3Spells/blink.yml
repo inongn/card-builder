@@ -1,5 +1,6 @@
 id: blink
 type: Activity
+spellLevel: 3
 name: Blink
 resource: level3SpellSlot
 tags:

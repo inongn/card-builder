@@ -1,5 +1,6 @@
 id: eldritchBlast
 type: Activity
+spellLevel: 0
 name: Eldritch Blast
 tags:
   - evocation

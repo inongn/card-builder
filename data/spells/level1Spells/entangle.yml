@@ -1,5 +1,6 @@
 id: entangle
 type: Activity
+spellLevel: 1
 name: Entangle
 resource: level1SpellSlot
 tags:

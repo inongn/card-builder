@@ -1,5 +1,6 @@
 id: hex
 type: Activity
+spellLevel: 1
 name: Hex
 resource: level1SpellSlot
 tags:

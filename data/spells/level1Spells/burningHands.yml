@@ -1,5 +1,6 @@
 id: burningHands
 type: Activity
+spellLevel: 1
 name: Burning Hands
 resource: level1SpellSlot
 tags:

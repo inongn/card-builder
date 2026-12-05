@@ -1,5 +1,6 @@
 id: tongues
 type: Activity
+spellLevel: 3
 name: Tongues
 resource: level3SpellSlot
 tags:

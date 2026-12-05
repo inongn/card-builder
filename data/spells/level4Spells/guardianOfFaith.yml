@@ -1,5 +1,6 @@
 id: guardianOfFaith
 type: Activity
+spellLevel: 4
 name: Guardian of Faith
 resource: level4SpellSlot
 tags:

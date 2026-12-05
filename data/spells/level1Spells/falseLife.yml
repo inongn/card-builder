@@ -1,5 +1,6 @@
 id: falseLife
 type: Activity
+spellLevel: 1
 name: False Life
 resource: level1SpellSlot
 tags:

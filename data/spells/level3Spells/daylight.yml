@@ -1,5 +1,6 @@
 id: daylight
 type: Activity
+spellLevel: 3
 name: Daylight
 resource: level3SpellSlot
 tags:

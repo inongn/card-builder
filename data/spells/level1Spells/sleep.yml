@@ -1,5 +1,6 @@
 id: sleep
 type: Activity
+spellLevel: 1
 name: Sleep
 resource: level1SpellSlot
 tags:

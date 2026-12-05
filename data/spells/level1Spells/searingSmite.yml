@@ -1,5 +1,6 @@
 id: searingSmite
 type: Activity
+spellLevel: 1
 name: Searing Smite
 resource: level1SpellSlot
 tags:

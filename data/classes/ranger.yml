@@ -36,7 +36,7 @@ children:
   - type: Slot
     id: rangerSpells
     name: Ranger Spells
-    target: 'ranger NOT cantrip $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'ranger NOT cantrip NOT spellLevel>$(local.maxLevel)'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(2, 3, 4, 5, 6, 6, 7, 7))

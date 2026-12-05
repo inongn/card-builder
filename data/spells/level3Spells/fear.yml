@@ -1,5 +1,6 @@
 id: fear
 type: Activity
+spellLevel: 3
 name: Fear
 resource: level3SpellSlot
 tags:

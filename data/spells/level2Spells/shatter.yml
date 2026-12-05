@@ -1,5 +1,6 @@
 id: shatter
 type: Activity
+spellLevel: 2
 name: Shatter
 resource: level2SpellSlot
 tags:

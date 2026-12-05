@@ -1,5 +1,6 @@
 id: mindSpike
 type: Activity
+spellLevel: 2
 name: Mind Spike
 resource: level2SpellSlot
 tags:

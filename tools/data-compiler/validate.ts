@@ -200,8 +200,31 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
             }
         };
 
+        // `spellLevel` is the spell's level (0 = cantrip); the `cantrip` / `levelNSpell` tags and the slot resource must agree with it.
+        const checkSpellLevel = (n: Obj, p: Path, nodeId: string): void => {
+            const tags = Array.isArray(n.tags) ? n.tags.map(String) : [];
+            const tagLevels = tags.flatMap(t => (t === 'cantrip' ? [0] : /^level(\d)Spell$/.test(t) ? [Number(t[5])] : []));
+            const level = n.spellLevel;
+            if (level === undefined) {
+                if (tagLevels.length > 0) report('error', 'spell-level-missing', f, p, nodeId, `spell tagged ${tags.filter(t => t === 'cantrip' || /^level\dSpell$/.test(t)).join(', ')} has no spellLevel`);
+                return;
+            }
+            if (!(Number.isInteger(level) && (level as number) >= 0 && (level as number) <= 9)) {
+                report('error', 'bad-spell-level', f, [...p, 'spellLevel'], nodeId, `spellLevel must be an integer from 0 (cantrip) to 9, got ${JSON.stringify(level)}`);
+                return;
+            }
+            if (tagLevels.length !== 1 || tagLevels[0] !== level) {
+                report('error', 'spell-level-mismatch', f, [...p, 'spellLevel'], nodeId, `spellLevel ${String(level)} does not match the tags (${tagLevels.length === 0 ? 'none of cantrip / levelNSpell' : tagLevels.join(', ')})`);
+            }
+            const slot = typeof n.resource === 'string' ? /^level(\d)SpellSlot$/.exec(n.resource) : null;
+            if (slot && Number(slot[1]) !== level) {
+                report('error', 'spell-level-mismatch', f, [...p, 'spellLevel'], nodeId, `spellLevel ${String(level)} does not match the slot resource ${String(n.resource)}`);
+            }
+        };
+
         const checkActivity = (n: Obj, p: Path, nodeId: string): void => {
             checkFlag(n, 'coreAction', p, nodeId);
+            checkSpellLevel(n, p, nodeId);
             if (n.collects !== undefined && typeof n.collects !== 'string') report('error', 'bad-collects', f, [...p, 'collects'], nodeId, `collects must be a Resource field name (e.g. sr), got ${JSON.stringify(n.collects)}`);
             if (n.mechanic !== undefined) {
                 if (!schemas.mechanic(n.mechanic)) {

@@ -1,5 +1,6 @@
 id: magicMouth
 type: Activity
+spellLevel: 2
 name: Magic Mouth
 resource: level2SpellSlot
 tags:

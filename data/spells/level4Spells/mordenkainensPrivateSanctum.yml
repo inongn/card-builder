@@ -1,5 +1,6 @@
 id: mordenkainensPrivateSanctum
 type: Activity
+spellLevel: 4
 name: Private Sanctum
 resource: level4SpellSlot
 tags:

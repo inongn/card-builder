@@ -1,5 +1,6 @@
 id: knock
 type: Activity
+spellLevel: 2
 name: Knock
 resource: level2SpellSlot
 tags:

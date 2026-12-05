@@ -1,5 +1,6 @@
 id: tashasMindWhip
 type: Activity
+spellLevel: 2
 name: Mind Whip
 resource: level2SpellSlot
 tags:

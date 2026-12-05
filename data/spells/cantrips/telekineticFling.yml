@@ -1,5 +1,6 @@
 id: telekineticFling
 type: Activity
+spellLevel: 0
 name: Telekinetic Fling
 tags:
   - evocation

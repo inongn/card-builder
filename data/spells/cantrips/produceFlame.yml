@@ -1,5 +1,6 @@
 id: produceFlame
 type: Activity
+spellLevel: 0
 name: Produce Flame
 tags:
   - conjuration

@@ -1,5 +1,6 @@
 id: deathWard
 type: Activity
+spellLevel: 4
 name: Death Ward
 resource: level4SpellSlot
 tags:

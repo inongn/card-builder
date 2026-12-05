@@ -27,6 +27,10 @@ children:
   - id: maxSpellLevel
     type: Attribute
     value: '$(Math.ceil(meta.level / 2))'
+  # Pact Magic slots all have this level (the Warlock's one slot level; spells cast with them are upcast to it).
+  - id: pactSlotLevel
+    type: Attribute
+    value: '$(Math.min(5, Math.ceil(meta.level / 2)))'
   - type: Resource
     id: pactMagicSpellSlot
     name: Pact Magic Spell Slot
@@ -61,7 +65,7 @@ children:
   - type: Slot
     id: warlockPreparedSpells
     name: Warlock Prepared Spells
-    target: 'warlock NOT level9Spell NOT level8Spell NOT level7Spell NOT level6Spell NOT cantrip $(local.maxLevel < 5 ? ''NOT level5Spell'' : '''') $(local.maxLevel < 4 ? ''NOT level4Spell'' : '''') $(local.maxLevel < 3 ? ''NOT level3Spell'' : '''') $(local.maxLevel < 2 ? ''NOT level2Spell'' : '''')'
+    target: 'warlock NOT cantrip NOT spellLevel>$(Math.min(5, local.maxLevel))'
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: $(progression(2, 3, 4, 5, 6, 7, 8, 9))

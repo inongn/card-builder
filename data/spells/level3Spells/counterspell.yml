@@ -1,5 +1,6 @@
 id: counterspell
 type: Activity
+spellLevel: 3
 name: Counterspell
 resource: level3SpellSlot
 tags:

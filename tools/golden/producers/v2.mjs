@@ -219,13 +219,14 @@ function upcastContexts(activity, char) {
     for (let max = base; max <= 9; max++) {
         const resources = [];
         for (let l = 1; l <= max; l++) resources.push({ id: `level${l}SpellSlot` });
-        out.push([`maxSlot${max}`, { ...char, resources }]);
+        out.push([`maxSlot${max}`, { ...char, resources, attributes: { ...(char.attributes || {}), pactSlotLevel: undefined } }]);
     }
-    // Warlock: pact slot level = min(5, ceil(level/2)); modifications applied silently.
+    // Warlock: the class sets `attributes.pactSlotLevel` (min(5, ceil(level/2))); modifications applied silently.
     for (let pact = 1; pact <= 5; pact++) {
         out.push([`pact${pact}`, {
             ...char,
             resources: [{ id: 'pactMagicSpellSlot' }],
+            attributes: { ...(char.attributes || {}), pactSlotLevel: pact },
             meta: { ...(char.meta || {}), level: pact * 2 - 1 }
         }]);
     }

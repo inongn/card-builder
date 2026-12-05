@@ -1,5 +1,6 @@
 id: thunderousSmite
 type: Activity
+spellLevel: 1
 name: Thunderous Smite
 resource: level1SpellSlot
 tags:

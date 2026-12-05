@@ -1,5 +1,6 @@
 id: magicMissile
 type: Activity
+spellLevel: 1
 name: Magic Missile
 resource: level1SpellSlot
 tags:

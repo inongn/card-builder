@@ -1,5 +1,6 @@
 id: thunderwave
 type: Activity
+spellLevel: 1
 name: Thunderwave
 resource: level1SpellSlot
 tags:

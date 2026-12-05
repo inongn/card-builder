@@ -2,6 +2,8 @@
 /** Authored mechanic data is untyped JSON; this alias marks the boundary. */
 type Raw = any;
 
+import { pactSlotLevel, spellSlotLevel } from '../dnd5e';
+
 // --- Upcast utilities -------------------------------------------------------------------
 
 function pathParts(path: string): string[] {
@@ -58,10 +60,9 @@ export function resourceIdOf(activity: Raw): string {
 
 /** Upcast steps a Warlock gets from Pact Magic slots, 0 for everyone else. */
 export function computeWarlockUpcastSteps(activity: Raw, characterData: Raw): number {
-    if (!characterData?.resources?.some((r: Raw) => r.id === 'pactMagicSpellSlot')) return 0;
-    const base = resourceIdOf(activity).match(/^level(\d+)SpellSlot$/);
-    if (!base) return 0;
-    const pact = Math.min(5, Math.ceil((characterData?.meta?.level || 1) / 2));
-    return Math.max(0, pact - parseInt(base[1], 10));
+    const pact = pactSlotLevel(characterData);
+    const base = spellSlotLevel(resourceIdOf(activity));
+    if (pact === null || base === 0) return 0;
+    return Math.max(0, pact - base);
 }
 

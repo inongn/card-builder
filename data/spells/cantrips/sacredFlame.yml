@@ -1,5 +1,6 @@
 id: sacredFlame
 type: Activity
+spellLevel: 0
 name: Sacred Flame
 tags:
   - evocation

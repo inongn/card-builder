@@ -1,5 +1,6 @@
 id: conjureBarrage
 type: Activity
+spellLevel: 3
 name: Conjure Barrage
 resource: level3SpellSlot
 tags:

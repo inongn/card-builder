@@ -1,5 +1,6 @@
 id: shield
 type: Activity
+spellLevel: 1
 name: Shield
 resource: level1SpellSlot
 tags:

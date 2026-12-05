@@ -1,5 +1,6 @@
 id: moonbeam
 type: Activity
+spellLevel: 2
 name: Moonbeam
 resource: level2SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: spiritualWeapon
 type: Activity
+spellLevel: 2
 name: Spiritual Weapon
 resource: level2SpellSlot
 tags:

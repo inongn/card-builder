@@ -1,5 +1,6 @@
 id: calmEmotions
 type: Activity
+spellLevel: 2
 name: Calm Emotions
 resource: level2SpellSlot
 tags:

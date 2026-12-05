@@ -1,5 +1,6 @@
 id: identify
 type: Activity
+spellLevel: 1
 name: Identify
 resource: level1SpellSlot
 tags:

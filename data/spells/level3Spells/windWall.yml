@@ -1,5 +1,6 @@
 id: windWall
 type: Activity
+spellLevel: 3
 name: Wind Wall
 resource: level3SpellSlot
 tags:

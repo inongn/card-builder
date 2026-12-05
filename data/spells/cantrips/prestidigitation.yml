@@ -1,5 +1,6 @@
 id: prestidigitation
 type: Activity
+spellLevel: 0
 name: Prestidigitation
 tags:
   - transmutation

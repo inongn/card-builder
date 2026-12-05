@@ -1,5 +1,6 @@
 id: sleetStorm
 type: Activity
+spellLevel: 3
 name: Sleet Storm
 resource: level3SpellSlot
 tags:

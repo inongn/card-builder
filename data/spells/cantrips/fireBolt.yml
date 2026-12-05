@@ -1,5 +1,6 @@
 id: fireBolt
 type: Activity
+spellLevel: 0
 name: Fire Bolt
 tags:
   - evocation

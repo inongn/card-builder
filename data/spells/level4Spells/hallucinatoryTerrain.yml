@@ -1,5 +1,6 @@
 id: hallucinatoryTerrain
 type: Activity
+spellLevel: 4
 name: Hallucinatory Terrain
 resource: level4SpellSlot
 tags:

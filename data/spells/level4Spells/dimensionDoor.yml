@@ -1,5 +1,6 @@
 id: dimensionDoor
 type: Activity
+spellLevel: 4
 name: Dimension Door
 resource: level4SpellSlot
 tags:

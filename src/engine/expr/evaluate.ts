@@ -1,13 +1,13 @@
 import { compileBody, HELPERS } from './compile';
 import { makeProgression } from './helpers';
-import { evaluateBareLocal, withMaxLevel } from './bake';
+import { evaluateBareLocal, withDefaultLocal } from './bake';
 import { isSingleExpression, parseTemplate } from './template';
 import type { EvalFailure, EvalOrigin, EvalResult, ExprContext, ExprSegment, Scope, Segment, Template } from './types';
 
 interface Env {
     ctx: ExprContext;
     local: Scope | null | undefined;
-    /** Lazily built effective local scope (legacy adds `maxLevel`). */
+    /** Lazily built effective local scope (the ruleset adds defaults). */
     effLocal?: Scope;
     progression?: (...values: unknown[]) => unknown;
 }
@@ -19,7 +19,7 @@ function runBody(body: string, env: Env): EvalResult {
     const fn = compileBody(body);
     if (!fn) return fail('syntax', body);
     const { ctx } = env;
-    const local = (env.effLocal ??= withMaxLevel(env.local, ctx));
+    const local = (env.effLocal ??= withDefaultLocal(env.local, ctx));
     const progression = (env.progression ??= makeProgression(ctx.meta?.level));
     let val: unknown;
     try {

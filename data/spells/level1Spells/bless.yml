@@ -1,5 +1,6 @@
 id: bless
 type: Activity
+spellLevel: 1
 name: Bless
 resource: level1SpellSlot
 tags:

@@ -1,5 +1,6 @@
 id: detectMagic
 type: Activity
+spellLevel: 1
 name: Detect Magic
 resource: level1SpellSlot
 tags:
