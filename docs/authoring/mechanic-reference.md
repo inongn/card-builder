@@ -119,11 +119,11 @@ plus `target`. `success` is either a payload (list) or an object
 ```
 
 Renders as: `_Dexterity Saving Throw:_ DC 15, each creature in a 20-foot-radius
-Sphere centered on a point within 60. _Failure:_ 8d6 Fire damage.
+Sphere centered on a point within 60 feet. _Failure:_ 8d6 Fire damage.
 _Success:_ Half damage.`
 
-(Note `range: 60` with no unit renders "within 60". Write `60 feet` or
-`$(range)`.)
+(A bare number `range: 60` is a distance in feet and renders "within 60
+feet"; `60 feet` and `$(range)` work too.)
 
 Variants:
 
@@ -165,9 +165,9 @@ sentence in the sheet because the target is implied by the activity range.
 Hit Points, divided among the targets.`
 
 Use `pattern: healing` even for temporary hit points granted on a trigger.
-A `healing` payload inside an `automatic` block under a trigger renders
-with a missing verb (`You 1d6+2 Temporary Hit Points`); see
-[open-questions.md](open-questions.md).
+A `healing` payload inside an `automatic` block (or any payload list)
+renders its verb: `You gain 1d6+2 Temporary Hit Points`, `You regain 1d6+2
+Hit Points` (`The target regains ...` for another creature).
 
 Real use: `data/classes/fighter.yml` Second Wind:
 `You regain 1d10+8 Hit Points.` (a `movement` block pushed by
@@ -236,10 +236,10 @@ Verified renderings:
 
 | YAML | Renders |
 | --- | --- |
-| `{shape: sphere, size: 20}`, range 60 | `each creature in a 20-foot-radius Sphere centered on a point within 60` |
-| `{shape: cone, size: 15}` | `each creature in a 15-foot-radius Cone centered on you` |
+| `{shape: sphere, size: 20}`, range 60 | `each creature in a 20-foot-radius Sphere centered on a point within 60 feet` |
+| `{shape: cone, size: 15}` | `each creature in a 15-foot Cone centered on you` |
 | `{shape: line, size: 30, height: 5}` | `each creature in a 30-foot Line originating from you` |
-| `{shape: cube, size: 10}` | `... 10-foot-radius Cube centered on you` |
+| `{shape: cube, size: 10}` | `... 10-foot Cube centered on you` (a cube or cone size is a side/length, not a radius) |
 | `{shape: cylinder, size: 10, height: 40}` | `... 10-foot-radius Cylinder centered on you` |
 | `{shape: emanation, size: 10}` | `... 10-foot-radius Emanation centered on you` |
 
@@ -288,6 +288,19 @@ Other trigger fields: `attackFilter`, `actionFilter`, `subject`, `while`,
 `frequency` (`oncePerTurn`), `range`, `saveFilter`, `spellFilter`,
 `weaponFilter`, `checkFilter`, `damageFilter`, `text`.
 
+`subject` says who performs the event: `you` (the default, which is each
+event's own default subject), `creature`, `ally` or `enemy`. For attack
+events another creature acts against you, so `event: miss_with_attack,
+subject: creature` reads `When a creature misses you with an attack`
+(Riposte), `event: hit_with_attack, subject: enemy` reads `When an enemy hits
+you with an attack`. Filters are printed: `attackFilter: {classification:
+melee}` gives `When you are hit by a melee attack`, `{classification: melee,
+type: weaponOrUnarmed}` gives `hit a creature with a melee weapon or Unarmed
+Strike`, `spellFilter: {name: divineSmite}` gives `cast Divine Smite`,
+`spellFilter: {school: [evocation, conjuration]}` gives `cast an Evocation or
+Conjuration spell`, `saveFilter: {ability: dex}` gives `fail a Dexterity
+saving throw`.
+
 Examples (verified):
 
 | YAML | Renders |
@@ -295,16 +308,17 @@ Examples (verified):
 | `event: be_hit` on an `automatic` block, `time: reaction` | `_Trigger:_ When you are hit by an attack. _Response:_ You gain a +5 bonus to AC until the end of the current turn.` |
 | `event: take_damage` | `When you take damage.` |
 | `event: [hit_with_attack, miss_with_attack], attackFilter: {type: weaponOrUnarmed}, while: raging`, `target: {inherit: trigger}` | `While Raging, when you hit a creature with a weapon or Unarmed Strike or miss with an attack, the target takes 1d6 Fire damage.` |
-| `event: hit_with_attack, frequency: oncePerTurn`, `target: {inherit: trigger}`, `payloads: {type: damage, ..., extra: true}` | `Once per turn when you hit a creature with an attack, the target an extra 2d6 Radiant damage.` (missing "takes", see open questions) |
-| `event: cast_spell, spellFilter: {school: [necromancy, transmutation]}` | `When you cast a spell, ...` (the school filter is not printed) |
+| `event: hit_with_attack, frequency: oncePerTurn`, `target: {inherit: trigger}`, `payloads: {type: damage, ..., extra: true}` | `Once per turn when you hit a creature with an attack, the target takes an extra 2d6 Radiant damage.` |
+| `event: cast_spell, spellFilter: {school: [necromancy, transmutation]}` | `When you cast a Necromancy or Transmutation spell, ...` |
+| `event: miss_with_attack, subject: creature, attackFilter: {classification: melee}` | `_Trigger:_ When a creature misses you with a melee attack.` |
 | `event: make_check` | `When you make an ability check, ...` |
 | `event: enter_area` | `_Condition:_ When a creature enters the area.` |
 | `event: [start_turn, enter_area]` | `When a creature starts its turn there or creature enters the area.` |
 | `event: cast_spell`, payload `text` (Careful Spell) | `When you cast a spell, ...` |
 
-A trigger placed on the top-level of a multi-block wrapper is not
-rendered (the `short_rest` trigger case printed only `You regain one
-expended use.`); put the trigger on the block.
+A trigger placed on the top level of a multi-block wrapper (`blocks`) is
+printed in front of the blocks (`_Trigger: ..._ _Response:_` for a reaction,
+otherwise `_Condition:_`).
 
 ## 5. Payloads
 
@@ -335,8 +349,8 @@ Renders as `2d6 Fire damage`. `extra: true` renders "an extra ...". A
 
 ### 5.2 healing (payload form)
 
-Same fields as the healing block; used inside a block as a payload. See
-the verb problem above.
+Same fields as the healing block; used inside a block as a payload (it
+prints `gain`/`regain` ...).
 
 ### 5.3 condition
 
@@ -378,11 +392,14 @@ data (Guiding Bolt, Tactical Mind, Precision Attack).
 | `mode: bonus, dice: 1d4, rolls: [{kind: d20Test}], scope: next` | `adds 1d4 to its next D20 Test` |
 | `modifierType: add, dice: {count: 1, sides: 10}` on `make_check` with `reliable: true` | `When you make an ability check, you add 1d10 to the roll (does not expend resource on failure).` |
 
-Known gaps: `mode: floor` renders as "Disadvantage" and `mode: reroll`
-also falls to "Disadvantage" (only bonus/penalty/advantage are handled).
-The legacy `modifierType: reroll` renders correctly ("rerolls the
-roll"). For floors (Reliable Talent) the data uses an Effect on
-`skills[...].min`, not a mechanic. See open questions.
+`mode: floor` with `value: 10` and `rolls: [{kind: check, ability: cha}]`
+renders `You treat a d20 roll of 9 or lower as a 10 on Charisma checks`;
+`mode: reroll` renders `You reroll the d20 on saving throws, using the new
+roll` (with `value: 1`: `... when it shows 1 or lower`). `mode: penalty,
+who: attackersAgainst` renders `attack rolls against you are reduced by 1d4`
+(Blade Ward). The legacy `modifierType: reroll` renders "rerolls the roll".
+For floors on a skill (Reliable Talent) the data still uses an Effect on
+`skills[...].min`, not a mechanic.
 
 ### 5.5 statModifier
 
@@ -420,10 +437,10 @@ unoccupied space you can see.`
 
 ### 5.8 summon and transform
 
-`{type: summon, statblock: steelDefender}` renders `You summon
-steelDefender.` and `{type: transform, statblock: [wildShapeBeast]}`
-renders `You transform into a wildShapeBeast.` The raw id is printed (no
-statblock name lookup). For companion Activities the data usually prefers
+`{type: summon, statblock: steelDefender}` renders `You summon Steel
+Defender.` and `{type: transform, statblock: [wildShapeBeast]}` renders `You
+transform into a Wild Shape Beast.`: the statblock name is looked up by id
+(ES from `locales/es/data.json`; the humanized id when there is no name). For companion Activities the data usually prefers
 a `text` payload plus the Statblock being attached through a Reference or
 Slot (patterns P77, P78). A statblock can be one id or a list.
 
@@ -460,7 +477,7 @@ Fields: `dice` or `amount` or `flat`, `source`, `damageTypes`, `rounding`,
 | trigger `be_hit`, `dice: {count: 1, sides: 10, bonus: 5}` (Parry-like) | `When you are hit by an attack, you reduce the damage by 1d10+5.` |
 | `amount: 1d10+5, source: triggering` | `you reduce the damage by 1d10+5` |
 | `amount: half, rounding: down, source: incomingAttack` | `halve the attack's damage (round down)` |
-| `flat: 3, damageTypes: [bludgeoning, piercing, slashing]` | `reduce Bludgeoning, Piercing, or Slashing damage taken by 3` |
+| `flat: 3, damageTypes: [bludgeoning, piercing, slashing]` | `reduce the Bludgeoning, Piercing, or Slashing damage taken by 3` |
 | `amount: 10, source: fall` | `reduce any fall damage you take by 10` |
 | `then: {setHp: 1}` on `take_damage` | `When you take damage, you drop to 1 Hit Point instead.` |
 
@@ -507,10 +524,11 @@ Fields: `action`, `options`, `all`, `actor`, `free`, `attackName`, `count`,
 
 `text`: the free-form fallback. Write it as a clause that follows "you"
 (lowercase, no final period). `narrative`: `{type: narrative, source:
-summary}` prints the Activity's `summary` as the body, used where the rule
-is pure flavour (`Test Narrative.` renders `You quiet your mind and gain
-insight.`). With no `mechanic` at all the sheet prints the first line of
-`description` or `summary`.
+summary}` prints the Activity's (localized) `summary` as the body, used where
+the rule is pure flavour (`Test Narrative.` renders `You quiet your mind and
+gain insight.`). `source: summary` is the only value: `description` is not
+used on Activities. With no `mechanic` at all the sheet prints the first
+line of `summary`.
 
 ## 6. Upcast and downcast
 

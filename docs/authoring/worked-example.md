@@ -151,9 +151,8 @@ Reasoning, in three pieces:
 Rendering: `**Second Wind.** You regain 1d10+8 Hit Points.` at level 8 (the
 second sentence is the Tactical Shift upgrade, 3.2).
 
-Decision notes: the Activity has no `description`. Pending changes move
-prose out of Activities with mechanics anyway; the mechanic already says
-everything.
+Decision notes: the Activity has no `description` (Activities never do;
+`data:check` rejects it); the mechanic already says everything.
 
 ### 2.3 Weapon Mastery
 
@@ -173,7 +172,7 @@ read by any code (open questions).
   target: masteryProperties
 ```
 
-Rendering: a weapon's card gains the property's payload, e.g. Slow adds a
+Rendering: a weapon's text gains the property's payload, e.g. Slow adds a
 `statModifier speed -10` to its `hit`.
 
 ## 3. Level 2 to 5
@@ -515,10 +514,9 @@ The Superiority Die cost is the `resource: superiorityDice` on every
 maneuver. There is no per-maneuver cost variation in the rules, so no
 `N` prefix.
 
-Each maneuver also has a `summary`, a one-line description used in the
-builder list and the Spanish translations. The currently written
-`description` prose on maneuvers will be dropped in favour of the
-mechanic (pending change); do not rely on it.
+Each maneuver also has a `summary`, a one-line text used in the builder
+list and the Spanish translations. Maneuvers have no `description`; the
+mechanic block carries the rule.
 
 ### 4.4 Know Your Enemy (level 7)
 
@@ -559,9 +557,9 @@ Not ported (above the level cap).
 
 - Defense Fighting Style: "while wearing armor" is not enforced.
 - Tactical Mind: uses `make_check` rather than "fail".
-- Riposte, Precision Attack: the trigger text reads "when you miss"
-  because the event lacks a subject.
-- Know Your Enemy does not model the information; it is a reminder card.
+- Riposte uses `trigger.subject: creature` ("When a creature misses you with a
+  melee attack"); Precision Attack keeps the default subject (you).
+- Know Your Enemy does not model the information; it is a reminder with a summary.
 
 These are recorded in [open-questions.md](open-questions.md); a reviewer
 should expect the same shapes in new ports and accept them when the rule

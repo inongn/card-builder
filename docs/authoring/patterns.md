@@ -903,7 +903,7 @@ that matches, apply the decision, copy the structure. The last section
 - Phrasing: "Rage: advantage on Strength checks and saves, +2 damage,
   resistance to Bludgeoning, Piercing and Slashing damage".
 - Decision: three parts:
-  1. an Activity with the effects described by payloads (so the card
+  1. an Activity with the effects described by payloads (so the rendered text
      reads right);
   2. a `Form` node (the toggle);
   3. the real numeric effects as Effects/References with `form: <id>`.
@@ -1030,7 +1030,7 @@ that matches, apply the decision, copy the structure. The last section
   [data/classes/fighter.yml] Tactical Shift pushes a whole block onto
   `activities[id=secondWind].mechanic`.
 - Anti-pattern: duplicating the whole Activity with a different
-  `condition`; the engine drops duplicate ids and you get two cards.
+  `condition`; the engine drops duplicate ids and you get two entries.
 
 ### P61. Upgrade an aura or feature with a new immunity
 
@@ -1418,7 +1418,7 @@ your weapon" and similar spells.
 - Decision: Trait or `text` payload. Improved Critical is a Trait that
   also states a movement amount; nothing changes the crit range
   [data/classes/subclasses/fighter/champion.yml].
-- Rule of thumb: model it in data only when the sheet or the card can
+- Rule of thumb: model it in data only when the sheet can
   show or compute something different as a result.
 
 ### P85. Rules text that is mostly flavor

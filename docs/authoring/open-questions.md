@@ -57,52 +57,71 @@ Items marked (verified) were reproduced by running the engine or renderer.
     `data/classes/paladin.yml`.
 15. `Trait.target` (Grappler) appears inert.
 
-## B. Renderer gaps (EN output) (all verified)
+## B. Renderer gaps (EN and ES)
 
-1. `rollModifier` `mode: floor` renders as "Disadvantage"; spec `mode:
-   reroll` also falls through to "Disadvantage". Only advantage, bonus and
-   penalty are handled. Legacy `modifierType: reroll` renders ("rerolls
-   the roll").
-2. A `healing` payload inside an `automatic` block prints no verb: "You
-   1d6+2 Temporary Hit Points". Workaround: `pattern: healing`.
-3. A damage payload with `extra: true` and `target.inherit: trigger` prints
-   "the target an extra 2d6 Radiant damage" (missing "takes").
-4. `target.range: 60` (number) prints "within 60" with no unit; also the
-   `range` produced inside AoE text ("a point within 60").
-5. `damageType: same type` prints "Same type damage" (monk Redirect
-   Attacks). Use text.
-6. `summon` and `transform` print the raw statblock id ("You summon
-   steelDefender").
-7. Trigger events do not carry subject information. `miss_with_attack`
-   prints "When you miss with an attack", wrong for Riposte (a creature
-   misses you). `spellFilter` and `attackFilter` values are mostly not
-   printed. A trigger on the top level of a multi-block mechanic is not
-   printed.
-8. AoE sizes for cubes, cylinders and emanations are printed as
-   "N-foot-radius" shapes (a cube side is not a radius).
-9. `damageReduction` with `flat` prints "reduce ... damage taken by 3",
-   while `dice`/`amount` forms print "reduce the damage by ...". Parry
-   prints "reduce damage taken by 1d8+3".
+Status after the renderer pass (`tests/unit/i18n/mechanic/rendererGaps.test.ts`
+covers every fixed item in both languages):
+
+1. FIXED `rollModifier` `mode: floor` renders "treat a d20 roll of 9 or lower
+   as a 10 on Charisma checks" (`value` is the minimum, `rolls` optional) and
+   `mode: reroll` "reroll the d20 on saving throws, using the new roll"
+   (optional `value`: "when it shows 1 or lower"). ES: "tratas una tirada de
+   d20 de 9 o menos como un 10 ...", "vuelves a tirar el d20 ..., usando el
+   nuevo resultado". Neither mode is used in the data yet.
+2. FIXED A `healing` payload inside an `automatic` block (or any payload
+   list) prints its verb: "You gain 1d6+2 Temporary Hit Points", "You regain
+   1d6+2 Hit Points", "The target regains ...". ES: "Ganas ...", "Recuperas ...".
+3. FIXED An extra-damage rider with `target.inherit: trigger` prints "the
+   target takes an extra 2d6 Radiant damage" (ES "el objetivo recibe 2d6 de
+   daño radiante adicional").
+4. FIXED A bare numeric `range` (also `target.range` and the area text) is a
+   distance in feet: "within 60 feet" / "a 60 pies".
+5. FIXED `damageType: same type` prints "1d6 damage of the same type" (ES "1d6
+   de daño del mismo tipo"), also with `extra` and `timing`.
+6. FIXED `summon` and `transform` print the localized statblock name by id
+   (EN from the loaded data, ES from `locales/es/data.json`, humanized id as
+   the last resort): "You summon Steel Defender" (ES "Invocas a Defensor de
+   Acero").
+7. FIXED Triggers have an explicit actor, `trigger.subject`: `you` (default),
+   `creature`, `ally`, `enemy`. For attack events another creature acts
+   against you: `miss_with_attack` + `subject: creature` reads "When a
+   creature misses you with a melee attack" (Riposte; ES "Cuando una
+   criatura te falla con un ataque cuerpo a cuerpo"). `attackFilter` (class
+   and type, also `weaponOrUnarmed`), `spellFilter` (name or school) and
+   `saveFilter.ability` are printed by both languages ("When you are hit by a
+   melee attack", "When you cast Divine Smite", "When you cast an Evocation
+   or Conjuration spell", "fail a Dexterity saving throw"). A trigger on the
+   top level of a multi-block mechanic is printed in front of the blocks.
+   Still not printed: `saveFilter.text`, `weaponFilter`, `checkFilter`,
+   `damageFilter`, `spellFilter.level`.
+8. FIXED Cones, cubes and emanations print a side/length, not a radius: "15-foot
+   Cone", "20-foot Cube", "10-foot Emanation" (ES "un cono de 15 pies"). Spheres
+   and cylinders stay "N-foot-radius".
+9. FIXED Flat/legacy `damageReduction` prints "reduce the damage taken by 3".
 10. The upcast label appears only when the character has a slot above the
     Activity's base level; a Warlock upcasts from the Pact slot level.
     A level-1 character never sees it, which is easy to mistake for a
-    missing `upcast` block.
-11. Duration casing is inconsistent (`Instantaneous` vs `instantaneous`).
-    Free text; only `concentration` and `instantaneous` are parsed.
+    missing `upcast` block. (Behaviour, not a bug.)
+11. FIXED Duration casing: `Instantaneous` is capitalized by the renderer; only
+    `concentration` and `instantaneous` are parsed.
+
+Not renderer gaps but data omissions behind the same symptoms (left to data
+work): Divine Smite's extra 1d8 against a Fiend or Undead is not modelled;
+Defense is a flat +1 AC with no armor condition; Unarmored Defense ignores
+worn armor (section A).
 
 ## C. Code versus docs disagreements
 
-1. `.agents/AGENTS.md` says "NEVER use numeric array indices in Effect
-   targets". The selector code (`src/engine/selector/`) now supports numeric
-   index segments. Upcast `modifications.path` uses bracket indices
-   (`hit[0].dice.count`) as well.
-2. `.agents/AGENTS.md` mentions `mode: sequence`; the schema enum is
-   `succession | choice`.
+1. (Fixed in `.agents/AGENTS.md`.) The selector code (`src/engine/selector/`)
+   supports numeric index segments in Effect targets. Upcast
+   `modifications.path` uses bracket indices (`hit[0].dice.count`) as well.
+2. (Fixed in `.agents/AGENTS.md`.) The schema mode enum is `succession |
+   choice`; there is no `mode: sequence`.
 3. A mechanic written as a bare array, or `blocks` with no `mode`, is
    accepted by the describer as a succession but rejected by the schema.
-4. The schema does not enforce per-type required payload fields because
-   the legacy untyped `DamageEntry` branch accepts any object (`{type:
-   sense}` validates). Real typos pass `data:check`.
+4. (Fixed.) The legacy untyped `DamageEntry` branch is gone and every typed
+   payload declares its required fields, so `{type: sense}` or a typo in a payload
+   field fails `data:check` (the error lists the payload's own errors).
 5. `hidden: true` on Folders (ability-caster folders) is not read by any
    code.
 6. Inputs: the base file uses `subtype` (read by the UI) while subclass
@@ -130,8 +149,8 @@ Items marked (verified) were reproduced by running the engine or renderer.
 | Reference key | `target`, `reference`, `value` | `target` |
 | Trigger | `{event}`, `{text}`, bare string, `{event, text}` | `{event, ...filters}` when an event fits; `{text}` when it does not; avoid bare strings |
 | Roll modifiers | spec (`mode`, `rolls`) vs legacy (`modifierType`, `targetRolls`) | spec form, except `floor`/`reroll` until the renderer is fixed; for floors use an Effect on `skills[...].min` |
-| Action text | `description` (long) vs `mechanic` vs `summary` | `summary` + `mechanic`; no `description` when a mechanic exists (pending change) |
-| Duration | `duration:` text vs payload `duration` | Both, independently: Activity `duration` for the card; payload `duration` for the text of an effect inside it |
+| Action text | `summary` (narrative) vs `mechanic` | `summary` for narrative, the `mechanic` block otherwise; `description` is not used on Activities (`data:check` rejects it) |
+| Duration | `duration:` text vs payload `duration` | Both, independently: Activity `duration` for the header line; payload `duration` for the text of an effect inside it |
 | Option wrapper | bare Effect/Reference vs Folder with Activity child | Folder when the option has an Activity or a Slot; otherwise a single node |
 | Flags | Attribute `value: true` vs Effect `set` on an attribute | Attribute for a feature flag; Effect for a core cell |
 | Advantage | Attribute (`initiativeAdvantage`) vs Effect-based core nodes (`advantages` push, `skills.X.adv`) | Reference the existing core node |

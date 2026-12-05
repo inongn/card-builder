@@ -23,16 +23,24 @@ are written elsewhere (`5e-comparison.md`) and are not repeated.
 | [checklist.md](checklist.md) | Validate: commands, error messages, samples, translations, artwork, review heuristics |
 | [open-questions.md](open-questions.md) | Know what is inconsistent, buggy, undefined, or blocking full automation |
 
-Older material: `.agents/AGENTS.md` (activity mechanic rules, partly
-stale), `docs/v2/mechanic-schema-v2.md`, `docs/v2/data-review.md`,
+Older material: `.agents/AGENTS.md` (a short pointer to this guide),
+`docs/v2/mechanic-schema-v2.md`, `docs/v2/data-review.md`,
 `docs/REARCHITECTURE.md`.
 
-Pending changes made by other work that this guide does not treat as
-final: the card view is being removed; long prose `description` on
-activities that have a mechanic is being replaced by a short `summary`;
-statblock `cr`/`challenge` is being dropped while `languages` and
-`vulnerabilities` are rendered; the level cap is 8 (no content above level
-8, every `progression(...)` list has 8 entries).
+Settled rules this guide relies on:
+
+- There is no card view. The text of an Activity is its **`summary`**
+  (narrative) or its **`mechanic` block** (rendered text). `description` is
+  not used on Activities: `data:check` rejects it (`activity-description`).
+  A `{type: narrative, source: summary}` payload prints the `summary` inside
+  the mechanic; an Activity with no mechanic prints the first line of its
+  `summary`. The builder option list shows the `summary` of an Activity
+  (weapons show their chip line instead); other nodes (Folders, Traits)
+  still use `summary`, falling back to the first sentence of `description`.
+- Statblock `cr`/`challenge` is being dropped while `languages` and
+  `vulnerabilities` are rendered.
+- The level cap is 8 (no content above level 8, every `progression(...)`
+  list has 8 entries).
 
 ## 1. Mental model
 

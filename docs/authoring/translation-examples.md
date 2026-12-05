@@ -1,6 +1,6 @@
 # Translation examples: rules text to our YAML
 
-Each entry pairs a short rules paraphrase (2024 wording, level <= 8) with the actual excerpt from `data/` and, where the node is an Activity, the English card text from `tests/golden/formatter/debug-all-activities.json.gz` (rendered with a level-8 debug character; `$( )` placeholders that appear in cards come from that debug context, not from the data). Entries run from static facts to scaling, resources, riders, reactions, auras, creatures and finally the cases the schema cannot express. Paths are relative to `data/`.
+Note: Activities no longer carry `description` (rejected by `data:check`); excerpts below that show one predate the cleanup. Each entry pairs a short rules paraphrase (2024 wording, level <= 8) with the actual excerpt from `data/` and, where the node is an Activity, the English rendered text from `tests/golden/formatter/debug-all-activities.json.gz` (rendered with a level-8 debug character; `$( )` placeholders that appear in cards come from that debug context, not from the data). Entries run from static facts to scaling, resources, riders, reactions, auras, creatures and finally the cases the schema cannot express. Paths are relative to `data/`.
 
 Reading guide:
 - **Node types** used below: `Attribute` (a value), `Effect` (write/modify a value or another node), `Reference` (include an existing node by id), `Slot` (a player choice from a tag query), `Resource` (a counter), `Activity` (something you can do), `Trait` (display-only text), `Form` (a toggleable state), `Statblock` (a creature), `Folder` (grouping), `Input` (free text).
@@ -333,7 +333,7 @@ mechanic:
 
 **Rendered:** **Fire Bolt.** _Ranged Attack Roll:_ +9, range 120 feet. _Hit:_ 2d10 Fire damage.
 
-**Why:** Cantrips scale on character level via `meta.level` inside `count`. `description` is the 2024 text with the same expression, so card text and mechanics cannot disagree.
+**Why:** Cantrips scale on character level via `meta.level` inside `count`. `description` is the 2024 text with the same expression, so the rendered text and mechanics cannot disagree.
 
 ### 15. Cantrip beams scale target count
 
@@ -448,7 +448,7 @@ mechanic:
 
 **Rendered:** **Second Wind.** You regain 1d10+8 Hit Points.
 
-**Why:** `pattern: healing`; the bonus is a formula. Rendered card is shortened ("You regain 1d10+8 Hit Points" with a level-8 character).
+**Why:** `pattern: healing`; the bonus is a formula. Rendered text is shortened ("You regain 1d10+8 Hit Points" with a level-8 character).
 
 ### 19. Pool of points spent per use
 
@@ -1059,7 +1059,7 @@ mechanic:
 
 **Rendered:** **Riposte.** _Trigger:_ When you miss with an attack. _Response:_ You make a melee attack roll with a weapon or Unarmed Strike against the creature; if you hit, add 1d$(attributes.superiorityDie) to damage.
 
-**Why:** The event `miss_with_attack` does not say whose miss; the rendered card reads "When you miss with an attack". Needs an event such as `be_missed` or a `subject` field.
+**Why:** The event `miss_with_attack` does not say whose miss; the rendered text used to read "When you miss with an attack". Fixed: `trigger.subject: creature` reads "When a creature misses you with a melee attack".
 
 ### 38. Reaction with two steps
 
@@ -1349,7 +1349,7 @@ mechanic:
 
 **Rendered:** **Aura of Protection.** A 10-foot-radius Emanation of protective aura appears centered on you. The target gains a +1 bonus to Saves.
 
-**Why:** Aura = two blocks: `pattern: aura` defines the area, a second block applies a `statModifier` to `inherit: prev_step`. The rendered card says "+1" (the minimum), presumably because the debug character has a low Cha.
+**Why:** Aura = two blocks: `pattern: aura` defines the area, a second block applies a `statModifier` to `inherit: prev_step`. The rendered text says "+1" (the minimum), presumably because the debug character has a low Cha.
 
 ### 46. Detection
 
@@ -1380,7 +1380,7 @@ mechanic:
 
 **Rendered:** **Divine Sense.** You detect the location of any Celestial, Fiend, or Undead and any consecrated or desecrated object within 60 feet. _Duration:_ 10 minutes.
 
-**Why:** No "detect" payload exists; the effect is a text payload so it still shows on the card.
+**Why:** No "detect" payload exists; the effect is a text payload so it still shows in the rendered text.
 
 ### 47. Pick one of two effects
 
@@ -2017,7 +2017,7 @@ value:
 
 **Rendered:** (not an Activity; applied to character data or shown as a trait line)
 
-**Why:** `traits[id=extraAttack].extra` is a list that features push to; the Extra Attack card prints the list.
+**Why:** `traits[id=extraAttack].extra` is a list that features push to; the Extra Attack trait prints the list.
 
 ### 68. Hunter's Mark as a class feature
 
@@ -2662,7 +2662,7 @@ mechanic:
 
 **Rendered:** **Divine Smite.** When you hit a creature with an attack, the target takes 2d8 Radiant damage. _Upcast:_ +1d8 Radiant damage.
 
-**Why:** Simplified: card loses "Melee" and the Fiend/Undead bonus.
+**Why:** Simplified: the text loses the Fiend/Undead bonus (Divine Smite now says "melee weapon or Unarmed Strike" via `attackFilter`).
 
 ### 89. Spell cast from a feature (concentration extension)
 
@@ -3527,7 +3527,7 @@ actions:
 
 **Rendered:** **Healing Light.** One creature within 60 feet regains -1d6 Hit Points. Per charge expended.
 
-**Why:** `Math.min(1, stats.cha.mod)` should be `Math.max(1, ...)`; rendered card reads "regains -1d6".
+**Why:** `Math.min(1, stats.cha.mod)` should be `Math.max(1, ...)`; rendered text reads "regains -1d6".
 
 ### 115. Telepathy
 
