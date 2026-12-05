@@ -11,6 +11,17 @@ Scope: patterns in `data/` that only work because the engine has a special case,
 | B4 | Unbalanced `$(` | `classes/subclasses/fighter/champion.yml:11` `$(Math.floor(attributes.movement.walk / 2) feet` | Champion's Improved Critical trait shows raw `$(Math.floor(...` text on the sheet. | Fix: close the paren. The compiler rejects unbalanced templates. |
 | B3 | Logic on display names | `meta.class == 'Fighter'` (arcaneWarrior, blessedWarrior, druidicWarrior, ASI 2/3), `meta.sub == 'Necromancer'` (findFamiliar) | Works only because `meta.class`/`meta.sub` hold the English YAML name (and `sub` after prefix-stripping regexes). Any rename or a localized name breaks them silently. | Reshape: use `meta.classId == 'fighter'`, `meta.subId == '...'`. |
 
+## Found by the data compiler and the new engine (Phase 1–2)
+
+| # | Pattern | Where | Effect today | Recommendation |
+|---|---|---|---|---|
+| D1 | Dangling references | 89 (`tools/data-compiler/known-issues.ts`): ~40 missing spells in subclass/domain lists (Modify Memory, Flame Strike, Wall of Force, Raise Dead…), `simpleWeaponProficiency` ×14, `level5–9SpellSlot`, `calligraphersTools`, `weaponProperties`, `telepathyLanguage`, `primordialLanguage` | Silently skipped: the feature is just missing | Owner: write the missing content, or remove the references |
+| D2 | Typos in references | `tropicalLand.yml:8` `acidSpash`; `druid.yml:45` `SpeakWithAnimals` | Spell silently not granted | Fix (pending owner OK) |
+| D3 | Duplicate Effect id | `oathOfGlory.yml:70,76` `auraOfAlacrity` | Second one shadows the first in id lookups | Rename or merge (pending owner OK) |
+| D4 | Mechanic fails schema | `seer.yml:70` `temporalGlitch` | Renders, but outside the schema | Reshape during Phase 3d |
+| D5 | Sample selects missing nodes | samples select `lunarBeast*` ids | Selection silently ignored | Regenerate or fix the samples |
+| D6 | Mutual condition | `arcaneArcher` grants Arcana or Nature with `!skills.arcana.proficiency && !skills.nature.proficiency` on both | Each skill depends on the other; works by evaluation order (engine emits a `cycle` warning, matches legacy) | Reshape as a Slot choice, or a single Effect with one condition |
+
 ## Engine special cases the data forces
 
 | # | Pattern | Count | Why it hurts | Recommendation |
