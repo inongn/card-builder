@@ -1,0 +1,29 @@
+// mdui styles and the components the app shell and screens rely on (registered once, before first render).
+import 'mdui/mdui.css';
+import 'mdui';
+
+import 'mdui/components/navigation-rail.js';
+import 'mdui/components/navigation-rail-item.js';
+import 'mdui/components/navigation-drawer.js';
+import 'mdui/components/button.js';
+import 'mdui/components/button-icon.js';
+import 'mdui/components/icon.js';
+import 'mdui/components/card.js';
+import 'mdui/components/list.js';
+import 'mdui/components/list-item.js';
+import 'mdui/components/fab.js';
+import 'mdui/components/collapse.js';
+import 'mdui/components/collapse-item.js';
+import 'mdui/components/chip.js';
+import 'mdui/components/text-field.js';
+import 'mdui/components/select.js';
+import 'mdui/components/menu-item.js';
+import 'mdui/components/menu.js';
+import 'mdui/components/dropdown.js';
+import 'mdui/components/layout.js';
+import 'mdui/components/layout-main.js';
+import 'mdui/components/navigation-bar.js';
+import 'mdui/components/navigation-bar-item.js';
+import 'mdui/components/top-app-bar.js';
+import 'mdui/components/top-app-bar-title.js';
+import 'mdui/components/circular-progress.js';

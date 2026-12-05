@@ -1,3 +1,4 @@
+import { MduiSelect } from '../ui/MduiSelect';
 import React, { useState, useMemo } from 'react';
 import jsyaml from 'js-yaml';
 
@@ -277,35 +278,38 @@ export default function PropertyExplorer({ library }) {
                     <mdui-icon slot="icon" name="search"></mdui-icon>
                 </mdui-text-field>
                 <div className="prop-filter-row">
-                    <mdui-select
+                    <MduiSelect
                         label="Node Scope"
                         value={pendingNodeScope}
+                        onCommit={setPendingNodeScope}
                         class="flex-1"
                     >
-                        <mdui-menu-item value="all" onClick={() => setPendingNodeScope('all')}>All Nodes</mdui-menu-item>
-                        <mdui-menu-item value="top" onClick={() => setPendingNodeScope('top')}>Top Level Only</mdui-menu-item>
-                        <mdui-menu-item value="child" onClick={() => setPendingNodeScope('child')}>Child Nodes Only</mdui-menu-item>
-                    </mdui-select>
-                    <mdui-select
+                        <mdui-menu-item value="all">All Nodes</mdui-menu-item>
+                        <mdui-menu-item value="top">Top Level Only</mdui-menu-item>
+                        <mdui-menu-item value="child">Child Nodes Only</mdui-menu-item>
+                    </MduiSelect>
+                    <MduiSelect
                         label="Filter Type"
                         value={pendingSelectedType}
+                        onCommit={setPendingSelectedType}
                         class="flex-1"
                     >
-                        <mdui-menu-item value="all" onClick={() => setPendingSelectedType('all')}>All Types</mdui-menu-item>
+                        <mdui-menu-item value="all">All Types</mdui-menu-item>
                         {uniqueTypes.map(t => (
-                            <mdui-menu-item key={t} value={t} onClick={() => setPendingSelectedType(t)}>{t}</mdui-menu-item>
+                            <mdui-menu-item key={t} value={t}>{t}</mdui-menu-item>
                         ))}
-                    </mdui-select>
-                    <mdui-select
+                    </MduiSelect>
+                    <MduiSelect
                         label="Filter Tag"
                         value={pendingSelectedTag}
+                        onCommit={setPendingSelectedTag}
                         class="flex-1"
                     >
-                        <mdui-menu-item value="all" onClick={() => setPendingSelectedTag('all')}>All Tags</mdui-menu-item>
+                        <mdui-menu-item value="all">All Tags</mdui-menu-item>
                         {uniqueTags.map(t => (
-                            <mdui-menu-item key={t} value={t} onClick={() => setPendingSelectedTag(t)}>{t}</mdui-menu-item>
+                            <mdui-menu-item key={t} value={t}>{t}</mdui-menu-item>
                         ))}
-                    </mdui-select>
+                    </MduiSelect>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                     <mdui-button
