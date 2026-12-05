@@ -137,14 +137,11 @@ export interface CharacterRepository {
     clear(): void;
     /** Re-reads storage (e.g. after a `storage` event from another tab). */
     refresh(): void;
-    /** Sample entries found (and removed) on load by earlier versions; returned once. */
-    takeLegacySamples(): CharacterSummary[];
     subscribe(listener: () => void): () => void;
 }
 
 export function createCharacterRepository(storage: SafeStorage): CharacterRepository {
     let cache: readonly CharacterSummary[] | null = null;
-    let legacySamples: CharacterSummary[] = [];
     const listeners = new Set<() => void>();
 
     const emit = () => { for (const l of [...listeners]) l(); };
@@ -155,13 +152,7 @@ export function createCharacterRepository(storage: SafeStorage): CharacterReposi
         const raw = storage.get(SAVED_CHARACTERS_KEY);
         const { list, corrupt } = parseSummaries(raw);
         if (corrupt && raw !== null && storage.get(SAVED_CHARACTERS_BACKUP_KEY) === null) storage.set(SAVED_CHARACTERS_BACKUP_KEY, raw);
-        const user = list.filter(c => !isSampleId(c.id));
-        const samples = list.filter(c => isSampleId(c.id));
-        if (samples.length > 0) {
-            legacySamples = [...legacySamples, ...samples];
-            persist([...user].sort(compareSummaries));
-        }
-        return Object.freeze([...user].sort(compareSummaries));
+        return Object.freeze([...list].sort(compareSummaries));
     }
 
     const current = (): readonly CharacterSummary[] => (cache ??= load());
@@ -192,12 +183,6 @@ export function createCharacterRepository(storage: SafeStorage): CharacterReposi
         },
         clear() { write([]); },
         refresh() { cache = null; emit(); },
-        takeLegacySamples() {
-            current();
-            const out = legacySamples;
-            legacySamples = [];
-            return out;
-        },
         subscribe(listener) {
             listeners.add(listener);
             return () => { listeners.delete(listener); };

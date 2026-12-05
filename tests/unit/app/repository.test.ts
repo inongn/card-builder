@@ -91,14 +91,6 @@ describe('characterRepository', () => {
     expect(r.list()).toEqual([]);
   });
 
-  it('strips leftover sample entries on load, rewrites storage, and hands them over once', () => {
-    const { r, mem } = repo([summary(1), summary('sample_x', { lastPlayed: '2025-05-05' })]);
-    expect(r.list().map(c => c.id)).toEqual([1]);
-    expect(stored(mem).map(c => c.id)).toEqual([1]);
-    expect(r.takeLegacySamples().map(c => [c.id, c.lastPlayed])).toEqual([['sample_x', '2025-05-05']]);
-    expect(r.takeLegacySamples()).toEqual([]);
-  });
-
   it('clear empties the list', () => {
     const { r, mem } = repo([summary(1)]);
     r.clear();

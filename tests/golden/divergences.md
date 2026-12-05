@@ -265,3 +265,15 @@ only the suppressed "You strike with your ..." boilerplate). No summaries were a
 - Engine corpus only (144 files: 84 samples + 60 fuzz): `character.activities[n].description` becomes `""` (10,544 differences, all of that one field,
   checked mechanically: nothing else differs).
 - Formatter, builder and codec corpora: identical.
+
+## Legacy compat removed: pre-v2 sample migration and old share-code decoders (ui-polish)
+
+`recipeCodec.decodeRecipe` now accepts only the current format (Base62 of raw DEFLATE of `{ "v": 1, inputs, slots }`). Raw JSON, Base64 / Base64URL,
+zlib / gzip payloads, unversioned and `{ recipe }`-wrapped payloads are rejected with the normal "Invalid or corrupted character recipe string" error
+(the import dialog shows it as before). Codec corpus only (`codec/recipes.json.gz`; raw 6.33 MB -> 0.28 MB, gz 1.08 MB -> 0.10 MB):
+
+- The 16 legacy `forms` per recipe are removed (144 recipes, 2,304 forms); the one current form (`base62DeflateRawManual`) is identical, and `encoded`,
+  `storedEncodedDecodesToRecipe`, `meta` and `metaEdge` are unchanged (checked mechanically).
+- 9 `invalid` cases are added (`legacy_*`: the removed formats for an empty recipe); all decode to `ok: false`. The earlier `invalid` cases are unchanged.
+- The producer's unhandled-rejection guard for zlib errors is gone: the decoder now handles the stream rejections itself.
+- Engine, formatter and builder corpora: identical. `takeLegacySamples` / the legacy branch of `ensureSampleState` are app-level (unit tests only).
