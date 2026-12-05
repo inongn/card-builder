@@ -98,7 +98,6 @@ All print-only rules live in `features/print/` (layer `print`). Screen styleshee
 
 ### TODO (remove each ignore as it lands)
 
-- `src/features/builder/builder.css` (phase C2)
 - `src/features/sheet/sheet.css` (phase C2)
 - `src/features/print/print.css`, `print-overrides.css` (phase C2)
 - `src/features/debug/debug.css` (debug rewrite)

@@ -42,19 +42,19 @@ export const PortraitPicker = ({ localValue, onUpdate, characterData }: { localV
     }
 
     return (
-        <div className="input-pane-body image-upload-pane">
-            <div className="image-presets-section">
-                <div className="section-title">
+        <div className="input-pane-body portrait-picker">
+            <div>
+                <div className="section-title portrait-picker__title">
                     {species ? `${species} Portraits` : 'Select Portrait'}
                 </div>
-                <div className="preset-grid">
+                <div className="portrait-picker__grid">
                     {portraits.map((p, i) => {
                         const url = portraitsBase + p.filename;
                         const isActive = localValue === url;
                         return (
                             <div
                                 key={i}
-                                className={`preset-item ${isActive ? 'active' : ''}`}
+                                className={`portrait-picker__item ${isActive ? 'is-active' : ''}`}
                                 onClick={() => onUpdate(isActive ? '' : url)}
                                 title={p.filename.replace(/\.webp$/, '').replace(/_/g, ' ')}
                             >
@@ -63,9 +63,9 @@ export const PortraitPicker = ({ localValue, onUpdate, characterData }: { localV
                                     alt=""
                                     loading="lazy"
                                     decoding="async"
-                                    className="preset-item__img"
+                                    className="portrait-picker__img"
                                 />
-                                {isActive && <mdui-icon name="check_circle" className="icon-primary preset-item__check"></mdui-icon>}
+                                {isActive && <mdui-icon name="check_circle" className="icon-primary portrait-picker__check"></mdui-icon>}
                             </div>
                         );
                     })}

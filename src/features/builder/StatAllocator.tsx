@@ -113,10 +113,10 @@ export const StatAllocator = ({ characterData, abilityNodesMap, handleUpdateInpu
                     };
 
                     return (
-                        <mdui-card className="option-item ability-card" variant="outlined" key={stat}>
-                            <div className="option-item-header">
+                        <mdui-card className="ability-card" variant="outlined" key={stat}>
+                            <div className="ability-card__header">
                                 <span className="ability-name">{STAT_NAMES[stat]}</span>
-                                <span className="option-item-total">{totalValue}</span>
+                                <span className="ability-card__total">{totalValue}</span>
                             </div>
                             <StatSlider
                                 value={totalValue}

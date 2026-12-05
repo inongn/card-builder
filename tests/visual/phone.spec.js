@@ -20,7 +20,7 @@ test.describe('phone light en (Pixel 7)', () => {
     await page.locator('.builder-screen').waitFor();
     await settle(page);
     await shot(page, 'builder-list');
-    await page.locator('.step-item[value="origin"] mdui-list-item').nth(1).click({ position: { x: 60, y: 20 } });
+    await page.locator('.stepper__item[value="origin"] mdui-list-item').nth(1).click({ position: { x: 60, y: 20 } });
     await settle(page);
     await shot(page, 'builder-species-options');
   });

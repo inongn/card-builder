@@ -39,7 +39,7 @@ export const StepNav = ({
     selectedItemId,
     onSelectItem,
 }: StepNavProps) => (
-    <div className="builder-aside">
+    <div className="builder-screen__aside">
         <mdui-collapse
             accordion
             value={selectedCategory || ''}
@@ -49,7 +49,7 @@ export const StepNav = ({
                     setSelectedCategory(newVal || null);
                 }
             }}
-            className="vertical-stepper"
+            className="stepper"
         >
             {categories.map((cat, index) => {
                 const isAvailable = availableCategories.includes(cat.key);
@@ -68,15 +68,15 @@ export const StepNav = ({
                         key={cat.key}
                         value={cat.key}
                         disabled={!isAvailable || undefined}
-                        className={`step-item ${isActive ? 'active' : ''} ${stats.isComplete ? 'completed' : ''} ${!isAvailable ? 'disabled' : ''}`}
+                        className={`stepper__item ${isActive ? 'is-active' : ''} ${stats.isComplete ? 'is-completed' : ''} ${!isAvailable ? 'is-disabled' : ''}`}
                     >
-                        <div slot="header" className="step-header-container">
-                            <div className="step-indicator">
+                        <div slot="header" className="stepper__row">
+                            <div className="stepper__indicator">
                                 {stepIndicatorContent}
                             </div>
-                            <div className="step-header">
-                                <div className="step-title-group">
-                                    <span className="step-title">{cat.label}</span>
+                            <div className="stepper__header">
+                                <div className="stepper__title-group">
+                                    <span className="stepper__title">{cat.label}</span>
                                     {stats.pending > 0 && (
                                         <mdui-badge>{stats.pending}</mdui-badge>
                                     )}
@@ -86,7 +86,7 @@ export const StepNav = ({
                                 )}
                             </div>
                         </div>
-                        <div className="step-body">
+                        <div className="stepper__body">
                             <StepTree
                                 tree={propertyTree}
                                 char={characterData}
