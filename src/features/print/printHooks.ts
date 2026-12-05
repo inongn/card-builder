@@ -6,7 +6,7 @@ const FONT = '"Google Sans Flex"';
  * Whether the condensed print font is loaded. Packing measures text, so it waits for the font; `fontVersion` changes
  * whenever fonts finish loading so a measurement taken with fallback metrics is redone.
  */
-export function useFontsReady() {
+export function useFontsReady(): { fontsReady: boolean; fontVersion: number } {
     const [fontsReady, setFontsReady] = useState(() => {
         if (typeof document === 'undefined' || !document.fonts) return true;
         return document.fonts.status === 'loaded' && document.fonts.check(`12px ${FONT}`);
@@ -45,7 +45,7 @@ export function useFontsReady() {
 }
 
 /** Sets `document.title` to the character's name while mounted, so print / PDF export defaults to that file name. */
-export function useDocumentTitle(title) {
+export function useDocumentTitle(title: string | undefined): void {
     useEffect(() => {
         if (typeof document === 'undefined' || !title) return;
         const previous = document.title;
