@@ -28,6 +28,10 @@ global.console = console;
 const { createDriver } = await import('./lib/sessionDriver.mjs');
 
 const { collectRenderableNodes } = await import('../src/features/builder/nodes.ts');
+const { categorizeNode, isBuilderComplete } = await import('../src/features/builder/steps.ts');
+const { slotTagExpression } = await import('../src/engine/build/slots.ts');
+const { getPreferencesForStep } = await import('../src/features/builder/autoPick.ts');
+const { getPresetForCharacter } = await import('../src/data/autoPickPresets.js');
 
 // ─── Load portraits metadata ──────────────────────────────────────────────────
 
@@ -57,7 +61,7 @@ function pickPortrait(subcId) {
 
     if (!existsSync(headshotDir)) return '';
 
-    const files = readdirSync(headshotDir);
+    const files = readdirSync(headshotDir).sort();
 
     // Find matching image file prioritizing .webp over other extensions
     let match = files.find(file => {
@@ -83,25 +87,17 @@ const driver = createDriver(db);
 const library = driver.library;
 console.log(`Loaded ${library.properties.size} properties`);
 
-const globallyUsedIds = new Set();
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Find all unfilled Slot nodes in the tree, returned as {node, path[]} */
-function findUnfilledSlots(node, path = []) {
-    const results = [];
-    if (!node || node.visible === false) return results;
-    if (!node.children) return results;
-    for (const child of node.children) {
-        if (!child || child.visible === false) continue;
-        const step = { id: child.id, slotIndex: child.slotIndex };
-        const childPath = [...path, step];
-        if (child.type === 'Slot' && !child.filled) {
-            results.push({ node: child, path: childPath });
-        }
-        results.push(...findUnfilledSlots(child, childPath));
-    }
-    return results;
+/**
+ * Every visible, unfilled Slot of the tree as `{ node, path }`, in tree order. Uses the same traversal as the UI and
+ * the audit (`collectRenderableNodes`), so quantity-expanded and nested slots are included.
+ */
+function findUnfilledSlots(builder) {
+    return collectRenderableNodes(builder.propertyTree, builder.characterData)
+        .filter(item => item.type === 'Slot' && !item.node.filled)
+        .map(item => ({ node: item.node, path: item.logicalPath.slice(1) })); // recipe paths omit the root
 }
 
 /** Navigate the tree by logical path, returning the node (or null) */
@@ -127,54 +123,20 @@ function fillSlotByPath(builder, logicalPath, propertyId) {
 }
 
 /**
- * Get all valid options for a slot (by its target tag expression)
+ * The options the builder offers for a slot (engine `getSlotOptions`: conditions, prerequisites and options already
+ * granted elsewhere applied), minus disabled and hardcoded ones.
  */
 function getOptions(builder, slotNode) {
-    if (!slotNode?.target) return [];
-    try {
-        return library.findByTags(slotNode.target);
-    } catch {
-        return [];
-    }
+    return builder.session.getSlotOptions(slotNode).filter(o => !o.isDisabled && !o.isHardcoded);
 }
 
+/** First preferred option that is available, else the first available option (library order, deterministic). */
 function pickOption(options, existingIds, prefer = []) {
-    // 1. Try preferred options that are NOT yet globally used
     for (const pref of prefer) {
         const match = options.find(o => o.id === pref);
-        if (match && !existingIds.has(match.id) && !globallyUsedIds.has(match.id)) {
-            globallyUsedIds.add(match.id);
-            return match;
-        }
+        if (match && !existingIds.has(match.id)) return match;
     }
-    // 2. Try preferred options that are already globally used (fallback)
-    for (const pref of prefer) {
-        const match = options.find(o => o.id === pref);
-        if (match && !existingIds.has(match.id)) {
-            globallyUsedIds.add(match.id);
-            return match;
-        }
-    }
-    // 3. Try option not used in this character AND not used globally
-    for (const opt of options) {
-        if (!existingIds.has(opt.id) && !globallyUsedIds.has(opt.id)) {
-            globallyUsedIds.add(opt.id);
-            return opt;
-        }
-    }
-    // 4. Pick first not already used in this character
-    for (const opt of options) {
-        if (!existingIds.has(opt.id)) {
-            globallyUsedIds.add(opt.id);
-            return opt;
-        }
-    }
-    // 5. Allow duplicates if nothing else
-    if (options[0]) {
-        globallyUsedIds.add(options[0].id);
-        return options[0];
-    }
-    return null;
+    return options.find(o => !existingIds.has(o.id)) ?? options[0] ?? null;
 }
 
 /** Collect all currently active or filled propertyIds in the entire tree */
@@ -198,18 +160,14 @@ function collectActivePropertyIds(node, results = new Set()) {
  * @param {Object} preferences - { slotId: propertyId } or { [slotIdPattern]: propertyId[] }
  * @param {number} maxPasses
  */
-function autoFill(builder, preferences = {}, maxPasses = 20) {
+function autoFill(builder, preferences = {}, maxFills = 400) {
     let totalFilled = 0;
-    for (let pass = 0; pass < maxPasses; pass++) {
-        const slots = findUnfilledSlots(builder.propertyTree);
-        if (slots.length === 0) break;
-
-        let filledThisPass = 0;
+    // Fixpoint: fill one slot, re-read the tree (a fill can reveal nested slots or change the options of others),
+    // repeat until no unfilled slot has a selectable option.
+    while (totalFilled < maxFills) {
         const existingIds = collectActivePropertyIds(builder.propertyTree);
-
-        for (const { node, path } of slots) {
-            if (node.filled) continue; // may have been filled by earlier slot this pass
-
+        let progressed = false;
+        for (const { node, path } of findUnfilledSlots(builder)) {
             const options = getOptions(builder, node);
             if (options.length === 0) continue;
 
@@ -256,18 +214,64 @@ function autoFill(builder, preferences = {}, maxPasses = 20) {
                 preferList = [...preferList, ...skills];
             }
 
+            // Presets of the class (and subclass) for the step the slot belongs to.
+            const preset = getPresetForCharacter(builder.characterData);
+            const step = categorizeNode({ type: 'Slot', node });
+            if (preset) {
+                // Slot-specific class options of the preset (fightingStyle, maneuvers...) come first, whatever step the slot is in.
+                const slotText = `${node.id || ''} ${node.name || ''} ${node.target || ''}`.toLowerCase();
+                for (const [key, vals] of Object.entries(preset.classOptions || {})) {
+                    if (slotText.includes(key.toLowerCase())) preferList = [...preferList, ...vals];
+                }
+                const stepPrefs = step
+                    ? getPreferencesForStep(preset, step, { node })
+                    : [...(preset.skills || []), ...(preset.expertise || []), ...Object.values(preset.classOptions || {}).flat()];
+                preferList = [...preferList, ...stepPrefs];
+            }
+
             const chosen = pickOption(options, existingIds, preferList);
             if (!chosen) continue;
 
             fillSlotByPath(builder, path, chosen.id);
-            existingIds.add(chosen.id);
-            filledThisPass++;
             totalFilled++;
+            progressed = true;
+            break;
         }
-
-        if (filledThisPass === 0) break;
+        if (!progressed) break;
     }
     return totalFilled;
+}
+
+/**
+ * A slot can end up with no selectable option because every candidate was already taken by another free pick
+ * (e.g. a class skill choice that duplicates a background or domain proficiency). Free that pick: for each such
+ * slot, move one of the candidates held by another filled Slot into it, then let the displaced slot refill.
+ * A move is kept only if it reduces the number of unfilled slots; returns the number of moves kept.
+ */
+function unblockSlots(builder, preferences) {
+    let moves = 0;
+    for (let guard = 0; guard < 50; guard++) {
+        const unfilled = findUnfilledSlots(builder);
+        const blocked = unfilled.find(({ node }) => getOptions(builder, node).length === 0 && slotTagExpression(node, builder.characterData));
+        if (!blocked) break;
+        const expr = slotTagExpression(blocked.node, builder.characterData);
+        const candidates = library.library.find(expr).filter(o => !o.isDisabled && !o.isHardcoded).map(o => o.id);
+        const base = builder.getRecipe();
+        let moved = false;
+        for (const cand of candidates) {
+            const holder = base.slots.findIndex(sl => sl.propertyId === cand);
+            if (holder < 0) continue;
+            const trial = structuredClone(base);
+            trial.slots.splice(holder, 1);
+            trial.slots.push({ path: blocked.path, propertyId: cand });
+            builder.applyRecipe(trial);
+            autoFill(builder, preferences);
+            if (findUnfilledSlots(builder).length < unfilled.length) { moved = true; moves++; break; }
+            builder.applyRecipe(base);
+        }
+        if (!moved) break;
+    }
+    return moves;
 }
 
 // ─── Character definitions ────────────────────────────────────────────────────
@@ -1293,7 +1297,73 @@ function distributePool(allocations, totalPoints, perStatMax = 2) {
     return result;
 }
 
-async function buildCharacter(def) {
+// Dynamically find inputs by their id instead of hardcoding tree indices
+/** Set the (first) visible Input with this id, through the recipe. */
+const updateInputById = (builder, id, value) => {
+    const inputNodes = [];
+    const findInputs = (node, path = []) => {
+        if (!node || node.visible === false) return;
+        if (node.children) {
+            node.children.forEach((child) => {
+                const step = { id: child.id, slotIndex: child.slotIndex };
+                const currentPath = [...path, step];
+                if (child.type === 'Input' && child.id === id) {
+                    inputNodes.push(currentPath);
+                }
+                findInputs(child, currentPath);
+            });
+        }
+    };
+    findInputs(builder.propertyTree);
+
+    // Use applyRecipe's robust logical path updating by pushing to inputs
+    if (inputNodes.length > 0) {
+        const recipe = builder.getRecipe();
+
+        // Remove existing input if any
+        recipe.inputs = recipe.inputs.filter(i => i.path[i.path.length - 1].id !== id);
+
+        recipe.inputs.push({ path: inputNodes[0], value });
+        builder.applyRecipe(recipe);
+    }
+};
+
+
+const STATS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+
+/**
+ * Bring the allocated / origin / ASI pools to exactly their limits. Existing values stay; missing points go to the
+ * stats the sample prioritises (its allocated spread, then fixed stat order), surplus comes off the lowest first.
+ */
+function reconcilePools(builder, def) {
+    const pools = [
+        { prefix: 'allocated', limit: 'pointBuyLimit', max: () => builder.characterData.attributes?.pointBuyScoreLimit ?? 7, fresh: false },
+        { prefix: 'origin', limit: 'originPoolLimit', max: () => builder.characterData.attributes?.originScoreLimit ?? 2, fresh: true },
+        { prefix: 'asi', limit: 'asiPoolLimit', max: () => 1, fresh: true },
+    ];
+    const priority = [...STATS].sort((a, b) => (def[b] ?? 0) - (def[a] ?? 0) || STATS.indexOf(a) - STATS.indexOf(b));
+    for (const { prefix, limit, max } of pools) {
+        const target = builder.characterData.attributes?.[limit] || 0;
+        const values = Object.fromEntries(STATS.map(st => [st, builder.characterData.meta?.[`${prefix}_${st}`] || 0]));
+        let sum = STATS.reduce((t, st) => t + values[st], 0);
+        const eligible = prefix === 'origin' ? (builder.characterData.attributes?.originEligible || []) : [];
+        const order = eligible.length ? priority.filter(st => eligible.includes(st)) : priority;
+        const changed = new Set();
+        while (sum < target) {
+            const st = order.find(x => values[x] < max());
+            if (!st) break;
+            values[st]++; sum++; changed.add(st);
+        }
+        while (sum > target) {
+            const st = [...order].reverse().find(x => values[x] > 0);
+            if (!st) break;
+            values[st]--; sum--; changed.add(st);
+        }
+        for (const st of changed) updateInputById(builder, `${prefix}_${st}`, values[st] || undefined);
+    }
+}
+
+async function buildCharacter(def, seed = null) {
     const builder = driver.createBuilder();
 
     // Dynamically inject class/subclass specific feats!
@@ -1706,66 +1776,42 @@ async function buildCharacter(def) {
         def[minKey]--;
         currentSum--;
     }
-    // Dynamically find inputs by their id instead of hardcoding tree indices
-    const updateInputById = (id, value) => {
-        const inputNodes = [];
-        const findInputs = (node, path = []) => {
-            if (!node || node.visible === false) return;
-            if (node.children) {
-                node.children.forEach((child) => {
-                    const step = { id: child.id, slotIndex: child.slotIndex };
-                    const currentPath = [...path, step];
-                    if (child.type === 'Input' && child.id === id) {
-                        inputNodes.push(currentPath);
-                    }
-                    findInputs(child, currentPath);
-                });
+    if (seed) {
+        // Keep the committed picks: replaying prunes the ones whose ids or conditions no longer hold.
+        builder.applyRecipe(seed);
+    } else {
+        updateInputById(builder, 'level', LEVEL);
+        updateInputById(builder, 'allocated_str', def.str);
+        updateInputById(builder, 'allocated_dex', def.dex);
+        updateInputById(builder, 'allocated_con', def.con);
+        updateInputById(builder, 'allocated_int', def.int);
+        updateInputById(builder, 'allocated_wis', def.wis);
+        updateInputById(builder, 'allocated_cha', def.cha);
+        updateInputById(builder, 'name', def.name);
+
+        // Distribute origin pool (3 pts from background) to primary stats (max 2/stat)
+        const originDist = distributePool(def, 3, 2);
+        for (const stat of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
+            if (originDist[stat] > 0) updateInputById(builder, `origin_${stat}`, originDist[stat]);
+        }
+
+        // Fill species / background / class in top-level slots (use applyRecipe)
+        // Fill base slots (species, background, class)
+        const baseSlots = [
+            { slotId: 'species', propId: def.speciesId },
+            { slotId: 'background', propId: def.background },
+            { slotId: 'class', propId: def.classId },
+        ];
+
+        for (const { slotId, propId } of baseSlots) {
+            const slots = findUnfilledSlots(builder);
+            const target = slots.find(s => s.node.id === slotId);
+            if (target) {
+                fillSlotByPath(builder, target.path, propId);
             }
-        };
-        findInputs(builder.propertyTree);
-
-        // Use applyRecipe's robust logical path updating by pushing to inputs
-        if (inputNodes.length > 0) {
-            const recipe = builder.getRecipe();
-
-            // Remove existing input if any
-            recipe.inputs = recipe.inputs.filter(i => i.path[i.path.length - 1].id !== id);
-
-            recipe.inputs.push({ path: inputNodes[0], value });
-            builder.applyRecipe(recipe);
-        }
-    };
-
-    updateInputById('level', LEVEL);
-    updateInputById('allocated_str', def.str);
-    updateInputById('allocated_dex', def.dex);
-    updateInputById('allocated_con', def.con);
-    updateInputById('allocated_int', def.int);
-    updateInputById('allocated_wis', def.wis);
-    updateInputById('allocated_cha', def.cha);
-    updateInputById('name', def.name);
-
-    // Distribute origin pool (3 pts from background) to primary stats (max 2/stat)
-    const originDist = distributePool(def, 3, 2);
-    for (const stat of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
-        if (originDist[stat] > 0) updateInputById(`origin_${stat}`, originDist[stat]);
-    }
-
-    // Fill species / background / class in top-level slots (use applyRecipe)
-    // Fill base slots (species, background, class)
-    const baseSlots = [
-        { slotId: 'species', propId: def.speciesId },
-        { slotId: 'background', propId: def.background },
-        { slotId: 'class', propId: def.classId },
-    ];
-
-    for (const { slotId, propId } of baseSlots) {
-        const slots = findUnfilledSlots(builder.propertyTree);
-        const target = slots.find(s => s.node.id === slotId);
-        if (target) {
-            fillSlotByPath(builder, target.path, propId);
         }
     }
+    updateInputById(builder, 'level', LEVEL);
 
     // Ensure def.prefs includes the target subclass ID under common slot ID variations
     if (!def.prefs) def.prefs = {};
@@ -1776,15 +1822,12 @@ async function buildCharacter(def) {
     // Auto-fill will now naturally pick it up once the class node exposes the subclass slot!
     autoFill(builder, def.prefs);
 
-    // Distribute ASI pool AFTER autoFill so we know the actual pool limit granted by feats.
-    // Cap at 1 per stat so each feat's +1 goes to a different stat (avoids score cap violations).
-    const actualAsiLimit = builder.characterData.attributes?.asiPoolLimit || 0;
-    if (actualAsiLimit > 0) {
-        const asiDist = distributePool(def, actualAsiLimit, 1);
-        for (const stat of ['str', 'dex', 'con', 'int', 'wis', 'cha']) {
-            if (asiDist[stat] > 0) updateInputById(`asi_${stat}`, asiDist[stat]);
-        }
-    }
+    // Pools after autoFill (feats grant the ASI pool): top up or trim every pool to its limit.
+    reconcilePools(builder, def);
+    // A pool change can reveal or hide slots (rare); fill again if so.
+    autoFill(builder, def.prefs);
+    unblockSlots(builder, def.prefs);
+    reconcilePools(builder, def);
     // Set character image to a matching portrait from public/portraits/
     // Set character image directly from public/subclass_headshot/
     const imgUrl = pickPortrait(def.subcId);
@@ -1820,23 +1863,51 @@ async function buildCharacter(def) {
 
 // ─── Generate and write ───────────────────────────────────────────────────────
 
-console.log(`\nGenerating ${CHARACTERS.length} sample characters at level ${LEVEL}...\n`);
+const outPath = resolve(root, 'src/data/sampleCharacters.json');
+const FRESH = args.includes('--fresh');
+// Committed samples seed the build (unless --fresh): valid picks are kept, invalid ones dropped, gaps filled.
+const committed = new Map();
+if (!FRESH && existsSync(outPath)) {
+    for (const sample of JSON.parse(readFileSync(outPath, 'utf8'))) committed.set(sample.id, sample);
+}
+
+const slotKey = (slot) => JSON.stringify(slot.path);
+/** Picks of `before` that are absent or different in `after` (removed), and picks of `after` that are new (added). */
+function diffPicks(before, after) {
+    const b = new Map(before.map(sl => [slotKey(sl), sl.propertyId]));
+    const a = new Map(after.map(sl => [slotKey(sl), sl.propertyId]));
+    const removed = [...b].filter(([k, v]) => a.get(k) !== v).map(([k, v]) => `${k.replace(/[{}"\[\]]/g, '').replace(/id:/g, '').replace(/slotIndex:/g, '#')}=${v}`);
+    const added = [...a].filter(([k, v]) => b.get(k) !== v).map(([k, v]) => `${k.replace(/[{}"\[\]]/g, '').replace(/id:/g, '').replace(/slotIndex:/g, '#')}=${v}`);
+    return { removed, added };
+}
+
+console.log(`\nGenerating ${CHARACTERS.length} sample characters at level ${LEVEL}${committed.size ? ' (seeded from committed recipes)' : ''}...\n`);
 
 const results = [];
+const churn = [];
+let incomplete = 0;
 for (const def of CHARACTERS) {
     if (def.subcId && !library.properties.has(def.subcId)) {
         console.log(`  Skipping ${def.id} (subclass '${def.subcId}' not found in DB)`);
         continue;
     }
     process.stdout.write(`  Building ${def.id}...`);
+    const old = committed.get(def.id);
     try {
-        const char = await buildCharacter(def);
+        const char = await buildCharacter(def, old ? old.recipe : null);
         results.push(char);
-        console.log(` ✓  (${char.recipe.slots.length} slots filled)`);
+        const verify = driver.createBuilder();
+        verify.applyRecipe(char.recipe);
+        const ok = isBuilderComplete(collectRenderableNodes(verify.propertyTree, verify.characterData), verify.characterData);
+        if (!ok) incomplete++;
+        const { removed, added } = old ? diffPicks(old.recipe.slots, char.recipe.slots) : { removed: [], added: [] };
+        churn.push({ id: def.id, kept: char.recipe.slots.length - added.length, removed, added });
+        console.log(` ${ok ? '✓' : '✗ INCOMPLETE'}  (${char.recipe.slots.length} slots; -${removed.length} +${added.length})`);
     } catch (err) {
         console.error(` ✗  ERROR:`, err.stack || err);
-        // Fall back to minimal version
-        results.push({
+        incomplete++;
+        // Fall back to the committed sample (if any), else a minimal version
+        results.push(old ?? {
             id: def.id,
             name: def.name,
             class: def.class,
@@ -1863,8 +1934,15 @@ const serialized = results.map(char => ({
     recipe: char.recipe,
 }));
 
-const outPath = resolve(root, 'src/data/sampleCharacters.json');
 writeFileSync(outPath, JSON.stringify(serialized) + '\n', 'utf8');
 console.log(`\n✅ Written to ${outPath}`);
-console.log(`   Total characters: ${results.length}`);
-console.log(`   Total slots filled: ${results.reduce((s, c) => s + c.recipe.slots.length, 0)}`);
+console.log(`   Total characters: ${results.length}, incomplete: ${incomplete}`);
+if (committed.size) {
+    console.log('\nPick churn per sample (removed = committed picks dropped or replaced, added = new picks):');
+    for (const c of churn) {
+        console.log(`  ${c.id}: kept ${c.kept}, removed ${c.removed.length}, added ${c.added.length}`);
+        for (const r of c.removed) console.log(`      - ${r}`);
+        for (const r of c.added) console.log(`      + ${r}`);
+    }
+}
+if (incomplete > 0) process.exitCode = 1;

@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
+    "samples:generate": "tsx tools/generateSamples.mjs",
+    "samples:check": "tsx tools/auditSamples.mjs",
     "golden:generate": "tsx tools/golden/generate.mjs",
     "golden:check": "tsx tools/golden/check.mjs",
     "data:check": "tsx tools/data-compiler/cli.ts check",
