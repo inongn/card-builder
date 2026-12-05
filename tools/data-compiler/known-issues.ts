@@ -47,18 +47,6 @@ export const KNOWN_ISSUES: readonly KnownIssue[] = [
     { code: "unknown-reference", file: "data/classes/warlock.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
     // line 17
     { code: "unknown-reference", file: "data/classes/wizard.yml", message: "Reference target \"simpleWeaponProficiency\" does not exist" },
-    // line 23
-    { code: "unknown-reference", file: "data/core/spellcasting/fullCaster.yml", message: "Reference target \"level5SpellSlot\" does not exist" },
-    // line 28
-    { code: "unknown-reference", file: "data/core/spellcasting/fullCaster.yml", message: "Reference target \"level6SpellSlot\" does not exist" },
-    // line 33
-    { code: "unknown-reference", file: "data/core/spellcasting/fullCaster.yml", message: "Reference target \"level7SpellSlot\" does not exist" },
-    // line 38
-    { code: "unknown-reference", file: "data/core/spellcasting/fullCaster.yml", message: "Reference target \"level8SpellSlot\" does not exist" },
-    // line 43
-    { code: "unknown-reference", file: "data/core/spellcasting/fullCaster.yml", message: "Reference target \"level9SpellSlot\" does not exist" },
-    // line 23
-    { code: "unknown-reference", file: "data/core/spellcasting/halfCaster.yml", message: "Reference target \"level5SpellSlot\" does not exist" },
     // line 16
     { code: "unknown-reference", file: "data/feats/general/telepathic.yml", message: "Reference target \"telepathyLanguage\" does not exist" },
     // line 18
