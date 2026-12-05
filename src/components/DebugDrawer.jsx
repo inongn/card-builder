@@ -55,7 +55,7 @@ function highlightYAML(yaml) {
 
 function highlightSearchMatch(html, query) {
     if (!query) return html;
-    const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const escapedQuery = query.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
     const regex = new RegExp(`(${escapedQuery})`, 'gi');
 
     // Split by HTML tags to avoid matching inside attributes/styles, only highlight text nodes

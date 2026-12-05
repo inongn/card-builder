@@ -1,14 +1,12 @@
-import React, { useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { LocaleContext } from './context/LocaleContext.js';
-import { formatMechanic as formatMechanicText } from './i18n/mechanic';
-import { composeTranslations } from './i18n/locales.ts';
-import { DEFAULT_LANG, LANGS, isSupportedLang, term as lookupTerm } from './i18n/terms.ts';
-
-export { LocaleContext };
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { LocaleContext } from '../context/LocaleContext.js';
+import { formatMechanic as formatMechanicText } from './mechanic';
+import { composeTranslations } from './locales.ts';
+import { DEFAULT_LANG, LANGS, isSupportedLang, term as lookupTerm } from './terms.ts';
 
 // locales/<lang>/ui.json: small, bundled statically so the UI never waits on a fetch.
 const UI_LOCALES = Object.fromEntries(
-  Object.entries(import.meta.glob('../locales/*/ui.json', { eager: true, import: 'default' }))
+  Object.entries(import.meta.glob('../../locales/*/ui.json', { eager: true, import: 'default' }))
     .map(([file, json]) => [file.split('/').at(-2), json])
 );
 
@@ -40,7 +38,9 @@ export const LocaleProvider = ({ children }) => {
     }
   });
 
-  const [dataTranslations, setDataTranslations] = useState(() => dataCache[lang] || {});
+  // Last loaded data translations: kept while the next language loads, so the old text stays up instead of flashing English.
+  const [loadedTranslations, setLoadedTranslations] = useState(() => dataCache[lang] || {});
+  const dataTranslations = dataCache[lang] ?? loadedTranslations;
 
   const setLang = useCallback((newLang) => {
     const validLang = isSupportedLang(newLang) ? newLang : DEFAULT_LANG;
@@ -58,23 +58,20 @@ export const LocaleProvider = ({ children }) => {
 
   // Load database locale translations for the active language
   useEffect(() => {
-    if (dataCache[lang]) {
-      setDataTranslations(dataCache[lang]);
-      return;
-    }
+    if (dataCache[lang]) return;
 
     let isCurrent = true;
     loadLocaleData(lang)
       .then(json => {
         dataCache[lang] = json;
         if (isCurrent) {
-          setDataTranslations(json);
+          setLoadedTranslations(json);
         }
       })
       .catch(err => {
         console.warn(`Could not load data translations for ${lang}:`, err);
         if (isCurrent) {
-          setDataTranslations({});
+          setLoadedTranslations({});
         }
       });
 
@@ -161,8 +158,3 @@ export const LocaleProvider = ({ children }) => {
   );
 };
 
-export const useLocale = () => useContext(LocaleContext);
-export const useMechanicFormatter = () => {
-  const { formatMechanic } = useLocale();
-  return formatMechanic;
-};
