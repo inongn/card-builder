@@ -1,6 +1,7 @@
 /** English renderer: grammar and word order only. Everything it needs is in the IR. */
 import type {
-    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, Subject, Target, Trigger, UpcastLabel,
+    ActionSpec, Block, ChoicePromptIR, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
+    Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
 import { capitalize, diceText, lowerFirst, trailingSentence } from './util';
@@ -25,6 +26,9 @@ const TRIGGER_EVENT_PHRASES: Record<string, { subject: string | null; phrase: st
     land_crit: { subject: 'you', phrase: 'score a critical hit' },
     drop_enemy_zero: { subject: 'you', phrase: 'reduce an enemy to 0 Hit Points' },
     cast_spell: { subject: 'you', phrase: 'cast a spell' },
+    take_action: { subject: 'you', phrase: 'take an action' },
+    restore_hit_points: { subject: 'you', phrase: 'restore Hit Points to a creature with a spell' },
+    finish_long_rest: { subject: 'you', phrase: 'finish a Long Rest' },
     on_cast: { subject: null, phrase: 'the area is created' },
     enter_area: { subject: null, phrase: 'a creature enters the area' },
     start_turn: { subject: null, phrase: 'a creature starts its turn there' },
@@ -103,7 +107,11 @@ export function formatTrigger(trigger: Trigger | null): string {
     const personal: ({ subject: string; phrase: string } | string)[] = [];
     const impersonal: string[] = [];
     for (const e of trigger.events) {
-        const entry = TRIGGER_EVENT_PHRASES[e];
+        let entry = TRIGGER_EVENT_PHRASES[e];
+        if (entry && e === 'take_action' && trigger.actionFilter) entry = { ...entry, phrase: `take the ${ACTION_NAMES[trigger.actionFilter] ?? trigger.actionFilter} action` };
+        if (entry && e === 'hit_with_attack' && trigger.attackFilter?.type === 'weaponOrUnarmed') entry = { ...entry, phrase: 'hit a creature with a weapon or Unarmed Strike' };
+        if (entry && trigger.range && entry.subject?.startsWith('you or a creature')) entry = { ...entry, subject: `you or a creature within ${trigger.range} feet` };
+        if (entry && e === 'take_damage' && trigger.subject === 'creature') entry = { subject: null, phrase: 'a creature takes damage' };
         if (!entry) personal.push(String(e).replace(/_/g, ' '));
         else if (entry.subject === null) impersonal.push(entry.phrase);
         else personal.push({ subject: entry.subject, phrase: entry.phrase });
@@ -119,7 +127,17 @@ export function formatTrigger(trigger: Trigger | null): string {
     for (const [subject, phrases] of bySubject) parts.push(`When ${subject} ${joinOr(phrases)}`);
     const raw = personal.filter((p): p is string => typeof p === 'string');
     if (raw.length > 0) parts.push(`When you ${joinOr(raw)}`);
-    return parts.join(', or ');
+    const body = parts.join(', or ');
+    const raging = trigger.whileState === 'raging';
+    const lead = `${raging ? 'While Raging, ' : ''}${trigger.frequency === 'oncePerTurn' ? (raging ? 'once per turn ' : 'Once per turn ') : ''}`;
+    return lead ? `${lead}${lowerFirst(body)}` : body;
+}
+
+/** The prompt of a choice mechanic ("Choose one of the following:"). */
+function choicePrompt(p: ChoicePromptIR): string {
+    if (p.kind === 'chooseOne') return 'Choose one of the following:';
+    if (p.kind === 'transformation') return 'Choose one of the following transformations:';
+    return `Roll ${p.dice} to determine the effect:`;
 }
 
 function actionNoun(action: string): string {
@@ -228,6 +246,7 @@ function conditionEnd(end: EndRule | null): string {
 
 function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: ClauseCtx): string {
     if (p.text) return p.text.text;
+    if (p.spec) return rollModifierSpec(p.spec, ctx);
     const mod = p.modifier;
     const endStr = endPhrase(p.end, END_TURN_PHRASES);
     const you = ctx.subject.you;
@@ -287,8 +306,141 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
         return `gain ${capitalize(stat)} with a range of ${p.value} feet${suffix}`;
     }
     if (p.operation === 'set') return `base ${statName} becomes ${p.value}${endStr}`;
-    if (p.operation === 'subtract' || isNeg) return `has its ${statName} reduced by ${abs}${speedSuffix}${endStr}`;
+    if (p.factor !== null && V2_STATS[stat]) {
+        const word = p.factor === 0.5 ? 'halved' : p.factor === 2 ? 'doubled' : `multiplied by ${p.factor}`;
+        return `has its ${V2_STATS[stat]} ${word}${endStr}`;
+    }
+    const feet = V2_STATS[stat] ? ' feet' : speedSuffix;
+    const label = V2_STATS[stat] ?? statName;
+    if (p.operation === 'subtract' || isNeg) return `has its ${label} reduced by ${abs}${feet}${endStr}`;
+    if (V2_STATS[stat]) return `has its ${label} increased by ${abs}${feet}${endStr}`;
     return `gains a +${abs} bonus to ${statName}${speedSuffix}${endStr}`;
+}
+
+/** Stats measured in feet that the structured statModifier words as "has its Speed halved / increased by 10 feet". */
+const V2_STATS: Record<string, string> = { speed: 'Speed', jump: 'jump distance', reach: 'reach' };
+
+const TIMING_TURNS = (t: NonNullable<Extract<Payload, { kind: 'damage' }>['timing']>): string =>
+    t.recurring ? 'each of its turns' : t.next ? 'its next turn' : 'its turn';
+
+/** Damage with a timing ("takes 2d4 Acid damage at the end of its next turn") or marked extra ("once per turn, deal an extra 1d6 ..."). */
+function timedDamage(p: Extract<Payload, { kind: 'damage' }>): string {
+    const d = dice(p.dice);
+    const type = damageType(p.types);
+    const t = type ? ` ${type}` : '';
+    const hasDie = /[0-9X]d[0-9X]/.test(d.replace(/\$\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, 'X'));
+    const extra = p.extra ? (hasDie ? `an extra ${d}${t} damage` : `${d} extra${t} damage`) : `${d}${t} damage`;
+    const tm = p.timing;
+    if (!tm) return extra;
+    if (tm.at === 'onHit') return tm.oncePerTurn ? `once per turn, deal ${extra}` : `your attacks deal ${extra} to the target`;
+    return `the target takes ${extra} at the ${tm.at === 'startOfTurn' ? 'start' : 'end'} of ${TIMING_TURNS(tm)}`;
+}
+
+function lightClause(p: Extract<Payload, { kind: 'light' }>): string {
+    if (p.bright !== null && p.dim !== null) return `sheds Bright Light in a ${p.bright}-foot radius and Dim Light for an additional ${p.dim} feet`;
+    if (p.bright !== null) return `sheds Bright Light in a ${p.bright}-foot radius`;
+    return `sheds Dim Light in a ${p.dim ?? '0'}-foot radius`;
+}
+
+function senseClause(p: Extract<Payload, { kind: 'sense' }>): string {
+    switch (p.sense) {
+        case 'telepathy': return `gain telepathy to simultaneously contact up to ${p.count ?? 'one'} creature${p.count === '1' ? '' : 's'}${p.range ? ` within ${p.range} feet` : ''}`;
+        case 'knowLocation': return "you know the target's location";
+        default: return "perceive through the target's senses";
+    }
+}
+
+// --- Structured roll modifiers, damage reduction, restrictions (schema v2) ------------------------
+
+const SKILL_NAMES = termMap('en', 'skills');
+const abilityName = (a: string): string => ABILITY_NAMES[a.toLowerCase()] ?? capitalize(a);
+const skillName = (s: string): string => SKILL_NAMES[s] ?? capitalize(s.replace(/([a-z])([A-Z])/g, '$1 $2'));
+
+/** "Strength", "Dexterity (Stealth)" ... the part of a check before the noun. */
+function checkHead(r: RollSel, conj: string): string {
+    const ability = listJoin(r.ability.map(abilityName), conj);
+    const skills = listJoin(r.skill.map(skillName), conj);
+    if (skills) return ability ? `${ability} (${skills})` : skills;
+    return ability || 'ability';
+}
+
+function rollItem(r: RollSel, plural: boolean): string {
+    const s = plural ? 's' : '';
+    const conj = plural ? 'and' : 'or';
+    const ability = listJoin(r.ability.map(abilityName), conj);
+    switch (r.kind) {
+        case 'attack': return `${ability ? `${ability}-based ` : ''}attack roll${s}`;
+        case 'damage': return `${ability ? `${ability}-based ` : ''}damage roll${s}`;
+        case 'd20Test': return `D20 Test${s}`;
+        case 'initiative': return `Initiative roll${s}`;
+        case 'save': return `${ability ? `${ability} ` : ''}saving throw${s}`;
+        default: return `${checkHead(r, conj)} check${s}`;
+    }
+}
+
+/** "a Dexterity (Stealth) check or Initiative roll" (singular) / "attack rolls and saving throws" (plural). */
+function rollsPhrase(rolls: RollSel[], plural: boolean, withArticle: boolean): string {
+    if (rolls.length === 0) return 'the roll';
+    if (rolls.length === 1 && rolls[0].kind === 'initiative' && !plural) return 'Initiative';
+    const conj = plural ? 'and' : 'or';
+    if (plural && rolls.length > 1 && rolls.every(r => r.kind === 'check')) {
+        return `${listJoin(rolls.map(r => checkHead(r, 'and')), 'and')} checks`;
+    }
+    const items = rolls.map(r => rollItem(r, plural));
+    if (withArticle && !plural) items[0] = `${article(items[0])} ${items[0]}`;
+    return listJoin(items, conj);
+}
+
+/** Roll modifier in the shared clause form (`has Advantage on ...`, `adds ... to ...`) the list formatter conjugates. */
+function rollModifierSpec(s: RollModSpec, ctx: ClauseCtx): string {
+    const you = ctx.subject.you;
+    const self = ctx.targetSelf;
+    const pronoun = self ? (you ? 'you' : 'it') : 'the target';
+    const possessive = self && you ? 'your' : 'its';
+    if (s.mode === 'bonus' || s.mode === 'penalty') {
+        const formula = dice(s.dice);
+        const target = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, s.scope === 'all', true);
+        return s.mode === 'bonus' ? `adds ${formula} to ${target}` : `subtracts ${formula} from ${target}`;
+    }
+    const word = s.mode === 'advantage' ? 'Advantage' : 'Disadvantage';
+    if (s.who === 'attackersAgainst') return `attack rolls against ${pronoun} have ${word}`;
+    const rolls = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, true, false);
+    const against = s.attackTarget === 'you' ? ' against you' : s.attackTarget === 'othersThanYou' ? ' against targets other than you' : '';
+    return `has ${word} on ${rolls}${against}`;
+}
+
+function damageReductionSpec(s: ReductionSpec): string {
+    if (s.amount === null) {
+        const n = s.setHp ?? '1';
+        return `drop to ${n} Hit Point${n === '1' ? '' : 's'} instead`;
+    }
+    if (s.amount === 'half') {
+        return `halve the attack's damage${s.roundDown ? ' (round down)' : ''}${s.cancelsCriticalHit ? ', and if the attack was a Critical Hit, its Critical Hit effects are canceled' : ''}`;
+    }
+    const v = dice(s.amount);
+    switch (s.source) {
+        case 'triggering': return `reduce the damage by ${v}`;
+        case 'incomingAttack': return `reduce incoming attack damage by ${v}`;
+        case 'fall': return `reduce any fall damage you take by ${v}`;
+        default: return `reduce the damage taken by ${v}`;
+    }
+}
+
+function restrictionClause(blocks: string[], ctx: ClauseCtx): string {
+    const poss = ctx.targetSelf && ctx.subject.you ? 'your' : 'its';
+    const verbs: Record<string, string> = {
+        reactions: 'take Reactions',
+        opportunityAttacks: 'make Opportunity Attacks',
+        bonusAction: 'take Bonus Actions',
+        actionOrBonusAction: `take an action or a Bonus Action on ${poss} turn`,
+        bothActionAndBonusAction: `take both an action and a Bonus Action on ${poss} turn`,
+        regainHitPoints: 'regain Hit Points',
+        benefitFromInvisible: 'benefit from the Invisible condition',
+        benefitFromCover: 'benefit from Cover',
+        lie: 'knowingly tell a lie',
+        verbalSpells: 'cast spells with Verbal components',
+    };
+    return `can't ${listJoin(blocks.map(b => verbs[b] ?? b), 'or')}`;
 }
 
 // --- Duration, action and cast clauses (schema v2) ---------------------------------------------
@@ -372,6 +524,7 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
                 .replace(/\.$/, '');
         }
         case 'damage': {
+            if (p.timing || p.extra) return timedDamage(p);
             const d = dice(p.dice);
             const type = damageType(p.types);
             if (p.text) {
@@ -408,6 +561,9 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
         case 'defense': {
             const label = p.defense === 'immunity' ? 'Immunity' : (p.defense === 'vulnerability' ? 'Vulnerability' : 'Resistance');
             const parts: string[] = [];
+            if (p.all) {
+                parts.push(p.except.length > 0 ? `every damage type except ${listJoin(p.except.map(capitalize), 'and')}` : 'all damage');
+            }
             if (p.damageTypes) {
                 const dmg = listJoin(p.damageTypes.map(capitalize).filter(Boolean), 'and');
                 if (dmg) parts.push(`${dmg} damage`);
@@ -420,8 +576,12 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             if (parts.length === 0) return p.text ? p.text.text : '';
             return `gain ${label} to ${parts.join(' and ')}${endStr}`;
         }
+        case 'light': return lightClause(p);
+        case 'sense': return senseClause(p);
+        case 'restriction': return p.text ? p.text.text : restrictionClause(p.blocks, ctx);
         case 'damageReduction': {
             if (p.text) return p.text.text;
+            if (p.spec) return damageReductionSpec(p.spec);
             const val = p.dice ? dice(p.dice) : (p.flat ?? '');
             const dt = listJoin((p.damageTypes ?? []).map(capitalize).filter(Boolean), 'or');
             const typeStr = dt ? `${dt} ` : '';
@@ -484,6 +644,11 @@ function conjugateToThirdPerson(body: string): string {
     });
 }
 
+/** A clause that continues the subject's predicate (starts with a verb), as opposed to one with its own subject. */
+const PREDICATE_CONTINUATION = /^(?:gains?|has|have|gets?|takes?|knows?|treats?|pursues?|regards?|ends?|must|can|can't|cannot|is|are|becomes?|deals?|drops?|glows?|casts?|teleports?|moves?|makes?|uses?|adds?|subtracts?|rerolls?|reduces?|increases?|halves?|doubles?|regains?|loses?|ignores?|suppresses?|creates?|summons?|transforms?|sheds?|learns?|speaks?|perceives?|swaps?|spends?|rolls?|replaces?|imposes?|grants?|gives?|chooses?|expends?|releases?|flees?)\b/i;
+
+const PREDICATE_KINDS = new Set(['condition', 'statModifier', 'defense', 'light', 'restriction']);
+
 export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): string {
     if (!list) return '';
     const you = ctx.subject.you;
@@ -496,12 +661,28 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
     const predicates: string[] = [];
     const others: string[] = [];
     const actionStrs: string[] = [];
+    const lateStrs: string[] = [];
     const verbs = (s: string, from: string[], to: string[]) => from.reduce((acc, f, i) => acc.replace(new RegExp(`^${f}\\b`, 'i'), to[i]), s);
 
-    for (const p of list) {
+    // The predicates of one clause that all carry the same duration share it ("... and can't benefit from the Invisible condition until ...").
+    const predicateKinds = list.filter(q => PREDICATE_KINDS.has(q.kind));
+    const sharedDuration = predicateKinds.length >= 2 && predicateKinds[0].duration
+        && !(predicateKinds[0].duration.kind === 'while' && predicateKinds[0].duration.state === 'active')
+        && predicateKinds.every(q => JSON.stringify(q.duration) === JSON.stringify(predicateKinds[0].duration))
+        && list.every(q => PREDICATE_KINDS.has(q.kind) || !q.duration)
+        ? predicateKinds[0].duration : null;
+
+    for (const item of list) {
+        const p = sharedDuration && PREDICATE_KINDS.has(item.kind) ? { ...item, duration: null } as Payload : item;
         const f = formatPayload(p, ctx);
         if (p.kind === 'literal') { others.push(f); continue; }
-        if (p.kind === 'damage') {
+        if (p.kind === 'damage' && (p.timing || p.extra)) {
+            if (f) others.push(f);
+        } else if (p.kind === 'sense') {
+            if (f) others.push(f);
+        } else if (p.kind === 'light') {
+            if (f) predicates.push(selfYou ? f.replace(/^sheds\b/, 'shed') : f);
+        } else if (p.kind === 'damage') {
             if (f) damageStr = damageStr ? `${damageStr} plus ${f}` : f;
         } else if (p.kind === 'movement' && p.forced) {
             const dist = `${p.distance ?? '5'} feet`;
@@ -510,11 +691,16 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             predicates.push(`${selfYou ? 'are' : 'is'} ${a} ${b} ${c}`);
         } else if (p.kind === 'condition') {
             if (f) predicates.push(/^the /.test(f) ? `${selfYou ? 'have' : 'has'} ${f}` : `${selfYou ? 'are' : 'is'} ${f}`);
+        } else if (p.kind === 'statModifier' && selfYou && /^has its (Speed|jump distance|reach) (halved|doubled|increased by|reduced by)\b/.test(f)) {
+            // "your jump distance is doubled for the turn", "your Speed increases by 10 feet": an independent clause.
+            lateStrs.push(f.replace(/^has its (.+?) (halved|doubled)\b/, 'your $1 is $2')
+                .replace(/^has its (.+?) increased by\b/, 'your $1 increases by')
+                .replace(/^has its (.+?) reduced by\b/, 'your $1 is reduced by'));
         } else if (p.kind === 'statModifier') {
             if (f) {
                 if (/^(has|gains|base|have|gain)\b/i.test(f)) {
                     predicates.push(selfYou
-                        ? verbs(f, ['has', 'gains'], ['have', 'gain'])
+                        ? verbs(f, ['has', 'gains'], ['have', 'gain']).replace(/^have its\b/, 'have your')
                         : verbs(f, ['have', 'gain'], ['has', 'gains']));
                 } else predicates.push(`${selfYou ? 'have' : 'has'} ${f}`);
             }
@@ -532,14 +718,17 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             if (f) actionStrs.push(f);
         } else if (p.kind === 'defense') {
             if (f) predicates.push(f.replace(/^gain\b/i, selfYou ? 'gain' : 'has'));
+        } else if (p.kind === 'restriction') {
+            if (f) predicates.push(f);
         } else if (p.kind === 'damageReduction') {
             if (f) {
-                if (/^damage taken/i.test(f) || p.text) others.push(f);
+                if (/^damage taken/i.test(f) || p.text || p.spec) others.push(f);
                 else predicates.push(selfYou ? f : f.replace(/^reduce\b/i, 'reduces'));
             }
         } else if (p.kind === 'teleport') {
             if (f) {
                 if (/^the target is\b/i.test(f)) predicates.push(f.replace(/^the target is\b/i, selfYou ? 'are' : 'is'));
+                else if (selfYou && /^teleport\b/i.test(f) && list.some(q => PREDICATE_KINDS.has(q.kind))) predicates.push(f);
                 else others.push(f);
             }
         } else if (f) others.push(f);
@@ -548,7 +737,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
     const clauses: string[] = [];
     if (damageStr) clauses.push(damageStr);
     if (predicates.length > 0) {
-        const joined = listJoin(predicates, 'and');
+        const joined = withDuration(listJoin(predicates, 'and'), sharedDuration);
         const baseSet = /^\s*base\s+/i.test(joined);
         if (baseSet) {
             const own = ctx.targetSelf ? (you ? 'your' : `${subjectLower}'s`) : (ctx.multiSave ? "each target's" : "the target's");
@@ -572,7 +761,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         }
         clauses.push(cleaned);
     }
-    clauses.push(...actionStrs);
+    clauses.push(...actionStrs, ...lateStrs);
 
     if (clauses.length === 0) return '';
     if (clauses.length === 1) return clauses[0];
@@ -581,7 +770,12 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         const part = clauses[i];
         result = result.replace(/\.$/, '');
         if (part.includes('\n\n') || part.startsWith('choose ')) result = `${result}, ${part}`;
-        else if (i === clauses.length - 1) result = /^and\s+/i.test(part) ? `${result}, ${part}` : `${result}, and ${part}`;
+        else if (i === clauses.length - 1) {
+            // Two predicates of one subject ("You cast Moonbeam and glow faintly") take no comma; independent clauses
+            // ("..., and your Speed is halved") and lists of three or more do.
+            const sameSubject = clauses.length === 2 && PREDICATE_CONTINUATION.test(part);
+            result = /^and\s+/i.test(part) ? `${result}, ${part}` : `${result}${sameSubject ? '' : ','} and ${part}`;
+        }
         else result = `${result}, ${part}`;
     }
     return result
@@ -904,7 +1098,7 @@ export function renderMechanic(ir: MechanicIR): string {
         const aura = body.blocks[0]?.pattern === 'aura';
         const auraPreamble = aura ? renderBlock(body.blocks[0]) : '';
         const choices = aura ? body.blocks.slice(1) : body.blocks;
-        const preamble = body.text ? body.text.text.trim() : (aura ? '' : 'Choose one of the following:');
+        const preamble = body.text ? body.text.text.trim() : (body.prompt ? choicePrompt(body.prompt) : (aura ? '' : 'Choose one of the following:'));
         const lines = choices.map(b => `> ${b.name ? `**${b.name.raw}**: ` : ''}${renderBlock(b)}`).join('\n\n');
         if (aura) return `${head}${triggerPart} ${auraPreamble}${preamble ? ` ${preamble}` : ''}${suffix}\n\n${lines}`;
         return `${head}${triggerPart} ${preamble}${suffix}\n\n${lines}`;

@@ -137,8 +137,14 @@ children:
           all:
             - disengage
             - dash
-        - type: text
-          text: 'your jump distance is doubled for the turn'
+        - type: statModifier
+          stat: jump
+          operation: multiply
+          value: 2
+          duration:
+            for:
+              amount: 1
+              unit: turn
     condition: $(meta.level >= 2)
   - id: unarmoredMovement
     type: Effect
@@ -163,8 +169,9 @@ children:
           target:
             type: self
           payloads:
-            type: text
-            text: 'reduce the damage by 1d10+$(stats.dex.mod + meta.level)'
+            type: damageReduction
+            amount: 1d10+$(stats.dex.mod + meta.level)
+            source: triggering
     condition: $(meta.level >= 3)
 
 
@@ -226,8 +233,9 @@ children:
       target:
         type: self
       payloads:
-        type: text
-        text: 'reduce any fall damage you take by $(meta.level * 5)'
+        type: damageReduction
+        amount: $(meta.level * 5)
+        source: fall
     condition: $(meta.level >= 4)
   - type: Reference
     target:
@@ -255,8 +263,11 @@ children:
         condition: stunned
         end: end_of_your_next_turn
       success:
-        - type: text
-          text: the target's Speed is halved until the start of your next turn
+        - type: statModifier
+          stat: speed
+          operation: multiply
+          value: 0.5
+          duration: start_of_your_next_turn
         - type: rollModifier
           modifierType: attacksAgainstAdvantage
           targetRolls: attack

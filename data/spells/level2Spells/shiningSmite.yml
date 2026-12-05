@@ -31,8 +31,16 @@ mechanic:
       sides: 6
     damageType: radiant
   failure:
-    type: text
-    text: the target sheds Bright Light in a 5-foot radius, attack rolls against it have Advantage, and it can't benefit from the Invisible condition
+    - type: light
+      bright: 5
+    - type: rollModifier
+      mode: advantage
+      rolls:
+        - kind: attack
+      who: attackersAgainst
+    - type: restriction
+      blocks:
+        - benefitFromInvisible
   upcast:
     resourceStep: 1
     modifications:

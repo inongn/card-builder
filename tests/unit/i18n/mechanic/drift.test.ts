@@ -106,7 +106,7 @@ describe('es-drift unification', () => {
             mechanic: { pattern: 'automatic', payloads: { type: 'statModifier', stat: 'speed', value: 10, end: 'end_of_your_next_turn' } },
         };
         const [enS, esS] = both(stat);
-        expect(enS).toContain('+10 bonus to Speed feet until the end of your next turn');
+        expect(enS).toContain('has its Speed increased by 10 feet until the end of your next turn');
         expect(esS).toContain('hasta el final de tu siguiente turno');
     });
 });

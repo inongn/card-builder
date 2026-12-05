@@ -27,8 +27,16 @@ children:
           target:
             type: self
           payloads:
-            type: text
-            text: gain Resistance to every damage type except Force, Necrotic, Psychic, and Radiant while Raging
+            type: defense
+            defense: resistance
+            damageTypes: all
+            except:
+              - force
+              - necrotic
+              - psychic
+              - radiant
+            duration:
+              while: raging
         - pattern: automatic
           name: Eagle
           target:

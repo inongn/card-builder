@@ -56,6 +56,7 @@ children:
       target:
         type: self
       payloads:
-        - type: text
-          text: drop to 1 Hit Point instead
+        - type: damageReduction
+          then:
+            setHp: 1
     resource: limited

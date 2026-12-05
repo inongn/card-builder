@@ -128,3 +128,33 @@ and 84 ES values changed in total (full EN list: `docs/v2/schema-v2-en-changes.m
 - ES person/wording: `Realiza dos Ataques Bestiales.` -> `Realizas dos Ataques Bestiales.` (Wild Shape multiattack, 15 + 3 values);
   `hasta el comienzo de su siguiente turno` -> `hasta el inicio de su siguiente turno`.
 - EN `Blessing of Moonlight`: `You cast Moonbeam and glow ...` -> `You cast Moonbeam, and glow ...`; `You gain a 1d8 to your AC` -> `You gain 1d8 to your AC`.
+
+### Step 3d-migrate clusters 3-5: rollModifier/damageReduction/restriction, statModifier/damage timing/light/sense/defense, triggers/prompts (baseline regenerated)
+
+Describer IR and both renderers implement the new shapes; 33 + 24 + 12 sites converted (codemod proposals plus manual splits in
+`tools/codemods/mechanic-v2/conversions/cluster{3,4,5}.json`), seer `temporalGlitch` trigger reshaped (`range` added to TriggerSpec,
+known issue removed). `locales/es/mechanic.json` went from 420 texts + 108 labels to 358 + 108 (converted sites and orphans removed, ES
+now from structure). Formatter corpus: 53 EN and 62 ES sentence groups changed (full EN list in `docs/v2/schema-v2-en-changes.md`).
+Engine corpora: `.mechanic` subtrees of the converted sites (allowlisted as `schema-v2: clusters 3-5` while iterating, removed now).
+
+- Side fixes. EN spell/actor names now come from the loaded data (`ctx.data.en`) instead of humanized ids; the golden formatter passes the
+  same names (no sentence changed). EN joiner: two predicates of one subject take no comma (`You cast Moonbeam, and glow faintly` becomes
+  `You cast Moonbeam and glow faintly`); independent clauses and lists of three or more keep it.
+- Roll modifiers. `gain Advantage` becomes `have Advantage` (Rage, Reckless Attack); `Strength-based attack damage` becomes `Strength-based damage rolls`;
+  `against creatures other than you` becomes `against targets other than you`; Uncanny Dodge no longer says `against you`.
+- Restrictions. `cannot regain hit points` becomes `can't regain Hit Points`; `can't take reactions` becomes `can't take Reactions`;
+  `can't speak a deliberate lie` becomes `can't knowingly tell a lie` (ES `no puede decir una mentira deliberadamente` becomes `no puede mentir a sabiendas`).
+- Stat modifiers. The EN bug `gains a +10 bonus to Speed feet` is gone: `has its Speed increased by 10 feet` (self: `Your Speed increases by 10 feet`);
+  `Speed is halved` becomes `has its Speed halved`; ES `gana un bonificador de +10 pies a su velocidad` becomes `ve su Velocidad aumentada en 10 pies`.
+- Damage. `takes an additional 5d4 Acid damage` becomes `takes an extra 5d4 Acid damage`; Ensnaring Strike now repeats each turn
+  (`at the start of each of its turns`).
+- Light, defense. `emits Dim Light` becomes `sheds Dim Light`; Djinni's Escape reads `teleport ..., gain Resistance to ... and gain Immunity ...`;
+  ES drops the stray `Tú` before a verb (`Tú ganas una Velocidad de Vuelo` becomes `Ganas una Velocidad de Vuelo`); ES condition names come from the terms
+  table (`Apresado, Derribado y Restringido` becomes `Agarrado, Derribado y Apresado`).
+- Durations shared by several predicates of one clause are said once (`... and can't benefit from the Invisible condition until the end of your next turn`).
+- Triggers and prompts. `Influenciar` becomes `Influir`; ES triggers are indicative (`cuando realizas la acción de Buscar`); choice prompts come from
+  structure (`Roll 1d6 to determine the effect:` after `_Condition:_ When you finish a Long Rest.`; Envenom Weapon puts `Choose one of the following:`
+  on its own sentence).
+- Kept as keyed text (cannot be said without losing meaning): faerieFire, Light cleric:82, aberrantSpiritSlaad, distractingStrike, greatOldOne:75,
+  shadows:40, trickery:24, lucky, heatMetal, wildMagic, bless and other block-level multi-target texts, astralEntityCrystal:68, enfeeblingShot and
+  rayOfEnfeeblement (damage dealt halved), searingSmite, bestowCurse, wardingBond, most trigger sentences with positional detail.

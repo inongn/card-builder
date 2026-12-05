@@ -33,8 +33,13 @@ mechanic:
     - type: condition
       condition: restrained
       end: action_check
-    - type: text
-      text: target takes 1d6 Piercing damage at start of its turn
+    - type: damage
+      dice: 1d6
+      damageType: piercing
+      timing:
+        at: startOfTurn
+        of: target
+        recurring: true
   upcast:
     resourceStep: 1
     display:

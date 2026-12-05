@@ -46,6 +46,7 @@ actions:
             sides: 4
             bonus: $(stats.int.mod)
           damageType: necrotic
-        - type: text
-          text: the target can't take Opportunity Attacks
+        - type: restriction
+          blocks:
+            - opportunityAttacks
           duration: start_of_its_next_turn

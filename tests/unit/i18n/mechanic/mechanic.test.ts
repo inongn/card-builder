@@ -21,7 +21,7 @@ describe('describeMechanic: language-free IR', () => {
         expect(b.attack).toMatchObject({ classification: 'melee', bonus: '+5' });
         expect(b.range).toBe('5 feet');
         expect(b.attack?.hit).toEqual([
-            { kind: 'damage', dice: { text: '1d8+3', min: null }, types: ['piercing'], text: null },
+            { kind: 'damage', dice: { text: '1d8+3', min: null }, types: ['piercing'], text: null, timing: null, extra: false },
         ]);
     });
 

@@ -42,5 +42,6 @@ mechanic:
       failure:
         - type: condition
           condition: poisoned
-        - type: text
-          text: the target can't take an action or bonus action on its turn
+        - type: restriction
+          blocks:
+            - actionOrBonusAction

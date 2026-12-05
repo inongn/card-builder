@@ -178,7 +178,9 @@ children:
       target:
         type: self
       payloads:
-        text: halve the attack's damage against you (round down)
+        type: damageReduction
+        amount: half
+        rounding: down
   - id: rogueExpertise2
     type: Slot
     name: Expertise

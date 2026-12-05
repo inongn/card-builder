@@ -71,8 +71,7 @@ children:
       pattern: automatic
       trigger:
         event: fail_save
-        saveFilter:
-          range: 30
+        range: 30
       target:
         type: self
       payloads:

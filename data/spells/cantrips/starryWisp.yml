@@ -30,5 +30,10 @@ mechanic:
         count: '$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)'
         sides: 8
       damageType: radiant
-    - type: text
-      text: Until the end of your next turn, the target emits Dim Light in a 10-foot radius and can't benefit from the Invisible condition
+    - type: light
+      dim: 10
+      duration: end_of_your_next_turn
+    - type: restriction
+      blocks:
+        - benefitFromInvisible
+      duration: end_of_your_next_turn

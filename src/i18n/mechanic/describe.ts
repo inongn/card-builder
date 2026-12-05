@@ -11,7 +11,7 @@
 import { formatBonus } from '../../engine/expr';
 import { evaluateDisplay } from '../../engine/sheet/evaluate';
 import type {
-    Block, Body, ChoiceOption, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
+    Block, Body, ChoiceOption, ChoicePromptIR, ClauseCtx, Dice, Duration, DurationIR, EndRule, Extra, MechanicIR, Outcome, Payload,
     PayloadList, Subject, Target, Text, TitleRef, Translations, Trigger, UpcastLabel, UpcastPart, Weapon,
 } from './ir';
 
@@ -21,12 +21,16 @@ type Raw = any;
 
 export type ActivityInput = { [key: string]: unknown };
 export type CharacterInput = { [key: string]: unknown };
-export interface DescribeOptions { translations?: Translations | null }
+export interface DescribeOptions {
+    translations?: Translations | null;
+    /** English `data.json` (id -> { name }): the English display names of spells and companions referenced by id. */
+    names?: Translations | null;
+}
 
 /** Canonical order of payloads within a clause. */
 export const PAYLOAD_ORDER: Record<string, number> = {
     damage: 1, damageReduction: 2, healing: 3, movement: 4, teleport: 5, condition: 6,
-    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, text: 11, narrative: 11, cast: 11, action: 12,
+    conditionCleanse: 7, defense: 8, statModifier: 9, light: 9.9, rollModifier: 10, restriction: 10.5, text: 11, narrative: 11, cast: 11, sense: 11, action: 12,
 };
 
 // --- Upcast utilities -------------------------------------------------------------------
@@ -251,8 +255,10 @@ export function describeMechanic(
         const d = p && typeof p === 'object' ? duration(p.duration) : null;
         return d ? { ...core, duration: d } : core;
     };
+    const names = (opts.names ?? null) as Raw;
+    const humanize = (id: string) => id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
     const spellOf = (id: string) => ({
-        id, en: id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()),
+        id, en: names?.[id]?.name ?? humanize(id),
         tr: translated ? (translations?.[id]?.name ?? null) : null,
     });
     /** `familiar` stays lower case (a common noun); `steelDefender` becomes "Steel Defender". */
@@ -269,6 +275,11 @@ export function describeMechanic(
                 return {
                     kind: 'damage', dice: dice(p.dice, p.min), text: fld(p, 'text'),
                     types: p.damageType ? strs(p.damageType) : [],
+                    extra: !!p.extra,
+                    timing: p.timing ? {
+                        at: String(p.timing.at), of: p.timing.of ?? null, recurring: !!p.timing.recurring,
+                        next: !!p.timing.next, oncePerTurn: !!p.timing.oncePerTurn,
+                    } : null,
                 };
             case 'healing': {
                 const h = p.healing || p;
@@ -287,6 +298,13 @@ export function describeMechanic(
                     rolls: rolls.map((r: Raw) => ({ raw: r, ev: ev(r) })), hasTargetRolls: !!p.targetRolls, end: e(),
                     saveAbilities: sf?.ability ? strs(sf.ability) : null, saveText: fld(sf, 'text'),
                     dice: dice(p.dice || p.formula),
+                    spec: p.mode ? {
+                        mode: String(p.mode), dice: dice(p.dice ?? p.value),
+                        rolls: asList(p.rolls ?? []).map((r: Raw) => ({
+                            kind: String(r.kind), ability: r.ability ? strs(r.ability) : [], skill: r.skill ? strs(r.skill) : [],
+                        })),
+                        who: p.who ?? 'bearer', scope: p.scope ?? null, attackTarget: p.attackTarget ?? null,
+                    } : null,
                 };
             }
             case 'movement':
@@ -299,19 +317,38 @@ export function describeMechanic(
                 return {
                     kind: 'statModifier', stat: (p.stat || 'speed').toLowerCase(), value: ev(p.value),
                     operation: p.operation ?? null, hover: !!p.hover, text: fld(p, 'text'), end: e(),
+                    factor: p.operation === 'multiply' ? Number(p.value) : null, op: p.operation ?? null,
                 };
             case 'defense':
                 return {
                     kind: 'defense', defense: ev(p.defense || 'resistance').toLowerCase(),
-                    damageTypes: p.damageTypes ? strs(p.damageTypes) : null,
+                    damageTypes: p.damageTypes && p.damageTypes !== 'all' ? strs(p.damageTypes) : null,
                     conditions: p.conditions ? strs(p.conditions) : null, end: e(), text: fld(p, 'text'),
+                    all: p.damageTypes === 'all', except: p.except ? strs(p.except) : [],
+                };
+            case 'light':
+                return {
+                    kind: 'light', bright: p.bright !== undefined ? String(ev(p.bright)) : null,
+                    dim: p.dim !== undefined ? String(ev(p.dim)) : null,
+                };
+            case 'sense':
+                return {
+                    kind: 'sense', sense: String(p.kind), count: p.count !== undefined ? String(ev(p.count)) : null,
+                    range: p.range !== undefined ? String(ev(p.range)) : null,
                 };
             case 'damageReduction':
                 return {
                     kind: 'damageReduction', text: fld(p, 'text'), dice: p.dice ? dice(p.dice) : null,
                     flat: !p.dice && p.flat ? ev(p.flat) : null,
                     damageTypes: p.damageTypes ? strs(p.damageTypes) : null, halve: !!p.halve,
+                    spec: p.amount !== undefined || p.then ? {
+                        amount: p.amount === undefined ? null : p.amount === 'half' ? 'half' : dice(p.amount),
+                        source: p.source ?? 'taken', cancelsCriticalHit: !!p.cancelsCriticalHit, roundDown: p.rounding === 'down',
+                        setHp: p.then?.setHp !== undefined ? String(ev(p.then.setHp)) : null,
+                    } : null,
                 };
+            case 'restriction':
+                return { kind: 'restriction', blocks: strs(p.blocks), text: fld(p, 'text') };
             case 'teleport':
                 return {
                     kind: 'teleport', text: fld(p, 'text'), distance: String(ev(p.distance || '30')).trim(),
@@ -425,6 +462,9 @@ export function describeMechanic(
             return {
                 kind: 'events', events: asList(t.event), attackFilter: t.attackFilter ?? null,
                 spellFilter: t.spellFilter ?? null, saveFilter: t.saveFilter ?? null,
+                actionFilter: t.actionFilter?.action ?? null, subject: t.subject ?? null,
+                whileState: t.while ?? null, frequency: t.frequency ?? null,
+                range: t.range !== undefined ? String(ev(t.range)) : null,
             };
         }
         return null;
@@ -610,8 +650,11 @@ export function describeMechanic(
         const blocks: Raw[] = Array.isArray(effective.blocks) ? effective.blocks : [];
         const trigger = describeTrigger(effective.trigger, effective);
         const text = effective.text ? txt(String(effective.text), keyOf(effective, 'text')) : null;
+        const pr = effective.prompt;
+        const prompt: ChoicePromptIR | null = pr === 'chooseOne' ? { kind: 'chooseOne' } : pr === 'transformation' ? { kind: 'transformation' }
+            : pr?.rollTable ? { kind: 'rollTable', dice: String(ev(pr.rollTable.dice)) } : null;
         body = effective.mode === 'choice'
-            ? { kind: 'choice', blocks: blocks.map(b => describeBlock(b, 0)), trigger, text, reaction }
+            ? { kind: 'choice', blocks: blocks.map(b => describeBlock(b, 0)), trigger, text, prompt, reaction }
             : { kind: 'succession', blocks: blocks.map((b, i) => describeBlock(b, i)), trigger, text };
     } else {
         body = { kind: 'single', block: describeBlock(effective, 0) };

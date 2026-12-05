@@ -369,5 +369,25 @@
     "familiar": "familiar",
     "target": "objetivo",
     "ally": "aliado"
+  },
+  "skills": {
+    "acrobatics": "Acrobacias",
+    "animalHandling": "Trato con Animales",
+    "arcana": "Arcanos",
+    "athletics": "Atletismo",
+    "deception": "Engaño",
+    "history": "Historia",
+    "insight": "Perspicacia",
+    "intimidation": "Intimidación",
+    "investigation": "Investigación",
+    "medicine": "Medicina",
+    "nature": "Naturaleza",
+    "perception": "Percepción",
+    "performance": "Interpretación",
+    "persuasion": "Persuasión",
+    "religion": "Religión",
+    "sleightOfHand": "Juego de Manos",
+    "stealth": "Sigilo",
+    "survival": "Supervivencia"
   }
 }

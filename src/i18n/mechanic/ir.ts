@@ -69,6 +69,38 @@ export interface ActionSpec {
     free: boolean;
 }
 
+/** One roll a `rollModifier` applies to: attack/save/check/initiative/d20Test/damage, with optional ability and skill ids. */
+export interface RollSel { kind: string; ability: string[]; skill: string[] }
+
+/** Structured `rollModifier` (mode/rolls/who/scope), as opposed to the legacy `modifierType`/`targetRolls`. */
+export interface RollModSpec {
+    mode: string;
+    dice: Dice | null;
+    rolls: RollSel[];
+    /** `bearer` (the creature makes the rolls) or `attackersAgainst`. */
+    who: string;
+    scope: string | null;
+    attackTarget: string | null;
+}
+
+/** Structured `damageReduction`: `amount` is dice, a flat value or `half`. */
+export interface ReductionSpec {
+    amount: Dice | 'half' | null;
+    source: string;
+    cancelsCriticalHit: boolean;
+    roundDown: boolean;
+    setHp: string | null;
+}
+
+/** Structured `damage.timing` ("at the end of its next turn", "once per turn, deal an extra ..."). */
+export interface DamageTimingIR {
+    at: string;
+    of: string | null;
+    recurring: boolean;
+    next: boolean;
+    oncePerTurn: boolean;
+}
+
 export type Payload = PayloadCore & { duration?: DurationIR | null };
 
 type PayloadCore =
@@ -76,21 +108,30 @@ type PayloadCore =
     | { kind: 'text'; text: Text }
     /** The activity's own summary/description (already localized by the describer's scope). */
     | { kind: 'narrative'; source: 'summary' | 'description'; text: string }
-    | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null }
+    | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null; timing: DamageTimingIR | null; extra: boolean }
     | { kind: 'healing'; dice: Dice | null; temp: boolean }
     | { kind: 'condition'; conditions: string[]; end: EndRule | null; location: Text | null; text: Text | null }
     | {
         kind: 'rollModifier'; text: Text | null; modifier: string; rolls: { raw: string; ev: string }[];
         hasTargetRolls: boolean; end: EndRule | null; saveAbilities: string[] | null; saveText: Text | null;
-        dice: Dice | null;
+        dice: Dice | null; spec: RollModSpec | null;
     }
     | { kind: 'movement'; text: Text | null; direction: string; distance: string | null; forced: boolean; provokes: boolean }
     | {
         kind: 'statModifier'; stat: string; value: string; operation: string | null; hover: boolean;
-        text: Text | null; end: EndRule | null;
+        text: Text | null; end: EndRule | null; factor: number | null; op: string | null;
     }
-    | { kind: 'defense'; defense: string; damageTypes: string[] | null; conditions: string[] | null; end: EndRule | null; text: Text | null }
-    | { kind: 'damageReduction'; text: Text | null; dice: Dice | null; flat: string | null; damageTypes: string[] | null; halve: boolean }
+    | {
+        kind: 'defense'; defense: string; damageTypes: string[] | null; conditions: string[] | null; end: EndRule | null; text: Text | null;
+        all: boolean; except: string[];
+    }
+    | { kind: 'light'; bright: string | null; dim: string | null }
+    | { kind: 'sense'; sense: string; count: string | null; range: string | null }
+    | {
+        kind: 'damageReduction'; text: Text | null; dice: Dice | null; flat: string | null; damageTypes: string[] | null;
+        halve: boolean; spec: ReductionSpec | null;
+    }
+    | { kind: 'restriction'; blocks: string[]; text: Text | null }
     | { kind: 'teleport'; text: Text | null; distance: string; target: string | null }
     | { kind: 'conditionCleanse'; all: boolean; conditions: string[]; count: string | null }
     | {
@@ -134,7 +175,16 @@ export type Trigger =
         attackFilter: { classification?: string; type?: string } | null;
         spellFilter: { school?: string | string[]; name?: string } | null;
         saveFilter: { ability?: string | string[] } | null;
+        /** Schema v2 trigger modifiers. */
+        actionFilter: string | null;
+        subject: string | null;
+        whileState: string | null;
+        frequency: string | null;
+        range: string | null;
     };
+
+/** Structured prompt of a choice mechanic (instead of a free-text preamble). */
+export type ChoicePromptIR = { kind: 'chooseOne' } | { kind: 'transformation' } | { kind: 'rollTable'; dice: string };
 
 export interface Block {
     pattern: string | undefined;
@@ -193,7 +243,7 @@ export type Body =
     | { kind: 'fallback'; text: string }
     | { kind: 'single'; block: Block }
     | { kind: 'succession'; blocks: Block[]; trigger: Trigger | null; text: Text | null }
-    | { kind: 'choice'; blocks: Block[]; trigger: Trigger | null; text: Text | null; reaction: boolean };
+    | { kind: 'choice'; blocks: Block[]; trigger: Trigger | null; text: Text | null; prompt: ChoicePromptIR | null; reaction: boolean };
 
 export interface MechanicIR {
     name: string;

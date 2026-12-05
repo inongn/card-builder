@@ -66,9 +66,10 @@ children:
         inherit: trigger
       failure:
         - type: rollModifier
-          modifierType: disadvantage
-          targetRolls: attack
-          text: has Disadvantage on attack rolls against you
+          mode: disadvantage
+          rolls:
+            - kind: attack
+          attackTarget: you
         - type: rollModifier
           modifierType: advantage
           targetRolls: attack

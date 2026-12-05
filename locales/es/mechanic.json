@@ -1,20 +1,16 @@
 {
   "texts": {
-    "aasimar/celestialRevelation:mechanic.blocks[0].payloads[0].text": {
-      "text": "ganas una Velocidad de Vuelo de $(attributes.movement.walk) pies, y una vez por turno al infligir daño con un ataque o conjuro, infliges $(attributes.prof) de daño radiante adicional",
-      "source": "b9b784cb"
+    "aasimar/celestialRevelation:mechanic.blocks[0].payloads[1].text": {
+      "text": "una vez por turno al infligir daño con un ataque o conjuro, infliges $(attributes.prof) de daño radiante adicional",
+      "source": "332adc36"
     },
-    "aasimar/celestialRevelation:mechanic.blocks[1].payloads[0].text": {
-      "text": "emites Luz Brillante en un radio de 10 pies y Luz Tenue durante 10 pies; al final de cada turno, cada criatura a 10 pies recibe $(attributes.prof) de daño radiante, y una vez por turno infliges $(attributes.prof) de daño radiante adicional",
-      "source": "45edd068"
+    "aasimar/celestialRevelation:mechanic.blocks[1].payloads[1].text": {
+      "text": "al final de cada turno, cada criatura a 10 pies sufre $(attributes.prof) de daño radiante, y una vez por turno infliges $(attributes.prof) de daño radiante adicional",
+      "source": "d27d38d3"
     },
     "aasimar/celestialRevelation:mechanic.blocks[2].text": {
       "text": "una vez por turno cuando inflijas daño con un ataque o conjuro, infliges $(attributes.prof) de daño necrótico adicional",
       "source": "52a68768"
-    },
-    "aasimar/celestialRevelation:mechanic.text": {
-      "text": "Elige una de las siguientes transformaciones:",
-      "source": "21365b3c"
     },
     "aberrantSpiritSlaad/claw:mechanic.hit[1].text": {
       "text": "el objetivo no puede recuperar Puntos de Golpe hasta el comienzo del siguiente turno del espíritu",
@@ -36,45 +32,17 @@
       "text": "quien lo bebe tira 1d4 y lo añade a sus tiradas de ataque y de salvación",
       "source": "0a327872"
     },
-    "alchemist/experimentalElixir:mechanic.blocks[4].payloads.text": {
-      "text": "quien lo bebe gana una Velocidad de Vuelo de $(meta.level >= 15 ? 30 : meta.level >= 9 ? 20 : 10) pies",
-      "source": "f738f861"
-    },
     "alchemist/experimentalElixir:mechanic.blocks[5].payloads.text": {
       "text": "Elige cualquier efecto",
       "source": "5d10cb5a"
-    },
-    "alchemist/experimentalElixir:mechanic.text": {
-      "text": "Cuando termines un Descanso Largo, tira 1d6 para determinar el efecto:",
-      "source": "e41aa1da"
     },
     "alert/initiativeSwap:mechanic.payloads[0].text": {
       "text": "intercambias tu Iniciativa con la Iniciativa de un aliado voluntario en el mismo combate",
       "source": "572e0af1"
     },
-    "ambush/ambush:mechanic.payloads[0].text": {
-      "text": "añades 1d$(attributes.superiorityDie) a una prueba de Destreza (Sigilo) o tirada de Iniciativa",
-      "source": "a37a1b67"
-    },
-    "ancestralGuardian/spiritShield:mechanic.payloads.text": {
-      "text": "reduces el daño recibido en $(attributes.rageDamage)d6",
-      "source": "2fb39510"
-    },
-    "ancestralGuardian/spiritShield:mechanic.trigger.text": {
-      "text": "mientras estés en Furia, cuando una criatura reciba daño",
-      "source": "978b796d"
-    },
-    "ancestralGuardian/spiritualProtectors:mechanic.blocks[0].payloads.text": {
-      "text": "tiene Desventaja en tiradas de ataque contra objetivos que no seas tú hasta el inicio de tu siguiente turno",
-      "source": "ef5155b5"
-    },
     "ancestralGuardian/spiritualProtectors:mechanic.blocks[1].payloads.text": {
       "text": "la siguiente criatura a la que golpee (que no seas tú) tiene Resistencia al daño de ese ataque hasta el final del siguiente turno del objetivo",
       "source": "547f7b7e"
-    },
-    "ancestralGuardian/spiritualProtectors:mechanic.trigger.text": {
-      "text": "mientras estés en Furia, cuando impactes a una criatura con un arma o Ataque sin Armas",
-      "source": "f6a1312f"
     },
     "arcaneArcher/curvingShot:mechanic.text": {
       "text": "realizas una nueva tirada de ataque contra una criatura a 60 pies del objetivo original",
@@ -111,10 +79,6 @@
     "armorOfAgathys/armorOfAgathys:mechanic.blocks[1].text": {
       "text": "mientras tengas estos puntos de golpe temporales, una criatura que te golpee con un ataque cuerpo a cuerpo recibe 5 de daño de frío",
       "source": "76811ab7"
-    },
-    "armsOfHadar/armsOfHadar:mechanic.failure[1].text": {
-      "text": "el objetivo no puede realizar reacciones",
-      "source": "29287075"
     },
     "assassin/surprisingStrikes:value.text": {
       "text": "$(meta.level) de daño adicional durante el primer asalto del combate",
@@ -163,22 +127,6 @@
     "barbarian/primalKnowledge:value.text": {
       "text": "puedes realizar pruebas de característica usando Acrobacias, Intimidación, Percepción, Sigilo o Supervivencia con Fuerza",
       "source": "251a7e40"
-    },
-    "barbarian/rage:mechanic.payloads[1].text": {
-      "text": "añades $(formatBonus(attributes.rageDamage)) al daño de ataques basados en Fuerza",
-      "source": "7666a217"
-    },
-    "barbarian/rage:mechanic.payloads[2].text": {
-      "text": "ganas Ventaja en pruebas de Fuerza y tiradas de salvación de Fuerza",
-      "source": "4d1072d4"
-    },
-    "barbarian/recklessAttack:mechanic.payloads[0].text": {
-      "text": "ganas Ventaja en tiradas de ataque basadas en Fuerza hasta el inicio de tu siguiente turno",
-      "source": "1f205dbd"
-    },
-    "barbarian/recklessAttack:mechanic.payloads[1].text": {
-      "text": "las tiradas de ataque contra ti tienen Ventaja hasta el inicio de tu siguiente turno",
-      "source": "9278f8f6"
     },
     "bard/bardicInspiration:mechanic.payloads.text": {
       "text": "el objetivo obtiene uno de tus dados de Inspiración Bárdica (1d$(attributes.bardicDie)). Una vez en la siguiente hora, cuando el objetivo falle una Prueba de D20, puede tirar el dado y añadir el número obtenido al d20",
@@ -240,10 +188,6 @@
       "text": "al final de tu turno, tira 1d6; con un 4–6, te desvaneces en el Plano Etéreo hasta el inicio de tu siguiente turno",
       "source": "0ff408e2"
     },
-    "bolsteringPrecognition/bolsteringPrecognition:mechanic.payloads[0].text": {
-      "text": "añades 1d$(attributes.psiDice) a la siguiente Prueba de D20 que haga el objetivo",
-      "source": "c1794e41"
-    },
     "burstingShot/burstingShot:mechanic.text": {
       "text": "el objetivo y todas las demás criaturas a 10 pies de él reciben 2d6 de daño de fuerza.",
       "source": "306d5389"
@@ -283,10 +227,6 @@
     "chef/chefReplenishingMeal:mechanic.payloads[0].text": {
       "text": "preparas comida para $(4 + attributes.prof) criaturas; comerla otorga 1d8 PG adicionales al gastar Dados de Golpe durante un Descanso Corto",
       "source": "8d0d9067"
-    },
-    "chillTouch/chillTouch:mechanic.hit[1].text": {
-      "text": "el objetivo no puede recuperar puntos de golpe",
-      "source": "ae9d3162"
     },
     "chromaticOrb/chromaticOrb:mechanic.hit[1].text": {
       "text": "si sacas el mismo número en dos o más d8s, la energía salta a un objetivo diferente a 30 pies",
@@ -364,14 +304,6 @@
       "text": "usa su Reacción para realizar un ataque con arma, añadiendo 1d$(attributes.superiorityDie) a la tirada de daño",
       "source": "40d891dc"
     },
-    "commandingPresence/commandingPresence:mechanic.payloads[0].text": {
-      "text": "añades 1d$(attributes.superiorityDie) a una prueba de Carisma (Intimidación, Interpretación o Persuasión)",
-      "source": "69d22555"
-    },
-    "compelledDuel/compelledDuel:mechanic.failure.text": {
-      "text": "el objetivo tiene Desventaja en tiradas de ataque contra criaturas que no seas tú",
-      "source": "bb9dd2f8"
-    },
     "compulsion/compulsion:mechanic.failure[1].text": {
       "text": "en cada uno de tus turnos, puedes usar una Acción Adicional para designar una dirección hacia la que se muevan los objetivos",
       "source": "9d5c95a4"
@@ -424,10 +356,6 @@
       "text": "un aliado a 30 pies también puede moverse hasta la mitad de su Velocidad usando su Reacción",
       "source": "e303d7b9"
     },
-    "dance/tandemFootwork:mechanic.payloads[0].text": {
-      "text": "añades 1d$(attributes.bardicDie) a la Iniciativa",
-      "source": "e8d1433b"
-    },
     "daylight/daylight:mechanic.text": {
       "text": "una esfera de 60 pies emite Luz Brillante y Luz Tenue durante 60 pies adicionales, disipando conjuros de oscuridad de nivel 3 o inferior",
       "source": "6b49430d"
@@ -455,10 +383,6 @@
     "detectThoughts/detectThoughts:mechanic.failure.text": {
       "text": "lees los pensamientos superficiales del objetivo o sondeas más profundamente en su mente",
       "source": "3309777c"
-    },
-    "devilishTongue/devilishTongue:mechanic.trigger.text": {
-      "text": "cuando realices la acción de Influenciar",
-      "source": "a89352b6"
     },
     "dimensionDoor/dimensionDoor:mechanic.text": {
       "text": "te teletransportas a ti mismo y a una criatura voluntaria a 5 pies a cualquier destino dentro del alcance",
@@ -556,10 +480,6 @@
       "text": "el tamaño del objetivo se duplica o reduce a la mitad, alterando su daño y pruebas en consecuencia",
       "source": "fa9a416d"
     },
-    "ensnaringStrike/ensnaringStrike:mechanic.failure[1].text": {
-      "text": "el objetivo recibe 1d6 de daño perforante al inicio de su turno",
-      "source": "5ff080ac"
-    },
     "entangle/entangle:mechanic.blocks[0].text": {
       "text": "hierbas y enredaderas",
       "source": "945857b1"
@@ -575,10 +495,6 @@
     "evasiveFootwork/evasiveFootwork:mechanic.payloads[0].text": {
       "text": "realizas la acción de Desengancharse y añades 1d$(attributes.superiorityDie) a tu CA",
       "source": "41050b5c"
-    },
-    "expandedAwareness/expandedAwareness:mechanic.trigger.text": {
-      "text": "cuando realices la acción de Buscar",
-      "source": "6e6781e4"
     },
     "extendedSpell/extendedSpellActivity:mechanic.payloads[0].text": {
       "text": "duplicas la duración de un conjuro (máx. 24 horas) y ganas Ventaja en salvaciones de Concentración",
@@ -596,9 +512,9 @@
       "text": "el ritmo de descenso se ralentiza a 60 pies por asalto y no recibes daño de caída al aterrizar",
       "source": "9bdcff23"
     },
-    "feintingAttack/feintingAttack:mechanic.payloads[0].text": {
-      "text": "tienes Ventaja en tu siguiente tirada de ataque. Si impacta, añade 1d$(attributes.superiorityDie) a la tirada de daño del ataque",
-      "source": "d6497b5f"
+    "feintingAttack/feintingAttack:mechanic.payloads[1].text": {
+      "text": "si ese ataque impacta, añades 1d$(attributes.superiorityDie) a la tirada de daño del ataque",
+      "source": "b4821ac8"
     },
     "feySpiritFuming/feyStep:mechanic.payloads[1].end.text": {
       "text": "antes del final de este turno",
@@ -652,17 +568,9 @@
       "text": "el objetivo se transforma en una nube brumosa con una Velocidad de Vuelo de 10 pies y Resistencia al daño no mágico",
       "source": "9e810fc9"
     },
-    "gazeOfTwoMinds/gazeOfTwoMinds:mechanic.payloads[0].text": {
-      "text": "percibes a través de los sentidos del objetivo hasta el final de tu siguiente turno",
-      "source": "4203af9e"
-    },
     "giantAncestryCloud/cloudsJaunt:mechanic.payloads[0].text": {
       "text": "te teletransportas hasta 30 pies a un espacio desocupado que puedas ver",
       "source": "9d2973a8"
-    },
-    "giantAncestryFrost/frostsChill:mechanic.payloads[1].text": {
-      "text": "la Velocidad del objetivo se reduce en 10 pies hasta el inicio de tu siguiente turno",
-      "source": "da220342"
     },
     "glamour/mantleOfInspiration:mechanic.blocks[1].payloads[0].text": {
       "text": "cada objetivo puede usar su Reacción para moverse hasta su Velocidad sin provocar Ataques de Oportunidad",
@@ -672,10 +580,6 @@
       "text": "cualquier criatura Hechizada por ti falla automáticamente su salvación contra esta Orden",
       "source": "2f59d15b"
     },
-    "gloomStalker/dreadAmbusherLeap:mechanic.payloads.text": {
-      "text": "aumentas tu velocidad en 10 pies hasta el final de este turno",
-      "source": "e67d67c1"
-    },
     "gloomStalker/umbralSightInvisibility:mechanic.payloads.text": {
       "text": "mientras estés completamente en Oscuridad, eres Invisible para las criaturas que dependen de la Visión en la Oscuridad para verte",
       "source": "87a09dc4"
@@ -683,10 +587,6 @@
     "gnomishLineageRockGnome/clockworkDevice:mechanic.payloads[0].text": {
       "text": "creas un artefacto de relojería Diminuto (CA 5, 1 PG) que produce un efecto elegido de Prestidigitación al activarse con un toque como Acción Adicional (máx. 3 dispositivos)",
       "source": "6b209179"
-    },
-    "goadingAttack/goadingAttack:mechanic.failure[0].text": {
-      "text": "tiene Desventaja en tiradas de ataque contra objetivos que no seas tú hasta el final de tu siguiente turno",
-      "source": "6322a80b"
     },
     "goliath/largeForm:mechanic.payloads[0].text": {
       "text": "ganas Ventaja en pruebas de Fuerza, tu tamaño pasa a ser Grande y tu Velocidad aumenta en 10 pies",
@@ -708,10 +608,6 @@
       "text": "la maldición termina antes cuando tú o un aliado impactáis al objetivo, infligiendo $(meta.level) de daño necrótico o radiante adicional.",
       "source": "78451697"
     },
-    "graveDomain/sentinelAtDeathsDoor:mechanic.payloads[0].text": {
-      "text": "reduces a la mitad el daño del ataque, y si el ataque fue un Impacto Crítico, sus efectos de Impacto Crítico se cancelan",
-      "source": "3cedccfb"
-    },
     "graveDomain/sentinelAtDeathsDoor:mechanic.trigger.text": {
       "text": "cuando tú o una criatura Malherida a 60 pies sea impactada con una tirada de ataque",
       "source": "2cdd9a4f"
@@ -723,10 +619,6 @@
     "greatOldOnePatron/awakenedMind:mechanic.text": {
       "text": "formas una conexión telepática entre tu mente y la de otra persona para comunicaros telepáticamente mientras estéis a $(Math.max(1, stats.cha.mod)) millas",
       "source": "d4fc2675"
-    },
-    "greatOldOnePatron/clairvoyantCombatant:mechanic.failure[0].text": {
-      "text": "tiene Desventaja en tiradas de ataque contra ti",
-      "source": "b295497e"
     },
     "greatOldOnePatron/clairvoyantCombatant:mechanic.failure[1].text": {
       "text": "tienes Ventaja en tiradas de ataque contra esa criatura",
@@ -744,9 +636,9 @@
       "text": "viento fuerte",
       "source": "b3cdad7e"
     },
-    "haste/haste:mechanic.payloads[1].text": {
-      "text": "la velocidad se duplica, gana Ventaja en salvaciones de Des y obtiene una acción adicional en cada turno",
-      "source": "b5f0c656"
+    "haste/haste:mechanic.payloads[3].text": {
+      "text": "obtiene una acción adicional en cada turno",
+      "source": "c16ad53d"
     },
     "heatMetal/heatMetal:mechanic.payloads[1].text": {
       "text": "el objetivo suelta el objeto metálico o tiene Desventaja en tiradas de ataque y pruebas de característica",
@@ -780,10 +672,6 @@
       "text": "marcas a un objetivo como tu presa",
       "source": "b685b8b1"
     },
-    "huntersMark/huntersMark:mechanic.blocks[1].payloads[0].text": {
-      "text": "tus ataques infligen 1d6 de daño de fuerza adicional al objetivo",
-      "source": "d20aa203"
-    },
     "hypnoticPattern/hypnoticPattern:mechanic.failure.end.text": {
       "text": "termina si el objetivo recibe daño o si otra criatura usa una Acción para despertarlo",
       "source": "41f8e4f8"
@@ -807,10 +695,6 @@
     "knowledgeDomain/mindMagic:mechanic.payloads[0].text": {
       "text": "lanzas uno de los siguientes conjuros sin gastar un espacio de conjuro ni requerir componentes Materiales: Comprender Idiomas, Detectar Magia, Detectar Pensamientos, Identificar o Púa Mental",
       "source": "8683e850"
-    },
-    "knowledgeDomain/unfetteredMindTelepathy:mechanic.payloads[0].text": {
-      "text": "ganas telepatía para contactar simultáneamente hasta $(Math.max(1, stats.wis.mod)) criaturas",
-      "source": "ae88e0cb"
     },
     "lament/horrifyingStrike:mechanic.trigger.text": {
       "text": "una vez por turno cuando impactes a una criatura con una tirada de ataque basada en Fuerza mientras estés en Furia",
@@ -844,10 +728,6 @@
       "text": "cuando una criatura que puedas ver haga una tirada de ataque",
       "source": "edf2aaff"
     },
-    "lore/cuttingWords:mechanic.payloads[0].text": {
-      "text": "restas 1d$(attributes.bardicDie) de la tirada",
-      "source": "79d7b944"
-    },
     "lore/cuttingWords:mechanic.trigger.text": {
       "text": "cuando una criatura que puedas ver a 60 pies haga una tirada de daño, prueba de característica o tirada de ataque",
       "source": "fbb4f7eb"
@@ -880,10 +760,6 @@
       "text": "puedes elegir a una criatura voluntaria para que use su Reacción para moverse hasta la mitad de su Velocidad sin provocar Ataques de Oportunidad del objetivo",
       "source": "6feee0c7"
     },
-    "melfsAcidArrow/melfsAcidArrow:mechanic.hit[1].text": {
-      "text": "el objetivo recibe 2d4 de daño de ácido al final de su siguiente turno",
-      "source": "2498416c"
-    },
     "metamorph/boneBlade:mechanic.hit[1].text": {
       "text": "tienes ventaja en esta tirada de ataque si un aliado no incapacitado está a 5 pies del objetivo",
       "source": "26ac4578"
@@ -896,37 +772,13 @@
       "text": "tu alcance aumenta en 5 pies, tu Velocidad aumenta en 5 pies y cuando lances un conjuro que tenga un alcance de Toque y un tiempo de lanzamiento de una Acción, su alcance pasa a ser de 10 pies.",
       "source": "41d2cb0f"
     },
-    "metamorph/visceraLauncher:mechanic.hit[1].text": {
-      "text": "una vez por turno, infliges 1d6 de daño de ácido adicional",
-      "source": "5d7826b6"
-    },
-    "mindSpike/mindSpike:mechanic.failure[1].text": {
-      "text": "siempre conoces la ubicación del objetivo durante la duración",
-      "source": "c9e36db2"
-    },
     "mirrorImage/mirrorImage:mechanic.text": {
       "text": "aparecen tres duplicados ilusorios. Cada vez que una criatura te impacte con una tirada de ataque, tira un d6 por cada uno de tus duplicados restantes. Si alguno saca un 3 o más, uno de los duplicados es impactado en tu lugar y queda destruido. De lo contrario, los duplicados ignoran todo daño y efectos. El conjuro termina cuando los tres duplicados son destruidos",
       "source": "51ed5bbb"
     },
-    "monk/deflectAttacks:mechanic.blocks[0].payloads.text": {
-      "text": "reduces el daño en 1d10+$(stats.dex.mod + meta.level)",
-      "source": "2219d528"
-    },
     "monk/redirectAttacks:mechanic.blocks[0].trigger.text": {
       "text": "si reduces el daño a 0 con Desviar Ataques",
       "source": "c6b4a23f"
-    },
-    "monk/slowFall:mechanic.payloads.text": {
-      "text": "reduces cualquier daño por caída que recibas en $(meta.level * 5)",
-      "source": "516293c5"
-    },
-    "monk/stepOfTheWind:mechanic.payloads[1].text": {
-      "text": "tu distancia de salto se duplica durante el turno",
-      "source": "50cdedd2"
-    },
-    "monk/stunningStrike:mechanic.success[0].text": {
-      "text": "la Velocidad del objetivo se reduce a la mitad hasta el inicio de tu siguiente turno",
-      "source": "a0b908c9"
     },
     "moon/blessingOfMoonlight:mechanic.blocks[0].payloads[1].text": {
       "text": "brillas tenuemente emitiendo Luz Tenue en un radio de 5 pies",
@@ -939,10 +791,6 @@
     "moon/inspiredEclipse:value.text": {
       "text": "Puedes obtener la condición de Invisible y teletransportarte hasta 30 pies a un espacio desocupado que puedas ver. La invisibilidad dura hasta el inicio de tu siguiente turno o hasta que ataques, inflijas daño o lances un conjuro.",
       "source": "af311f19"
-    },
-    "moon/lunarVitality:mechanic.blocks[0].trigger.text": {
-      "text": "una vez por turno cuando restaures Puntos de Golpe a una criatura con un conjuro",
-      "source": "67cd8191"
     },
     "moonbeam/moonbeam:mechanic.blocks[0].text": {
       "text": "luz plateada y pálida",
@@ -968,10 +816,6 @@
       "text": "tiene Resistencia a un tipo de daño de tu elección (ácido, frío, fuego, relámpago o trueno); puedes cambiar el tipo al inicio de cada uno de tus turnos",
       "source": "a71359aa"
     },
-    "oathOfGenies/elementalSmite:mechanic.blocks[1].payloads[0].text": {
-      "text": "te teletransportas a un espacio desocupado a 30 pies y ganas Resistencia al daño contundente, perforante y cortante, e Inmunidad a las condiciones de Apresado, Derribado y Restringido",
-      "source": "5399e52a"
-    },
     "oathOfGenies/elementalSmite:mechanic.blocks[2].payloads[1].text": {
       "text": "el fuego salta a otra criatura a 30 pies, infligiéndole 2d4 de daño de fuego",
       "source": "d4d3fd55"
@@ -984,21 +828,9 @@
       "text": "Realiza un ataque adicional con arma. Si impactas, puedes reducir la Velocidad de la criatura a 0 hasta el final del turno actual y luego moverte hasta la mitad de tu Velocidad como parte de la misma Reacción sin provocar Ataques de Oportunidad",
       "source": "823ed68e"
     },
-    "observantMind/observantMind:mechanic.trigger.text": {
-      "text": "cuando realices la acción de Estudiar",
-      "source": "26f442bb"
-    },
-    "openHand/openHandTechnique:mechanic.blocks[0].payloads.text": {
-      "text": "no puede realizar Ataques de Oportunidad hasta el inicio de su siguiente turno",
-      "source": "a157ed0c"
-    },
     "openHand/openHandTechnique:mechanic.text": {
       "text": "Siempre que impactes a una criatura con un ataque otorgado por tu Ráfaga de Golpes, puedes imponer uno de los siguientes efectos sobre ese objetivo:",
       "source": "7397ed4b"
-    },
-    "orc/relentlessEndurance:mechanic.payloads[0].text": {
-      "text": "caes a 1 Punto de Golpe en su lugar",
-      "source": "3462398d"
     },
     "otilukesResilientSphere/otilukesResilientSphere:mechanic.failure.text": {
       "text": "el objetivo queda encerrado en una esfera de fuerza, impidiendo todo daño y efectos hacia dentro o fuera de la esfera",
@@ -1072,10 +904,6 @@
       "text": "un veneno que afecte al objetivo es neutralizado",
       "source": "21040f03"
     },
-    "psionicBacklash/psionicBacklash:mechanic.blocks[0].payloads[0].text": {
-      "text": "reduces el daño de ataque recibido en 2d$(attributes.psiDice)+$(stats.int.mod)",
-      "source": "df8d7098"
-    },
     "psionicBacklash/psionicBacklash:mechanic.blocks[1].failure.text": {
       "text": "de daño psíquico igual a la cantidad de daño reducido",
       "source": "e5346a9f"
@@ -1087,14 +915,6 @@
     "psiWarper/warpPropel:value.text": {
       "text": "en lugar de empujarlo, puedes teletransportarlo a un espacio horizontal desocupado que puedas ver a 30 pies de ti.",
       "source": "e7cf2835"
-    },
-    "psiWarrior/protectiveField:mechanic.payloads[0].text": {
-      "text": "reduces el daño recibido en 1d$(attributes.psiDice)$(formatBonus(stats.int.mod))",
-      "source": "4c5edb93"
-    },
-    "psiWarrior/psiPoweredLeap:mechanic.payloads[0].text": {
-      "text": "ganas una velocidad de vuelo de $(attributes.movement.walk * 2) pies hasta el final del turno actual",
-      "source": "5c381d62"
     },
     "psiWarrior/telekineticMovement:mechanic.payloads[0].text": {
       "text": "es teletransportada hasta 30 pies a un espacio desocupado",
@@ -1127,10 +947,6 @@
     "rayOfEnfeeblement/rayOfEnfeeblement:mechanic.hit.text": {
       "text": "el objetivo solo inflige la mitad de daño con ataques de armas basados en Fuerza hasta que termine el conjuro",
       "source": "9e633bff"
-    },
-    "reanimatedCompanion/dreadfulSwipe:mechanic.hit[1].text": {
-      "text": "el objetivo no puede realizar Ataques de Oportunidad",
-      "source": "073b37c6"
     },
     "reanimator/commandReanimatedCompanion:mechanic.payloads.text": {
       "text": "ordenas a tu Compañero Reanimado que realice una acción de su bloque de estadísticas (de lo contrario, solo Esquiva)",
@@ -1172,10 +988,6 @@
       "text": "ganas Ventaja en tu siguiente tirada de ataque en el turno actual (solo si no te has movido este turno; tu Velocidad pasa a ser 0 hasta el final del turno actual)",
       "source": "49b184e1"
     },
-    "rogue/uncannyDodge:mechanic.payloads.text": {
-      "text": "reduces a la mitad el daño del ataque contra ti (redondeando hacia abajo)",
-      "source": "7dee75e1"
-    },
     "sacredFlame/sacredFlame:mechanic.failure[1].text": {
       "text": "el objetivo no obtiene beneficio de la cobertura para esta salvación",
       "source": "c6b941ae"
@@ -1203,10 +1015,6 @@
     "seekingShot/seekingShot:mechanic.failure[0].text": {
       "text": "daño igual al daño de la flecha más 1d6 de daño de fuerza",
       "source": "a6b740b1"
-    },
-    "seekingShot/seekingShot:mechanic.failure[1].text": {
-      "text": "conoces la ubicación del objetivo",
-      "source": "5c54f089"
     },
     "seer/foresightPropel:value[0].text": {
       "text": "un objetivo voluntario puede usar su Reacción para moverse hasta la mitad de su velocidad sin provocar Ataques de Oportunidad y añade 1d$(attributes.psiDice) a su CA hasta el inicio de tu siguiente turno",
@@ -1260,14 +1068,6 @@
       "text": "imbuyes un garrote o bastón que sostengas. Durante la duración, realizas tiradas de ataque con él con un modificador de $(formatBonus(attributes.spellcasting.attack)) e infliges 1d8$(formatBonus(attributes.spellcasting.bonus)) de daño de fuerza.",
       "source": "a98fcd5a"
     },
-    "shiningSmite/shiningSmite:mechanic.failure.text": {
-      "text": "el objetivo emite Luz Brillante en un radio de 5 pies, las tiradas de ataque contra él tienen Ventaja y no puede beneficiarse de la condición de Invisible",
-      "source": "0508441e"
-    },
-    "shockingGrasp/shockingGrasp:mechanic.hit[1].text": {
-      "text": "el objetivo no puede realizar Ataques de Oportunidad",
-      "source": "f09f9b5e"
-    },
     "silence/silence:mechanic.blocks[0].text": {
       "text": "silencio absoluto",
       "source": "bd822c56"
@@ -1283,10 +1083,6 @@
     "sleetStorm/sleetStorm:mechanic.blocks[0].text": {
       "text": "lluvia helada y aguanieve",
       "source": "95babc36"
-    },
-    "slow/slow:mechanic.failure[1].text": {
-      "text": "la velocidad se reduce a la mitad, tiene un penalizador de -2 a salvaciones de Des y no puede usar reacciones ni realizar tanto una acción como una Acción Adicional en un turno",
-      "source": "bd6e86c0"
     },
     "sorcerer/innateSorcery:mechanic.payloads[0].text": {
       "text": "ganas un bonificador de +1 a la CD de salvación de tus conjuros, tienes Ventaja en las tiradas de ataque de los conjuros de Hechicero que lances$(meta.level >= 7 ? ', y puedes usar hasta dos opciones de Metamagia en cada conjuro que lances' : '')",
@@ -1332,10 +1128,6 @@
       "text": "el objetivo puede realizar inmediatamente una Reacción para teletransportarse hasta 30 pies a un espacio desocupado que pueda ver",
       "source": "48aaec59"
     },
-    "spirits/spiritChanneling:mechanic.blocks[4].payloads[0].text": {
-      "text": "tiene Ventaja en las Pruebas de d20 hasta el inicio de tu siguiente turno",
-      "source": "692a2867"
-    },
     "spirits/spiritChanneling:mechanic.blocks[5].payloads[0].text": {
       "text": "mientras tenga estos puntos de golpe temporales, su Velocidad aumenta en 10 pies",
       "source": "5e11f7c2"
@@ -1352,10 +1144,6 @@
       "text": "cuando termine la invisibilidad, cada criatura en una emanación de 5 pies de radio debe tener éxito en una tirada de salvación de Constitución CD $(attributes.spellcasting.save) o recibir 2d$(attributes.bardicDie) de daño necrótico",
       "source": "4201ed2d"
     },
-    "starryWisp/starryWisp:mechanic.hit[1].text": {
-      "text": "hasta el final de tu siguiente turno, el objetivo emite Luz Tenue en un radio de 10 pies y no puede beneficiarse de la condición de Invisible",
-      "source": "13037d6e"
-    },
     "steelDefender/deflectAttack:mechanic.trigger.text": {
       "text": "una criatura que el defensor pueda ver a 5 pies de él realiza una tirada de ataque contra una criatura diferente",
       "source": "46fe53bc"
@@ -1368,10 +1156,6 @@
       "text": "gas nauseabundo",
       "source": "08263575"
     },
-    "stinkingCloud/stinkingCloud:mechanic.blocks[1].failure[1].text": {
-      "text": "el objetivo no puede realizar una acción ni una acción adicional en su turno",
-      "source": "c92a87ea"
-    },
     "subtleSpell/subtleSpellActivity:mechanic.payloads[0].text": {
       "text": "lanzas un conjuro sin componentes Verbales, Somáticos ni Materiales sin coste",
       "source": "f5ea4941"
@@ -1379,10 +1163,6 @@
     "suggestion/suggestion:mechanic.failure[1].text": {
       "text": "el objetivo sigue el curso de actividad sugerido lo mejor que puede",
       "source": "0b37c077"
-    },
-    "tacticalAssessment/tacticalAssessment:mechanic.payloads[0].text": {
-      "text": "añades 1d$(attributes.superiorityDie) a una prueba de Historia, Perspicacia o Investigación",
-      "source": "906d0fdb"
     },
     "tashasMindWhip/tashasMindWhip:mechanic.failure[1].text": {
       "text": "hasta el final de su siguiente turno, el objetivo no puede realizar reacciones y debe elegir entre un movimiento, una acción o una acción adicional",
@@ -1395,10 +1175,6 @@
     "telekinetic/telekineticShove:mechanic.failure.text": {
       "text": "movido 5 pies hacia ti o alejándose de ti",
       "source": "abb28d09"
-    },
-    "telepath/bulwarkMind:mechanic.payloads[0].text": {
-      "text": "ganas Resistencia al daño psíquico y añades 1d$(attributes.psiDice) a las tiradas de salvación de Inteligencia, Sabiduría y Carisma",
-      "source": "61dc0c42"
     },
     "telepath/mindInfiltrator:value.text": {
       "text": "si el objetivo falla su tirada de salvación, no sabe que estás sondeando su mente",
@@ -1492,18 +1268,6 @@
       "text": "recuperas Puntos de Golpe iguales a la mitad del daño necrótico infligido",
       "source": "2c421c34"
     },
-    "venom/envenomWeapon:mechanic.blocks[0].payloads[0].text": {
-      "text": "la Velocidad del objetivo se reduce a la mitad",
-      "source": "943c814c"
-    },
-    "venom/envenomWeapon:mechanic.blocks[0].payloads[1].text": {
-      "text": "el objetivo no puede realizar Reacciones, y puede realizar una acción o una Acción Adicional en su turno, no ambas",
-      "source": "e7ea319b"
-    },
-    "venom/envenomWeapon:mechanic.text": {
-      "text": "elige una de las siguientes opciones:",
-      "source": "d570b8e2"
-    },
     "venom/toxicTouch:mechanic.failure[1].text": {
       "text": "elige uno de los siguientes efectos adicionales:",
       "source": "e920c2ce"
@@ -1511,10 +1275,6 @@
     "vestigePatron/commandVestige:mechanic.payloads.text": {
       "text": "ordenas a tu Vestigio que realice una acción de su bloque de estadísticas (de lo contrario, solo Esquiva)",
       "source": "19ee6aa2"
-    },
-    "vitriolicSphere/vitriolicSphere:mechanic.failure[1].text": {
-      "text": "el objetivo recibe 5d4 de daño de ácido adicional al final de su siguiente turno",
-      "source": "9f61ab6d"
     },
     "wallOfFire/wallOfFire:mechanic.blocks[0].text": {
       "text": "fuego",
@@ -1539,10 +1299,6 @@
     "web/web:mechanic.blocks[0].text": {
       "text": "telarañas pegajosas",
       "source": "7d7293e0"
-    },
-    "wildHeart/rageOfTheWilds:mechanic.blocks[0].payloads.text": {
-      "text": "ganas Resistencia a todos los tipos de daño excepto Fuerza, Necrótico, Psíquico y Radiante mientras estés en Furia",
-      "source": "8d69f133"
     },
     "wildHeart/rageOfTheWilds:mechanic.blocks[1].payloads[0].text": {
       "text": "realizas las acciones de Desengancharse y Correr como parte de esta Acción Adicional; mientras estés en Furia, puedes realizar una Acción Adicional para realizar ambas acciones de nuevo",
@@ -1675,10 +1431,6 @@
     "zoneOfTruth/zoneOfTruth:mechanic.blocks[0].text": {
       "text": "zona de la verdad",
       "source": "3b79707d"
-    },
-    "zoneOfTruth/zoneOfTruth:mechanic.blocks[1].failure.text": {
-      "text": "el objetivo no puede decir una mentira deliberada",
-      "source": "3b4fae61"
     }
   },
   "labels": {

@@ -22,15 +22,22 @@ children:
     mechanic:
       mode: choice
       trigger:
-        text: while Raging, when you hit a creature with a weapon or Unarmed Strike
+        event: hit_with_attack
+        attackFilter:
+          type: weaponOrUnarmed
+        while: raging
       blocks:
         - pattern: automatic
           name: Distract
           target:
             inherit: trigger
           payloads:
-            type: text
-            text: has Disadvantage on attack rolls against targets other than you until the start of your next turn
+            type: rollModifier
+            mode: disadvantage
+            rolls:
+              - kind: attack
+            attackTarget: othersThanYou
+            duration: start_of_your_next_turn
         - pattern: automatic
           name: Protect
           target:
@@ -65,11 +72,14 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        text: while Raging, when a creature takes damage
+        event: take_damage
+        subject: creature
+        while: raging
       target:
         type: single
         range: $(range)
       payloads:
-        type: text
-        text: reduce the damage taken by $(attributes.rageDamage)d6
+        type: damageReduction
+        amount: $(attributes.rageDamage)d6
+        source: taken
     condition: $(meta.level >= 6)

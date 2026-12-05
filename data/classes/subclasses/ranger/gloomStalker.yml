@@ -17,8 +17,11 @@ children:
       target:
         type: self
       payloads:
-        type: text
-        text: increase your Speed by 10 feet until the end of this turn
+        type: statModifier
+        stat: speed
+        operation: add
+        value: 10
+        duration: end_of_current_turn
   - id: dreadfulStrike
     type: Activity
     time: free action

@@ -15,9 +15,12 @@ mechanic:
     type: self
   payloads:
     - type: rollModifier
-      modifierType: add
-      dice:
-        count: 1
-        sides: $(attributes.superiorityDie)
-      targetRolls: check
-      text: add 1d$(attributes.superiorityDie) to a Charisma (Intimidation, Performance, or Persuasion) check
+      mode: bonus
+      dice: 1d$(attributes.superiorityDie)
+      rolls:
+        - kind: check
+          ability: cha
+          skill:
+            - intimidation
+            - performance
+            - persuasion

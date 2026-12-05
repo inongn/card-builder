@@ -220,6 +220,10 @@
           "enum": ["oncePerTurn"],
           "description": "Trigger modifier: at most once per turn."
         },
+        "range": {
+          "$ref": "#/$defs/NumberOrExpression",
+          "description": "Feet within which the creature performing the event must be (\"you or a creature within 30 feet fails a saving throw\")."
+        },
         "saveFilter": {
           "type": "object",
           "properties": {
@@ -800,6 +804,7 @@
           "description": "Which damage is reduced; selects the sentence form."
         },
         "cancelsCriticalHit": { "type": "boolean" },
+        "rounding": { "type": "string", "enum": ["down"], "description": "With amount half: the result rounds down (rendered as '(round down)')." },
         "then": {
           "type": "object",
           "properties": {
@@ -961,7 +966,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["reactions", "opportunityAttacks", "bonusAction", "actionOrBonusAction", "regainHitPoints", "benefitFromInvisible", "benefitFromCover", "lie", "verbalSpells"]
+            "enum": ["reactions", "opportunityAttacks", "bonusAction", "actionOrBonusAction", "bothActionAndBonusAction", "regainHitPoints", "benefitFromInvisible", "benefitFromCover", "lie", "verbalSpells"]
           },
           "minItems": 1
         },

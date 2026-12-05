@@ -89,10 +89,10 @@ children:
             range: 30 feet
           payloads:
             - type: rollModifier
-              modifierType: advantage
-              targetRolls: [attack, check, save]
-              end: end_of_your_next_turn
-              text: has Advantage on D20 Tests until the start of your next turn
+              mode: advantage
+              rolls:
+                - kind: d20Test
+              duration: start_of_your_next_turn
         - pattern: healing
           name: Wayfarer
           target:

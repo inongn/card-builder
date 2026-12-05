@@ -30,15 +30,8 @@ children:
         inherit: trigger
       payloads:
         - type: rollModifier
-          modifierType: subtract
-          dice:
-            count: 1
-            sides: $(attributes.bardicDie)
-          targetRolls:
-            - attack
-            - check
-            - dmg
-          text: subtract 1d$(attributes.bardicDie) from the roll
+          mode: penalty
+          dice: 1d$(attributes.bardicDie)
     condition: $(meta.level >= 3)
   - id: magicalDiscoveries
     name: Magical Discoveries

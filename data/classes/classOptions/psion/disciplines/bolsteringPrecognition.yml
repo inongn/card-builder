@@ -23,10 +23,9 @@ mechanic:
     range: $(range)
   payloads:
     - type: rollModifier
-      modifierType: add
-      targetRolls: roll
-      dice:
-        count: 1
-        sides: $(attributes.psiDice)
-      text: "add 1d$(attributes.psiDice) to the next D20 Test the target makes"
+      mode: bonus
+      dice: 1d$(attributes.psiDice)
+      rolls:
+        - kind: d20Test
+      scope: next
       duration: end_of_your_next_turn

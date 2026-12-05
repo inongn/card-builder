@@ -27,7 +27,7 @@ children:
           stat: speed
           operation: subtract
           value: 10
-          text: target's Speed is reduced by 10 feet until the start of your next turn
+          duration: start_of_your_next_turn
     resource: giantAncestry
   - id: giantAncestry
     type: Resource

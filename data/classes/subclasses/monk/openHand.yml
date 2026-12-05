@@ -22,8 +22,10 @@ children:
           target:
             inherit: trigger
           payloads:
-            type: text
-            text: "can't make Opportunity Attacks until the start of its next turn"
+            type: restriction
+            blocks:
+              - opportunityAttacks
+            duration: start_of_its_next_turn
         - pattern: save
           name: Push
           save:
