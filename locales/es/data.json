@@ -545,8 +545,7 @@
   },
   "bladeWard": {
     "name": "Guardia de cuchillas",
-    "summary": "Te proteges contra ataques de armas.",
-    "description": "Siempre que una criatura realice una tirada de ataque contra ti antes de que termine el conjuro, el atacante resta 1d4 de la tirada de ataque."
+    "summary": "Te proteges contra ataques de armas."
   },
   "bleedingDarkness": {
     "name": "Oscuridad Sangrante",
@@ -983,7 +982,8 @@
     "summary": "Proteges un área con munición que se alza para golpear a los enemigos que se acercan."
   },
   "coreActions": {
-    "name": "Acciones Básicas"
+    "name": "Acciones Básicas",
+    "summary": "_Correr, Esquivar, Desengancharse, Ayudar, Esconderse, Utilizar, Influir, Buscar, Estudiar._"
   },
   "cosmicOmen": {
     "name": "Presagio Cósmico"
@@ -1087,7 +1087,7 @@
   },
   "dash": {
     "name": "Correr",
-    "description": "Ganas movimiento adicional para el turno actual. Tu Velocidad aumenta en $(attributes.movement.walk)."
+    "summary": "Ganas movimiento adicional para el turno actual. Tu Velocidad aumenta en $(attributes.movement.walk)."
   },
   "dauntingRoar": {
     "name": "Rugido Intimidante"
@@ -1219,7 +1219,7 @@
   },
   "disengage": {
     "name": "Destrabarse",
-    "description": "Tu movimiento no provoca Ataques de Oportunidad durante el resto del turno actual."
+    "summary": "Tu movimiento no provoca Ataques de Oportunidad durante el resto del turno actual."
   },
   "disguiseKit": {
     "name": "Útiles para disfrazarse"
@@ -1284,7 +1284,7 @@
   },
   "dodge": {
     "name": "Esquivar",
-    "description": "Cualquier tirada de ataque realizada contra ti tiene Desventaja si puedes ver al atacante, y realizas las tiradas de salvación de Destreza con Ventaja."
+    "summary": "Cualquier tirada de ataque realizada contra ti tiene Desventaja si puedes ver al atacante, y realizas las tiradas de salvación de Destreza con Ventaja."
   },
   "dominateBeast": {
     "name": "Dominar bestia",
@@ -1721,7 +1721,8 @@
     "description": "Años cuidando cultivos y ganado te dieron paciencia, resistencia y un profundo respeto por la naturaleza."
   },
   "fastCrafting": {
-    "name": "Fabricación Rápida"
+    "name": "Fabricación Rápida",
+    "summary": "Cuando terminas un Descanso Largo, fabricas una pieza de equipo de la tabla de Fabricación Rápida, siempre que tengas las Herramientas de Artesano asociadas a ese objeto y seas competente con ellas. El objeto dura hasta que termines otro Descanso Largo, momento en el que se desmorona."
   },
   "fastHands": {
     "name": "Manos rápidas"
@@ -2244,7 +2245,8 @@
     "summary": "Tomas represalias contra el daño con fuego infernal verde."
   },
   "help": {
-    "name": "Ayudar"
+    "name": "Ayudar",
+    "summary": "Realizas una de las siguientes acciones."
   },
   "herbalismKit": {
     "name": "Útiles de herborista"
@@ -2266,7 +2268,7 @@
   },
   "hide": {
     "name": "Esconderse",
-    "description": "Intentas ocultarte mientras estás Totalmente Oculto o tras Cobertura de Tres Cuartos o Cobertura Total. Realiza una prueba de Destreza (Sigilo) CD 15 con un bonificador de $(formatBonus(skills.stealth.bonus)). Si tienes éxito, sufres la condición de Invisible hasta que hagas un sonido más fuerte que un susurro, un enemigo te encuentre, realices una tirada de ataque o lances un conjuro con componente Verbal."
+    "summary": "Intentas ocultarte mientras estás Totalmente Oculto o tras Cobertura de Tres Cuartos o Cobertura Total. Realiza una prueba de Destreza (Sigilo) CD 15 con un bonificador de $(formatBonus(skills.stealth.bonus)). Si tienes éxito, sufres la condición de Invisible hasta que hagas un sonido más fuerte que un susurro, un enemigo te encuentre, realices una tirada de ataque o lances un conjuro con componente Verbal."
   },
   "hideArmor": {
     "name": "Armadura de pieles"
@@ -2409,7 +2411,7 @@
   },
   "influence": {
     "name": "Influir",
-    "description": "Realizas una prueba de Sabiduría o Carisma para instar a una criatura o grupo de criaturas a hacer algo.\n\n**Engaño ($(formatBonus(skills.deception.bonus))).** Mentir\n\n**Intimidación ($(formatBonus(skills.intimidation.bonus))).** Amenazar\n\n**Interpretación ($(formatBonus(skills.performance.bonus))).** Entretener\n\n**Persuasión ($(formatBonus(skills.persuasion.bonus))).** Persuadir\n\n**Manejo de Animales ($(formatBonus(skills.animal_handling.bonus))).** Controlar o adiestrar una Bestia"
+    "summary": "Realizas una prueba de Sabiduría o Carisma para instar a una criatura o grupo de criaturas a hacer algo."
   },
   "initiativeSwap": {
     "name": "Intercambio de iniciativa"
@@ -2740,7 +2742,7 @@
   },
   "longRest": {
     "name": "Descanso largo",
-    "description": "Un Descanso Largo es un período de inactividad prolongada —de al menos 8 horas— disponible para cualquier criatura. Durante un Descanso Largo, duermes durante al menos 6 horas y realizas no más de 2 horas de actividad ligera, como leer, hablar, comer o hacer guardia.\nDurante el sueño, sufres la condición de Inconsciente. Tras terminar un Descanso Largo, debes esperar al menos 16 horas antes de comenzar otro.\nRecuperas todos los Puntos de Golpe perdidos y todos los Dados de Puntos de Golpe gastados."
+    "summary": "Un Descanso Largo es un período de inactividad prolongada —de al menos 8 horas— disponible para cualquier criatura. Durante un Descanso Largo, duermes durante al menos 6 horas y realizas no más de 2 horas de actividad ligera, como leer, hablar, comer o hacer guardia."
   },
   "longstrider": {
     "name": "Zancada prodigiosa",
@@ -3180,7 +3182,8 @@
     "summary": "Añade un Dado de Energía Psiónica a una prueba de característica de Estudio."
   },
   "offHandAttack": {
-    "name": "Ataque de Segunda Mano"
+    "name": "Ataque de Segunda Mano",
+    "summary": "Cuando realizas la acción de Atacar con un arma Ligera, realizas un ataque adicional con una arma Ligera diferente como Acción Adicional."
   },
   "oneThirdCaster": {
     "name": "Un Tercio Lanzador"
@@ -3197,7 +3200,8 @@
     "name": "Técnica de la mano abierta"
   },
   "opportunityAttack": {
-    "name": "Ataque de oportunidad"
+    "name": "Ataque de oportunidad",
+    "summary": "Usas tu Reacción para realizar un ataque cuerpo a cuerpo contra una criatura que sale de tu alcance."
   },
   "orc": {
     "name": "Orco",
@@ -3765,7 +3769,8 @@
     "summary": "Disparas un rayo verdoso que inflige daño de veneno y una enfermedad repulsiva."
   },
   "ready": {
-    "name": "Preparar una acción"
+    "name": "Preparar una acción",
+    "summary": "Realizas la acción de Preparar para esperar una circunstancia concreta antes de actuar. Para ello, realizas esta acción en tu turno, lo que te permite actuar mediante una Reacción antes del inicio de tu siguiente turno."
   },
   "reanimatedCompanion": {
     "name": "Compañero Reanimado"
@@ -3948,7 +3953,8 @@
     "description": "Cuando lances un conjuro que obligue a hacer una tirada de salvación, tus aliados automáticamente la superan y no sufren daño si normalmente sufrirían la mitad."
   },
   "search": {
-    "name": "Buscar"
+    "name": "Buscar",
+    "summary": "Realizas una prueba de Sabiduría para discernir algo que no es obvio."
   },
   "searingSmite": {
     "name": "Castigo abrasador",
@@ -4097,7 +4103,7 @@
   },
   "shortRest": {
     "name": "Descanso corto",
-    "description": "Un Descanso Corto es un período de inactividad de 1 hora, durante el cual una criatura no realiza nada más agotador que leer, hablar, comer o hacer guardia. Para comenzar un Descanso Corto, debes tener al menos 1 Punto de Golpe.\n\n**Gastar Dados de Puntos de Golpe.** Puedes gastar uno o más de tus Dados de Puntos de Golpe para recuperar Puntos de Golpe. Por cada Dado de Golpe gastado de esta manera, recuperas 1d$(attributes.hitDie)$(formatBonus(stats.con.mod)) Puntos de Golpe. Puedes decidir gastar un Dado de Golpe adicional tras cada tirada."
+    "summary": "Un Descanso Corto es un período de inactividad de 1 hora, durante el cual una criatura no realiza nada más agotador que leer, hablar, comer o hacer guardia. Para comenzar un Descanso Corto, debes tener al menos 1 Punto de Golpe."
   },
   "shortsword": {
     "name": "Espada Corta"
@@ -4432,7 +4438,8 @@
     "name": "Competencia con Herramienta de Estudiante de la Guerra"
   },
   "study": {
-    "name": "Estudiar"
+    "name": "Estudiar",
+    "summary": "Realizas una prueba de Inteligencia para estudiar tu memoria, un libro, una pista u otra fuente de conocimiento y recordar una información importante sobre ella."
   },
   "stunnedAdvantage": {
     "name": "Ventaja en estado Aturdido"

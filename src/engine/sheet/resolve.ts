@@ -81,10 +81,9 @@ export function resolveStatblock(statblock: Obj, opts: ResolveOptions = {}): Sta
 
 /** Activity texts the mechanic describer needs that are not part of the mechanic tree. */
 export interface ActivityEvaluated {
-    /** `$(summary)` / `$(description)`: the localized texts the narrative payload stands for. */
+    /** `$(summary)`: the localized text the narrative payload stands for. */
     summary: string;
-    description: string;
-    /** First line of the description (or summary), evaluated: the body of an activity without a mechanic. */
+    /** First line of the summary, evaluated: the body of an activity without a mechanic. */
     line: string;
     /** `$(attributes.spellcasting.save)` / `.attack`: the defaults of save and attack blocks. */
     spellSave: string;
@@ -142,7 +141,7 @@ function keyPrefixes(node: unknown, out: Set<string> = new Set()): Set<string> {
 /**
  * An activity ready for display: localized name/summary, the mechanic upcast (for `slotLevel`, else the character's
  * Pact Magic slot level) and evaluated, translated mechanic texts evaluated, structured `extra` lines rendered, and
- * the localized description evaluated with the activity's own scope. The mechanic describer reads this view and
+ * the localized summary evaluated with the activity's own scope. `description` is not read for activities. The mechanic describer reads this view and
  * evaluates nothing itself.
  */
 export function resolveActivity(activity: Obj, opts: ResolveActivityOptions = {}): ActivityView {
@@ -156,11 +155,10 @@ export function resolveActivity(activity: Obj, opts: ResolveActivityOptions = {}
 
     const name = localize(id, 'name', activity.name);
     const summary = (entry?.summary as string | undefined) || localize(id, 'summary', activity.summary);
-    const description = (entry?.description as string | undefined) || localize(id, 'description', activity.description);
     const env: ActivityTextEnv = {
         ctx, variables: scope,
         range: String(activity.range || ''), duration: String(activity.duration || ''),
-        summary: String(summary || ''), description: String(description || ''),
+        summary: String(summary || ''),
     };
     const text = (v: unknown) => evaluateActivityString(v, env);
     const evalIfTemplate = (v: unknown): unknown => (typeof v === 'string' && v.includes('$') ? text(v) : v);
@@ -170,7 +168,7 @@ export function resolveActivity(activity: Obj, opts: ResolveActivityOptions = {}
         name: evalIfTemplate(name !== activity.name ? name : activity.name),
         summary: summary !== activity.summary ? summary : activity.summary,
         mechanicTexts: {},
-        evaluated: { summary: '', description: '', line: '', spellSave: '', spellAttack: '' },
+        evaluated: { summary: '', line: '', spellSave: '', spellAttack: '' },
     };
     if (activity.range !== undefined) view.range = evalIfTemplate(activity.range);
     if (activity.duration !== undefined) view.duration = evalIfTemplate(activity.duration);
@@ -201,9 +199,9 @@ export function resolveActivity(activity: Obj, opts: ResolveActivityOptions = {}
             }
         }
     }
-    const firstLine = String(description || summary || '').split('\n')[0].trim();
+    const firstLine = String(summary || '').split('\n')[0].trim();
     view.evaluated = {
-        summary: text('$(summary)'), description: text('$(description)'), line: text(firstLine),
+        summary: text('$(summary)'), line: text(firstLine),
         spellSave: text('$(attributes.spellcasting.save)'), spellAttack: text('$(attributes.spellcasting.attack)'),
     };
 

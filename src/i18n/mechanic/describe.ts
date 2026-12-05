@@ -65,7 +65,7 @@ export function describeMechanic(
     const activityId = activity.id || '';
     const transEntry = translations?.[activityId] || (activity.name ? translations?.[activity.name] : null);
     // Already evaluated by `resolveActivity` (the localized texts the narrative payload and the fallback line stand for).
-    const resolved = activity.evaluated || { summary: '', description: '', line: '', spellSave: '', spellAttack: '' };
+    const resolved = activity.evaluated || { summary: '', line: '', spellSave: '', spellAttack: '' };
     const ev = (val: unknown): string => (val === null || val === undefined ? '' : String(val));
 
     // Translation lookups: by the stable key of the field (`<topNodeId>/<activityId>:<json path>`), which the data
@@ -148,7 +148,7 @@ export function describeMechanic(
         const key = keyOf(owner, 'name');
         return { raw: String(owner.name), tr: lookupLabel(key) || lookupText(key) };
     };
-    const narrativeText = (source: unknown): string => (source === 'description' ? resolved.description : resolved.summary);
+    const narrativeText = (): string => resolved.summary;
 
     // --- Payloads ---
     const duration = (d: Raw): DurationIR | null => {
@@ -178,7 +178,7 @@ export function describeMechanic(
         const strs = (v: Raw): string[] => asList(v).map(x => ev(x));
         switch (type) {
             case 'text': return { kind: 'text', text: txt(p.text, keyOf(p, 'text')) };
-            case 'narrative': return { kind: 'narrative', source: p.source === 'description' ? 'description' : 'summary', text: narrativeText(p.source) };
+            case 'narrative': return { kind: 'narrative', source: 'summary', text: narrativeText() };
             case 'damage':
                 return {
                     kind: 'damage', dice: dice(p.dice, p.min), text: fld(p, 'text'),
@@ -288,7 +288,7 @@ export function describeMechanic(
                     castingTime: p.castingTime ?? null, text: fld(p, 'text'),
                 };
             case 'transform': case 'summon':
-                return { kind: type, statblock: p.statblock };
+                return { kind: type, statblocks: (p.statblock === undefined ? [] : asList(p.statblock)).map((id: Raw) => spellOf(String(id))) };
             case 'choice':
                 return {
                     kind: 'choice', text: fld(p, 'text'),
@@ -369,7 +369,8 @@ export function describeMechanic(
         if (t.event) {
             return {
                 kind: 'events', events: asList(t.event), attackFilter: t.attackFilter ?? null,
-                spellFilter: t.spellFilter ?? null, saveFilter: t.saveFilter ?? null,
+                spellFilter: t.spellFilter ? { ...t.spellFilter, ...(t.spellFilter.name ? { nameRef: spellOf(String(t.spellFilter.name)) } : {}) } : null,
+                saveFilter: t.saveFilter ?? null,
                 actionFilter: t.actionFilter?.action ?? null, subject: t.subject ?? null,
                 whileState: t.while ?? null, frequency: t.frequency ?? null,
                 range: t.range !== undefined ? String(ev(t.range)) : null,
@@ -379,10 +380,15 @@ export function describeMechanic(
     };
 
     // --- Blocks ---
+    /** An evaluated range; a bare number is a distance in feet. */
+    const distance = (v: Raw): string => {
+        const s = String(ev(v)).trim();
+        return /^\d+$/.test(s) ? `${s} feet` : s;
+    };
     const describeBlock = (block: Raw, index: number): Block => {
         const pattern: string | undefined = block.pattern;
         const target = block.target;
-        const range = ev(target?.range || activity.range || '').trim();
+        const range = distance(target?.range || activity.range || '');
         const dcRaw = block.save ? ev(block.save.dc || resolved.spellSave) : '';
         const isSave = pattern === 'save';
         const saveDc = isSave && dcRaw ? dcRaw : resolved.spellSave;
@@ -396,10 +402,10 @@ export function describeMechanic(
         };
         const list = (l: Raw) => describeList(l, saveDc);
 
-        // A narrative payload stands for the activity's localized summary/description as the block text.
+        // A narrative payload stands for the activity's localized summary as the block text.
         const listed: Raw[] | null = block.payloads === undefined || block.payloads === null ? null : asList(block.payloads);
         const narrativeP = listed?.find(p => p && typeof p === 'object' && p.type === 'narrative');
-        const narrative = narrativeP ? { source: (narrativeP.source === 'description' ? 'description' : 'summary') as 'summary' | 'description', text: narrativeText(narrativeP.source) } : null;
+        const narrative = narrativeP ? { source: 'summary' as const, text: narrativeText() } : null;
         const rest: Raw[] | null = narrative ? listed!.filter(p => p !== narrativeP) : listed;
         const blockPayloads = rest && rest.length > 0 ? rest : (narrative ? undefined : block.payloads);
 
@@ -413,8 +419,8 @@ export function describeMechanic(
                 ? lookupText(keyOf(block, 'text')) : null,
             trigger: describeTrigger(block.trigger, block),
             range,
-            explicitRange: target?.range ? ev(target.range).trim() : '',
-            inheritedRange: index === 0 ? ev(activity.range || '').trim() : '',
+            explicitRange: target?.range ? distance(target.range) : '',
+            inheritedRange: index === 0 ? distance(activity.range || '') : '',
             target: describeTarget(target),
             ctx,
             repeat: rawRepeat ? String(rawRepeat).toLowerCase() : null,
@@ -561,7 +567,7 @@ export function describeMechanic(
             : pr?.rollTable ? { kind: 'rollTable', dice: String(ev(pr.rollTable.dice)) } : null;
         body = effective.mode === 'choice'
             ? { kind: 'choice', blocks: blocks.map(b => describeBlock(b, 0)), trigger, text, prompt, reaction }
-            : { kind: 'succession', blocks: blocks.map((b, i) => describeBlock(b, i)), trigger, text };
+            : { kind: 'succession', blocks: blocks.map((b, i) => describeBlock(b, i)), trigger, text, reaction };
     } else {
         body = { kind: 'single', block: describeBlock(effective, 0) };
     }

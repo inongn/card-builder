@@ -74,6 +74,18 @@ describe('resolveActivity', () => {
         expect(plain.name).toBe('Z');
     });
 
+    it('never reads `description`: the fallback line is the first line of the summary', () => {
+        const noMech = { id: 'dash', name: 'Dash', summary: 'You gain extra movement.\nSecond line.', description: 'Old text that must not show.' };
+        const v = resolveActivity(noMech, { character: char });
+        expect(v.evaluated.line).toBe('You gain extra movement.');
+        expect(v.evaluated).not.toHaveProperty('description');
+        const withDesc = resolveActivity({ id: 'x', name: 'X', description: 'Only a description' }, { character: char, localize: (id, f, fb) => (f === 'description' ? 'localized description' : fb) });
+        expect(withDesc.evaluated.line).toBe('');
+        // `$(description)` is no longer an alias: it stays as unresolved source text.
+        const t = resolveActivity({ id: 'y', name: 'Y', summary: 's', description: 'd', mechanic: { pattern: 'text', text: 'see $(description)' } }, { character: char });
+        expect(JSON.stringify(t.mechanic)).not.toContain('"see d"');
+    });
+
     it('renders the structured restore-charges line per quantity', () => {
         const rest = { id: 'shortRest', name: 'Short Rest', extra: [{ resourceId: 'rage', quantity: 1 }, { resourceId: 'rage', quantity: 2 }, { name: 'N', description: 'D' }] };
         const v = resolveActivity(rest, { character: char });

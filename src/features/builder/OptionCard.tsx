@@ -56,11 +56,12 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
             return resolveOptionSummary(characterData, rawSummary);
         }
 
+        // An Activity shows its summary only (its mechanic is on the sheet; weapons have the chip line); `description` is not used on activities.
+        if (fullOpt.type === 'Activity') return '';
+
+        // Other nodes (features, traits, species...) fall back to the first sentence of their description.
         const rawText = localize(fullOpt.id, 'description', fullOpt.description);
         if (!rawText) return '';
-
-        // Suppress generic "You strike with your X" boilerplate descriptions since the chip line handles weapon summaries
-        if (rawText.includes('You strike with your')) return '';
 
         const evaluated = resolveOptionSummary(characterData, rawText);
 

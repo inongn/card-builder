@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import { formatActivityMechanic, formatActivityMechanicEs } from './resolved';
+
+// Renderer gaps from docs/authoring/open-questions.md section B, in both languages.
+const ch = { meta: { level: 5 }, attributes: { prof: 3 }, resources: [], activities: [] };
+const names = { steelDefender: { name: 'Steel Defender' }, divineSmite: { name: 'Divine Smite' } };
+const act = (mechanic: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({ id: 'x', name: 'X', time: 'action', range: 'self', ...extra, mechanic });
+const auto = (payloads: unknown, target: unknown = { type: 'self' }) => act({ pattern: 'automatic', target, payloads });
+const en = (a: unknown) => formatActivityMechanic(a as never, ch as never, names as never);
+const es = (a: unknown, t: Record<string, unknown> = {}) => formatActivityMechanicEs(a as never, ch as never, t as never);
+const trig = (trigger: unknown, time = 'reaction') =>
+    act({ pattern: 'automatic', trigger, target: { type: 'self' }, payloads: [{ type: 'text', text: 'do it' }] }, { time });
+
+describe('rollModifier floor and reroll', () => {
+    it('floor: treat a low d20 roll as the value', () => {
+        const a = auto([{ type: 'rollModifier', mode: 'floor', value: 10, rolls: [{ kind: 'check', ability: 'cha' }] }]);
+        expect(en(a)).toBe('**X.** You treat a d20 roll of 9 or lower as a 10 on Charisma checks.');
+        expect(es(a)).toBe('**X.** Tratas una tirada de d20 de 9 o menos como un 10 en las pruebas de Carisma.');
+        expect(en(a)).not.toContain('Disadvantage');
+        expect(es(a)).not.toContain('Desventaja');
+    });
+    it('floor: third person and a value that needs "an"', () => {
+        const a = auto([{ type: 'rollModifier', mode: 'floor', value: 8 }], { type: 'single', range: '30 feet' });
+        expect(en(a)).toContain('treats a d20 roll of 7 or lower as an 8');
+        expect(en(a)).not.toContain('Disadvantage');
+        expect(en(auto([{ type: 'rollModifier', mode: 'floor', value: 8 }]))).toContain('treat a d20 roll of 7 or lower as an 8');
+    });
+    it('reroll', () => {
+        const a = auto([{ type: 'rollModifier', mode: 'reroll', rolls: [{ kind: 'save' }] }]);
+        expect(en(a)).toBe('**X.** You reroll the d20 on saving throws, using the new roll.');
+        expect(es(a)).toBe('**X.** Vuelves a tirar el d20 en las tiradas de salvación, usando el nuevo resultado.');
+        const b = auto([{ type: 'rollModifier', mode: 'reroll', value: 1, rolls: [{ kind: 'd20Test' }] }]);
+        expect(en(b)).toContain('when it shows 1 or lower');
+        expect(es(b)).toContain('cuando muestra 1 o menos');
+    });
+});
+
+describe('healing payload in an automatic block', () => {
+    it('prints a verb', () => {
+        const temp = auto([{ type: 'healing', healing: { type: 'tempHitPoints', dice: '1d6+2' } }]);
+        expect(en(temp)).toBe('**X.** You gain 1d6+2 Temporary Hit Points.');
+        expect(es(temp)).toBe('**X.** Ganas 1d6+2 Puntos de Golpe Temporales.');
+        const hp = auto([{ type: 'healing', healing: { dice: '1d6+2' } }]);
+        expect(en(hp)).toBe('**X.** You regain 1d6+2 Hit Points.');
+        expect(es(hp)).toBe('**X.** Recuperas 1d6+2 Puntos de Golpe.');
+    });
+    it('conjugates for another creature', () => {
+        const a = auto([{ type: 'healing', healing: { dice: '2d4' } }], { type: 'single', range: '30 feet' });
+        expect(en(a)).toContain('regains 2d4 Hit Points');
+        expect(es(a)).toContain('recupera 2d4 Puntos de Golpe');
+    });
+});
+
+describe('extra damage rider', () => {
+    it('has a verb and a subject', () => {
+        const a = act({
+            pattern: 'automatic', trigger: { event: 'hit_with_attack' }, target: { inherit: 'trigger' },
+            payloads: [{ type: 'damage', dice: '2d6', damageType: 'radiant', extra: true }],
+        });
+        expect(en(a)).toBe('**X.** When you hit a creature with an attack, the target takes an extra 2d6 Radiant damage.');
+        expect(es(a)).toContain('el objetivo recibe 2d6 de daño radiante adicional');
+    });
+    it('same type damage', () => {
+        const a = auto([{ type: 'damage', dice: '1d6', damageType: 'same type' }]);
+        expect(en(a)).toBe('**X.** You deal 1d6 damage of the same type.');
+        expect(es(a)).toBe('**X.** Infliges 1d6 de daño del mismo tipo.');
+    });
+});
+
+describe('numeric ranges are distances in feet', () => {
+    it('within 60 feet', () => {
+        const a = act({
+            pattern: 'save', save: { ability: 'dex', dc: 15 }, target: { type: 'multiple', range: 60, count: 3 },
+            failure: { type: 'damage', dice: '2d6', damageType: 'fire' },
+        });
+        expect(en(a)).toContain('up to 3 targets within 60 feet');
+        expect(es(a)).toContain('hasta 3 objetivos a 60 pies');
+    });
+    it('area centered on a point', () => {
+        const b = act({
+            pattern: 'save', save: { ability: 'dex', dc: 15 }, target: { aoe: { shape: 'sphere', size: 20 }, range: 60 },
+            failure: { type: 'damage', dice: '2d6', damageType: 'fire' },
+        });
+        expect(en(b)).toContain('centered on a point within 60 feet');
+        expect(es(b)).toContain('centrada en un punto a 60 pies');
+    });
+});
+
+describe('area shapes', () => {
+    const area = (shape: string, size: number) => act({
+        pattern: 'save', save: { ability: 'dex', dc: 15 }, target: { aoe: { shape, size }, range: 'self' },
+        failure: { type: 'damage', dice: '2d6', damageType: 'fire' },
+    });
+    it('cone, cube and emanation sizes are not radii', () => {
+        expect(en(area('cone', 15))).toContain('15-foot Cone');
+        expect(en(area('cube', 20))).toContain('20-foot Cube');
+        expect(en(area('emanation', 10))).toContain('10-foot Emanation');
+        expect(en(area('sphere', 20))).toContain('20-foot-radius Sphere');
+        expect(es(area('cone', 15))).toContain('un cono de 15 pies');
+        expect(es(area('emanation', 10))).toContain('una emanación de 10 pies');
+        expect(es(area('sphere', 20))).toContain('de 20 pies de radio');
+    });
+});
+
+describe('summon and transform use localized names', () => {
+    it('English names', () => {
+        expect(en(auto([{ type: 'summon', statblock: 'steelDefender' }]))).toBe('**X.** You summon Steel Defender.');
+        expect(en(auto([{ type: 'transform', statblock: ['steelDefender'] }]))).toBe('**X.** You transform into a Steel Defender.');
+        expect(en(auto([{ type: 'summon', statblock: 'giantSpider' }]))).toContain('Giant Spider');
+    });
+    it('Spanish names come from the translations by id', () => {
+        const t = { steelDefender: { name: 'Defensor de Acero' } };
+        expect(es(auto([{ type: 'summon', statblock: 'steelDefender' }]), t)).toBe('**X.** Invocas a Defensor de Acero.');
+        expect(es(auto([{ type: 'transform', statblock: ['steelDefender'] }]), t)).toBe('**X.** Te transformas en Defensor de Acero.');
+    });
+});
+
+describe('trigger subject and filters', () => {
+    it('another creature acts against you (Riposte)', () => {
+        const a = trig({ event: 'miss_with_attack', subject: 'creature', attackFilter: { classification: 'melee' } });
+        expect(en(a)).toContain('_Trigger:_ When a creature misses you with a melee attack.');
+        expect(es(a)).toContain('_Desencadenante:_ Cuando una criatura te falla con un ataque cuerpo a cuerpo.');
+    });
+    it('the default subject is you', () => {
+        const a = trig({ event: 'miss_with_attack' });
+        expect(en(a)).toContain('When you miss with an attack.');
+        expect(es(a)).toContain('Cuando fallas un ataque.');
+        expect(en(trig({ event: 'miss_with_attack', subject: 'you' }))).toContain('When you miss with an attack.');
+    });
+    it('ally and enemy subjects', () => {
+        expect(en(trig({ event: 'hit_with_attack', subject: 'enemy' }))).toContain('When an enemy hits you with an attack.');
+        expect(es(trig({ event: 'hit_with_attack', subject: 'enemy' }))).toContain('Cuando un enemigo te impacta con un ataque.');
+        expect(en(trig({ event: 'make_attack', subject: 'ally' }))).toContain('When an ally makes an attack.');
+        expect(en(trig({ event: 'take_damage', subject: 'creature' }))).toContain('When a creature takes damage.');
+    });
+    it('attack filter qualifies be_hit, hit and make_attack (Parry, Divine Smite)', () => {
+        expect(en(trig({ event: 'be_hit', attackFilter: { classification: 'melee' } }))).toContain('When you are hit by a melee attack.');
+        expect(es(trig({ event: 'be_hit', attackFilter: { classification: 'melee' } }))).toContain('Cuando recibes un impacto de un ataque cuerpo a cuerpo.');
+        expect(en(trig({ event: 'hit_with_attack', attackFilter: { classification: 'ranged' } }))).toContain('hit a creature with a ranged attack');
+        expect(en(trig({ event: 'make_attack', attackFilter: { classification: 'melee', type: 'weapon' } }))).toContain('make a melee weapon attack');
+        const smite = trig({ event: 'hit_with_attack', attackFilter: { classification: 'melee', type: 'weaponOrUnarmed' } }, 'bonus_action');
+        expect(en(smite)).toContain('When you hit a creature with a melee weapon or Unarmed Strike');
+        expect(es(smite)).toContain('con un arma cuerpo a cuerpo o Ataque sin Armas');
+    });
+    it('spell and save filters', () => {
+        expect(en(trig({ event: 'cast_spell', spellFilter: { name: 'divineSmite' } }))).toContain('When you cast Divine Smite.');
+        expect(en(trig({ event: 'cast_spell', spellFilter: { school: ['evocation', 'conjuration'] } }))).toContain('When you cast an Evocation or Conjuration spell.');
+        expect(en(trig({ event: 'fail_save', saveFilter: { ability: ['dex'] } }))).toContain('fail a Dexterity saving throw');
+    });
+    it('a trigger on a multi-block mechanic is printed', () => {
+        const a = act({
+            trigger: { event: 'be_hit' },
+            blocks: [
+                { pattern: 'automatic', target: { type: 'self' }, payloads: [{ type: 'text', text: 'one' }] },
+                { name: 'B', pattern: 'automatic', target: { type: 'self' }, payloads: [{ type: 'text', text: 'two' }] },
+            ],
+        }, { time: 'reaction' });
+        expect(en(a)).toContain('_Trigger:_ When you are hit by an attack. _Response:_');
+        expect(es(a)).toContain('_Desencadenante:_ Cuando recibes un impacto de un ataque. _Efecto:_');
+    });
+});
+
+describe('flat damage reduction', () => {
+    it('reads like the structured form', () => {
+        expect(en(auto([{ type: 'damageReduction', flat: 3 }]))).toBe('**X.** You reduce the damage taken by 3.');
+    });
+});

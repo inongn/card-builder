@@ -11,13 +11,12 @@ the engine (`src/engine/`) and real files under `data/`. Where the code and
 the data disagree, the disagreement is listed in
 [open-questions.md](open-questions.md) instead of being resolved here.
 
-Pending changes owned by other work (do not treat the following as final):
-the card view is being removed (fields that only the card reads are noted
-as such), long prose `description` on activities that have a `mechanic` is
-being replaced by a short `summary`, statblock `cr`/`challenge` is being
-dropped while `languages` and `vulnerabilities` get rendered, and the level
-cap is 8 (no content above level 8; every `progression(...)` list has 8
-entries).
+Settled rules: there is no card view; an Activity's text is its `summary`
+(narrative) or its `mechanic` block, and `description` is not used on
+Activities (`data:check` rejects it). Pending changes owned by other work:
+statblock `cr`/`challenge` is being dropped while `languages` and
+`vulnerabilities` get rendered. The level cap is 8 (no content above level
+8; every `progression(...)` list has 8 entries).
 
 ## 1. Files and identity
 
@@ -269,8 +268,8 @@ reasoning is in [README.md](README.md). Fields:
 | `duration` | `instantaneous` | free text. `concentration, up to 1 hour` (or `Concentration, ...`) is parsed with a regex and rendered as "Concentration: Up to 1 hour". `instantaneous` is hidden. Casing varies in the data. |
 | `resource` | none | the resource mini-language (section 2.8.1) |
 | `mechanic` | none | see [mechanic-reference.md](mechanic-reference.md) |
-| `summary` | none | one line; also the fallback body when there is no mechanic |
-| `description` | none | prose. Today it overrides the mechanic render on the card, which is being reversed. It is NOT extracted into `data.json` for activities. |
+| `summary` | none | one line. The narrative text a `{type: narrative, source: summary}` payload prints, the body of an Activity with no mechanic (first line) and the builder option-list text. Translated in `locales/es/data.json`. |
+| `description` | none | **not allowed on Activities** (`data:check` error `activity-description`). Say it in `summary` (narrative) or in the `mechanic` block. |
 | `tags` | none | free vocabulary plus a few engine tags (section 6) |
 | `condition` | none | level gate etc. |
 | `extra` | none | list of `{name, description}` shown under the body (for example "Using a Higher-Level Spell Slot") |
@@ -550,7 +549,7 @@ Free vocabulary, with these exceptions that code reads:
 | `ritual` | sheet | appends "Ritual" |
 | `damageSpell`, `healingSpell` | builder | filter chips |
 | `<class>Subclass` (e.g. `fighterSubclass`) | builder | `isSubclassTag`: puts a Slot under the subclass step |
-| `class`, `species`, `background`, `feat` (and `originFeat`, `generalFeat`) | sheet | kind label and card kind |
+| `class`, `species`, `background`, `feat` (and `originFeat`, `generalFeat`) | sheet | kind label |
 | `primalCompanion`, `steed`, `familiar`, `titanFormTemplate`, `wildShapeTemplate`, `lunarWildShape` | sheet | statblock grouping |
 | `item`, armor tags (`lightArmor`, `mediumArmor`, `heavyArmor`) | builder | chips |
 | `restActivity` | print view | excludes the core rest activities from the printed list |

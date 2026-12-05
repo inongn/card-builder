@@ -30,38 +30,6 @@
       },
       "additionalProperties": false
     },
-    "DamageEntry": {
-      "type": "object",
-      "properties": {
-        "dice": {
-          "anyOf": [
-            { "$ref": "#/$defs/DiceFormula" },
-            { "type": "string" },
-            {
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  { "$ref": "#/$defs/DiceFormula" },
-                  { "type": "string" }
-                ]
-              }
-            }
-          ]
-        },
-        "type": {
-          "anyOf": [
-            { "type": "string" },
-            {
-              "type": "array",
-              "items": { "type": "string" }
-            }
-          ]
-        },
-        "min": { "$ref": "#/$defs/NumberOrExpression" },
-        "text": { "type": "string" }
-      },
-      "additionalProperties": false
-    },
     "HealingEntry": {
       "type": "object",
       "properties": {
@@ -207,8 +175,8 @@
         },
         "subject": {
           "type": "string",
-          "enum": ["you", "creature"],
-          "description": "Who performs the event. Defaults to the event's own default subject (see mechanicFormatter TRIGGER_EVENT_PHRASES)."
+          "enum": ["you", "creature", "ally", "enemy"],
+          "description": "Who performs the event: you (default; the event's own default subject applies), or another creature (any creature, an ally, an enemy). For attack events the other creature acts against you: miss_with_attack + creature reads 'When a creature misses you with an attack' (Riposte)."
         },
         "while": {
           "type": "string",
@@ -416,6 +384,8 @@
         "extra": { "type": "boolean", "description": "Rendered as 'an extra <dice> <Type> damage' (added to damage another source deals)." },
         "text": { "type": "string" }
       },
+      "required": ["type"],
+      "anyOf": [{ "required": ["dice"] }, { "required": ["text"] }],
       "additionalProperties": false
     },
     "ConditionPayload": {
@@ -442,6 +412,7 @@
         "location": { "type": "string" },
         "text": { "type": "string" }
       },
+      "required": ["type", "condition"],
       "additionalProperties": false
     },
     "TargetRollEnum": {
@@ -564,6 +535,8 @@
           ]
         }
       },
+      "required": ["type"],
+      "anyOf": [{ "required": ["modifierType"] }, { "required": ["mode"] }, { "required": ["text"] }],
       "additionalProperties": false
     },
     "ActionPayload": {
@@ -607,6 +580,8 @@
         "count": { "$ref": "#/$defs/NumberOrExpression" },
         "text": { "type": "string" }
       },
+      "required": ["type"],
+      "anyOf": [{ "required": ["actionType"] }, { "required": ["action"] }, { "required": ["options"] }, { "required": ["all"] }, { "required": ["attackName"] }, { "required": ["text"] }],
       "additionalProperties": false
     },
     "TransformPayload": {
@@ -625,6 +600,7 @@
         },
         "text": { "type": "string" }
       },
+      "required": ["type", "statblock"],
       "additionalProperties": false
     },
     "SummonPayload": {
@@ -643,6 +619,7 @@
         },
         "text": { "type": "string" }
       },
+      "required": ["type", "statblock"],
       "additionalProperties": false
     },
     "StatModifierPayload": {
@@ -669,6 +646,7 @@
         "hover": { "type": "boolean" },
         "text": { "type": "string" }
       },
+      "required": ["type", "stat"],
       "additionalProperties": false
     },
     "MovementPayload": {
@@ -693,6 +671,8 @@
         "provokesOpportunityAttacks": { "type": "boolean" },
         "text": { "type": "string" }
       },
+      "required": ["type"],
+      "anyOf": [{ "required": ["direction"] }, { "required": ["distance"] }, { "required": ["text"] }],
       "additionalProperties": false
     },
     "TextPayload": {
@@ -844,6 +824,7 @@
         "text": { "type": "string" }
       },
       "required": ["type"],
+      "required": ["type", "conditions"],
       "additionalProperties": false
     },
     "ActionName": {
@@ -985,6 +966,8 @@
         "text": { "type": "string" }
       },
       "required": ["type"],
+      "required": ["type"],
+      "anyOf": [{ "required": ["bright"] }, { "required": ["dim"] }],
       "additionalProperties": false
     },
     "SensePayload": {
@@ -1004,7 +987,7 @@
       "type": "object",
       "properties": {
         "type": { "type": "string", "const": "narrative" },
-        "source": { "type": "string", "enum": ["summary", "description"] }
+        "source": { "type": "string", "enum": ["summary"], "description": "The activity's own (localized) summary stands for this payload. `description` is not used on activities." }
       },
       "required": ["type", "source"],
       "additionalProperties": false
@@ -1031,7 +1014,6 @@
         { "$ref": "#/$defs/NarrativePayload" },
         { "$ref": "#/$defs/TextPayload" },
         { "$ref": "#/$defs/ChoicePayload" },
-        { "$ref": "#/$defs/DamageEntry" },
         { "type": "string" }
       ]
     },

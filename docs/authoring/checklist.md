@@ -95,8 +95,8 @@ propertyId}]}`.
 ## 4. Spanish translations
 
 - `locales/es/data.json`: `id -> {name, summary, description}`. English is
-  derived from the YAML; only Spanish is hand-written. Activities do not
-  export `description` (only `name` and `summary`); Statblock
+  derived from the YAML; only Spanish is hand-written. Activities have no
+  `description` (only `name` and `summary` are exported and translated); Statblock
   `actions`/`bonusActions`/`reactions` entries are walked too.
 - `locales/es/mechanic.json`: keys `texts`, `labels`, `phrases`. A key for
   a mechanic string looks like `<topNodeId>/<activityId>:<jsonpath>`.
@@ -133,11 +133,12 @@ propertyId}]}`.
 Before accepting a port, open it in the builder, build the level 1, 3, 5
 and 8 characters and look at:
 
-1. Sheet: every feature in the source appears somewhere (as an activity
-   card, a trait, or a number).
-2. Activity text: read the rendered sentence aloud. Check for the known
-   renderer gaps (missing verb after `healing` payloads, `floor` and
-   `reroll` modes printed as Disadvantage, "within 60" with no unit,
+1. Sheet: every feature in the source appears somewhere (as an activity,
+   a trait, or a number).
+2. Activity text: read the rendered sentence aloud. Check for the remaining
+   renderer gaps listed in [open-questions.md](open-questions.md) section B (the
+   verb after `healing` payloads, `floor`/`reroll` modes, units on numeric
+   ranges and raw summon ids are fixed; unknown shapes still print oddly,
    raw ids for summon/transform).
 3. Numbers: DCs, attack bonuses, dice counts at the level they should
    change. Changing the level input from 1 to 8 should change exactly
@@ -161,8 +162,8 @@ and 8 characters and look at:
     nearby, no `pattern: utility`.
 
 Warning signs that the schematization went too far: a payload that
-renders as raw ids or incomplete sentences; a `description` that repeats
-the mechanic; an Effect that targets something the sheet does not read.
+renders as raw ids or incomplete sentences; a `summary` that repeats the
+mechanic word for word; an Effect that targets something the sheet does not read.
 Warning signs that it did not go far enough: a Trait holding a dice
 expression or a recoverable resource; a number written as a literal that
 changes with level.

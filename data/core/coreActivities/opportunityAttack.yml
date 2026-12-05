@@ -1,5 +1,6 @@
 id: opportunityAttack
 name: Opportunity Attack
+summary: Use your Reaction to make one melee attack against a creature that moves out of your reach.
 type: Activity
 duration: instantaneous
 time: reaction

@@ -1,5 +1,6 @@
 id: offHandAttack
 name: Off-Hand Attack
+summary: When you take the Attack action with a Light weapon, make one extra attack with a different Light weapon as a Bonus Action.
 type: Activity
 duration: instantaneous
 time: bonus action

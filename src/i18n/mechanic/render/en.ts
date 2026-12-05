@@ -70,9 +70,12 @@ export function formatDistance(distStr: string): string {
     return str.replace(/\bfoot\b/gi, 'feet');
 }
 
+const isSameType = (s: string) => /^same( type)?$/i.test(s);
 function damageType(types: string[]): string {
-    return listJoin(types.map(s => (s === 'damage' ? '' : capitalize(s))).filter(Boolean), 'or');
+    return listJoin(types.map(s => (s === 'damage' || isSameType(s) ? '' : capitalize(s))).filter(Boolean), 'or');
 }
+/** " of the same type" when the damage repeats the type of the triggering damage (Redirect Attacks). */
+const sameTypeSuffix = (types: string[]): string => (types.some(isSameType) ? ' of the same type' : '');
 
 function filterText(filter: string[] | null, plural: boolean): string {
     if (!filter || filter.length === 0) return plural ? 'creatures' : 'creature';
@@ -101,17 +104,83 @@ function joinOr(arr: string[]): string {
     return listJoin(arr, 'or');
 }
 
+/** "a melee weapon attack" / "an attack": the attack an event is about, from its `attackFilter`. */
+function attackPhrase(f: { classification?: string; type?: string } | null): string {
+    const cls = f?.classification === 'finesse' ? 'melee' : f?.classification;
+    const type = f?.type === 'weapon' || f?.type === 'spell' ? f.type : null;
+    const words = [cls, type].filter(Boolean) as string[];
+    const noun = words.length > 0 ? `${words.join(' ')} attack` : 'attack';
+    return `${article(noun)} ${noun}`;
+}
+
+const OTHER_SUBJECTS: Record<string, string> = { creature: 'a creature', ally: 'an ally', enemy: 'an enemy' };
+
+/** Phrase of one trigger event, with `subject: creature|ally|enemy` (somebody else performs it; attacks are aimed at you) and the filters. */
+function eventPhrase(e: string, t: Extract<Trigger, { kind: 'events' }>): { subject: string | null; phrase: string } | null {
+    const base = TRIGGER_EVENT_PHRASES[e];
+    if (!base) return null;
+    const af = t.attackFilter;
+    const atk = attackPhrase(af);
+    const weaponOrUnarmed = af?.type === 'weaponOrUnarmed';
+    const cls = af?.classification === 'finesse' ? 'melee' : af?.classification;
+    const who = t.subject && OTHER_SUBJECTS[t.subject] ? OTHER_SUBJECTS[t.subject] : null;
+    const hitWith = weaponOrUnarmed ? `a ${cls ? `${cls} ` : ''}weapon or Unarmed Strike` : atk;
+    if (who) {
+        const others: Record<string, string> = {
+            make_attack: `${who} makes ${atk}`,
+            hit_with_attack: `${who} hits you with ${hitWith}`,
+            miss_with_attack: `${who} misses you with ${atk}`,
+            be_hit: `${who} is hit by ${atk}`,
+            take_damage: `${who} takes damage`,
+            make_save: `${who} makes a saving throw`,
+            fail_save: `${who} fails a saving throw`,
+            make_check: `${who} makes an ability check`,
+            fail_check: `${who} fails an ability check`,
+            roll_initiative: `${who} rolls Initiative`,
+            roll_damage: `${who} rolls damage`,
+            land_crit: `${who} scores a critical hit`,
+            cast_spell: `${who} casts a spell`,
+            take_action: `${who} takes ${t.actionFilter ? `the ${ACTION_NAMES[t.actionFilter] ?? t.actionFilter} action` : 'an action'}`,
+        };
+        if (others[e]) return { subject: null, phrase: others[e] };
+    }
+    let phrase = base.phrase;
+    switch (e) {
+        case 'take_action': if (t.actionFilter) phrase = `take the ${ACTION_NAMES[t.actionFilter] ?? t.actionFilter} action`; break;
+        case 'make_attack': phrase = `make ${atk}`; break;
+        case 'hit_with_attack': phrase = `hit a creature with ${hitWith}`; break;
+        case 'miss_with_attack': phrase = `miss with ${atk}`; break;
+        case 'be_hit': phrase = `are hit by ${atk}`; break;
+        case 'cast_spell': {
+            const sf = t.spellFilter;
+            if (sf?.name) phrase = `cast ${sf.nameRef?.en ?? sf.name}`;
+            else if (sf?.school) {
+                const schools = (Array.isArray(sf.school) ? sf.school : [sf.school]).map(capitalize);
+                phrase = `cast ${article(schools[0])} ${listJoin(schools, 'or')} spell`;
+            }
+            break;
+        }
+        case 'make_save': case 'fail_save': {
+            const ab = t.saveFilter?.ability;
+            if (ab) {
+                const names = (Array.isArray(ab) ? ab : [ab]).map(a => ABILITY_NAMES[String(a).toLowerCase()] ?? capitalize(String(a)));
+                phrase = phrase.replace('a saving throw', `${article(names[0])} ${listJoin(names, 'or')} saving throw`);
+            }
+            break;
+        }
+    }
+    let subject = base.subject;
+    if (t.range && subject?.startsWith('you or a creature')) subject = `you or a creature within ${t.range} feet`;
+    return { subject, phrase };
+}
+
 export function formatTrigger(trigger: Trigger | null): string {
     if (!trigger) return '';
     if (trigger.kind === 'text') return trigger.text.text;
     const personal: ({ subject: string; phrase: string } | string)[] = [];
     const impersonal: string[] = [];
     for (const e of trigger.events) {
-        let entry = TRIGGER_EVENT_PHRASES[e];
-        if (entry && e === 'take_action' && trigger.actionFilter) entry = { ...entry, phrase: `take the ${ACTION_NAMES[trigger.actionFilter] ?? trigger.actionFilter} action` };
-        if (entry && e === 'hit_with_attack' && trigger.attackFilter?.type === 'weaponOrUnarmed') entry = { ...entry, phrase: 'hit a creature with a weapon or Unarmed Strike' };
-        if (entry && trigger.range && entry.subject?.startsWith('you or a creature')) entry = { ...entry, subject: `you or a creature within ${trigger.range} feet` };
-        if (entry && e === 'take_damage' && trigger.subject === 'creature') entry = { subject: null, phrase: 'a creature takes damage' };
+        const entry = eventPhrase(e, trigger);
         if (!entry) personal.push(String(e).replace(/_/g, ' '));
         else if (entry.subject === null) impersonal.push(entry.phrase);
         else personal.push({ subject: entry.subject, phrase: entry.phrase });
@@ -159,9 +228,10 @@ function formatRepeat(action: string | null, pattern: string | undefined): strin
     return ` _Repeat:_ On subsequent turns, you can take ${article(noun)} ${noun} to ${what}.`;
 }
 
-const sizePhraseOf = (shape: string, size: string, squareLike: boolean) => {
+/** "15-foot Cone", "20-foot Cube", "10-foot Emanation" (a side or length) versus "20-foot-radius Sphere" (a radius). */
+const sizePhraseOf = (shape: string, size: string) => {
     const s = shape.toLowerCase();
-    const flat = s === 'line' || s === 'wall' || (squareLike && (s === 'cube' || s === 'square'));
+    const flat = ['line', 'wall', 'cone', 'cube', 'square', 'emanation'].includes(s);
     return flat ? `${size}-foot ${shape}` : `${size}-foot-radius ${shape}`;
 };
 
@@ -174,7 +244,7 @@ function formatTargetText(t: Target | null, formattedRange: string, isAttack: bo
 
     if (t.aoe) {
         const shape = capitalize(t.aoe.shape);
-        const sizePhrase = sizePhraseOf(shape, t.aoe.size, false);
+        const sizePhrase = sizePhraseOf(shape, t.aoe.size);
         const isLine = shape.toLowerCase() === 'line';
         let rangePart = '';
         const lowerRange = cleanRange.toLowerCase();
@@ -329,7 +399,8 @@ function timedDamage(p: Extract<Payload, { kind: 'damage' }>): string {
     const type = damageType(p.types);
     const t = type ? ` ${type}` : '';
     const hasDie = /[0-9X]d[0-9X]/.test(d.replace(/\$\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, 'X'));
-    const extra = p.extra ? (hasDie ? `an extra ${d}${t} damage` : `${d} extra${t} damage`) : `${d}${t} damage`;
+    const same = sameTypeSuffix(p.types);
+    const extra = p.extra ? (hasDie ? `an extra ${d}${t} damage${same}` : `${d} extra${t} damage${same}`) : `${d}${t} damage${same}`;
     const tm = p.timing;
     if (!tm) return extra;
     if (tm.at === 'onHit') return tm.oncePerTurn ? `once per turn, deal ${extra}` : `your attacks deal ${extra} to the target`;
@@ -397,10 +468,24 @@ function rollModifierSpec(s: RollModSpec, ctx: ClauseCtx): string {
     const self = ctx.targetSelf;
     const pronoun = self ? (you ? 'you' : 'it') : 'the target';
     const possessive = self && you ? 'your' : 'its';
+    if (s.who === 'attackersAgainst' && (s.mode === 'bonus' || s.mode === 'penalty')) {
+        return `attack rolls against ${pronoun} are ${s.mode === 'bonus' ? 'increased' : 'reduced'} by ${dice(s.dice)}`;
+    }
     if (s.mode === 'bonus' || s.mode === 'penalty') {
         const formula = dice(s.dice);
         const target = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, s.scope === 'all', true);
         return s.mode === 'bonus' ? `adds ${formula} to ${target}` : `subtracts ${formula} from ${target}`;
+    }
+    if (s.mode === 'floor' || s.mode === 'reroll') {
+        const on = s.rolls.length > 0 ? ` on ${rollsPhrase(s.rolls, true, false)}` : '';
+        const v = s.dice?.text ?? null;
+        if (s.mode === 'floor') {
+            if (v === null) return `treats a low d20 roll as a higher number${on}`;
+            const n = Number(v);
+            const art = /^(8|11|18)/.test(v) ? 'an' : 'a';
+            return isNaN(n) ? `treats a d20 roll lower than ${v} as ${v}${on}` : `treats a d20 roll of ${n - 1} or lower as ${art} ${v}${on}`;
+        }
+        return `rerolls the d20${on}${v !== null ? ` when it shows ${v} or lower` : ''}, using the new roll`;
     }
     const word = s.mode === 'advantage' ? 'Advantage' : 'Disadvantage';
     if (s.who === 'attackersAgainst') return `attack rolls against ${pronoun} have ${word}`;
@@ -532,12 +617,12 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
                 if (d && !t.includes(d) && !/^(gain|add|deal|take|plus)\b/i.test(t)) return `${d} ${t}`.trim();
                 return t;
             }
-            return d ? `${d}${type ? ` ${type}` : ''} damage` : 'damage';
+            return d ? `${d}${type ? ` ${type}` : ''} damage${sameTypeSuffix(p.types)}` : 'damage';
         }
         case 'healing': {
             const label = p.temp ? 'Temporary Hit Points' : 'Hit Points';
             const d = dice(p.dice);
-            return d ? `${d} ${label}` : label;
+            return `${p.temp ? 'gain' : 'regain'} ${d ? `${d} ${label}` : label}`;
         }
         case 'condition': {
             const cond = p.conditions.map(capitalize).join(' and ');
@@ -586,7 +671,7 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             const dt = listJoin((p.damageTypes ?? []).map(capitalize).filter(Boolean), 'or');
             const typeStr = dt ? `${dt} ` : '';
             if (p.halve) return `${typeStr}damage taken is halved`;
-            return val ? `reduce ${typeStr}damage taken by ${val}` : '';
+            return val ? `reduce the ${typeStr}damage taken by ${val}` : '';
         }
         case 'teleport': {
             if (p.text && /^(you|the target|the spirit|the steed|the defender|the familiar|the vestige|the beast|the companion)\b/i.test(p.text.raw.trim())) {
@@ -620,8 +705,11 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             if (p.actionType === 'general') return 'take one additional action, except the Magic action';
             return `take ${p.actionType ? `a ${p.actionType}` : 'an action'}`;
         }
-        case 'transform': return `transform into a ${Array.isArray(p.statblock) ? p.statblock.join(' or ') : p.statblock}`;
-        case 'summon': return `summon ${Array.isArray(p.statblock) ? p.statblock.join(' or ') : p.statblock}`;
+        case 'transform': {
+            const names = p.statblocks.map(n => n.en);
+            return `transform into ${names.length > 0 ? `${article(names[0])} ${listJoin(names, 'or')}` : 'another form'}`;
+        }
+        case 'summon': return `summon ${listJoin(p.statblocks.map(n => n.en), 'or') || 'a creature'}`;
         case 'choice': {
             const lines = p.options.map(o => {
                 const name = o.name ? `**${o.name.raw}**: ` : '';
@@ -706,10 +794,10 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             }
         } else if (p.kind === 'rollModifier') {
             if (f) {
-                if (/^(has|adds|subtracts|rerolls|have|add|subtract|reroll)\b/i.test(f)) {
+                if (/^(has|adds|subtracts|rerolls|treats|have|add|subtract|reroll|treat)\b/i.test(f)) {
                     predicates.push(selfYou
-                        ? verbs(f, ['has', 'adds', 'subtracts', 'rerolls'], ['have', 'add', 'subtract', 'reroll'])
-                        : verbs(f, ['have', 'add', 'subtract', 'reroll', 'apply'], ['has', 'adds', 'subtracts', 'rerolls', 'applies']));
+                        ? verbs(f, ['has', 'adds', 'subtracts', 'rerolls', 'treats'], ['have', 'add', 'subtract', 'reroll', 'treat'])
+                        : verbs(f, ['have', 'add', 'subtract', 'reroll', 'treat', 'apply'], ['has', 'adds', 'subtracts', 'rerolls', 'treats', 'applies']));
                 } else others.push(f);
             }
         } else if (p.kind === 'action' && p.spec) {
@@ -718,6 +806,8 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             if (f) actionStrs.push(f);
         } else if (p.kind === 'defense') {
             if (f) predicates.push(f.replace(/^gain\b/i, selfYou ? 'gain' : 'has'));
+        } else if (p.kind === 'healing') {
+            if (f) predicates.push(selfYou ? f : f.replace(/^(re)?gain\b/, '$&s'));
         } else if (p.kind === 'restriction') {
             if (f) predicates.push(f);
         } else if (p.kind === 'damageReduction') {
@@ -822,7 +912,7 @@ function isPluralSubject(subject: string): boolean {
 function isDamageBody(str: string): boolean {
     if (!str) return false;
     const s = str.trim().toLowerCase();
-    return /^(\$\([^)]+\)\s*d[\w$()._+-]+|\d+d[\w$()._+\-\s]+?|\$\([^)]+\)|\d+)\s+([a-z/,\s]+)?damage\b/i.test(s) || /^[a-z/]+\s+damage\b/i.test(s);
+    return /^(an extra\s+)?(\$\([^)]+\)\s*d[\w$()._+-]+|\d+d[\w$()._+\-\s]+?|\$\([^)]+\)|\d+)\s+([a-z/,\s]+)?damage\b/i.test(s) || /^[a-z/]+\s+damage\b/i.test(s);
 }
 
 const SUBJECT_STARTS = [
@@ -934,7 +1024,7 @@ function renderAutomatic(b: Block): string {
 
     if (t?.aoe) {
         const shape = capitalize(t.aoe.shape);
-        const sizePhrase = sizePhraseOf(shape, t.aoe.size, true);
+        const sizePhrase = sizePhraseOf(shape, t.aoe.size);
         const rangePart = b.range && !/^self$/i.test(b.range) ? ` centered on a point within ${b.range}` : '';
         const lower = rawBody.toLowerCase().trim();
         body = ['sheds ', 'fills ', 'emanates ', 'spreads '].some(v => lower.startsWith(v))
@@ -995,7 +1085,7 @@ function renderAutomatic(b: Block): string {
 function renderAura(b: Block): string {
     const a = b.aura!;
     const shape = capitalize(a.shape);
-    const sizePhrase = sizePhraseOf(shape, a.size, true);
+    const sizePhrase = sizePhraseOf(shape, a.size);
     const isLine = shape.toLowerCase() === 'line';
     let location = '';
     if (shape.toLowerCase() === 'emanation' || /^self$/i.test(a.range)) location = isLine ? 'originating from you' : 'centered on you';
@@ -1108,5 +1198,8 @@ export function renderMechanic(ir: MechanicIR): string {
         const content = renderBlock(b);
         return content ? `${b.name && b.index > 0 ? `**${b.name.raw}.** ` : ''}${content}` : '';
     }).filter(Boolean);
-    return `${head} ${parts.join(' ')}${suffix}`;
+    // A trigger on the succession itself leads the whole text ("_Trigger:_ ... _Response:_" for a reaction).
+    const topTrigger = formatTrigger(body.trigger);
+    const lead = !topTrigger ? '' : body.reaction ? ` _Trigger:_ ${topTrigger}. _Response:_` : ` _Condition:_ ${topTrigger}.`;
+    return `${head}${lead} ${parts.join(' ')}${suffix}`;
 }

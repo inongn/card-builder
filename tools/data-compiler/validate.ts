@@ -196,10 +196,18 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
             if (n.mechanic !== undefined) {
                 if (!schemas.mechanic(n.mechanic)) {
                     const errs = schemas.mechanic.errors ?? [];
-                    const first = errs[0];
-                    const detail = errs.slice(0, 3).map(e => `${e.instancePath || '/'} ${e.message ?? ''}`).join('; ');
+                    // anyOf reports every branch; the deepest errors point at the payload that is actually wrong.
+                    // A payload is tried against every type: the `type` constant mismatches of the other types are noise.
+                    const relevant = errs.filter(e => e.keyword !== 'const' && e.keyword !== 'anyOf');
+                    const ranked = [...(relevant.length > 0 ? relevant : errs)].sort((x, y) => y.instancePath.length - x.instancePath.length);
+                    const first = ranked[0];
+                    const detail = ranked.slice(0, 3).map(e => `${e.instancePath || '/'} ${e.message ?? ''}`).join('; ');
                     report('error', 'mechanic-schema', f, [...p, 'mechanic', ...pointerToPath(first?.instancePath ?? '')], nodeId, `mechanic fails activityMechanic schema: ${detail}`);
                 }
+            }
+            // An Activity shows its `summary` (narrative) or its mechanic block; `description` is not read for activities.
+            if (n.description !== undefined) {
+                report('error', 'activity-description', f, [...p, 'description'], nodeId, 'Activity has a `description`, which is not used: write a `summary` (narrative) or a mechanic block');
             }
             const raw = n.resource;
             const parsed = parseActivityResource(raw, resourceIds);

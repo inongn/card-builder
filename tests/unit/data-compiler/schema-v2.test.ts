@@ -40,7 +40,6 @@ describe('schema v2: cast', () => {
         expect(payload({ type: 'cast', spell: 'command', noSlot: true, noMaterial: true, castingTime: 'bonus_action', duration: { while: 'active' } })).toBe(true);
     });
     it('rejects bad values and unknown fields', () => {
-        // NB: `required` is not enforced for payloads: the legacy untyped DamageEntry branch accepts any `{ type: <string> }`.
         expect(payload({ type: 'cast', spell: 'command', castingTime: 'minute' })).toBe(false);
         expect(payload({ type: 'cast', spell: 'command', slot: 1 })).toBe(false);
     });
@@ -165,7 +164,40 @@ describe('schema v2: choice prompt and narrative', () => {
     });
     it('accepts narrative payloads', () => {
         expect(payload({ type: 'narrative', source: 'summary' })).toBe(true);
-        expect(payload({ type: 'narrative', source: 'description' })).toBe(true);
+        expect(payload({ type: 'narrative', source: 'description' })).toBe(false); // description is not used on activities
         expect(payload({ type: 'narrative', source: 'flavor' })).toBe(false);
+    });
+});
+
+describe('payload strictness (no legacy untyped branch)', () => {
+    it('rejects an unknown payload type and a typed payload without its required fields', () => {
+        expect(payload({ type: 'sense' })).toBe(false);
+        expect(payload({ type: 'senze', kind: 'telepathy' })).toBe(false);
+        expect(payload({ type: 'damage' })).toBe(false);
+        expect(payload({ type: 'damage', dice: '1d6' })).toBe(true);
+        expect(payload({ type: 'condition' })).toBe(false);
+        expect(payload({ type: 'summon' })).toBe(false);
+        expect(payload({ type: 'summon', statblock: 'steelDefender' })).toBe(true);
+        expect(payload({ type: 'transform' })).toBe(false);
+        expect(payload({ type: 'statModifier', value: 2 })).toBe(false);
+        expect(payload({ type: 'rollModifier' })).toBe(false);
+        expect(payload({ type: 'rollModifier', mode: 'floor', value: 10 })).toBe(true);
+        expect(payload({ type: 'light' })).toBe(false);
+        expect(payload({ type: 'light', bright: 10 })).toBe(true);
+        expect(payload({ type: 'conditionCleanse' })).toBe(false);
+        expect(payload({ type: 'action' })).toBe(false);
+    });
+    it('rejects a typo in a payload field', () => {
+        expect(payload({ type: 'damage', dice: '1d6', damagType: 'fire' })).toBe(false);
+        expect(payload({ type: 'damage', dice: '1d6', damageType: 'fire' })).toBe(true);
+    });
+});
+
+describe('trigger subject', () => {
+    it.each(['you', 'creature', 'ally', 'enemy'])('accepts subject %s', subject => {
+        expect(trigger({ event: 'miss_with_attack', subject })).toBe(true);
+    });
+    it('rejects an unknown subject', () => {
+        expect(trigger({ event: 'miss_with_attack', subject: 'monster' })).toBe(false);
     });
 });

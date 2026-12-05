@@ -15,7 +15,7 @@ Evidence base: the 2024 rules text on https://dnd2024.wikidot.com/ (fetched 2026
 | # | Rules as written | Ours | Inferred principle | Where |
 |---|---|---|---|---|
 | T1 | Wild Shape: you learn 4 Beast forms from the Monster Manual list; Circle of the Moon has Circle Forms with stat tweaks. No Temporary HP from the base feature. | Wild Shape forms are **statblock templates** built from the character (`Beast of Land / Sea / Sky`, stats `$(stats.wis.score)`, AC 10 + Wis, one "Bestial Strike" attack using the spell attack bonus). Base Wild Shape grants Temporary HP = Druid level; Moon grants 3 x level and has 12 lunar templates (4 / 6 / 8 known). Resource is called "Channel Nature". | Replace monster lookup with a small set of templates that scale with the character; no outside book is needed at the table. | `data/classes/druid.yml`, `data/statblocks/wildShape/`, `data/classes/subclasses/druid/circleOfTheMoon.yml`, `docs/lunar_wild_shapes.md` |
-| T2 | Fighting Style feats are named Archery, Defense, Great Weapon Fighting, Interception, Protection, Thrown Weapon Fighting, Two-Weapon Fighting, Unarmed Fighting. | Renamed to agent nouns: Archer, Defender, Great Weapon Fighter, Interceptor, Protector, Thrown Weapon Fighter, Two-Weapon Fighter, Unarmed Fighter. Dueling and Blind Fighting do not exist. | Feat names read as "what you are" on a card title (inference; the ids are unchanged: `archery`, `defense`, ...). Dueling and Blind Fighting simply not ported yet. | `data/feats/fightingStyles/` |
+| T2 | Fighting Style feats are named Archery, Defense, Great Weapon Fighting, Interception, Protection, Thrown Weapon Fighting, Two-Weapon Fighting, Unarmed Fighting. | Renamed to agent nouns: Archer, Defender, Great Weapon Fighter, Interceptor, Protector, Thrown Weapon Fighter, Two-Weapon Fighter, Unarmed Fighter. Dueling and Blind Fighting do not exist. | Feat names read as "what you are" as a title (inference; the ids are unchanged: `archery`, `defense`, ...). Dueling and Blind Fighting simply not ported yet. | `data/feats/fightingStyles/` |
 | T3 | Armor of Agathys, Arms of Hadar, Hunger of Hadar keep their Forgotten Realms names in the 2024 PHB. | Renamed Eldritch Armor, Eldritch Arms, Eldritch Hunger (ids still `armorOfAgathys`, `armsOfHadar`, `hungerOfHadar`). The 2024 possessive removals (Acid Arrow, Hideous Laughter, Tiny Hut, Black Tentacles, ...) are faithful, not homebrew. | Strip setting-specific proper names that are not already neutralised by the 2024 book. | `data/spells/level1Spells/armorOfAgathys.yml`, `armsOfHadar.yml`, `level3Spells/hungerOfHadar.yml` |
 | T4 | 2024 PHB species: Aasimar, Dragonborn, Dwarf, Elf, Gnome, Goliath, Halfling, Human, Orc, Tiefling. | Also Gith (2 lineages), Leonin, Minotaur, Satyr, Triton (2014 Mythic Odysseys, not on the wiki) and Warforged (Eberron: Forge of the Artificer 2025, on the wiki). | The data set is a superset of the PHB; any playable 5e species is welcome, written in 2024 style. | `data/species/` |
 | T5 | PHB classes only (12). | Also **Artificer** (Eberron: Forge of the Artificer) and **Psion** (no wiki page; Unearthed Arcana style), with 6 subclasses each (Alchemist, Armorer, Artillerist, Battle Smith, Cartographer, Reanimator; Metamorph, Psi Warper, Psykinetic, Seer, Shaper, Telepath) and about 25 psion-tagged spells. | Same as T4. | `data/classes/artificer.yml`, `psion.yml` |
@@ -41,7 +41,7 @@ Evidence base: the 2024 rules text on https://dnd2024.wikidot.com/ (fetched 2026
 | S12 | Summon spells and companions use stat blocks from the book. | Spell is a narrative stub, creature variants are `Statblock` children (`bestialSpiritLand`, ...), companions are statblocks with formulas on the character (`steelDefender` HP `5 + 5 x level`). | Creatures are data, not text. | `data/statblocks/`, `data/spells/level2Spells/summonBeast.yml` |
 | S13 | Weapon mastery: you choose N weapons. | Boolean `weaponMastery`; the property Effects match weapon tags for every weapon. | Not worth a per-weapon pick UI (inference); drop the count and the choice. | `data/core/coreExtras/masteryProperties.yml` |
 | S14 | Conditions are rules glossary entries. | No Condition nodes: payloads use an enum (`poisoned`, `prone`...); resistance / immunity / "advantage on saves against X" are tiny Reference-able Effects. | Define rules concepts only where a character can own them. | `data/core/advantages/`, `immunities/`, `resistances/` |
-| S15 | Extra Attack is "twice instead of once". | Trait text; features that change it push lines to `traits[id=extraAttack].extra` (War Magic, Thirsting Blade, Command Primal Companion). | Counting attacks is left to the player; the card lists the replacements. | `data/core/coreExtras/extraAttack.yml` |
+| S15 | Extra Attack is "twice instead of once". | Trait text; features that change it push lines to `traits[id=extraAttack].extra` (War Magic, Thirsting Blade, Command Primal Companion). | Counting attacks is left to the player; the sheet lists the replacements. | `data/core/coreExtras/extraAttack.yml` |
 | S16 | Non-expressible effects (Evasion, Portent, Arcane Ward, Counterspell outcome, Hex choice, Innate Sorcery bonuses). | Trait text or `type: text` payload (147 `type: text` payloads and 42 Traits in `data/`). | If no payload type fits, write the rule as one sentence so it still prints; do not invent a payload. | everywhere |
 
 ### 1.3 Level-8 cap (scope, not rules)
@@ -58,10 +58,10 @@ Evidence base: the 2024 rules text on https://dnd2024.wikidot.com/ (fetched 2026
 
 | # | Observation | Reading |
 |---|---|---|
-| U1 | Every node has a short `summary:` (one line) separate from `description:`; option files (invocations, maneuvers, feats) always have `summary`. | Cards show a one-liner in lists. Write `summary` for every option. |
+| U1 | Every option node has a short `summary:` (one line); Activities have no `description` (rejected by `data:check`). | The option list shows the one-liner. Write `summary` for every option. |
 | U2 | `time: free action` is used 97 times, including for "when X happens" riders. | The time field is required for an Activity; "free action" means "no action cost; rides on something else". |
-| U3 | Card text is generated from `mechanic` (see rendered text); `description` is the 2024 prose kept for the sheet. They are written with the same `$( )` expressions so numbers cannot drift. | Keep both: prose for humans, mechanic for the renderer/engine. |
-| U4 | Debug-card rendering shows the weak spots of the vocabulary (see 4.2); the owner already tracks structural issues in `docs/v2/data-review.md` (B1-B4, D1-D6, E1-E5). | Cross-check that file before filing new "bugs". |
+| U3 | The text of an Activity is generated from `mechanic` (see rendered text), or is its `summary` when the rule is narrative. Numbers are `$( )` expressions so they cannot drift. | `summary` for narrative, the mechanic block otherwise. |
+| U4 | Debug rendering of all activities shows the weak spots of the vocabulary (see 4.2); the owner already tracks structural issues in `docs/v2/data-review.md` (B1-B4, D1-D6, E1-E5). | Cross-check that file before filing new "bugs". |
 
 ## 2. House principles for porting new content
 
@@ -76,9 +76,9 @@ Each principle has at least three instances in the data.
 7. **A level gate is a `condition: $(meta.level >= N)` on the node**, not a separate file (Action Surge, Aura of Protection, Stunning Strike, Flash of Genius).
 8. **Free spell casting means Reference + `overwrite.resource`** (`null` at will, `limited` once a day) or an Effect that retargets the spell\'s `resource` (Fiendish Vigor, Otherworldly Leap, Master of Myriad Forms, High Elf, Favored Enemy).
 9. **Creatures are Statblocks with formulas on the character**, and a feature gives a command Activity or a Reference to them (Steel Defender, Primal Companion, Wild Shape templates, Summon spells, Vestige, Reanimated Companion).
-10. **If no payload type fits, write one sentence (`type: text` / `Trait`) rather than inventing structure** (Evasion, Innate Sorcery, Portent, Arcane Ward, Bardic Inspiration, Hex ability choice, Counterspell result). It still prints on the card.
+10. **If no payload type fits, write one sentence (`type: text` / `Trait`) rather than inventing structure** (Evasion, Innate Sorcery, Portent, Arcane Ward, Bardic Inspiration, Hex ability choice, Counterspell result). It still prints in the rendered text.
 11. **Refer to existing core nodes by id** instead of re-describing them (saves, proficiencies, resistances, immunities, `extraAttack`, spell ids).
-12. **State the rule in the 2024 words in `description`, and the same numbers as expressions in `mechanic`**; keep `summary` to one line.
+12. **Express the rule as a `mechanic` block with the numbers as expressions; use a one-line `summary` (and a `narrative` payload) only for narrative.** Activities have no `description`.
 
 Things an agent should **not** infer as principles: the renamed fighting styles (T2) and the three Eldritch spell names (T3) are one-off decisions; neither is a naming policy until the owner says so.
 
@@ -115,7 +115,7 @@ Things an agent should **not** infer as principles: the renamed fighting styles 
 | 12 | Free casts lost: Paladin\'s Smite (L2), Faithful Steed (L5), Wild Companion cost/Fey rider (L2). | `data/classes/paladin.yml`, `druid.yml`. | Use the S11 pattern. |
 | 13 | Missing PHB spells of level <= 4: Blinding Smite, Staggering Smite, Lightning Arrow, Conjure Barrage, Giant Insect (Giant Insect is referenced by Demonic Sorcery, so the reference dangles). | spell list diff in `5e-comparison.md`. | Add or drop the reference. |
 | 14 | Fighting Style feats Dueling and Blind Fighting do not exist; Defense is a flat +1 AC. | `data/feats/fightingStyles/`. | Add; condition Defense on armor. |
-| 15 | Trigger events are ambiguous about the actor: `be_hit` has no melee filter, and `miss_with_attack` renders as "When you miss" for Riposte (a creature missing you) and as "When you miss" for Precision Attack (you missing). Parry and Divine Smite lose "melee". | rendered cards for `riposte`, `parry`, `divineSmite`. | Add `be_missed` and attack-filter wording to the renderer. |
+| 15 | (Fixed.) Trigger events now carry an actor (`subject: creature` on Riposte) and the renderers print `attackFilter`; Parry (`attackFilter: melee`) and Divine Smite (`melee`, `weaponOrUnarmed`) say "melee". Still data omissions: Divine Smite's Fiend/Undead bonus damage, Parry's "another creature" is implied. | `riposte`, `parry`, `divineSmite`. | Model the Fiend/Undead rider. |
 
 ### 4.2 Smaller notes
 
@@ -125,6 +125,6 @@ Things an agent should **not** infer as principles: the renamed fighting styles 
 - `pyschicDefenses` (id typo) in `aberrant.yml`; duplicate id `auraOfAlacrity` in Oath of Glory (already D3 in `docs/v2/data-review.md`).
 - Barbarian Primal Knowledge only wires Acrobatics as a real Effect.
 - Subclass-level 6 features for Berserker and Zealot are present but numbers were not line-audited (see parity rows).
-- Debug card renders contain unresolved `$(...)` placeholders (for example `$(attributes.superiorityDie)`, `$(attributes.martialArtsDie)`) because the debug character lacks the class; this is the debug context, not a data bug.
+- Debug renders contain unresolved `$(...)` placeholders (for example `$(attributes.superiorityDie)`, `$(attributes.martialArtsDie)`) because the debug character lacks the class; this is the debug context, not a data bug.
 - Everything not in the 2024 text and with no wiki page (Lament, Preservation, Titan, Venom, Demonic, Psion) was not compared at all.
 - Not compared: equipment (weapons, armor, tools), starting equipment, languages, skills table, conditions text, the full 2024 glossary, spells of levels 5+.
