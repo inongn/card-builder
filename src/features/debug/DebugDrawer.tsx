@@ -1,7 +1,16 @@
-import React, { useRef, useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Dialog } from 'mdui/components/dialog.js';
+import type { NavigationDrawer } from 'mdui/components/navigation-drawer.js';
+import type { TextField } from 'mdui/components/text-field.js';
 import jsyaml from 'js-yaml';
-import PropertyExplorer from './PropertyExplorer';
+import type { CharacterSummary } from '../../app/characterRepository';
+import type { PropertyIndex } from '../../app/propertyIndex';
 import { useSampleCount } from '../../app/samples';
+import type { Recipe } from '../../engine/recipe';
+import { useFlash } from '../share/useFlash';
+import PropertyExplorer from './PropertyExplorer';
+import { highlightSearchMatch, highlightYAML } from './yamlHighlight';
+import { useElementEvent } from './useElementEvent';
 
 import 'mdui/components/navigation-drawer.js';
 import 'mdui/components/tabs.js';
@@ -17,69 +26,17 @@ import 'mdui/components/card.js';
 import 'mdui/components/dialog.js';
 
 // ============================================================================
-// LIGHTWEIGHT SYNTAX HIGHLIGHTER & SEARCH HIGHLIGHTER
-// ============================================================================
-
-function highlightYAML(yaml) {
-    if (!yaml) return '';
-    // Escape HTML entities to prevent rendering arbitrary HTML
-    let escaped = yaml
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-    // Highlight Comments
-    escaped = escaped.replace(/(^\s*#.*$)/gm, '<span class="yaml-comment">$1</span>');
-
-    // Highlight Keys (any word before a colon followed by space or newline)
-    escaped = escaped.replace(/^(\s*)([^:\n]+)(:)(?= \s|\n|$)/gm, (match, space, key, colon) => {
-        if (key.includes('class="yaml-comment"')) return match;
-        return `${space}<span class="yaml-key">${key}</span><span style="opacity: 0.7;">${colon}</span>`;
-    });
-
-    // Highlight String values in quotes
-    escaped = escaped.replace(/(:\s+)(['"].*?['"])(?=\s|\n|$)/gm, (match, colon, val) => {
-        return `${colon}<span class="yaml-string">${val}</span>`;
-    });
-
-    // Highlight Numbers, Booleans, Nulls
-    escaped = escaped.replace(/(:\s+)(true|false|null|\d+(?:\.\d+)?)(?=\s|\n|$)/gm, (match, colon, val) => {
-        let cls = 'yaml-number';
-        if (val === 'true' || val === 'false') cls = 'yaml-boolean';
-        if (val === 'null') cls = 'yaml-null';
-        return `${colon}<span class="${cls}">${val}</span>`;
-    });
-
-    return escaped;
-}
-
-function highlightSearchMatch(html, query) {
-    if (!query) return html;
-    const escapedQuery = query.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
-    const regex = new RegExp(`(${escapedQuery})`, 'gi');
-
-    // Split by HTML tags to avoid matching inside attributes/styles, only highlight text nodes
-    const parts = html.split(/(<[^>]+>)/g);
-    const highlightedParts = parts.map(part => {
-        if (part.startsWith('<')) return part;
-        return part.replace(regex, '<span class="debug-search-match">$1</span>');
-    });
-    return highlightedParts.join('');
-}
-
-// ============================================================================
 // ENHANCED CODE VIEWER SUB-COMPONENT
 // ============================================================================
 
-const EnhancedCodeViewer = ({ code, filename }) => {
+const EnhancedCodeViewer = ({ code, filename }: { code: string; filename: string }) => {
     const [search, setSearch] = useState('');
-    const [copied, setCopied] = useState(false);
+    const [copied, flashCopied] = useFlash(false, 2000);
 
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(code);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            flashCopied(true);
         } catch (err) {
             console.error('Failed to copy code: ', err);
         }
@@ -118,9 +75,9 @@ const EnhancedCodeViewer = ({ code, filename }) => {
                     label="Search inside code..."
                     value={search}
                     variant="outlined"
-                    onInput={(e) => setSearch(e.target.value)}
+                    onInput={(e) => setSearch((e.target as TextField).value)}
                     clearable
-                    class="debug-search-field"
+                    className="debug-search-field"
                 >
                     <mdui-icon slot="icon" name="search"></mdui-icon>
                 </mdui-text-field>
@@ -129,7 +86,7 @@ const EnhancedCodeViewer = ({ code, filename }) => {
                         icon={copied ? "check" : "content_copy"}
                         onClick={handleCopy}
                         title={copied ? "Copied!" : "Copy to Clipboard"}
-                        class={copied ? 'debug-copy-icon--copied' : ''}
+                        className={copied ? 'debug-copy-icon--copied' : ''}
                     ></mdui-button-icon>
                     <mdui-button-icon
                         icon="download"
@@ -155,6 +112,25 @@ const EnhancedCodeViewer = ({ code, filename }) => {
 // MAIN DEBUG DRAWER COMPONENT
 // ============================================================================
 
+interface DebugDrawerProps {
+    open: boolean;
+    onClose: () => void;
+    characterData: unknown;
+    /** Source of the current recipe, shown on the Recipe tab. */
+    builder: { getRecipe(): Recipe } | null;
+    propertyTree: unknown;
+    library: PropertyIndex | null;
+    sampleCharactersEnabled: boolean;
+    handleToggleSampleCharacters: () => void;
+    savedCharacters: readonly CharacterSummary[];
+    onClearCharacters: () => void;
+    useActivitySheet: boolean;
+    onToggleActivitySheet: () => void;
+    onLoadDebugAllActivities: () => void;
+}
+
+const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
 export default function DebugDrawer({
     open,
     onClose,
@@ -169,10 +145,11 @@ export default function DebugDrawer({
     useActivitySheet,
     onToggleActivitySheet,
     onLoadDebugAllActivities
-}) {
-    const drawerRef = useRef(null);
+}: DebugDrawerProps) {
+    const drawerRef = useRef<NavigationDrawer>(null);
+    const confirmRef = useRef<Dialog>(null);
     const sampleCount = useSampleCount();
-    const [activeTab, setActiveTab] = useState('character');
+    const [activeTab, setActiveTab] = useState<'character' | 'recipe' | 'tree' | 'explorer' | 'tools'>('character');
     const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
     // Sync drawer open state
@@ -182,30 +159,22 @@ export default function DebugDrawer({
         }
     }, [open]);
 
-    // Handle MDUI drawer closing (backdrop click or keyboard escape)
+    // The drawer closes itself on backdrop click or Escape; keep the open state in step
+    useElementEvent(drawerRef, 'close', onClose);
+
+    // The drawer pads the layout's main area while it is open; hand that padding back if the drawer goes away
     useEffect(() => {
-        const drawer = drawerRef.current;
-        if (!drawer) return;
-
-        const handleCloseEvent = (e) => {
-            if (e.target === drawer && onClose) {
-                onClose();
-            }
-        };
-
-        drawer.addEventListener('close', handleCloseEvent);
-        return () => drawer.removeEventListener('close', handleCloseEvent);
-    }, [onClose]);
-
-    // Safety cleanup: If DebugDrawer unmounts, restore layout-main padding
-    useEffect(() => {
+        const main = drawerRef.current?.parentElement?.querySelector<HTMLElement>(':scope > mdui-layout-main');
         return () => {
-            const main = document.querySelector('mdui-layout-main');
-            if (main) {
-                main.style.paddingRight = '';
-            }
+            if (main) main.style.paddingRight = '';
         };
     }, []);
+
+    // Confirm-reset dialog: open state mirrors React state; the dialog may also close itself
+    useEffect(() => {
+        if (confirmRef.current) confirmRef.current.open = confirmClearOpen;
+    }, [confirmClearOpen]);
+    useElementEvent(confirmRef, 'close', () => setConfirmClearOpen(false));
 
     // Generate debug content strings (only computed when open)
     const charYaml = useMemo(() => {
@@ -213,7 +182,7 @@ export default function DebugDrawer({
         try {
             return jsyaml.dump(characterData, { indent: 2, lineWidth: -1 });
         } catch (e) {
-            return `# Error stringifying character: ${e.message}`;
+            return `# Error stringifying character: ${errorMessage(e)}`;
         }
     }, [open, characterData]);
 
@@ -223,7 +192,7 @@ export default function DebugDrawer({
         try {
             return jsyaml.dump(builder.getRecipe(), { indent: 2, lineWidth: -1 });
         } catch (e) {
-            return `# Error stringifying recipe: ${e.message}`;
+            return `# Error stringifying recipe: ${errorMessage(e)}`;
         }
     }, [open, builder, characterData]);
 
@@ -232,7 +201,7 @@ export default function DebugDrawer({
         try {
             return jsyaml.dump(propertyTree, { indent: 2, lineWidth: -1 });
         } catch (e) {
-            return `# Error stringifying property tree: ${e.message}`;
+            return `# Error stringifying property tree: ${errorMessage(e)}`;
         }
     }, [open, propertyTree]);
 
@@ -269,13 +238,13 @@ export default function DebugDrawer({
         <mdui-navigation-drawer
             ref={drawerRef}
             placement="right"
-            class="debug-drawer-panel"
+            className="debug-drawer-panel"
         >
             <div className="debug-yaml-container">
                 {/* Header */}
                 <div className="debug-drawer__header spread">
                     <div className="cluster">
-                        <mdui-icon name="bug_report" class="icon-accent"></mdui-icon>
+                        <mdui-icon name="bug_report" className="icon-accent"></mdui-icon>
                         <h2 className="debug-drawer__title">Developer Console</h2>
                     </div>
                     <mdui-button-icon icon="close" onClick={onClose}></mdui-button-icon>
@@ -283,7 +252,7 @@ export default function DebugDrawer({
 
 
                 {/* Tabs */}
-                <mdui-tabs value={activeTab} class="debug-tabs">
+                <mdui-tabs value={activeTab} className="debug-tabs">
                     <mdui-tab value="character" onClick={() => setActiveTab('character')}>Character</mdui-tab>
                     <mdui-tab value="recipe" onClick={() => setActiveTab('recipe')}>Recipe</mdui-tab>
                     <mdui-tab value="tree" onClick={() => setActiveTab('tree')}>Tree</mdui-tab>
@@ -313,7 +282,7 @@ export default function DebugDrawer({
                     {activeTab === 'tools' && (
                         <div className="debug-settings-list">
                             {/* Activity Sheet Toggle */}
-                            <mdui-card variant="outlined" class="debug-section-card">
+                            <mdui-card variant="outlined" className="debug-section-card">
                                 <div className="debug-section-title">Activity Sheet View</div>
                                 <div className="debug-section-desc">
                                     Replace standard activity cards in the play screen with a single-line activity sheet formatted dynamically from the mechanic schema.
@@ -328,7 +297,7 @@ export default function DebugDrawer({
                             </mdui-card>
 
                             {/* Debug All Activities */}
-                            <mdui-card variant="outlined" class="debug-section-card">
+                            <mdui-card variant="outlined" className="debug-section-card">
                                 <div className="debug-section-title">Debug All Activities</div>
                                 <div className="debug-section-desc">
                                     Load a debug character containing all {library ? Array.from(library.properties.values()).filter(p => p && p.type === 'Activity').length : 0} activities from the property library into your character view.
@@ -343,7 +312,7 @@ export default function DebugDrawer({
                             </mdui-card>
 
                             {/* Samples Control */}
-                            <mdui-card variant="outlined" class="debug-section-card">
+                            <mdui-card variant="outlined" className="debug-section-card">
                                 <div className="debug-section-title">Sample Characters</div>
                                 <div className="debug-section-desc">
                                     Load sample Spellcasters, Fighters, and Druids into your dashboard database for testing and building references.
@@ -358,7 +327,7 @@ export default function DebugDrawer({
                             </mdui-card>
 
                             {/* Database Operations */}
-                            <mdui-card variant="outlined" class="debug-section-card">
+                            <mdui-card variant="outlined" className="debug-section-card">
                                 <div className="debug-section-title">Database Management</div>
                                 <div className="debug-section-desc">
                                     Manage character profiles stored in the local browser database.
@@ -376,7 +345,7 @@ export default function DebugDrawer({
                                         variant="outlined"
                                         icon="delete_forever"
                                         onClick={() => setConfirmClearOpen(true)}
-                                        class="btn-error"
+                                        className="btn-error"
                                     >
                                         Clear Database
                                     </mdui-button>
@@ -385,7 +354,7 @@ export default function DebugDrawer({
 
                             {/* Engine Metrics */}
                             {stats && (
-                                <mdui-card variant="outlined" class="debug-section-card">
+                                <mdui-card variant="outlined" className="debug-section-card">
                                     <div className="debug-section-title">Property Library Stats</div>
                                     <div className="debug-stat-grid">
                                         <div className="debug-stat-cell">
@@ -414,17 +383,12 @@ export default function DebugDrawer({
 
             {/* Clear Database Confirmation Dialog */}
             <mdui-dialog
-                ref={(el) => {
-                    if (el) {
-                        el.open = confirmClearOpen;
-                        el.addEventListener('close', () => setConfirmClearOpen(false));
-                    }
-                }}
+                ref={confirmRef}
                 headline="Confirm Database Reset"
                 description="Are you absolutely sure you want to delete all saved characters? This action is permanent and cannot be undone."
             >
                 <mdui-button slot="action" variant="text" onClick={() => setConfirmClearOpen(false)}>Cancel</mdui-button>
-                <mdui-button slot="action" variant="filled" onClick={handleClearAllCharacters} class="btn-error">
+                <mdui-button slot="action" variant="filled" onClick={handleClearAllCharacters} className="btn-error">
                     Reset Database
                 </mdui-button>
             </mdui-dialog>
