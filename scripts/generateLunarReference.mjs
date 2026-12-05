@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { ExpressionEvaluator } from '../src/engine/ExpressionEvaluator.js';
+import { ExpressionEvaluator } from '../src/engine/expr/index.ts';
 import { formatStatblockEntry, statblockEntryLabel } from '../src/utils/statblockFormatter.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

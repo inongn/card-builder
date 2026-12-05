@@ -1,4 +1,4 @@
-import { ExpressionEvaluator } from '../engine/ExpressionEvaluator.js';
+import { ExpressionEvaluator } from '../engine/expr';
 import { DEFAULT_LANG, pattern, term } from '../i18n/terms.ts';
 
 /**

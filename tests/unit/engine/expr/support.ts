@@ -1,8 +1,8 @@
-// Test support: data string collection and legacy sample characters. Not part of the engine.
+// Test support: data string collection and sample characters. Not part of the engine.
 import { resolve } from 'node:path';
 import { compileData } from '../../../../tools/data-compiler/index.js';
-import { PropertyLibrary } from '../../../../src/engine/PropertyLibrary.js';
-import { CharacterBuilder } from '../../../../src/engine/CharacterBuilder.js';
+import { buildCharacter } from '../../../../src/engine/build';
+import { createLibrary } from '../../../../src/engine/library';
 import { SAMPLE_CHARACTERS } from '../../../../src/data/sampleCharacters.js';
 
 const ROOT = resolve(__dirname, '../../../..');
@@ -50,16 +50,10 @@ export const PARITY_SAMPLE_IDS = [
 export interface BuiltCharacter { id: string; data: Record<string, any> }
 
 export async function buildSamples(db: Record<string, unknown>[], ids: string[] = PARITY_SAMPLE_IDS): Promise<BuiltCharacter[]> {
-    const library = new PropertyLibrary();
-    for (const p of db) if ((p as { id?: string }).id) library.addParsedProperty(structuredClone(p));
-    const out: BuiltCharacter[] = [];
-    for (const id of ids) {
+    const library = createLibrary(structuredClone(db) as never);
+    return ids.map(id => {
         const sample = (SAMPLE_CHARACTERS as { id: string; recipe: unknown }[]).find(s => s.id === id);
         if (!sample) throw new Error(`unknown sample ${id}`);
-        const builder = new CharacterBuilder(library);
-        await builder.initialize();
-        builder.applyRecipe(structuredClone(sample.recipe));
-        out.push({ id, data: builder.getCharacterData() });
-    }
-    return out;
+        return { id, data: buildCharacter(library, structuredClone(sample.recipe) as never).character as unknown as Record<string, any> };
+    });
 }

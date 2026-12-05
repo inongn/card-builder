@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense, lazy } from 'react';
-import { PropertyLibrary, CharacterBuilder } from './engine/RpgEngine.js';
+import { createLibrary } from './engine/library';
+import { LegacyCharacterBuilder, LegacyLibraryView } from './engine/compat/LegacyCharacterBuilder';
 import 'mdui/mdui.css';
 import 'mdui';
 import { setColorScheme } from 'mdui/functions/setColorScheme.js';
@@ -272,9 +273,12 @@ export default function App() {
     useEffect(() => {
         async function init() {
             try {
-                const lib = new PropertyLibrary();
-                await lib.loadFromData();
-                const bld = new CharacterBuilder(lib);
+                // URL of the db JSON compiled at build time by tools/data-compiler (hashed asset in builds).
+                const { default: dbUrl } = await import('virtual:aspida/db');
+                const response = await fetch(dbUrl);
+                if (!response.ok) throw new Error('Failed to load db.json');
+                const lib = new LegacyLibraryView(createLibrary(await response.json()));
+                const bld = new LegacyCharacterBuilder(lib);
                 await bld.initialize();
                 setLibrary(lib);
                 setBuilder(bld);
@@ -292,7 +296,7 @@ export default function App() {
         if (!library || !builder) return;
         if (import.meta.hot) {
             import.meta.hot.on('aspida:data-update', async (data) => {
-                for (const node of data.nodes) library.replaceProperty(node);
+                library.replaceNodes(data.nodes);
                 const recipe = builder.getRecipe();
                 await builder.initialize();
                 builder.applyRecipe(recipe);

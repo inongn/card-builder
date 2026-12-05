@@ -1,9 +1,9 @@
 // Active golden producer.
 //
 // The golden harness (generate.mjs / check.mjs) only talks to the producer through
-// the contract below. Today the producer is the legacy implementation under src/.
-// A later phase adds a new producer implementing the same contract; switching the
-// re-export on the last line is the whole migration for the harness.
+// the contract below. The producer is the new engine (through the compat facade) under src/; the committed
+// baseline in tests/golden is the oracle. A different producer implementing the same contract can be tried
+// with GOLDEN_PRODUCER=<module> without touching this file.
 //
 // CONTRACT (all inputs and outputs are plain JSON; `ctx` is opaque to the harness)
 //
@@ -40,4 +40,4 @@
 //
 // A producer may be synchronous or asynchronous in any function; the harness awaits all of them.
 
-export * from './producers/legacy.mjs';
+export * from './producers/v2.mjs';

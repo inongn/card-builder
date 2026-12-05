@@ -24,5 +24,8 @@ children:
     condition: $(meta.level >= 17)
     overwrite:
       quantity: $(progression(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2))
+  - id: maxSpellLevel
+    type: Attribute
+    value: '$(Math.min(5, Math.ceil(meta.level / 4)))'
 id: halfCaster
 name: Half Caster

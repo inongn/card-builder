@@ -44,5 +44,8 @@ children:
     condition: $(meta.level >= 17)
     overwrite:
       quantity: $(progression(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1))
+  - id: maxSpellLevel
+    type: Attribute
+    value: '$(Math.min(9, Math.ceil(meta.level / 2)))'
 id: fullCaster
 name: Full Caster

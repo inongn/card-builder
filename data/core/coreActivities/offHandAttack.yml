@@ -16,4 +16,4 @@ mechanic:
       attackFilter:
         classification: light
         abilityModifier: false
-condition: $(activities.some(a => a.tags?.includes('light')))
+condition: $(attributes.wieldsLight)

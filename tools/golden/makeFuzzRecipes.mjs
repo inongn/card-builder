@@ -2,12 +2,12 @@
 // the same API the builder UI uses (getSlotOptions -> fillSlot). Seeded and deterministic.
 // The output is committed as the corpus INPUT; re-run only when you want a new fuzz set:
 //     node tools/golden/makeFuzzRecipes.mjs
-// NOTE: this tool drives the legacy engine directly (it is a one-off input generator,
+// NOTE: this tool drives the engine facade directly (it is a one-off input generator,
 // not part of the producer contract).
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { init, ROOT } from './producers/legacy.mjs';
+import { init, ROOT } from './producers/v2.mjs';
 
 const COUNT = 60;
 const SEED = 0xA571DA;

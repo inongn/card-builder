@@ -7,13 +7,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const db = compileData({ root }).db;
 
-const { PropertyLibrary } = await import('../src/engine/PropertyLibrary.js');
-const { CharacterBuilder } = await import('../src/engine/CharacterBuilder.js');
+const { createLibrary } = await import('../src/engine/library/index.ts');
+const { LegacyCharacterBuilder, LegacyLibraryView } = await import('../src/engine/compat/LegacyCharacterBuilder.ts');
 const { collectRenderableNodes } = await import('../src/utils/builderUtils.js');
 const { encodeRecipe, decodeRecipe } = await import('../src/utils/recipeCodec.js');
 
-const library = new PropertyLibrary();
-db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
+const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
 
 function findUnfilledSlots(node, path = []) {
     const results = [];
@@ -100,7 +99,7 @@ function autoFill(builder, preferences = {}, maxPasses = 25) {
 }
 
 async function buildCharacter(def) {
-    const builder = new CharacterBuilder(library);
+    const builder = new LegacyCharacterBuilder(library);
     await builder.initialize();
 
     const updateInputById = (id, value) => {

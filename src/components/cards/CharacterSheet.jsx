@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useState } from 'react';
-import { formatBonus } from '../../engine/RpgEngine';
+import { formatBonus } from '../../engine/expr';
 import { getIconInfo, getResourceRecovery } from '../../utils/cardUtils';
 import { AdvantageIndicator } from './AdvantageIndicator';
 import { DiceRoller } from './DiceRoller';

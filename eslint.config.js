@@ -27,9 +27,6 @@ const LEGACY_FILES = [
   'src/components/cards/DiceRoller.jsx',
   'src/components/cards/StatblockCard.jsx',
   'src/data/artworkData.js',
-  'src/engine/CharacterBuilder.js',
-  'src/engine/ExpressionEvaluator.js',
-  'src/engine/helpers.js',
   'src/i18n.jsx',
   'src/screens/BuilderScreen.jsx',
   'src/screens/DashboardScreen.jsx',
@@ -90,7 +87,7 @@ export default defineConfig([
     },
   },
   {
-    // Tests interoperate with the untyped legacy engine (the golden oracle).
+    // Tests interoperate with the untyped legacy engine (the compat facade).
     files: ['tests/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',

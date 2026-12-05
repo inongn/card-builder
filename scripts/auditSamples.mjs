@@ -23,14 +23,13 @@ global.fetch = async (url) => {
 global.console = console;
 
 // ─── Import engine ────────────────────────────────────────────────────────────
-const { PropertyLibrary } = await import('../src/engine/PropertyLibrary.js');
-const { CharacterBuilder } = await import('../src/engine/CharacterBuilder.js');
+const { createLibrary } = await import('../src/engine/library/index.ts');
+const { LegacyCharacterBuilder, LegacyLibraryView } = await import('../src/engine/compat/LegacyCharacterBuilder.ts');
 const { collectRenderableNodes, isBuilderComplete } = await import('../src/utils/builderUtils.js');
 
 // ─── Load DB ──────────────────────────────────────────────────────────────────
 const db = compileData({ root }).db;
-const library = new PropertyLibrary();
-db.forEach(prop => { if (prop.id) library.addParsedProperty(prop); });
+const library = new LegacyLibraryView(createLibrary(structuredClone(db)));
 
 // ─── Load sample characters ────────────────────────────────────────────────────
 const { SAMPLE_CHARACTERS } = await import('../src/data/sampleCharacters.js');
@@ -50,7 +49,7 @@ let totalPassed = 0;
 console.log(`\n${BOLD}═══ Sample Character Audit ═══${RESET}\n`);
 
 for (const sample of SAMPLE_CHARACTERS) {
-    const builder = new CharacterBuilder(library);
+    const builder = new LegacyCharacterBuilder(library);
     await builder.initialize();
 
     try {

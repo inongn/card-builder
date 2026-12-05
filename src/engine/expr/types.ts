@@ -1,5 +1,5 @@
 /** Names an expression body can reference as free variables. */
-export type RootName = 'stats' | 'attributes' | 'meta' | 'skills' | 'saves' | 'activities' | 'local' | 'mechanic';
+export type RootName = 'stats' | 'attributes' | 'meta' | 'skills' | 'saves' | 'local' | 'mechanic';
 
 export type Scope = Record<string, unknown>;
 
@@ -10,7 +10,6 @@ export interface ExprContext {
     meta?: Record<string, unknown> | null;
     skills?: Record<string, unknown> | null;
     saves?: Record<string, unknown> | null;
-    activities?: readonly unknown[] | null;
 }
 
 /** A parsed piece of a template. */

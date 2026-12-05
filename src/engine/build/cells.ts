@@ -301,7 +301,7 @@ export class CellStore {
     condition: ConditionCheck = () => true;
     readonly ctx: ExprContext;
 
-    constructor(diag: DiagnosticSink, getActivities: () => readonly unknown[]) {
+    constructor(diag: DiagnosticSink) {
         const rootProxy = (root: CellRoot): Obj =>
             new Proxy({} as Obj, {
                 get: (_t, prop) => (typeof prop === 'string' ? this.read(root, prop) : undefined),
@@ -315,7 +315,6 @@ export class CellStore {
         this.ctx = {
             stats: rootProxy('stats'), attributes: rootProxy('attributes'), meta: rootProxy('meta'),
             skills: rootProxy('skills'), saves: rootProxy('saves'),
-            get activities() { return getActivities(); },
         };
         this.env = { ctx: this.ctx, diag, stack: [] };
         // attributes.proficiencies always exists (legacy createEmptyCharacter).

@@ -24,7 +24,7 @@ function runBody(body: string, env: Env): EvalResult {
     let val: unknown;
     try {
         val = fn(
-            ctx.stats || {}, ctx.attributes || {}, ctx.meta || {}, ctx.skills || {}, ctx.saves || {}, ctx.activities || [],
+            ctx.stats || {}, ctx.attributes || {}, ctx.meta || {}, ctx.skills || {}, ctx.saves || {},
             progression, local,
             HELPERS.formatBonus, HELPERS.formatObject, HELPERS.capitalize, HELPERS.formatDice,
             local.mechanic || {},

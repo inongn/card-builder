@@ -190,6 +190,9 @@ children:
       simpleWeapons: false
       finesseWeapons: false
       lightWeapons: false
+  - id: wieldsLight
+    type: Attribute
+    value: false
   - id: senses
     type: Attribute
     value: 

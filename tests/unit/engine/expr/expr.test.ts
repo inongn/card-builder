@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ExpressionEvaluator } from '../../../../src/engine/ExpressionEvaluator.js';
 import {
     bakeLocals, clearCompileCache, compileBody, compileCacheSize, evaluate, evaluateBareLocal, evaluateOr, isSingleExpression,
-    isStatic, legacyCoerce, legacyEvaluate, MAX_COMPILE_CACHE, parseTemplate, referencedRoots,
+    ExpressionEvaluator, isStatic, legacyCoerce, legacyEvaluate, MAX_COMPILE_CACHE, parseTemplate, referencedRoots,
 } from '../../../../src/engine/expr';
 import { getMaxSpellLevel } from '../../../../src/engine/rules/spellcasting';
 import { collectDataStrings, loadDb } from './support';
@@ -13,7 +12,6 @@ const ctx = {
     meta: { level: 8, class: 'bard' },
     skills: { arcana: 5 },
     saves: {},
-    activities: [{ id: 'a' }],
 };
 
 const val = (src: string, local = {}) => {
@@ -69,7 +67,9 @@ describe('evaluate', () => {
     });
     it('missing context roots behave as legacy empties', () => {
         expect(evaluate('$(Object.keys(stats).length)', {})).toEqual({ ok: true, value: 0 });
-        expect(evaluate('$(activities.length)', {})).toEqual({ ok: true, value: 0 });
+        expect(evaluate('$(Object.keys(attributes).length)', {})).toEqual({ ok: true, value: 0 });
+        // E5: collections are not part of the expression context
+        expect(evaluate('$(activities.length)', {}).ok).toBe(false);
     });
     it('progression and helpers', () => {
         expect(val('$(progression(1,2,3,4,5,6,7,9,9))')).toBe(9);
@@ -130,7 +130,7 @@ describe('template inspection', () => {
         expect(roots('$(x.stats + progression(1,2))')).toEqual(['meta']);
         expect(roots('a $(skills.a) $(1 + $(saves.b))')).toEqual(['saves', 'skills']);
         expect(roots('static meta')).toEqual([]);
-        expect(roots('$(mechanic.x + activities.length)')).toEqual(['activities', 'mechanic']);
+        expect(roots('$(mechanic.x + saves.length)')).toEqual(['mechanic', 'saves']);
     });
     it('parse is cached and reusable', () => {
         expect(parseTemplate('$(1)')).toBe(parseTemplate('$(1)'));
@@ -140,10 +140,10 @@ describe('template inspection', () => {
 });
 
 describe('nested $( shapes found in data/', () => {
-    const legacy = new ExpressionEvaluator(ctx);
+    const ui = new ExpressionEvaluator(ctx);
     const check = (src: string, expected: unknown, local = {}) => {
         expect(val(src, local)).toEqual(expected);
-        expect(legacy.evaluate(src, local)).toEqual(expected); // same as legacy
+        expect(ui.evaluate(src, local)).toEqual(expected); // UI evaluator agrees
     };
 
     it('shape 1: nested inside a quoted string of the ternary tail (base.yml armor target)', () => {
@@ -197,13 +197,14 @@ describe('legacy quirks', () => {
         expect(legacyCoerce(5)).toBe(5);
     });
     it('legacyEvaluate: single expression is NOT coerced, mixed is', () => {
-        const e = new ExpressionEvaluator(ctx);
-        for (const src of ['$("7")', '$("7") ', '$(1)$(2)', '1$(0)', '$("true")', 'x', '5', '$5', ' 12 $(0)']) {
+        // expected values recorded from the removed legacy ExpressionEvaluator
+        const cases: [string, unknown][] = [
+            ['$("7")', '7'], ['$("7") ', 7], ['$(1)$(2)', 12], ['1$(0)', 10], ['$("true")', 'true'], ['x', 'x'], ['5', '5'], ['$5', '$5'], [' 12 $(0)', ' 12 0'],
+        ];
+        for (const [src, expected] of cases) {
             const mine = legacyEvaluate(src, ctx, {});
-            expect(mine.ok && mine.value).toEqual(e.evaluate(src, {}));
+            expect(mine.ok && mine.value, src).toEqual(expected);
         }
-        expect((legacyEvaluate('$("7")', ctx) as { value: unknown }).value).toBe('7');
-        expect((legacyEvaluate('$("7") ', ctx) as { value: unknown }).value).toBe(7);
     });
     it('`return` ASI: a body starting with a newline evaluates to undefined', () => {
         const src = '$(\n1 + 1)';
@@ -211,39 +212,47 @@ describe('legacy quirks', () => {
         expect(new ExpressionEvaluator(ctx).evaluate(src)).toBe(src);
     });
     it('evaluateBareLocal bakes local. in strings without $(', () => {
-        const e = new ExpressionEvaluator(ctx);
-        for (const [src, scope] of [
-            ['DC local.dc', { dc: 12 }], ['name local.n', { n: 'Bob' }], ['x local.missing', {}], ['local.maxLevel', {}],
-            ['local.o and local.s.length', { o: { a: 1 }, s: 'abc' }], ['n=local.nul', { nul: null }], ['plain', {}],
-        ] as [string, Record<string, unknown>][]) {
-            expect(evaluateBareLocal(src, scope, ctx)).toBe(e.evaluate(src, scope));
-            expect(legacyEvaluate(src, ctx, scope)).toEqual({ ok: true, value: e.evaluate(src, scope) });
+        // expected values recorded from the removed legacy ExpressionEvaluator
+        const cases: [string, Record<string, unknown>, string][] = [
+            ['DC local.dc', { dc: 12 }, 'DC 12'], ['name local.n', { n: 'Bob' }, "name 'Bob'"], ['x local.missing', {}, 'x local.missing'],
+            ['local.maxLevel', {}, '4'], ['local.o and local.s.length', { o: { a: 1 }, s: 'abc' }, "local.o and 'abc'.length"],
+            ['n=local.nul', { nul: null }, 'n='], ['plain', {}, 'plain'],
+        ];
+        for (const [src, scope, expected] of cases) {
+            expect(evaluateBareLocal(src, scope, ctx), src).toBe(expected);
+            expect(legacyEvaluate(src, ctx, scope), src).toEqual({ ok: true, value: expected });
         }
         expect(evaluateBareLocal('a local.dc b', { dc: 12 })).toBe('a 12 b');
     });
-    it('bakeLocals matches legacy bakeVariables recursively', () => {
-        const e = new ExpressionEvaluator(ctx);
+    it('bakeLocals bakes recursively through arrays and objects', () => {
         const v = { a: ['local.x', { b: '$(local.x + local.y)' }], c: 1, d: null };
-        const scope = { x: 2, y: 'str' };
-        expect(bakeLocals(v, scope, ctx)).toEqual(e.bakeVariables(v, scope));
+        expect(bakeLocals(v, { x: 2, y: 'str' }, ctx)).toEqual({ a: ['2', { b: "$(2 + 'str')" }], c: 1, d: null });
     });
 });
 
-describe('getMaxSpellLevel (moved to rules)', () => {
-    it('equals legacy over a grid', () => {
-        const classes = ['', 'wizard', 'Cleric', 'warlock', 'paladin', 'ranger', 'artificer', 'fighter', 'rogue', 'monk', 'barbarian'];
-        const subs = ['', 'eldritchKnight', 'arcaneTrickster', 'mysticArts', 'other'];
-        let n = 0;
-        for (const cls of classes) for (const sub of subs) for (let level = 0; level <= 20; level++) {
-            for (const extra of [{}, { maxLevel: 3 }]) {
-                const c = { meta: { level: level || undefined, class: cls, sub }, attributes: { ...extra } };
-                expect(getMaxSpellLevel(c)).toBe(new ExpressionEvaluator(c).getMaxSpellLevel());
-                n++;
+describe('UI ExpressionEvaluator', () => {
+    it('resolves what it can right to left and leaves the rest as text (legacy partial resolution)', () => {
+        const ui = new ExpressionEvaluator(ctx);
+        expect(ui.evaluate('2d$(attributes.psiDice)+$(stats.wis.mod)')).toBe('2d$(attributes.psiDice)+3');
+        expect(ui.evaluate('$(attributes.nothing.deep)')).toBe('$(attributes.nothing.deep)');
+        expect(ui.evaluate('DC $(attributes.spellcasting.save)')).toBe('DC 14');
+        expect(ui.evaluate(7)).toBe(7);
+    });
+});
+
+describe('getMaxSpellLevel (rules)', () => {
+    it('explicit overrides win, in order: attributes.maxSpellLevel, attributes.maxLevel, meta.maxLevel', () => {
+        expect(getMaxSpellLevel({ attributes: { maxSpellLevel: '6', maxLevel: 2 }, meta: { maxLevel: 1 } })).toBe(6);
+        expect(getMaxSpellLevel({ attributes: { maxLevel: 2 }, meta: { maxLevel: 1 } })).toBe(2);
+        expect(getMaxSpellLevel({ meta: { maxLevel: 2 } })).toBe(2);
+    });
+    it('falls back to min(9, ceil(level / 2)); class names are not consulted (caster classes set the Attribute in data)', () => {
+        for (const cls of ['', 'wizard', 'Paladin', 'warlock', 'fighter']) {
+            for (let level = 0; level <= 20; level++) {
+                expect(getMaxSpellLevel({ meta: { level: level || undefined, class: cls, sub: 'eldritchKnight' } })).toBe(Math.min(9, Math.ceil((level || 1) / 2)));
             }
         }
-        for (const c of [{ attributes: { maxSpellLevel: '6' } }, { meta: { maxLevel: 2 } }, {}, { meta: {} }]) {
-            expect(getMaxSpellLevel(c)).toBe(new ExpressionEvaluator(c).getMaxSpellLevel());
-        }
-        expect(n).toBeGreaterThan(900);
+        expect(getMaxSpellLevel({})).toBe(1);
+        expect(getMaxSpellLevel({ meta: {} })).toBe(1);
     });
 });

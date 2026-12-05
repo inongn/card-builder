@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { formatBonus } from '../../engine/RpgEngine';
+import { formatBonus } from '../../engine/expr';
 import { getIconInfo, renderIcon, getResourceRecovery } from '../../utils/cardUtils';
 import { AdvantageIndicator } from './AdvantageIndicator';
 import { formatActivityMechanic } from '../../i18n/mechanic';

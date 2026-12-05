@@ -42,8 +42,7 @@ export function resolveTarget(target: Target, root: Record<string, unknown>, opt
   const createMissing = !!opts.createMissing;
   const matchItem =
     opts.matchItem ??
-    ((query: QueryAst, item: unknown, r: Record<string, unknown>) =>
-      matchQuery(query, item, { evaluate: opts.evaluate, attributes: r.attributes as Obj | undefined }));
+    ((query: QueryAst, item: unknown) => matchQuery(query, item, { evaluate: opts.evaluate }));
 
   let currentNodes: unknown[] = [root];
 

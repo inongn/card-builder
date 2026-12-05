@@ -68,7 +68,7 @@ export function isSingleExpression(template: Template): boolean {
     return !template.malformed && template.segments.length === 1 && template.segments[0].kind === 'expr';
 }
 
-const ROOT_RE = /(?<![\w$.])(stats|attributes|meta|skills|saves|activities|local|mechanic|progression)\b/g;
+const ROOT_RE = /(?<![\w$.])(stats|attributes|meta|skills|saves|local|mechanic|progression)\b/g;
 
 /**
  * Which context roots the expression bodies mention. Conservative textual scan

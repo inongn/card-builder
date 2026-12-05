@@ -55,7 +55,16 @@ The file starts empty (`[]`). `golden:check` warns about entries that matched no
 was never applied by legacy: its condition is evaluated in the Attributes stage while `stats.dex.mod` is still
 the string `$(Math.floor(...))` (lazy evaluation skips strings mentioning `stats.`), so the comparison is
 always false. The cell engine evaluates the condition against the resolved value, so `sample_ranger_winterWalker`
-(dex mod 5) gets AC 19 instead of 18 from level 4 on. Proof: `tests/unit/engine/build/legacyStageBug.test.ts`
-instruments the legacy evaluator (test helper `support/unresolvedReads.ts`, legacy source untouched), records
-every evaluation that read a value still containing `$(`, and shows this condition is in that set. Across all 84
-samples this is the only recorded condition evaluation that read an unresolved value and changed an output.
+(dex mod 5) gets AC 19 instead of 18 from level 4 on. Proof (recorded before the legacy engine was deleted in Phase 2f):
+a test instrumenting the legacy evaluator recorded every evaluation that read a value still containing `$(` and
+showed this condition is in that set; across all 84 samples it was the only such evaluation that changed an
+output. APPROVED: the committed baseline `engine/samples/sample_ranger_winterWalker.json.gz` now contains the
+corrected AC (no allowlist entry remains).
+
+### Phase 2f data reshapes (baseline regenerated, additive only)
+
+- E4: new `attributes.maxSpellLevel` on every caster character; 10 `slots[n].tagExpression` strings of hidden
+  (`visible: false`) subclass-spell slots at levels 1-2 changed (attributes of an invisible subclass are not
+  collected, so the string is built with an unset max level).
+- E5: new `attributes.wieldsLight`; the 8 Light weapon activities carry a `children` Effect;
+  `offHandAttack.condition` is `$(attributes.wieldsLight)`.

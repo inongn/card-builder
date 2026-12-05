@@ -30,3 +30,8 @@ mechanic:
       sides: 4
       bonus: $(attributes.finesse.bonus)
     damageType: piercing
+children:
+  - type: Effect
+    target: attributes.wieldsLight
+    operation: set
+    value: true

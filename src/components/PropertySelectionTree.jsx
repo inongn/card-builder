@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ExpressionEvaluator } from '../engine/RpgEngine';
+import { ExpressionEvaluator } from '../engine/expr';
 import { useLocale } from '../i18n';
 import 'mdui/components/collapse.js';
 import 'mdui/components/collapse-item.js';
