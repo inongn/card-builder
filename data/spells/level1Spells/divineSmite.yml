@@ -17,6 +17,9 @@ mechanic:
   pattern: automatic
   trigger:
     event: hit_with_attack
+    attackFilter:
+      classification: melee
+      type: weaponOrUnarmed
   target:
     inherit: trigger
   payloads:

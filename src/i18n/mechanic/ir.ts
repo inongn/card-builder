@@ -42,6 +42,9 @@ export interface ClauseCtx {
     subject: Subject;
 }
 
+/** A named game object (spell, statblock, companion) by id: English display name and its translation, when there is one. */
+export interface NameRef { id: string; en: string; tr: string | null }
+
 export interface Weapon { name: string; tr: string | null }
 
 export interface ChoiceOption { name: TitleRef | null; text: Text | null; payloads: Payload[] | null }
@@ -139,10 +142,10 @@ type PayloadCore =
         weapons: Weapon[]; spec: ActionSpec | null;
     }
     | {
-        kind: 'cast'; spell: { id: string; en: string; tr: string | null }; noSlot: boolean; noMaterial: boolean;
+        kind: 'cast'; spell: NameRef; noSlot: boolean; noMaterial: boolean;
         castingTime: string | null; text: Text | null;
     }
-    | { kind: 'transform' | 'summon'; statblock: string | readonly string[] | undefined }
+    | { kind: 'transform' | 'summon'; statblocks: NameRef[] }
     | { kind: 'choice'; text: Text | null; options: ChoiceOption[] }
     | { kind: 'other'; type: string };
 
@@ -173,10 +176,11 @@ export type Trigger =
     | {
         kind: 'events'; events: string[];
         attackFilter: { classification?: string; type?: string } | null;
-        spellFilter: { school?: string | string[]; name?: string } | null;
+        spellFilter: { school?: string | string[]; name?: string; nameRef?: NameRef } | null;
         saveFilter: { ability?: string | string[] } | null;
         /** Schema v2 trigger modifiers. */
         actionFilter: string | null;
+        /** Who performs the event (`you` by default, `creature`, `ally`, `enemy`); null = the event's default. */
         subject: string | null;
         whileState: string | null;
         frequency: string | null;
@@ -242,7 +246,7 @@ export interface Duration { kind: 'concentration' | 'plain'; text: string }
 export type Body =
     | { kind: 'fallback'; text: string }
     | { kind: 'single'; block: Block }
-    | { kind: 'succession'; blocks: Block[]; trigger: Trigger | null; text: Text | null }
+    | { kind: 'succession'; blocks: Block[]; trigger: Trigger | null; text: Text | null; reaction: boolean }
     | { kind: 'choice'; blocks: Block[]; trigger: Trigger | null; text: Text | null; prompt: ChoicePromptIR | null; reaction: boolean };
 
 export interface MechanicIR {

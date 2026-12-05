@@ -12,6 +12,7 @@ mechanic:
   pattern: automatic
   trigger:
     event: miss_with_attack
+    subject: creature
     attackFilter:
       classification: melee
   target:

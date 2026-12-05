@@ -12,6 +12,8 @@ mechanic:
   pattern: automatic
   trigger:
     event: be_hit
+    attackFilter:
+      classification: melee
   target:
     type: self
   payloads:
