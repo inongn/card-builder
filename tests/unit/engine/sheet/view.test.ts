@@ -3,7 +3,7 @@ import {
     activityKind, availableResourceIds, categoryOf, extraMarkdown, groupActivities, groupStatblocks, isLimitedUse,
     PLAY_CORE_IDS, proficiencyIcon, resolveIdentity, resolveInfoRows, resolveResources, resolveSaves, resolveSkills,
     resourceDotsPerRow, resourceRecovery, sortActivitiesByCategory, sortByResource, sortDescription, sortResources,
-    statblockSenses, statblockSpeeds, statblockStatRows,
+    statblockLanguages, statblockSenses, statblockSpeeds, statblockStatRows, statblockVulnerabilities,
 } from '../../../../src/engine/sheet';
 import { evaluateHpFormula } from '../../../../src/features/sheet/playState';
 import { getIconInfo, splitTerms } from '../../../../src/features/sheet/termIcons';
@@ -168,6 +168,15 @@ describe('statblock view', () => {
         expect(statblockSpeeds({ walk: 30, fly: 0, swim: 20 }, 'en')).toHaveLength(2);
         expect(statblockSpeeds({ walk: 30, fly: 0, swim: 20 }, 'en')[0]).toBe('walk 30 feet');
         expect(statblockSenses({ darkvision: 60, passivePerception: 12, blindsight: 0 }, 'en')).toHaveLength(1);
+    });
+
+    it('lists vulnerabilities and languages, localized', () => {
+        expect(statblockVulnerabilities(['Bludgeoning', 'Fire'], 'en')).toEqual(['Bludgeoning', 'Fire']);
+        expect(statblockVulnerabilities(['Bludgeoning'], 'es')).toEqual(['Contundente']);
+        expect(statblockVulnerabilities(undefined, 'en')).toEqual([]);
+        expect(statblockLanguages('Telepathy 1 mile (works only with you)', 'es')).toBe('Telepatía 1 milla (solo funciona contigo)');
+        expect(statblockLanguages('Common', 'es')).toBe('Common');
+        expect(statblockLanguages(undefined, 'en')).toBe('');
     });
 });
 

@@ -19,8 +19,6 @@ stats:
   cha: 11
 senses:
   darkvision: 90
-challenge: None
-cr: 0
 traits:
   - name: Amphibious
     description: "The beast can breathe air and water"

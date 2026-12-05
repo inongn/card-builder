@@ -19,8 +19,6 @@ stats:
   cha: 11
 senses:
   darkvision: 60
-challenge: 1/4
-cr: 0
 traits:
   - name: Primal Bond
     description: "Add $(attributes.prof) to any ability check or saving throw the beast makes."

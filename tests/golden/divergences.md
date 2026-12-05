@@ -247,3 +247,10 @@ samples are byte-identical in the recipe and in every golden file.
 - Picks added per sample (removed = stale or replaced): druid_moon -9/+10 (eight wild shape forms, Saving Throw Proficiency, Elemental Fury), fighter_battleMaster
   -5/+5 (maneuvers), ranger x6 +3..+4 (fighting style, Deft Explorer Expertise, Druidic Warrior cantrips), clerics blessedStrikes, druids elementalFury,
   barbarian_wildHeart aspectOfTheWilds, bard Skill Expertise, keen-observer / saving-throw-proficiency feat sub-choices, warlock invocation, and so on.
+
+## Statblock `cr` / `challenge` dropped (ui-polish)
+
+`cr` and `challenge` (never rendered, never in the schema) were removed from the five statblocks that carried them (beastOfLand, beastOfTheSea,
+beastOfTheSky, reanimatedCompanion, steelDefender). Engine corpus only: `statblocks[n].cr` / `.challenge` disappear in
+sample_ranger_beastMaster, sample_artificer_reanimator, sample_artificer_battleSmith and fuzz_54 (4 files, removals only). Formatter, builder and
+codec corpora: identical. The new `languages` / `vulnerabilities` lines are rendered by `StatblockCard` only, which no corpus covers.

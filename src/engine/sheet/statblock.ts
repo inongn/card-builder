@@ -65,6 +65,18 @@ export function statblockSenses(senses: Obj | undefined, lang: string): string[]
         .map(([type, range]) => `${term(lang, 'statblockSenses', type, type)} ${String(range)} ${unit}`);
 }
 
+/** Localized damage types a statblock is vulnerable to. */
+export function statblockVulnerabilities(vulnerabilities: unknown, lang: string): string[] {
+    if (!Array.isArray(vulnerabilities)) return [];
+    return vulnerabilities.map(v => String(term(lang, 'damageTypes', String(v).toLowerCase(), String(v))));
+}
+
+/** A statblock's languages line, translated through the `statblockLanguages` terms. */
+export function statblockLanguages(languages: unknown, lang: string): string {
+    if (typeof languages !== 'string' || !languages) return '';
+    return String(term(lang, 'statblockLanguages', languages, languages));
+}
+
 /** Actions with Multiattack first. */
 export function sortStatblockActions<A extends Obj>(actions: readonly A[]): A[] {
     const isMulti = (a: A) => a.id === 'multiattack' || (a.name as string | undefined)?.toLowerCase() === 'multiattack';
