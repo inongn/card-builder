@@ -1,5 +1,7 @@
 # Mechanic schema v2: schematizing the text fallbacks
 
+Status: approved by the owner; scheduled as Phase 3d (see `phase-3-i18n.md`).
+
 ## Inventory (at `d5d70d3`)
 
 526 free-text sites inside `mechanic:` blocks, plus 80 activities whose whole mechanic is `text: $(summary)` / `$(description)`.
