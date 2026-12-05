@@ -78,12 +78,7 @@
     "wildShapes": "Formas Salvajes",
     "summons": "Invocaciones"
   },
-  "recovery": {
-    "lr": "DL",
-    "sr": "DC"
-  },
   "language": {
-    "name": "Español",
     "switchTo": "English"
   },
   "builder": {

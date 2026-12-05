@@ -78,12 +78,7 @@
     "wildShapes": "Wild Shapes",
     "summons": "Summons"
   },
-  "recovery": {
-    "lr": "LR",
-    "sr": "SR"
-  },
   "language": {
-    "name": "English",
     "switchTo": "Español"
   },
   "builder": {
