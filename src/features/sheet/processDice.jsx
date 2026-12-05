@@ -1,43 +1,14 @@
 import React from 'react';
-import { triggerDiceRoll } from '../../utils/diceUtils';
-import 'mdui/components/icon.js';
+import { DiceRoller } from './DiceRoller';
 
-export const DiceRoller = ({ formula, label, children, interactive = true, showIcon = true, className = '', rollOptions = null }) => {
-    if (!interactive) {
-        return <span className={className}>{children || formula}</span>;
-    }
-
-    const handleClick = (e) => {
-        e.stopPropagation();
-        triggerDiceRoll(formula, label, rollOptions);
-    };
-
-    return (
-        <span
-            className={`dice-roller ${!showIcon ? 'minimal' : ''} ${className}`}
-            onClick={handleClick}
-            title={`Roll ${label ? `${label} (${formula})` : formula}`}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    handleClick(e);
-                }
-            }}
-        >
-            <span className="dice-roller-text">{children || formula}</span>
-            {showIcon && <mdui-icon name="casino" class="icon-xsmall dice-icon"></mdui-icon>}
-        </span>
-    );
-};
-
+/** Wraps every dice formula (`1d8+3`, `+5`) found in `children` in a clickable roller. */
 export function processDiceInChildren(children, interactive = true, defaultLabel = '', showIcon = true) {
     if (!interactive || children === null || children === undefined) {
         return children;
     }
 
     if (typeof children === 'string') {
-        const regex = /(?:\b\d*d\d+(?:\s*[\+\-]\s*(?:\d*d\d+|\d+))*\b)|(?:(?<=^|[\s\(\[\{,])[\+\-]\d+(?=[\s\)\],\}\.]|$))/gi;
+        const regex = /(?:\b\d*d\d+(?:\s*[+-]\s*(?:\d*d\d+|\d+))*\b)|(?:(?<=^|[\s([{,])[+-]\d+(?=[\s)\]},.]|$))/gi;
         const parts = [];
         let lastIndex = 0;
         let match;

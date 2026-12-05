@@ -1,13 +1,10 @@
-import React from 'react';
-import 'mdui/components/icon.js';
-import 'mdui/components/chip.js';
-import { term } from '../i18n/terms.ts';
+/**
+ * Icon and colour of the closed vocabularies a sheet draws as icons: action types, damage types, spell slots,
+ * class resources. Keys are matched case- and whitespace-insensitively inside activity time/range/duration text.
+ */
+export interface IconInfo { icon: string; color: string; shortName: string }
 
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
-export const TERM_ICONS = {
+const TERM_ICONS: Record<string, IconInfo> = {
     'bonus action': { icon: 'warning', color: 'bonus', shortName: 'Bonus' }, // Triangle
     'atWill': { icon: '', color: 'accent', shortName: 'Special' }, // Dashed circle/loader
     'free action': { icon: 'auto_awesome', color: 'accent', shortName: 'Special' }, // Dashed circle/loader
@@ -136,239 +133,33 @@ export const TERM_ICONS = {
     }
 };
 
-// Internal normalized map for lookups
-export const NORM_ICONS = Object.fromEntries(
-    Object.entries(TERM_ICONS).map(([k, v]) => [k.toLowerCase().replace(/\s+/g, ''), v])
-);
+// Normalized lookup: lowercase, no whitespace.
+const NORMALIZED = new Map(Object.entries(TERM_ICONS).map(([k, v]) => [k.toLowerCase().replace(/\s+/g, ''), v]));
 
-const TERM_KEYS = Object.keys(TERM_ICONS).sort((a, b) => b.length - a.length);
-export const TERM_PATTERN = new RegExp(`\\b(${TERM_KEYS.join('|')})\\b`, 'gi');
+const KEYS = Object.keys(TERM_ICONS).sort((a, b) => b.length - a.length);
 
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
+/** Matches any term key (longest first) as a whole word. */
+export const TERM_PATTERN = new RegExp(`\\b(${KEYS.join('|')})\\b`, 'gi');
 
-
-export const sortDescription = (lines) => {
-    if (!Array.isArray(lines)) return lines;
-
-    const getScore = (line) => {
-        const description = (typeof line === 'object' && line !== null)
-            ? (line.description || '')
-            : String(line);
-        const text = description.toLowerCase();
-
-        if (text.includes('on a critical hit')) return 90;
-        if (text.includes('on a hit') || text.includes('when you hit')) return 100;
-        if (text.includes('on a miss') || text.includes('when you miss')) return 80;
-        return 0;
-    };
-
-    return [...lines].sort((a, b) => {
-        const scoreA = getScore(a);
-        const scoreB = getScore(b);
-        return (scoreA !== scoreB) ? scoreB - scoreA : 0;
-    });
-};
-
-
-export const getIconInfo = (text) => {
+export function getIconInfo(text: string | null | undefined): IconInfo | null {
     if (!text) return null;
-    const termKey = text.toLowerCase().replace(/\s+/g, '');
-    return NORM_ICONS[termKey] || null;
-};
+    return NORMALIZED.get(text.toLowerCase().replace(/\s+/g, '')) ?? null;
+}
 
-export const getResourceRecovery = (res, lang = 'en') => {
-    const lrText = term(lang, 'recovery', 'LR', 'LR');
-    const srText = term(lang, 'recovery', 'SR', 'SR');
+export type TermPart = { type: 'text'; content: string } | { type: 'icon'; info: IconInfo; text: string };
 
-    const sr = res?.sr;
-    if (sr === undefined || sr === null || sr === 0 || sr === '0' || sr === false) {
-        return lrText;
+/** Splits `text` into plain runs and recognized icon terms. */
+export function splitTerms(text: string): TermPart[] {
+    const parts: TermPart[] = [];
+    const regex = new RegExp(TERM_PATTERN);
+    let last = 0;
+    let m: RegExpExecArray | null;
+    while ((m = regex.exec(text)) !== null) {
+        if (m.index > last) parts.push({ type: 'text', content: text.slice(last, m.index) });
+        const info = getIconInfo(m[0]);
+        parts.push(info ? { type: 'icon', info, text: m[0] } : { type: 'text', content: m[0] });
+        last = regex.lastIndex;
     }
-    const srStr = String(sr).trim();
-    if (srStr.toLowerCase() === 'all') {
-        return srText;
-    }
-    return `${srText}: ${srStr}`;
-};
-
-export const renderGridValue = (text, type = 'range', showLabel = true) => {
-    if (!text) return null;
-
-
-    let str = String(text).replace(/minutes/gi, 'mins');
-
-    const parts = [];
-    let lastIndex = 0;
-    const regex = new RegExp(TERM_PATTERN, 'gi');
-    let match;
-
-    while ((match = regex.exec(str)) !== null) {
-        if (match.index > lastIndex) {
-            parts.push({
-                type: 'text',
-                content: str.slice(lastIndex, match.index)
-            });
-        }
-
-        const info = getIconInfo(match[0]);
-        if (info) {
-            parts.push({
-                type: 'icon',
-                info: info
-            });
-        } else {
-            parts.push({
-                type: 'text',
-                content: match[0]
-            });
-        }
-
-        lastIndex = regex.lastIndex;
-    }
-
-    if (lastIndex < str.length) {
-        parts.push({
-            type: 'text',
-            content: str.slice(lastIndex)
-        });
-    }
-
-    // Post-process parts: clean punctuation and spaces
-    const processedParts = parts.map((p, i) => {
-        if (p.type === 'text') {
-            let content = p.content;
-            // Remove leading comma/space if it follows an icon
-            if (i > 0 && parts[i - 1].type === 'icon') {
-                content = content.replace(/^[,.\s]+/, '');
-            }
-            // Remove trailing comma/space if an icon follows
-            if (i < parts.length - 1 && parts[i + 1].type === 'icon') {
-                content = content.replace(/[,.\s]+$/, '');
-            }
-            return { ...p, content: content.trim() };
-        }
-        return p;
-    }).filter(p => p.type !== 'text' || p.content !== '');
-
-    const hasIcon = processedParts.some(p => p.type === 'icon');
-
-    // Choose primary icon for the chip
-    let primaryIcon = 'straighten';
-    if (type === 'duration') primaryIcon = 'schedule';
-    if (type === 'time') primaryIcon = 'hourglass_top';
-    if (type === 'resource') primaryIcon = 'layers';
-
-    if (hasIcon) {
-        // Use the first icon found as the primary
-        const firstIcon = processedParts.find(p => p.type === 'icon').info;
-        const iconColor = firstIcon.color;
-
-        const content = processedParts.map((p, i) => {
-            if (p.type === 'text') return p.content;
-            if (p.type === 'icon' && processedParts.length === 1 && showLabel) {
-                return p.info.shortName;
-            }
-            return '';
-        }).join(' ').trim();
-
-        if (showLabel) {
-            return (
-                <div className="grid-value-chip">
-                    <mdui-icon slot="icon" name={firstIcon.icon} class="icon-small" style={{ color: `var(--color-${iconColor})` }}></mdui-icon>
-                    <span className="text-secondary">{content}</span>
-                </div>
-            );
-        }
-    }
-
-    // No icon found case
-    if (showLabel) {
-        return (
-            <div className="grid-value-chip">
-                <mdui-icon slot="icon" name={primaryIcon} class="icon-small" style={{ color: 'var(--color-accent)' }}></mdui-icon>
-                <span className="text-secondary">{str}</span>
-            </div>
-        );
-    }
-};
-
-export const renderIcon = (text, showText = true) => {
-    if (!text) return null;
-
-    let str = Array.isArray(text) ? text.join(' / ') : String(text);
-
-    const parts = [];
-    let lastIndex = 0;
-    const regex = new RegExp(TERM_PATTERN, 'gi');
-    let match;
-
-    while ((match = regex.exec(str)) !== null) {
-        // Add text before the match
-        if (match.index > lastIndex) {
-            parts.push({
-                type: 'text',
-                content: str.slice(lastIndex, match.index)
-            });
-        }
-
-        const info = getIconInfo(match[0]);
-        if (info) {
-            parts.push({
-                type: 'icon',
-                info: info,
-                originalText: match[0]
-            });
-        } else {
-            parts.push({
-                type: 'text',
-                content: match[0]
-            });
-        }
-
-        lastIndex = regex.lastIndex;
-    }
-
-    // Add remaining text after last match
-    if (lastIndex < str.length) {
-        parts.push({
-            type: 'text',
-            content: str.slice(lastIndex)
-        });
-    }
-
-    // Render the parts
-    return (
-        <>
-            {parts.map((part, index) => {
-                if (part.type === 'text') {
-                    return <span key={index}>{part.content}</span>;
-                } else if (part.type === 'icon') {
-                    const iconElement = (
-                        <mdui-icon
-                            key={`icon-${index}`}
-                            name={part.info.icon}
-                            class="icon-middle"
-                            style={{ color: `var(--color-${part.info.color})` }}
-                        ></mdui-icon>
-                    );
-
-                    if (showText) {
-                        // Insert icon before the text
-                        return (
-                            <span key={index}>
-                                {iconElement}
-                                <span>{part.originalText}</span>
-                            </span>
-                        );
-                    } else {
-                        // Replace text with icon only
-                        return iconElement;
-                    }
-                }
-                return null;
-            })}
-        </>
-    );
-};
+    if (last < text.length) parts.push({ type: 'text', content: text.slice(last) });
+    return parts;
+}

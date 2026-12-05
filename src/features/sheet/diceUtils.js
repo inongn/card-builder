@@ -15,16 +15,14 @@ export function rollFormula(formulaStr, label = '', options = null) {
 
     let targetStr = raw;
     let mod = 0;
-    let isSignedMod = false;
 
     // Check if it's just a signed modifier like "+4" or "-2"
-    if (/^[\+\-]\d+$/.test(raw)) {
-        isSignedMod = true;
+    if (/^[+-]\d+$/.test(raw)) {
         mod = parseInt(raw, 10);
         targetStr = `1d20${mod >= 0 ? '+' : ''}${mod}`;
     }
 
-    const regex = /([\+\-]?)\s*(\d*d\d+|\d+)/gi;
+    const regex = /([+-]?)\s*(\d*d\d+|\d+)/gi;
     let match;
     let total = 0;
     const partsDesc = [];

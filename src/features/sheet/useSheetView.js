@@ -1,0 +1,25 @@
+import { useMemo } from 'react';
+import { resolveIdentity, resolveInfoRows, resolveResources, resolveSaves, resolveSkills, resolveStats, resolveTraits } from '../../engine/sheet';
+import { useLocale } from '../../i18n';
+
+/**
+ * Everything a character sheet shows, derived once from the built character in the active language: identity,
+ * ability scores, skills, saves, resources, traits and passive info. The full sheet and every print layout read this
+ * instead of deriving their own.
+ */
+export function useSheetView(char, { classFallback = '' } = {}) {
+    const { localize, lang } = useLocale();
+    return useMemo(() => {
+        if (!char) return null;
+        const locale = { localize, lang };
+        return {
+            identity: resolveIdentity(char, locale, classFallback),
+            stats: resolveStats(char, locale),
+            skills: resolveSkills(char, locale),
+            saves: resolveSaves(char, locale),
+            resources: resolveResources(char, locale),
+            info: resolveInfoRows(char, locale),
+            traits: resolveTraits(char.traits, { character: char, localize, lang }),
+        };
+    }, [char, localize, lang, classFallback]);
+}

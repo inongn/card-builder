@@ -1,12 +1,15 @@
-import { cleanSubclassName } from '../i18n/subclass.ts';
-import { pattern, term } from '../i18n/terms.ts';
+import { cleanSubclassName } from './subclass';
+import { pattern, term } from './terms';
 
 export { cleanSubclassName };
+
+/** Field localizer (`useLocale().localize`): the translated `field` of item `id`, else `fallback`. */
+export type Localizer = (id: string, field: string, fallback?: unknown) => unknown;
 
 /**
  * Converts a string to camelCase, safely stripping apostrophes first (e.g. "Thieves' Tools" -> "thievesTools")
  */
-export function toCamelCase(str) {
+export function toCamelCase(str: unknown): string {
     if (!str || typeof str !== 'string') return '';
     return str
         .replace(/['’]/g, '')
@@ -17,20 +20,20 @@ export function toCamelCase(str) {
 /**
  * Localizes a subclass name, attempting subId, camelCase, cleaned name, and derived category lookups.
  */
-export function localizeSubclass(subName, subId, localize, lang) {
+export function localizeSubclass(subName: string | undefined, subId: string | undefined, localize?: Localizer): string {
     if (!subName && !subId) return '';
-    if (!localize) return subName ? cleanSubclassName(subName) : '';
+    if (!localize) return subName ? String(cleanSubclassName(subName)) : '';
 
     if (subId) {
-        const byId = localize(subId, 'name');
+        const byId = localize(subId, 'name') as string | undefined;
         if (byId && byId !== subId) {
-            return cleanSubclassName(byId);
+            return String(cleanSubclassName(byId));
         }
     }
 
     if (!subName) return '';
 
-    const cleaned = cleanSubclassName(subName);
+    const cleaned = String(cleanSubclassName(subName));
     const camel = toCamelCase(subName);
     const cleanedCamel = toCamelCase(cleaned);
     const pascal = cleanedCamel ? cleanedCamel.charAt(0).toUpperCase() + cleanedCamel.slice(1) : '';
@@ -61,12 +64,12 @@ export function localizeSubclass(subName, subId, localize, lang) {
         `collegeOfThe${pascal}`,
         `pathOf${pascal}`,
         `pathOfThe${pascal}`
-    ].filter(Boolean);
+    ].filter(Boolean) as string[];
 
     for (const key of candidates) {
-        const val = localize(key, 'name');
+        const val = localize(key, 'name') as string | undefined;
         if (val && val !== key) {
-            return cleanSubclassName(val);
+            return String(cleanSubclassName(val));
         }
     }
 
@@ -78,14 +81,14 @@ export function localizeSubclass(subName, subId, localize, lang) {
  * English: "Banneret Fighter"
  * Spanish: "Guerrero (Abanderado)"
  */
-export function formatClassWithSubclass(displayClass, displaySub, lang) {
+export function formatClassWithSubclass(displayClass: string | undefined, displaySub: string | undefined, lang: string): string {
     if (!displayClass && !displaySub) return '';
     if (!displaySub) return displayClass || '';
     if (!displayClass) return displaySub || '';
     return pattern(lang, 'classWithSubclass', { class: displayClass, sub: displaySub }).trim();
 }
 
-function cleanPrefix(str) {
+function cleanPrefix(str: string): string {
     if (!str || typeof str !== 'string') return str;
     let s = str
         .replace(/^Resistencia a(l| la)?\s+/i, '')
@@ -100,9 +103,9 @@ function cleanPrefix(str) {
 /**
  * Localizes an item from the passive infobox (tools, resistances, immunities, advantages).
  */
-export function localizeInfoboxValue(val, category, localize, lang) {
+export function localizeInfoboxValue(val: unknown, category: string, localize: Localizer | undefined, lang: string): unknown {
     if (!val) return val;
-    const lookup = localize ?? (() => undefined);
+    const lookup = (id: string, field: string) => localize?.(id, field) as string | undefined;
     if (typeof val !== 'string') return val;
 
     const trimmed = val.trim();
@@ -160,11 +163,11 @@ export function localizeInfoboxValue(val, category, localize, lang) {
 /**
  * Localizes senses and movement keys and values for display in passive infobox.
  */
-export function localizeSenseOrMovement(key, value, category, localize, lang) {
+export function localizeSenseOrMovement(key: string, value: unknown, category: string, localize: Localizer | undefined, lang: string): string {
     const lower = key.toLowerCase();
     const capitalized = key.charAt(0).toUpperCase() + key.slice(1);
     let label = term(lang, category, lower);
-    if (!label && category === 'senses' && localize) label = localize(lower, 'name');
+    if (!label && category === 'senses' && localize) label = localize(lower, 'name') as string | undefined;
     const unit = typeof value === 'number' ? ` ${term(lang, 'units', 'feetShort')}` : '';
     return `${label || capitalized} (${value}${unit})`;
 }

@@ -1,33 +1,17 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { CharacterSheet } from '../components/cards/CharacterSheet';
-import { ActivityCard } from '../components/cards/ActivityCard';
-import { ActivitySheet, groupActivities, sortByResource } from '../components/cards/ActivitySheet';
-import { StatblockCard } from '../components/cards/StatblockCard';
-import { CompactPrintPage, CompactActivityPrintPage } from '../components/cards/CompactPrintPage';
-import { UltraCompactPrintPage, UltraCompactOverflowPage, UltraCompactStatblockPage } from '../components/print/UltraCompactPrintPage';
-import { useLocale } from '../i18n';
-import { preferences } from '../app/preferences';
+import { useState, useLayoutEffect, useRef } from 'react';
+import { categoryOf, groupActivities, sortActivitiesByCategory } from '../../engine/sheet';
+import { useLocale } from '../../i18n';
+import { preferences } from '../../app/preferences';
+import { ActivityCard } from '../sheet/ActivityCard';
+import { ActivitySheet } from '../sheet/ActivitySheet';
+import { CharacterSheet } from '../sheet/CharacterSheet';
+import { StatblockCard } from '../sheet/StatblockCard';
+import { CompactPrintPage, CompactActivityPrintPage } from './CompactPrintPage';
+import { useDocumentTitle, useFontsReady } from './printHooks';
+import { UltraCompactPrintPage, UltraCompactOverflowPage, UltraCompactStatblockPage } from './UltraCompactPrintPage';
 import 'mdui/components/button.js';
 import 'mdui/components/tooltip.js';
 import 'mdui/components/button-icon.js';
-
-const categoryOrder = ['core', 'action', 'bonus action', 'reaction', 'free action', 'other'];
-
-const sortActivitiesByCategory = (activities = []) => {
-    const grouped = groupActivities(activities);
-    const sorted = [];
-    categoryOrder.forEach(key => {
-        if (grouped[key] && grouped[key].length > 0) {
-            sorted.push(...sortByResource(grouped[key]));
-        }
-    });
-    return sorted;
-};
-
-const categoryKeyOf = (activity) => {
-    const g = groupActivities([activity]);
-    return categoryOrder.find(k => g[k] && g[k].length > 0) || 'other';
-};
 
 export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
     const { lang } = useLocale();
@@ -36,61 +20,11 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
     const overflowSlotRefs = useRef([]);
     const [scale, setScale] = useState(1);
 
-    // Track font loading so bin-packing only measures after condensed fonts (Google Sans Flex) are ready
-    const [fontsReady, setFontsReady] = useState(() => {
-        if (typeof document === 'undefined' || !document.fonts) return true;
-        return document.fonts.status === 'loaded' && document.fonts.check('12px "Google Sans Flex"');
-    });
-    const [fontVersion, setFontVersion] = useState(0);
+    const { fontsReady, fontVersion } = useFontsReady();
+    useDocumentTitle(char?.meta?.name?.trim() || char?.name?.trim());
 
-    // Set document.title to character name so browser print / PDF export defaults to this filename
-    useEffect(() => {
-        if (typeof document === 'undefined') return;
-        const charName = char?.meta?.name?.trim() || char?.name?.trim();
-        if (!charName) return;
-
-        const previousTitle = document.title;
-        document.title = charName;
-
-        return () => {
-            document.title = previousTitle;
-        };
-    }, [char?.meta?.name, char?.name]);
-
-    useEffect(() => {
-        let active = true;
-        if (!document.fonts) {
-            setFontsReady(true);
-            return;
-        }
-
-        const markReady = () => {
-            if (!active) return;
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    if (active) {
-                        setFontsReady(true);
-                        setFontVersion(v => v + 1);
-                    }
-                });
-            });
-        };
-
-        if (document.fonts.load) {
-            document.fonts.load('0.75rem "Google Sans Flex"').catch(() => {});
-        }
-
-        document.fonts.ready.then(markReady).catch(markReady);
-        document.fonts.addEventListener('loadingdone', markReady);
-
-        const fallbackTimer = setTimeout(markReady, 1000);
-
-        return () => {
-            active = false;
-            clearTimeout(fallbackTimer);
-            document.fonts.removeEventListener('loadingdone', markReady);
-        };
-    }, []);
+    const leftColRef = useRef(null);
+    const [col1Placement, setCol1Placement] = useState({ resources: true, traits: true });
 
     // Layout mode: 'compact' (landscape) | 'ultra-compact' (portrait)
     const [layoutMode, setLayoutMode] = useState(() => {
@@ -115,6 +49,15 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
         </mdui-tooltip>
     );
 
+    const topBar = (
+        <mdui-top-app-bar scroll-behavior="hide" variant="small">
+            <mdui-button-icon icon="arrow_back" onClick={() => onNavigate('play')}></mdui-button-icon>
+            <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
+            {layoutSwitcher}
+            <mdui-button variant="filled" icon="print" onClick={() => window.print()}>Print</mdui-button>
+        </mdui-top-app-bar>
+    );
+
     // Iterative bin packing state
     const [activitySlots, setActivitySlots] = useState(null);
     const [deferredActs, setDeferredActs] = useState([]);
@@ -137,20 +80,16 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
         return () => observer.disconnect();
     }, []);
 
-    const leftColRef = useRef(null);
-    const [col1Placement, setCol1Placement] = useState({ resources: true, traits: true });
-
     // Track character, lang, mode, font readiness, & placement key to reset measurement on change during render
     const currentCharId = char?.id || char?.meta?.name || 'char';
-    const prevKeyRef = useRef('');
+    const [prevKey, setPrevKey] = useState('');
     const currentKey = `${currentCharId}-${lang}-${useActivitySheet}-${layoutMode}-${fontVersion}-${col1Placement.resources}-${col1Placement.traits}`;
 
-    if (prevKeyRef.current !== currentKey) {
-        const isPlacementOnlyChange = prevKeyRef.current.startsWith(
+    if (prevKey !== currentKey) {
+        const isPlacementOnlyChange = prevKey.startsWith(
             `${currentCharId}-${lang}-${useActivitySheet}-${layoutMode}-${fontVersion}-`
         );
-        prevKeyRef.current = currentKey;
-        overflowSlotRefs.current = [];
+        setPrevKey(currentKey);
         if (ucpStage !== 'ideal') setUcpStage('ideal');
         if (!isPlacementOnlyChange && (!col1Placement.resources || !col1Placement.traits)) {
             setCol1Placement({ resources: true, traits: true });
@@ -161,7 +100,9 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
         }
     }
 
-    // Measure overflowing activities and optimize category packing
+    // Measure overflowing activities and optimize category packing. Packing is iterative: each pass renders, measures the
+    // slots and moves overflowing categories on, so this effect sets state by design.
+    /* eslint-disable react-hooks/set-state-in-effect */
     useLayoutEffect(() => {
         if (!fontsReady || (!useActivitySheet && !isUltraCompact) || !char) return;
 
@@ -187,8 +128,8 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
         // Ultra-compact "ideal" stage: regular actions (core + action) in column 2, all other
         // action types in column 3. Only pull categories into column 2 if column 3 would spill.
         if (isUltraCompact && ucpStage === 'ideal') {
-            const regular = allActivities.filter(a => ['core', 'action'].includes(categoryKeyOf(a)));
-            const others = allActivities.filter(a => !['core', 'action'].includes(categoryKeyOf(a)));
+            const regular = allActivities.filter(a => ['core', 'action'].includes(categoryOf(a)));
+            const others = allActivities.filter(a => !['core', 'action'].includes(categoryOf(a)));
             if (others.length === 0) {
                 setUcpStage('generic');
                 return;
@@ -213,9 +154,9 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
             if (!col2Over && col3Over && activitySlots.length === 2 && activitySlots[1].length > 0) {
                 // Move the next category of "other" actions into column 2
                 const next = activitySlots[1];
-                const firstKey = categoryKeyOf(next[0]);
-                const moved = next.filter(a => categoryKeyOf(a) === firstKey);
-                const rest = next.filter(a => categoryKeyOf(a) !== firstKey);
+                const firstKey = categoryOf(next[0]);
+                const moved = next.filter(a => categoryOf(a) === firstKey);
+                const rest = next.filter(a => categoryOf(a) !== firstKey);
                 setActivitySlots([[...activitySlots[0], ...moved], rest]);
                 return;
             }
@@ -326,6 +267,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
             });
         }
     }, [char, useActivitySheet, isUltraCompact, useCompactActivityLayout, col1Placement, activitySlots, deferredActs, fontsReady, fontVersion, scale, ucpStage]);
+    /* eslint-enable react-hooks/set-state-in-effect */
 
     if (!char) return null;
 
@@ -344,12 +286,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
         return (
             <div className="container print-screen">
                 <style>{'@media print { @page { size: letter portrait; margin: 0; } }'}</style>
-                <mdui-top-app-bar scroll-behavior="hide" variant="small">
-                    <mdui-button-icon icon="arrow_back" onClick={() => onNavigate('play')}></mdui-button-icon>
-                    <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
-                    {layoutSwitcher}
-                    <mdui-button variant="filled" icon="print" onClick={() => window.print()}>Print</mdui-button>
-                </mdui-top-app-bar>
+                {topBar}
                 <div className="content print-content print-mode" ref={containerRef}>
                     <div className="ucp-page-wrapper">
                         <UltraCompactPrintPage
@@ -413,12 +350,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
 
         return (
             <div className="container print-screen">
-                <mdui-top-app-bar scroll-behavior="hide" variant="small">
-                    <mdui-button-icon icon="arrow_back" onClick={() => onNavigate('play')}></mdui-button-icon>
-                    <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
-                    {layoutSwitcher}
-                    <mdui-button variant="filled" icon="print" onClick={() => window.print()}>Print</mdui-button>
-                </mdui-top-app-bar>
+                {topBar}
 
                 <div className="content print-content print-mode" ref={containerRef}>
                     {useCompactActivityLayout ? (
@@ -440,7 +372,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
                             <div className="print-page first-page activity-sheet-print-page" style={pageStyle}>
                                 <div className="print-grid activity-sheet-2x1-grid">
                                     <div className="main-card-print-slot">
-                                        <CharacterSheet char={char} onNavigate={onNavigate} variant="static" interactive={false} />
+                                        <CharacterSheet char={char} variant="static" interactive={false} />
                                     </div>
                                     <div className="activity-sheet-print-slot" ref={activitySlotRef}>
                                         <ActivitySheet
@@ -522,12 +454,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
 
     return (
         <div className="container print-screen">
-            <mdui-top-app-bar scroll-behavior="hide" variant="small">
-                <mdui-button-icon icon="arrow_back" onClick={() => onNavigate('play')}></mdui-button-icon>
-                <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
-                {layoutSwitcher}
-                <mdui-button variant="filled" icon="print" onClick={() => window.print()}>Print</mdui-button>
-            </mdui-top-app-bar>
+                {topBar}
 
             <div className="content print-content print-mode" ref={containerRef}>
                 {useCompactSheet ? (
@@ -539,7 +466,7 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }) => {
                         <div className="print-page first-page" style={pageStyle}>
                             <div className="print-grid">
                                 <div className="main-card-print-slot">
-                                    <CharacterSheet char={char} onNavigate={onNavigate} variant="static" interactive={false} />
+                                    <CharacterSheet char={char} variant="static" interactive={false} />
                                 </div>
                                 {page1Cards.map((card, idx) => (
                                     <div key={idx} className="action-card-print-slot">

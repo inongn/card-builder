@@ -21,37 +21,6 @@ export const name = 'v2';
 // Context
 // ---------------------------------------------------------------------------
 
-async function loadCardUtils() {
-    // cardUtils.jsx is JSX and imports React + mdui custom elements; transpile it with
-    // esbuild and stub those imports. Only the pure helpers are used.
-    const esbuild = await import('esbuild');
-    const stub = {
-        name: 'stub-ui',
-        setup(build) {
-            build.onResolve({ filter: /^(react|mdui)(\/|$)/ }, (a) => ({ path: a.path, namespace: 'stub' }));
-            build.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
-                contents: 'export default { createElement() { return null; } };\n'
-                    + 'export const Fragment = null;\n'
-                    + 'export const jsx = () => null;\n'
-                    + 'export const jsxs = () => null;\n',
-                loader: 'js'
-            }));
-        }
-    };
-    const result = await esbuild.build({
-        entryPoints: [path.join(ROOT, 'src/utils/cardUtils.jsx')],
-        bundle: true,
-        write: false,
-        format: 'esm',
-        platform: 'node',
-        jsx: 'transform',
-        logLevel: 'silent',
-        plugins: [stub]
-    });
-    const code = result.outputFiles[0].text;
-    return import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
-}
-
 // recipeCodec.decompressBytes tries deflate-raw / deflate / gzip through DecompressionStream and
 // never handles the rejection of writer.write()/close() when the wrong format is tried. In a
 // browser that is a console warning; in Node it is a fatal unhandled rejection. Swallow only
@@ -71,10 +40,6 @@ function installRejectionGuard() {
 /** Loads library + modules. Returns an opaque context passed to every other function. */
 export async function init() {
     installRejectionGuard();
-    // cardUtils.getResourceRecovery reads localStorage; Node >= 22 ships an experimental, warning-emitting one.
-    Object.defineProperty(globalThis, 'localStorage', {
-        value: { getItem: () => null, setItem() {}, removeItem() {} }, configurable: true, writable: true
-    });
     const { compileData } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/index.ts')).href);
     const { db, files } = compileData({ root: ROOT });
     const { createLibrary } = await import(src('engine/library/index.ts'));
@@ -92,11 +57,10 @@ export async function init() {
         mechEs: await import(src('i18n/mechanic/index.ts')),
         terms: await import(src('i18n/terms.ts')),
         sb: await import(src('utils/statblockFormatter.js')),
-        sheet: await import(src('utils/sheetUtils.js')),
+        sheet: await import(src('i18n/infobox.ts')),
         bu: await import(src('utils/builderUtils.js')),
         ap: await import(src('utils/autoPickUtils.js')),
         codec: await import(src('utils/recipeCodec.js')),
-        card: await loadCardUtils()
     };
     // English comes from the data compiler; Spanish is authored (locales/es).
     const { extractEnglishLocale } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/locale.ts')).href);
@@ -347,8 +311,8 @@ function statblockOutputs(ctx, statblock, char) {
 }
 
 function sheetHelpers(ctx, char) {
-    const { sheet, card } = ctx.mods;
-    const { resolveTraits } = ctx.engine.sheet;
+    const { sheet } = ctx.mods;
+    const { resolveTraits, resourceRecovery } = ctx.engine.sheet;
     const loc = { en: localizer(ctx.data.en), es: localizer(ctx.data.es) };
     const meta = char.meta || {};
     const out = {};
@@ -381,7 +345,7 @@ function sheetHelpers(ctx, char) {
             })),
             resources: (char.resources || []).map(r => ({
                 id: r.id,
-                recovery: card.getResourceRecovery(r, lang)
+                recovery: resourceRecovery(r, lang)
             }))
         };
     }
@@ -396,7 +360,7 @@ export function formatterSnapshot(ctx, recipe) {
         activities: (char.activities || []).map(a => ({
             id: a.id,
             ...activityOutputs(ctx, a, char),
-            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.mods.card.sortDescription(x) : null; })()
+            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.engine.sheet.sortDescription(x) : null; })()
         })),
         statblocks: (char.statblocks || []).map(s => statblockOutputs(ctx, s, char)),
         sheet: sheetHelpers(ctx, char)
@@ -413,7 +377,7 @@ export function debugFormatterSnapshot(ctx, contextRecipe) {
         activities: dbg.activities.map(a => ({
             id: a.id,
             ...activityOutputs(ctx, a, char),
-            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.mods.card.sortDescription(x) : null; })()
+            sortedExtra: (() => { const x = ctx.engine.sheet.resolveActivity(a, { character: char }).extra; return Array.isArray(x) ? ctx.engine.sheet.sortDescription(x) : null; })()
         }))
     };
 }

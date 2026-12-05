@@ -1,7 +1,8 @@
-import React, { memo } from 'react';
-import { ActivitySheet } from '../cards/ActivitySheet';
-import { StatblockCard } from '../cards/StatblockCard';
-import { CompactLeftColumn } from '../cards/CompactPrintPage';
+import { memo } from 'react';
+import { ActivitySheet } from '../sheet/ActivitySheet';
+import { StatblockCard } from '../sheet/StatblockCard';
+import { CompactLeftColumn } from './CompactPrintPage';
+
 // Activity-sheet slot: a column container whose overflow is measured by PrintScreen
 const ActivitySlot = ({ slotRef, groupedActivities, char }) => (
     <div className="cps-activity-slot" ref={slotRef}>
