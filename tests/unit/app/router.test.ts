@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { initialNavigation } from '../../../src/app/navigation';
-import type { NavigationState } from '../../../src/app/navigation';
+import type { NavigationState, View } from '../../../src/app/navigation';
 import { createDraftStorage, createRouter, formatRoute, parseRoute, routeOf } from '../../../src/app/router';
 import type { BuilderDraft, RouterEnv, SavedTarget } from '../../../src/app/router';
 import { createStore } from '../../../src/app/store';
@@ -42,19 +42,20 @@ describe('parseRoute / formatRoute', () => {
 
 /** A browser history in memory: entries with a hash and a router entry number. */
 function fakeBrowser(initialHash = '') {
-  const entries: Array<{ hash: string; entry: number | null }> = [{ hash: initialHash, entry: null }];
+  const entries: Array<{ hash: string; entry: number | null; previous?: View }> = [{ hash: initialHash, entry: null }];
   let index = 0;
   const listeners = new Set<() => void>();
   const env: RouterEnv = {
     hash: () => entries[index].hash,
     entry: () => entries[index].entry,
-    push(hash, entry) {
+    previousView: () => entries[index].previous ?? null,
+    push(hash, entry, previous) {
       entries.splice(index + 1);
-      entries.push({ hash, entry });
+      entries.push({ hash, entry, previous });
       index++;
     },
     replace(hash, entry) {
-      entries[index] = { hash: hash ?? entries[index].hash, entry };
+      entries[index] = { ...entries[index], hash: hash ?? entries[index].hash, entry };
     },
     back: () => go(-1),
     subscribe(listener) {
@@ -203,6 +204,34 @@ describe('router', () => {
     patch({ view: 'play' });
     router.goBackTo('builder', fallback);
     expect(fallback).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('router after a reload', () => {
+  it('goBackTo still uses history: the entry remembers the view it was pushed from', async () => {
+    const first = setup();
+    await first.router.start();
+    first.patch({ loadedCharacterId: 1, view: 'play' });
+    expect(first.browser.env.previousView()).toBe('dashboard');
+    first.router.stop();
+
+    // A reload: same browser history, fresh store and router
+    const nav = createStore<NavigationState>(initialNavigation());
+    const router = createRouter({
+      nav,
+      env: first.browser.env,
+      find: async id => (id === '1' ? { id: 1, recipe: recipe('one') } : undefined),
+      loadRecipe: () => {},
+      drafts: { read: () => null, write: () => {}, clear: () => {} },
+    });
+    await router.start();
+    expect(nav.getState().view).toBe('play');
+    const fallback = vi.fn();
+    router.goBackTo('dashboard', fallback);
+    await tick();
+    expect(fallback).not.toHaveBeenCalled();
+    expect(first.browser.at()).toBe(0);
+    expect(nav.getState().view).toBe('dashboard');
   });
 });
 

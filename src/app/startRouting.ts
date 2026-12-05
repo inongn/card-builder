@@ -1,14 +1,14 @@
 import { characterSession } from './characterSession';
 import { isSampleId } from './characterRepository';
 import { navigation } from './navigation';
-import { createDraftStorage, createRouter, setActiveRouter } from './router';
+import { createDraftStorage, createRouter, isView, setActiveRouter } from './router';
 import type { DraftStorage, RouterEnv, SavedTarget } from './router';
 import { characterRepository } from './repositories';
 import { samples } from './samples';
 import { createSafeStorage } from './storage';
 import type { KeyValueStorage } from './storage';
 
-/** History entries the router makes carry `{ entry: n }`; other state on the entry is left alone. */
+/** History entries the router makes carry `{ entry, previous }`; other state on the entry is left alone. */
 function browserEnv(): RouterEnv {
     const stateWith = (entry: number) => ({ ...(history.state as object | null), entry });
     return {
@@ -17,7 +17,11 @@ function browserEnv(): RouterEnv {
             const entry = (history.state as { entry?: unknown } | null)?.entry;
             return typeof entry === 'number' ? entry : null;
         },
-        push: (hash, entry) => history.pushState(stateWith(entry), '', hash),
+        previousView() {
+            const previous = (history.state as { previous?: unknown } | null)?.previous;
+            return typeof previous === 'string' && isView(previous) ? previous : null;
+        },
+        push: (hash, entry, previous) => history.pushState({ entry, previous }, '', hash),
         replace: (hash, entry) => history.replaceState(stateWith(entry), '', hash ?? undefined),
         back: () => history.back(),
         subscribe(listener) {

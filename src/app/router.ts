@@ -73,6 +73,8 @@ export interface DraftStorage {
 export const DRAFT_KEY = 'aspida_builder_draft';
 const VIEWS: readonly View[] = ['dashboard', 'builder', 'play', 'print'];
 
+export const isView = (value: string): value is View => (VIEWS as readonly string[]).includes(value);
+
 export function createDraftStorage(storage: { get(key: string): string | null; set(key: string, value: string): unknown; remove(key: string): void }): DraftStorage {
     return {
         read() {
@@ -105,9 +107,11 @@ export interface RouterEnv {
     hash(): string;
     /** Number stored on the current history entry; null when the entry was not made by the router. */
     entry(): number | null;
-    /** Adds a history entry. */
-    push(hash: string, entry: number): void;
-    /** Rewrites the current entry; a null hash keeps the URL. */
+    /** View of the entry before the current one, as recorded when the current one was pushed (survives a reload). */
+    previousView(): View | null;
+    /** Adds a history entry that remembers `previous`, the view it was pushed from. */
+    push(hash: string, entry: number, previous: View): void;
+    /** Rewrites the current entry, keeping what it remembers; a null hash keeps the URL. */
     replace(hash: string | null, entry: number): void;
     back(): void;
     /** Calls the listener when the user moves through history or edits the hash. */
@@ -145,11 +149,7 @@ export function createRouter({ nav, env, find, loadRecipe, drafts }: RouterDeps)
     let lastView: View = nav.getState().view;
     let lastHash = env.hash();
     let current = env.entry();
-    const previousOf = new Map<number, number>();
-    const viewOf = new Map<number, View>();
     const unsubscribers: Array<() => void> = [];
-
-    const note = () => { if (current !== null) viewOf.set(current, nav.getState().view); };
 
     /** Sets the store to `route`; false when the route cannot be shown. */
     async function show(route: Route): Promise<boolean> {
@@ -202,7 +202,6 @@ export function createRouter({ nav, env, find, loadRecipe, drafts }: RouterDeps)
             lastHash = env.hash();
         }
         lastView = nav.getState().view;
-        note();
     }
 
     /** The store changed: mirror it into the URL. */
@@ -215,21 +214,17 @@ export function createRouter({ nav, env, find, loadRecipe, drafts }: RouterDeps)
         const shown = parseRoute(env.hash());
         if (shown && formatRoute(shown) === wanted) {
             lastView = state.view;
-            note();
             return;
         }
         if (state.view !== lastView) {
-            const entry = (current ?? Date.now()) + 1;
-            if (current !== null) previousOf.set(entry, current);
-            current = entry;
-            env.push(wanted, entry);
+            current = (current ?? Date.now()) + 1;
+            env.push(wanted, current, lastView);
         } else {
             current ??= 0;
             env.replace(wanted, current);
         }
         lastHash = env.hash();
         lastView = state.view;
-        note();
     }
 
     /** The user moved through history or edited the hash. */
@@ -254,8 +249,7 @@ export function createRouter({ nav, env, find, loadRecipe, drafts }: RouterDeps)
             unsubscribers.push(nav.subscribe(onStore), env.subscribe(onUrl));
         },
         goBackTo(view, fallback) {
-            const previous = current === null ? undefined : previousOf.get(current);
-            if (previous !== undefined && viewOf.get(previous) === view) env.back();
+            if (env.previousView() === view) env.back();
             else fallback();
         },
         stop() {
