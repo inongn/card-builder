@@ -43,7 +43,7 @@ Every payload gains an optional common **`duration`** using the existing `end:` 
 ### Tier 2: narrative text that stays text, translated robustly
 
 - `text: $(summary)` / `$(description)` becomes `{ type: narrative, source: summary|description }`. The renderer uses the activity's already-localized summary, so Spanish gets the translated summary for free (80 activities).
-- Every remaining free text gets a stable key derived by the compiler (`<activityId>:<json path>`); `locales/<lang>/mechanic.json` is keyed by that id and stores a hash of the English source, so an edited English text marks its translation stale instead of silently missing. This replaces the English-text-keyed map and the regex fallback (`cleanEnglishPhrasesEs`). Aura content labels, target filters and upcast labels use the same mechanism.
+- Every remaining free text gets a stable key derived by the compiler (`<topNodeId>/<activityId>:<json path>`, always prefixed, so a key never changes when another file adds the same activity id); `locales/<lang>/mechanic.json` is keyed by that id and stores a hash of the English source, so an edited English text marks its translation stale instead of silently missing. This replaces the English-text-keyed map and the regex fallback (`cleanEnglishPhrasesEs`). Aura content labels, target filters and upcast labels use the same mechanism.
 - `npm run i18n:check` fails on missing or stale translations.
 
 ## Rules for the migration
@@ -55,7 +55,7 @@ Every payload gains an optional common **`duration`** using the existing `end:` 
 
 ## Sequencing
 
-Phase **3d**, after 3a (describer + renderers) is merged, since the new types are implemented once in the describer instead of twice in the legacy formatters. Order: (1) Tier 2 keying and `narrative` (largest translation win, no EN risk), (2) `duration` + `action` + `cast`, (3) `rollModifier` + `damageReduction` + `restriction`, (4) damage timing, speed, light, senses, (5) triggers and choice prompts. Expected end state: roughly 60% of today's free text becomes structure; the rest is keyed narrative with complete, checked translations.
+Phase **3d**, after 3a (describer + renderers) is merged, since the new types are implemented once in the describer instead of twice in the legacy formatters. Order: (1) Tier 2 keying and `narrative` (largest translation win, no EN risk), (2) `duration` + `action` + `cast`, (3) `rollModifier` + `damageReduction` + `restriction`, (4) damage timing, speed, light, senses, (5) triggers and choice prompts. Measured by 3d-prep (`docs/v2/mechanic-schema-v2-report.md`): of 555 sites, 80 summary payloads become `narrative` and 80 more convert exactly to structure (29% in all; the earlier ~60% estimate was wrong). About 140 more look structured but are compound or worded irregularly; converting them requires changing English wording (canonical phrasing, splitting compound sentences into several payloads), which needs owner approval. The remaining ~255 are genuinely narrative. Translation completeness does not depend on that number: every residual text is keyed and checked.
 
 ## Schema decisions (3d-prep)
 
