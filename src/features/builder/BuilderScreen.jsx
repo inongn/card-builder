@@ -16,7 +16,6 @@ import 'mdui/components/button.js';
 import 'mdui/components/icon.js';
 import 'mdui/components/badge.js';
 import 'mdui/components/card.js';
-import 'mdui/components/slider.js';
 import 'mdui/components/collapse.js';
 import 'mdui/components/collapse-item.js';
 import 'mdui/components/avatar.js';

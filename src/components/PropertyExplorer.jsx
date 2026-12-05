@@ -5,7 +5,6 @@ import jsyaml from 'js-yaml';
 import 'mdui/components/text-field.js';
 import 'mdui/components/select.js';
 import 'mdui/components/menu-item.js';
-import 'mdui/components/chip.js';
 import 'mdui/components/button.js';
 import 'mdui/components/divider.js';
 import 'mdui/components/icon.js';
@@ -112,7 +111,7 @@ export default function PropertyExplorer({ library }) {
                 pCopy.target = pCopy.target || pCopy.id;
             }
 
-            const key = pCopy.fullId || pCopy.name || `anonymous_${Math.random()}`;
+            const key = pCopy.fullId || pCopy.name || `anonymous_${seenIds.size}`;
             if (key && !seenIds.has(key)) {
                 seenIds.add(key);
                 result.push(pCopy);
@@ -181,7 +180,7 @@ export default function PropertyExplorer({ library }) {
                 delete clean.children;
                 try {
                     return JSON.stringify(clean).toLowerCase().includes(lowerSearch);
-                } catch (e) {
+                } catch {
                     return false;
                 }
             });

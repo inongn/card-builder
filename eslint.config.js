@@ -5,27 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-/**
- * Must be empty by the end of the re-architecture. Remove entries as files are
- * deleted or rewritten.
- *
- * These are legacy source files under src/ that already fail lint. They are
- * excluded so that `npm run lint` can gate CI today. Do NOT fix their errors in
- * place; they are scheduled for deletion or rewrite per docs/REARCHITECTURE.md
- * section 6.
- */
-const LEGACY_FILES = [
-  'src/App.jsx',
-  'src/components/DebugDrawer.jsx',
-  'src/components/PropertyExplorer.jsx',
-  'src/data/artworkData.js',
-  'src/i18n.jsx',
-  'src/screens/DashboardScreen.jsx',
-]
-
 // Build tooling and config: not shipped, runs in Node.
 const nodeFiles = [
-  'scripts/**/*.{js,mjs,cjs}',
   'tools/**/*.{js,mjs,cjs,ts}',
   'tests/**/*.{js,mjs,cjs,jsx,ts,tsx}',
   'vite.config.ts',
@@ -34,7 +15,7 @@ const nodeFiles = [
 ]
 
 export default defineConfig([
-  globalIgnores(['dist', '.claude', ...LEGACY_FILES]),
+  globalIgnores(['dist', '.claude', 'tests/visual/.results']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

@@ -2,11 +2,11 @@
  * Generator script: builds fully-filled level-8 sample characters
  * by running the actual CharacterBuilder engine.
  * 
- * Outputs: src/data/sampleCharacters.js
+ * Outputs: src/data/sampleCharacters.json
  */
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
-import { compileData } from '../tools/data-compiler/index.ts';
+import { compileData } from './data-compiler/index.ts';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -1850,42 +1850,21 @@ for (const def of CHARACTERS) {
     }
 }
 
-// Serialize
-const serialized = results.map(char => {
-    const recipeStr = JSON.stringify(char.recipe, null, 8)
-        .replace(/"([a-zA-Z_][a-zA-Z0-9_]*)": /g, '$1: ')   // unquote keys
-        .replace(/"/g, "'");                                   // single quotes
+// Serialize: one compact JSON document, shipped as a lazily fetched asset (see src/app/samples.ts).
+const serialized = results.map(char => ({
+    id: char.id,
+    name: char.name,
+    class: char.class,
+    sub: char.sub,
+    species: char.species,
+    background: char.background,
+    level: char.level,
+    image: char.image || '',
+    recipe: char.recipe,
+}));
 
-    return `    {
-        id: '${char.id}',
-        name: '${char.name.replace(/'/g, "\\'")}',
-        class: '${char.class}',
-        sub: '${char.sub.replace(/'/g, "\\'")}',
-        species: '${char.species}',
-        background: '${char.background.replace(/'/g, "\\'")}',
-        level: ${char.level},
-        image: '${char.image || ''}',
-        recipe: ${recipeStr}
-    }`;
-}).join(',\n\n');
-
-const output = `/**
- * Sample characters for debug/testing purposes.
- * One character per subclass across all 12 classes.
- * Auto-generated at level ${LEVEL} by scripts/generateSamples.mjs
- * 
- * To regenerate: npx tsx scripts/generateSamples.mjs
- */
-
-export const SAMPLE_CHARACTERS = [
-${serialized}
-];
-
-export const SAMPLE_ID_PREFIX = '${SAMPLE_ID_PREFIX}';
-`;
-
-const outPath = resolve(root, 'src/data/sampleCharacters.js');
-writeFileSync(outPath, output, 'utf8');
+const outPath = resolve(root, 'src/data/sampleCharacters.json');
+writeFileSync(outPath, JSON.stringify(serialized) + '\n', 'utf8');
 console.log(`\n✅ Written to ${outPath}`);
 console.log(`   Total characters: ${results.length}`);
 console.log(`   Total slots filled: ${results.reduce((s, c) => s + c.recipe.slots.length, 0)}`);

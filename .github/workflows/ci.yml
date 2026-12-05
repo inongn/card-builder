@@ -38,5 +38,25 @@ jobs:
       - name: Golden check
         run: npm run golden:check
 
+      - name: Data check
+        run: npm run data:check
+
       - name: Build
         run: npm run build
+
+      - name: Bundle budget
+        run: npm run budget
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Visual and offline checks
+        run: npm run visual:check
+
+      - name: Upload visual diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-results
+          path: tests/visual/.results
+          if-no-files-found: ignore

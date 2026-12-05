@@ -80,8 +80,7 @@ export async function init() {
 
 /** The 84 sample characters as plain JSON: [{id, name, class, sub, species, background, level, image, recipe}]. */
 export async function listSamples() {
-    const { SAMPLE_CHARACTERS } = await import(src('data/sampleCharacters.js'));
-    return JSON.parse(JSON.stringify(SAMPLE_CHARACTERS));
+    return JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/sampleCharacters.json'), 'utf8'));
 }
 
 /** Loads `recipe` into the shared session (the app does the same on open) and returns its snapshot. */

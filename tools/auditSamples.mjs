@@ -1,13 +1,13 @@
 /**
- * Audit script: loads each sample character from sampleCharacters.js,
+ * Audit script: loads each sample character from sampleCharacters.json,
  * replays their recipe through the CharacterBuilder engine, and reports
  * any unfilled slots or pool deficits using the same logic as the UI save-gate.
  *
- * Run: npx tsx scripts/auditSamples.mjs
+ * Run: npx tsx tools/auditSamples.mjs
  */
 
 import { readFileSync } from 'node:fs';
-import { compileData } from '../tools/data-compiler/index.ts';
+import { compileData } from './data-compiler/index.ts';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -32,7 +32,7 @@ const db = compileData({ root }).db;
 const driver = createDriver(db);
 
 // ─── Load sample characters ────────────────────────────────────────────────────
-const { SAMPLE_CHARACTERS } = await import('../src/data/sampleCharacters.js');
+const SAMPLE_CHARACTERS = JSON.parse(readFileSync(resolve(root, 'src/data/sampleCharacters.json'), 'utf8'));
 
 // ─── Audit each character ─────────────────────────────────────────────────────
 

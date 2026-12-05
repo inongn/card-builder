@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
 import jsyaml from 'js-yaml';
 import PropertyExplorer from './PropertyExplorer';
-import { SAMPLE_CHARACTERS, SAMPLE_ID_PREFIX } from '../data/sampleCharacters.js';
+import { useSampleCount } from '../app/samples';
 
 import 'mdui/components/navigation-drawer.js';
 import 'mdui/components/tabs.js';
@@ -55,7 +55,7 @@ function highlightYAML(yaml) {
 
 function highlightSearchMatch(html, query) {
     if (!query) return html;
-    const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const escapedQuery = query.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
     const regex = new RegExp(`(${escapedQuery})`, 'gi');
 
     // Split by HTML tags to avoid matching inside attributes/styles, only highlight text nodes
@@ -171,6 +171,7 @@ export default function DebugDrawer({
     onLoadDebugAllActivities
 }) {
     const drawerRef = useRef(null);
+    const sampleCount = useSampleCount();
     const [activeTab, setActiveTab] = useState('character');
     const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
@@ -352,7 +353,7 @@ export default function DebugDrawer({
                                     icon={sampleCharactersEnabled ? 'group_remove' : 'group_add'}
                                     onClick={handleToggleSampleCharacters}
                                 >
-                                    {sampleCharactersEnabled ? 'Remove Samples' : 'Load Samples'} ({SAMPLE_CHARACTERS.length})
+                                    {sampleCharactersEnabled ? 'Remove Samples' : 'Load Samples'}{sampleCount === null ? '' : ` (${sampleCount})`}
                                 </mdui-button>
                             </mdui-card>
 

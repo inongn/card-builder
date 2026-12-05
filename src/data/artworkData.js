@@ -17,7 +17,9 @@ export function getAssetUrl(path) {
         if (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) {
             base = import.meta.env.BASE_URL;
         }
-    } catch (e) { }
+    } catch {
+        // import.meta is unavailable outside Vite: keep the root base
+    }
 
     if (base !== '/' && path.startsWith(base)) {
         return path;

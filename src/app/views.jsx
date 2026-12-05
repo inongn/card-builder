@@ -16,7 +16,6 @@ const DebugDrawer = lazy(() => import('../components/DebugDrawer'));
 const ExportRecipeDialog = lazy(() => import('../components/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
 const ImportRecipeDialog = lazy(() => import('../components/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
 
-const openExportDialog = (subject) => openExport(subject);
 const openCurrentExport = () => openExport();
 const openPlayImport = () => openImport('play');
 const recipeSource = { getRecipe: () => characterSession.getState().recipe };
@@ -30,10 +29,8 @@ export function DashboardView() {
             savedCharacters={savedCharacters}
             handleNewCharacter={actions.newCharacter}
             handleOpenSaved={actions.openSaved}
-            handleDeleteSaved={actions.deleteSaved}
             onNavigate={navigate}
             onOpenImport={openPlayImport}
-            onOpenExport={openExportDialog}
             onLoadSampleCharacters={actions.loadSampleCharacters}
             toggleTheme={toggleTheme}
             isDarkMode={isDarkMode}

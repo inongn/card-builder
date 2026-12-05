@@ -9,7 +9,6 @@ import { getIconInfo } from './termIcons';
 import { useSheetView } from './useSheetView';
 
 import 'mdui/components/card.js';
-import 'mdui/components/chip.js';
 import 'mdui/components/icon.js';
 
 /** Current / temporary HP field of the play sheet: free text, resolved to a number on blur or Enter. */

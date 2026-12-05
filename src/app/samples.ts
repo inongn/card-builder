@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Recipe } from '../engine/recipe';
 import type { CharacterRepository, CharacterSummary } from './characterRepository';
 import { compareSummaries, isSampleId } from './characterRepository';
@@ -7,7 +7,7 @@ import { preferences } from './preferences';
 import { characterRepository } from './repositories';
 import { createStore } from './store';
 
-/** A sample as shipped in `data/sampleCharacters.js`. */
+/** A sample as shipped in `data/sampleCharacters.json`. */
 export interface SampleSource {
     id: string;
     name: string;
@@ -71,12 +71,36 @@ export function ensureSampleState(prefs: Pick<PreferencesStore, 'getSampleState'
 
 const loaded = createStore<{ samples: readonly SampleSource[] | null; state: SampleState | null }>({ samples: null, state: null });
 let loading: Promise<void> | null = null;
+let fetching: Promise<readonly SampleSource[]> | null = null;
+
+/** Fetches the sample JSON (a hashed, precached asset: it is not part of any JS chunk). Once per page. */
+function fetchSamples(): Promise<readonly SampleSource[]> {
+    fetching ??= import('../data/sampleCharacters.json?url').then(async ({ default: url }) => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Failed to load the sample characters (${response.status} ${response.statusText})`);
+        return (await response.json()) as SampleSource[];
+    });
+    fetching.catch(() => { fetching = null; });
+    return fetching;
+}
 
 function loadSamples(): Promise<void> {
-    loading ??= import('../data/sampleCharacters.js').then(({ SAMPLE_CHARACTERS }) => {
-        loaded.setState({ samples: SAMPLE_CHARACTERS as SampleSource[], state: ensureSampleState(preferences, characterRepository) });
+    loading ??= fetchSamples().then(source => {
+        loaded.setState({ samples: source, state: ensureSampleState(preferences, characterRepository) });
     });
+    loading.catch(() => { loading = null; });
     return loading;
+}
+
+/** Number of shipped samples; null until the data has been fetched (fetches it on first use). */
+export function useSampleCount(): number | null {
+    const [count, setCount] = useState<number | null>(null);
+    useEffect(() => {
+        let live = true;
+        fetchSamples().then(source => { if (live) setCount(source.length); }, () => {});
+        return () => { live = false; };
+    }, []);
+    return count;
 }
 
 function updateState(fn: (s: SampleState) => SampleState): void {

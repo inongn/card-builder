@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { compileData } from '../../../../tools/data-compiler/index.js';
 import { buildCharacter } from '../../../../src/engine/build';
 import { createLibrary } from '../../../../src/engine/library';
-import { SAMPLE_CHARACTERS } from '../../../../src/data/sampleCharacters.js';
+import SAMPLE_CHARACTERS from '../../../../src/data/sampleCharacters.json';
 
 export type Json = Record<string, unknown>;
 

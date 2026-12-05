@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_ITER, buildCharacter } from '../../../../src/engine/build';
 import { cloneRecipe, recipesEqual } from '../../../../src/engine/recipe';
-import { SAMPLE_CHARACTERS } from '../../../../src/data/sampleCharacters.js';
+import SAMPLE_CHARACTERS from '../../../../src/data/sampleCharacters.json';
 import { db } from '../support/data';
 import { createLibrary } from '../../../../src/engine/library';
 import { codes, mini } from './helpers';
