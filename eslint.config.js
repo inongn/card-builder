@@ -46,6 +46,7 @@ const nodeFiles = [
   'tests/**/*.{js,mjs,cjs,jsx,ts,tsx}',
   'vite.config.ts',
   'eslint.config.js',
+  'playwright.config.js',
 ]
 
 export default defineConfig([
