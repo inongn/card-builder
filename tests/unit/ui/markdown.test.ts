@@ -53,7 +53,10 @@ function unsupported(node: MdNode, out: Set<string>): void {
 
 const strings = corpus();
 
-describe('markdown corpus', () => {
+// The corpus loops parse 10k+ strings; shared CI runners need far more than the 5 s default.
+const CORPUS = { timeout: 60_000 };
+
+describe('markdown corpus', CORPUS, () => {
     it('is the real thing', () => {
         expect(strings.length).toBeGreaterThan(10000);
         expect(strings.some(s => s.includes('**'))).toBe(true);
@@ -82,7 +85,7 @@ const html = (source: string, components?: typeof custom) => renderToStaticMarku
 const reference = (source: string, components?: typeof custom) =>
     renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm], components }, source));
 
-describe('Markdown renders what react-markdown rendered', () => {
+describe('Markdown renders what react-markdown rendered', CORPUS, () => {
     it('matches on every string of the corpus', () => {
         const diffs: string[] = [];
         for (const s of strings) {
@@ -90,7 +93,7 @@ describe('Markdown renders what react-markdown rendered', () => {
             if (diffs.length >= 5) break;
         }
         expect(diffs).toEqual([]);
-    }, 60_000);
+    });
 
     it('matches with the element overrides the sheets use', () => {
         const diffs: string[] = [];
