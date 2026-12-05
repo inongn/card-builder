@@ -1,10 +1,26 @@
-import React, { useEffect } from 'react';
+import { useRef } from 'react';
+import type { CharacterId, CharacterSummary } from '../../app/characterRepository';
+import type { Recipe } from '../../engine/recipe';
+import { useScrollRestoration } from './useScrollRestoration';
 import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
 import { localizeSubclass, formatClassWithSubclass } from '../../i18n/infobox';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu.js';
 import 'mdui/components/menu-item.js';
+
+interface DashboardScreenProps {
+    savedCharacters: readonly CharacterSummary[];
+    handleNewCharacter: () => void;
+    handleOpenSaved: (id: CharacterId, recipe: Recipe, target?: 'play') => void;
+    onOpenImport?: () => void;
+    onLoadSampleCharacters?: () => void;
+    toggleTheme: () => void;
+    isDarkMode: boolean;
+    onToggleDebug: () => void;
+    sampleCharactersEnabled: boolean;
+    onToggleSampleCharacters?: () => void;
+}
 
 export const DashboardScreen = ({
     savedCharacters,
@@ -17,68 +33,29 @@ export const DashboardScreen = ({
     onToggleDebug,
     sampleCharactersEnabled,
     onToggleSampleCharacters
-}) => {
+}: DashboardScreenProps) => {
     const { t, localize, lang, toggleLang } = useLocale();
 
-    useEffect(() => {
-        const savedScroll = sessionStorage.getItem('dashboard_scroll_position');
-        if (savedScroll) {
-            const scrollPos = parseInt(savedScroll, 10);
-            const restore = () => {
-                window.scrollTo(0, scrollPos);
-                const mainLayout = document.querySelector('.app-main-layout');
-                if (mainLayout) {
-                    mainLayout.scrollTop = scrollPos;
-                }
-            };
-            restore();
-            const timer = setTimeout(restore, 50);
-            return () => clearTimeout(timer);
-        }
-    }, []);
-
-    useEffect(() => {
-        const handleScroll = () => {
-            const mainLayout = document.querySelector('.app-main-layout');
-            const scrollTop = window.scrollY || (mainLayout ? mainLayout.scrollTop : 0);
-            sessionStorage.setItem('dashboard_scroll_position', scrollTop.toString());
-        };
-
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        const mainLayout = document.querySelector('.app-main-layout');
-        if (mainLayout) {
-            mainLayout.addEventListener('scroll', handleScroll, { passive: true });
-        }
-
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-            if (mainLayout) {
-                mainLayout.removeEventListener('scroll', handleScroll);
-            }
-        };
-    }, []);
+    const screenRef = useRef<HTMLDivElement>(null);
+    useScrollRestoration('dashboard_scroll_position', screenRef);
 
     const featuredCharacter = savedCharacters.length > 0 ? savedCharacters[0] : null;
     const remainingCharacters = savedCharacters.length > 1 ? savedCharacters.slice(1) : [];
 
-    // Helper function to render a hero card
-    const renderHeroCard = (charSaved) => {
+    /** The localized lines of a character card: "Level 3 Wizard (Evoker)" and "Species Background". */
+    const heroText = (c: CharacterSummary) => {
+        const named = (id: string, text: string) => (text && localize(id || text.toLowerCase(), 'name', text)) || text;
+        const sub = localizeSubclass(c.sub, c.subId, localize);
+        return {
+            bgSpecies: [named(c.speciesId, c.species), named(c.backgroundId, c.background)].filter(Boolean).join(' '),
+            levelClass: [`${t('characterSheet.level')} ${c.level || 1}`, formatClassWithSubclass(named(c.classId, c.class) as string, sub, lang)].filter(Boolean).join(' '),
+            initials: c.name ? c.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'A',
+        };
+    };
+
+    const renderHeroCard = (charSaved: CharacterSummary) => {
         const heroImage = charSaved.image ? getAssetUrl(charSaved.image) : null;
-        const displaySpecies = (charSaved.species && localize(charSaved.speciesId || charSaved.species.toLowerCase(), 'name', charSaved.species)) || charSaved.species;
-        const displayBg = (charSaved.background && localize(charSaved.backgroundId || charSaved.background.toLowerCase(), 'name', charSaved.background)) || charSaved.background;
-        const displayClass = (charSaved.class && localize(charSaved.classId || charSaved.class.toLowerCase(), 'name', charSaved.class)) || charSaved.class;
-        const displaySub = localizeSubclass(charSaved.sub, charSaved.subId, localize);
-
-        const bgSpecies = [displaySpecies, displayBg].filter(Boolean).join(' ');
-        const classStr = formatClassWithSubclass(displayClass, displaySub, lang);
-        const levelClass = [
-            `${t('characterSheet.level')} ${charSaved.level || 1}`,
-            classStr
-        ].filter(Boolean).join(' ');
-
-        const initials = charSaved.name
-            ? charSaved.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
-            : 'A';
+        const { bgSpecies, levelClass, initials } = heroText(charSaved);
 
         return (
             <mdui-card
@@ -86,7 +63,8 @@ export const DashboardScreen = ({
                 clickable
                 onClick={() => handleOpenSaved(charSaved.id, charSaved.recipe, 'play')}
                 className="dashboard-hero-card"
-                variant="tonal"
+                // "tonal" is not an mdui card variant; the attribute is kept so the card renders exactly as before
+                variant={"tonal" as "filled"}
             >
                 <div className="dashboard-hero-card__media">
                     {heroImage ? (
@@ -111,7 +89,7 @@ export const DashboardScreen = ({
     };
 
     return (
-        <div className="container">
+        <div className="container" ref={screenRef}>
             <mdui-top-app-bar variant="small" scroll-behavior="hide">
                 <mdui-button-icon icon="shield_moon"></mdui-button-icon>
                 <mdui-top-app-bar-title>{t('dashboard.appTitle')}</mdui-top-app-bar-title>
@@ -119,9 +97,8 @@ export const DashboardScreen = ({
                     variant="filled"
                     icon="add"
                     onClick={handleNewCharacter}
-                    className="mobile-hidden"
-                    style={{ marginRight: '4px' }}
-                >
+                    className="mobile-hidden dashboard-new-button"
+                                    >
                     {t('dashboard.newCharacter')}
                 </mdui-button>
                 <mdui-dropdown placement="bottom-end">
@@ -159,21 +136,7 @@ export const DashboardScreen = ({
                         {/* MOBILE-ONLY: Widescreen Hero Banner */}
                         {featuredCharacter && (() => {
                             const heroImage = featuredCharacter.image ? getAssetUrl(featuredCharacter.image) : null;
-                            const displaySpecies = (featuredCharacter.species && localize(featuredCharacter.speciesId || featuredCharacter.species.toLowerCase(), 'name', featuredCharacter.species)) || featuredCharacter.species;
-                            const displayBg = (featuredCharacter.background && localize(featuredCharacter.backgroundId || featuredCharacter.background.toLowerCase(), 'name', featuredCharacter.background)) || featuredCharacter.background;
-                            const displayClass = (featuredCharacter.class && localize(featuredCharacter.classId || featuredCharacter.class.toLowerCase(), 'name', featuredCharacter.class)) || featuredCharacter.class;
-                            const displaySub = localizeSubclass(featuredCharacter.sub, featuredCharacter.subId, localize);
-
-                            const bgSpecies = [displaySpecies, displayBg].filter(Boolean).join(' ');
-                            const classStr = formatClassWithSubclass(displayClass, displaySub, lang);
-                            const levelClass = [
-                                `${t('characterSheet.level')} ${featuredCharacter.level || 1}`,
-                                classStr
-                            ].filter(Boolean).join(' ');
-
-                            const initials = featuredCharacter.name
-                                ? featuredCharacter.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
-                                : 'A';
+                            const { bgSpecies, levelClass, initials } = heroText(featuredCharacter);
 
                             return (
                                 <mdui-card
@@ -225,9 +188,9 @@ export const DashboardScreen = ({
                     </div>
                 ) : (
                     <div className="empty-state">
-                        <mdui-icon name="person_add" class="icon-large"></mdui-icon>
+                        <mdui-icon name="person_add" className="icon-large"></mdui-icon>
                         <p>{t('dashboard.noCharacters')}</p>
-                        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                        <div className="empty-state__actions">
                             <mdui-button onClick={handleNewCharacter}>{t('dashboard.createFirst')}</mdui-button>
                             {onOpenImport && (
                                 <mdui-button variant="tonal" icon="file_download" onClick={onOpenImport}>
