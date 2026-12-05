@@ -426,7 +426,10 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
     if (['darkvision', 'blindsight', 'truesight', 'tremorsense'].includes(stat)) {
         return `gana ${STAT_NAMES_ES[stat]} con un alcance de ${rawVal} pies${suffix}${endStr}`;
     }
-    if (p.operation === 'set') return `su ${statName} base pasa a ser ${rawVal}${speedSuffix}${endStr}`;
+    if (p.operation === 'set') {
+        const val = p.abilityMod ? `${rawVal} más su modificador de ${ABILITY_NAMES_ES[p.abilityMod] || capitalize(p.abilityMod)}` : rawVal;
+        return `su ${statName} base pasa a ser ${val}${speedSuffix}${endStr}`;
+    }
     if (p.factor !== null && V2_STATS_ES[stat]) {
         const word = p.factor === 0.5 ? 'reducida a la mitad' : p.factor === 2 ? 'duplicada' : `multiplicada por ${p.factor}`;
         return `ve su ${V2_STATS_ES[stat]} ${word}${endStr}`;
@@ -994,7 +997,7 @@ function isPluralSubject(subject: string): boolean {
 function isDamageBody(str: string): boolean {
     if (!str) return false;
     const s = str.trim().toLowerCase();
-    return /^(\$\([^)]+\)\s*d[\w$()._+-]+|\d+d[\w$()._+\-\s]+?|\$\([^)]+\)|\d+)\s+de\s+daño/i.test(s) || /^daño\s+[a-z/]+/i.test(s);
+    return /^(\$\([^)]+\)\s*d[\w$()\[\].+_-]+|\d+d[\w$()\[\]._+\-\s]+?|\$\([^)]+\)|\d+)\s+de\s+daño/i.test(s) || /^daño\s+[a-z/]+/i.test(s);
 }
 
 // --- Blocks ----------------------------------------------------------------------------------------
@@ -1025,7 +1028,9 @@ function renderAttack(b: Block, text: string): string {
         : (raw === 'ranged' ? 'A Distancia' : 'Cuerpo a Cuerpo');
     const formattedRange = formatDistanceEs(b.range);
     const targetDesc = formatTargetText(b.target, formattedRange, true, b.subject.es);
-    const rangeOutput = formattedRange.startsWith('alcance') ? formattedRange : `alcance de ${formattedRange}`;
+    let rangeOutput = /^alcance de toque$/i.test(formattedRange) ? 'Toque'
+        : formattedRange.startsWith('alcance') ? formattedRange : `alcance de ${formattedRange}`;
+    if (a.thrown) rangeOutput = `${rangeOutput} (arrojadiza, alcance ${a.thrown.normal}/${a.thrown.long} pies)`;
     const hit = a.hit ? formatPayloadList(a.hit, b.ctx) : '';
     const hitOrMiss = a.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
     const crit = a.crit ? formatPayloadList(a.crit, b.ctx) : '';

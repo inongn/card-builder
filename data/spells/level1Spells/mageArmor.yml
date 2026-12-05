@@ -19,5 +19,6 @@ mechanic:
   payloads:
     type: statModifier
     stat: ac
-    value: $(13 + stats.dex.mod)
+    value: 13
+    abilityModifier: dex
     operation: set

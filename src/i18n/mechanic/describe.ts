@@ -66,12 +66,15 @@ export function describeMechanic(
     const transEntry = translations?.[activityId] || (activity.name ? translations?.[activity.name] : null);
     // Already evaluated by `resolveActivity` (the localized texts the narrative payload and the fallback line stand for).
     const resolved = activity.evaluated || { summary: '', line: '', spellSave: '', spellAttack: '' };
-    const ev = (val: unknown): string => (val === null || val === undefined ? '' : String(val));
+    // A bare attribute the character does not have (Battle Master's superiority die seen from the debug list) stays
+    // unresolved after evaluation; it prints as `[superiorityDie]` instead of the raw `$(attributes.superiorityDie)`.
+    const unresolved = (s: string): string => s.replace(/\$\(\s*attributes\.(\w+)\s*\)/g, '[$1]');
+    const ev = (val: unknown): string => (val === null || val === undefined ? '' : unresolved(String(val)));
 
     // Translation lookups: by the stable key of the field (`<topNodeId>/<activityId>:<json path>`), which the data
     // compiler stamps into each text-owning object as `$k` (see tools/data-compiler/mechanicKeys.ts).
     const keyOf = (o: Raw, field: string): string => (o && typeof o === 'object' && typeof o.$k === 'string' ? `${o.$k}.${field}` : '');
-    const lookupText = (key: string): string | null => (translated && key ? (mechTexts[key] || null) : null);
+    const lookupText = (key: string): string | null => (translated && key && mechTexts[key] ? unresolved(mechTexts[key]) : null);
     const lookupLabel = (key: string): string | null => (translated && key ? (mechLabels[key]?.text || null) : null);
     const txt = (raw: unknown, key = ''): Text => {
         const s = raw === undefined || raw === null ? '' : String(raw);
@@ -108,6 +111,7 @@ export function describeMechanic(
         if (cnt && sds && String(cnt) !== '0' && String(sds) !== '0') text = `${cnt}d${sds}${bns}`;
         else if (cnt && String(cnt) !== '0') text = `${cnt}${bns}`;
         else if (bns) text = `${String(bns).replace(/^\+/, '')}`;
+        else if (v.bonus !== undefined && v.bonus !== null && !isNaN(numBns) && (!cnt || cnt === '0') && (!sds || sds === '0')) text = '0'; // a flat 0 (1 + a negative modifier)
         return text ? { text, min } : null;
     };
 
@@ -224,6 +228,7 @@ export function describeMechanic(
             case 'statModifier':
                 return {
                     kind: 'statModifier', stat: (p.stat || 'speed').toLowerCase(), value: ev(p.value),
+                    abilityMod: p.abilityModifier ? String(p.abilityModifier).toLowerCase() : null,
                     operation: p.operation ?? null, hover: !!p.hover, text: fld(p, 'text'), end: e(),
                     factor: p.operation === 'multiply' ? Number(p.value) : null, op: p.operation ?? null,
                 };
@@ -434,6 +439,7 @@ export function describeMechanic(
             b.attack = {
                 classification: ev(block.attack.classification || 'melee'),
                 bonus: !isNaN(nb) ? String(formatBonus(nb)) : ev(bonusRaw),
+                thrown: block.attack.thrown ? { normal: Number(block.attack.thrown.normal), long: Number(block.attack.thrown.long) } : null,
                 hit: list(block.hit), hitOrMiss: list(block.hitOrMiss),
                 miss: outcome(block.miss, saveDc), crit: list(block.crit),
             };

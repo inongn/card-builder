@@ -28,6 +28,8 @@ mechanic:
         count: 2
         sides: 8
       damageType: radiant
+    - type: text
+      text: if the target is a Fiend or an Undead, it takes an extra 1d8 Radiant damage
   upcast:
     resourceStep: 1
     modifications:

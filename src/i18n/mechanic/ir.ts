@@ -123,6 +123,8 @@ type PayloadCore =
     | {
         kind: 'statModifier'; stat: string; value: string; operation: string | null; hover: boolean;
         text: Text | null; end: EndRule | null; factor: number | null; op: string | null;
+        /** `set` to `value` plus this ability's modifier (Mage Armor: 13 + Dexterity modifier); the ability id. */
+        abilityMod: string | null;
     }
     | {
         kind: 'defense'; defense: string; damageTypes: string[] | null; conditions: string[] | null; end: EndRule | null; text: Text | null;
@@ -213,7 +215,7 @@ export interface Block {
     reaction: boolean;
     subject: Subject;
     attack?: {
-        classification: string; bonus: string; hit: PayloadList | null; hitOrMiss: PayloadList | null;
+        classification: string; bonus: string; thrown: { normal: number; long: number } | null; hit: PayloadList | null; hitOrMiss: PayloadList | null;
         miss: Outcome | null; crit: PayloadList | null;
     };
     save?: {

@@ -14,3 +14,8 @@ children:
     target: attributes.armorWorn
     operation: set
     value: true
+  - type: Effect
+    id: heavyArmorWornFlag
+    target: attributes.heavyArmorWorn
+    operation: set
+    value: true

@@ -2,7 +2,7 @@ id: spear
 name: Spear
 type: Activity
 time: action
-range: 20 feet
+range: 5 feet
 duration: instantaneous
 tags:
   - simple
@@ -16,10 +16,11 @@ mechanic:
   attack:
     classification: melee
     type: weapon
+    thrown: {normal: 20, long: 60}
     bonus: $(attributes.melee.attack)
   target:
     type: single
-    range: 20 feet
+    range: 5 feet
   hit:
     type: damage
     dice:

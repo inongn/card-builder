@@ -13,24 +13,46 @@ children:
     duration: Instantaneous
     resource: breathWeapon
     mechanic:
-      pattern: save
-      save:
-        ability: dex
-        dc: $(8 + stats.con.mod + attributes.prof)
-      target:
-        type: area
-        aoe:
-          shape: cone
-          size: 15
-        range: $(range)
-      failure:
-        type: damage
-        dice:
-          count: "$(meta.level >= 5 ? 2 : 1)"
-          sides: 10
-        damageType: $(attributes.dragonicAncestryDamage || 'fire')
-      success:
-        halfDamage: true
+      mode: choice
+      blocks:
+      - pattern: save
+        name: Cone
+        save:
+          ability: dex
+          dc: $(8 + stats.con.mod + attributes.prof)
+        target:
+          type: area
+          aoe:
+            shape: cone
+            size: 15
+          range: $(range)
+        failure:
+          type: damage
+          dice:
+            count: "$(meta.level >= 5 ? 2 : 1)"
+            sides: 10
+          damageType: $(attributes.dragonicAncestryDamage || 'fire')
+        success:
+          halfDamage: true
+      - pattern: save
+        name: Line
+        save:
+          ability: dex
+          dc: $(8 + stats.con.mod + attributes.prof)
+        target:
+          type: area
+          aoe:
+            shape: line
+            size: 30
+          range: $(range)
+        failure:
+          type: damage
+          dice:
+            count: "$(meta.level >= 5 ? 2 : 1)"
+            sides: 10
+          damageType: $(attributes.dragonicAncestryDamage || 'fire')
+        success:
+          halfDamage: true
   - id: breathWeapon
     type: Resource
     name: Breath Weapon

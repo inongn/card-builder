@@ -111,7 +111,14 @@
           "type": "string"
         },
         "bonus": { "$ref": "#/$defs/NumberOrExpression" },
-        "abilityModifier": { "type": "boolean" }
+        "abilityModifier": { "type": "boolean" },
+        "thrown": {
+          "type": "object",
+          "description": "A melee weapon with the Thrown property: normal and long range in feet (printed as '(thrown, range 20/60 feet)' after the reach).",
+          "properties": { "normal": { "type": "number" }, "long": { "type": "number" } },
+          "required": ["normal", "long"],
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -644,6 +651,7 @@
         },
         "end": { "$ref": "#/$defs/EndSpec" },
         "hover": { "type": "boolean" },
+        "abilityModifier": { "type": "string", "description": "With operation set: an ability id whose modifier is added to value (Mage Armor: value 13, abilityModifier dex). Printed as 'base AC becomes 13 plus its Dexterity modifier'; the number is not evaluated." },
         "text": { "type": "string" }
       },
       "required": ["type", "stat"],

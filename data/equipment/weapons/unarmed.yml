@@ -28,7 +28,7 @@ mechanic:
       dice:
         count: 0
         sides: 0
-        bonus: $(Math.max(1,attributes.melee.bonus))
+        bonus: $(1 + attributes.melee.bonus)
       damageType: Bludgeoning
   - pattern: save
     name: Shove

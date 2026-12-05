@@ -40,12 +40,10 @@ children:
     mechanic:
       pattern: automatic
       target:
-        type: single
-        range: $(range)
-        filter: creature you can see
+        type: self
       payloads:
         - type: text
-          text: communicate telepathically with the chosen creature while you are within $(Math.max(1, stats.cha.mod)) mile(s) of each other, as long as you each mentally use a language the other knows; the connection ends early if you form one with a different creature
+          text: "form a telepathic connection with one creature you can see within 30 feet; you can communicate telepathically with it while you are within $(Math.max(1, stats.cha.mod)) $(Math.max(1, stats.cha.mod) == 1 ? 'mile' : 'miles') of each other, as long as you each mentally use a language the other knows, and the connection ends early if you form one with a different creature"
   - id: psionicSorcery
     type: Trait
     name: Psionic Sorcery

@@ -375,7 +375,10 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
     if (['darkvision', 'blindsight', 'truesight', 'tremorsense'].includes(stat)) {
         return `gain ${capitalize(stat)} with a range of ${p.value} feet${suffix}`;
     }
-    if (p.operation === 'set') return `base ${statName} becomes ${p.value}${endStr}`;
+    if (p.operation === 'set') {
+        const val = p.abilityMod ? `${p.value} plus its ${ABILITY_NAMES[p.abilityMod] || capitalize(p.abilityMod)} modifier` : p.value;
+        return `base ${statName} becomes ${val}${endStr}`;
+    }
     if (p.factor !== null && V2_STATS[stat]) {
         const word = p.factor === 0.5 ? 'halved' : p.factor === 2 ? 'doubled' : `multiplied by ${p.factor}`;
         return `has its ${V2_STATS[stat]} ${word}${endStr}`;
@@ -605,7 +608,7 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
         case 'text': {
             const lowered = lowerFirst(p.kind === 'narrative' ? p.text : p.text.text);
             return lowered
-                .replace(/\b(?<!\b(the|a|an|each|every|another|that|this|same|one|any|new|no)\s+)target\b/gi, 'the target')
+                .replace(/\b(?<!\b(the|a|an|each|every|another|that|this|same|one|any|new|no|different|other|original|next|chosen|second|its|your|their)\s+)target\b/gi, 'the target')
                 .replace(/\.$/, '');
         }
         case 'damage': {
@@ -912,7 +915,7 @@ function isPluralSubject(subject: string): boolean {
 function isDamageBody(str: string): boolean {
     if (!str) return false;
     const s = str.trim().toLowerCase();
-    return /^(an extra\s+)?(\$\([^)]+\)\s*d[\w$()._+-]+|\d+d[\w$()._+\-\s]+?|\$\([^)]+\)|\d+)\s+([a-z/,\s]+)?damage\b/i.test(s) || /^[a-z/]+\s+damage\b/i.test(s);
+    return /^(an extra\s+)?(\$\([^)]+\)\s*d[\w$()\[\].+_-]+|\d+d[\w$()\[\]._+\-\s]+?|\$\([^)]+\)|\d+)\s+([a-z/,\s]+)?damage\b/i.test(s) || /^[a-z/]+\s+damage\b/i.test(s);
 }
 
 const SUBJECT_STARTS = [
@@ -966,7 +969,9 @@ function renderAttack(b: Block): string {
         : (rawClassif === 'finesse' ? 'Melee' : capitalize(rawClassif)); // a finesse attack is a Melee Attack Roll
     const formattedRange = formatDistance(b.range);
     const targetDesc = formatTargetText(b.target, formattedRange, true, b.subject);
-    const rangeOutput = formattedRange.startsWith('reach') || formattedRange.startsWith('range') ? formattedRange : `range ${formattedRange}`;
+    let rangeOutput = /^reach touch$/i.test(formattedRange) ? 'Touch'
+        : formattedRange.startsWith('reach') || formattedRange.startsWith('range') ? formattedRange : `range ${formattedRange}`;
+    if (a.thrown) rangeOutput = `${rangeOutput} (thrown, range ${a.thrown.normal}/${a.thrown.long} feet)`;
     const hit = a.hit ? formatPayloadList(a.hit, b.ctx) : '';
     const hitOrMiss = a.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
     const crit = a.crit ? formatPayloadList(a.crit, b.ctx) : '';

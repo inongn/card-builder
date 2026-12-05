@@ -196,6 +196,9 @@ children:
   - id: armorWorn
     type: Attribute
     value: false
+  - id: heavyArmorWorn
+    type: Attribute
+    value: false
   - id: senses
     type: Attribute
     value: 

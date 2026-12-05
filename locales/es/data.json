@@ -3026,6 +3026,10 @@
   "martialWeaponProficiency": {
     "name": "Competencia con armas marciales"
   },
+  "martialWeaponTraining": {
+    "name": "Entrenamiento con Armas Marciales",
+    "summary": "Aumenta tu Fuerza o Destreza y obtén competencia con armas marciales."
+  },
   "maskOfManyFaces": {
     "name": "Máscara de los mil rostros",
     "summary": "Puedes lanzar disfrazarse sin gastar un espacio de conjuro."

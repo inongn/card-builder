@@ -24,7 +24,7 @@ children:
     value:
       count: 1
       sides: $(attributes.bardicDie)
-      bonus: $(Math.max(1, attributes.finesse.bonus))
+      bonus: $(attributes.finesse.bonus)
     condition: $(meta.level >= 1)
   - id: unarmoredDefenseDance
     type: Effect

@@ -164,7 +164,7 @@ children:
     type: Effect
     target: attributes.movement.walk
     operation: add
-    condition: $(meta.level >= 5)
+    condition: $(meta.level >= 5 && !attributes.heavyArmorWorn)
     value: 10
   - type: Reference
     target: initiativeAdvantage

@@ -46,7 +46,7 @@ children:
     value:
       count: 1
       sides: $(attributes.martialArtsDie)
-      bonus: $(Math.max(1, attributes.finesse.bonus))
+      bonus: $(attributes.finesse.bonus)
   - id: martialArtsReplacementWeaponDamage
     type: Effect
     target: activities[(tags=simple or tags=light) and tags=weaponAttack].mechanic.hit.dice.sides

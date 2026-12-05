@@ -1521,8 +1521,8 @@
       "source": "3cd20d2c"
     },
     "aberrant/telepathicSpeech:mechanic.payloads[0].text": {
-      "text": "te comunicas telepáticamente con la criatura elegida mientras estéis a $(Math.max(1, stats.cha.mod)) milla(s) o menos el uno del otro, siempre que ambos uséis mentalmente un idioma que el otro conozca; la conexión termina antes si formas una con otra criatura",
-      "source": "59efc960"
+      "text": "formas una conexión telepática con una criatura que puedas ver a 30 pies o menos; puedes comunicarte telepáticamente con ella mientras estéis a $(Math.max(1, stats.cha.mod)) $(Math.max(1, stats.cha.mod) == 1 ? 'milla' : 'millas') o menos el uno del otro, siempre que ambos uséis mentalmente un idioma que el otro conozca, y la conexión termina antes si formas una con otra criatura",
+      "source": "1d688f46"
     },
     "demonic/abyssalRupture:mechanic.trigger.text": {
       "text": "Cuando usas Hechicería Innata, una esfera Abisal de 10 pies de radio estalla a 30 pies o menos. Al activarse y como Acción Adicional en los turnos siguientes",
@@ -1579,6 +1579,10 @@
     "otherworldlySteedFey/feyStep:mechanic.payloads.text": {
       "text": "junto con su jinete, a un espacio desocupado de tu elección",
       "source": "28e62bed"
+    },
+    "divineSmite/divineSmite:mechanic.payloads[1].text": {
+      "text": "si el objetivo es un Infernal o un No Muerto, recibe 1d8 de daño radiante adicional",
+      "source": "cc93d091"
     }
   },
   "labels": {
@@ -2041,6 +2045,14 @@
     "sorcerer/createSpellSlot:mechanic.blocks[3].name": {
       "text": "Espacio de nivel 4 (6 Puntos de Hechicería, Hechicero nivel 7+)",
       "source": "d7ae25d7"
+    },
+    "dragonborn/breathWeapon:mechanic.blocks[0].name": {
+      "text": "Cono",
+      "source": "90bd7b94"
+    },
+    "dragonborn/breathWeapon:mechanic.blocks[1].name": {
+      "text": "Línea",
+      "source": "ea967600"
     }
   },
   "phrases": {
