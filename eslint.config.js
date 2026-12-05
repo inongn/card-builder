@@ -36,8 +36,6 @@ const LEGACY_FILES = [
   'src/screens/PrintScreen.jsx',
   'src/utils/cardUtils.jsx',
   'src/utils/diceUtils.js',
-  'src/utils/mechanicFormatter.js',
-  'src/utils/mechanicFormatterEs.js',
   'src/utils/sheetUtils.js',
 ]
 
