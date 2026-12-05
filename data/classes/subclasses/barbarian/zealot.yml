@@ -45,4 +45,4 @@ children:
       pattern: automatic
       name: Fanatical Focus
       text: once per active Rage, if you fail a saving throw, you can reroll it with a $(formatBonus(attributes.rageDamage)) bonus
-    condition: $(meta.level >= 6)
+    minLevel: 6

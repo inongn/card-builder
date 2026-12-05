@@ -34,12 +34,12 @@ children:
           end: 1_minute
       success:
         halfDamage: true
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - speakWithDead
       - wisCaster
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: horrifyingStrike
     type: Activity
     duration: instantaneous
@@ -59,4 +59,4 @@ children:
         type: condition
         condition: frightened
         end: end_of_your_next_turn
-    condition: $(meta.level >= 6)
+    minLevel: 6

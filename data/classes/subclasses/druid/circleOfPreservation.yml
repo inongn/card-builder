@@ -11,17 +11,17 @@ children:
       - lesserRestoration
       - protectionFromPoison
       - sanctuary
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - beaconOfHope
       - plantGrowth
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - auraOfLife
       - deathWard
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: preservedLand
     type: Activity
     name: Preserved Land
@@ -64,7 +64,7 @@ children:
           payloads:
             - type: text
               text: end the Frightened or Poisoned condition on the target
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: preservedLandLevel6FortifyAndReject
     type: Effect
     name: Preserved Land (Level 6 Fortify & Reject)
@@ -96,10 +96,10 @@ children:
             text: Speed is halved
         success:
           halfDamage: true
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: studentOfPreservationTool
     name: Student of Preservation Tool Proficiency
     type: Slot
     target: tool NOT gamingSet NOT musicalInstrument NOT thievesTools NOT poisonersKit NOT navigatorsTools NOT herbalismKit NOT forgeryKit NOT disguiseKit OR artisansToolsProficiency
-    condition: $(meta.level >= 3)
+    minLevel: 3
     quantity: 1

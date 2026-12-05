@@ -12,12 +12,12 @@ children:
       - spikeGrowth
       - web
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - bestowCurse
       - dispelMagic
   - type: Reference
-    condition: $(meta.level >= 7)
+    minLevel: 7
     target:
       - giantInsect
       - hallucinatoryTerrain
@@ -68,7 +68,7 @@ children:
               count: 1
               sides: 4
             damageType: psychic
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: abyssalRealm
     type: Activity
     time: free action
@@ -124,4 +124,4 @@ children:
             type: text
             text: the target has your choice of the Charmed or Poisoned condition
             duration: start_of_your_next_turn
-    condition: $(meta.level >= 6)
+    minLevel: 6

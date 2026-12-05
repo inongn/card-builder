@@ -12,20 +12,20 @@ children:
       - detectThoughts
       - dissonantWhispers
       - mindSliver
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - hungerOfHadar
       - sending
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - evardsBlackTentacles
       - summonAberration
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: psychicDefenses
     type: Reference
-    condition: $(meta.level >= 6)
+    minLevel: 6
     target:
       - psychicResistance
       - charmedAdvantage
@@ -50,4 +50,4 @@ children:
     type: Trait
     name: Psionic Sorcery
     description: When you cast any level 1+ spell from your Psionic Spells feature, you can cast it by expending a spell slot as normal or by spending Sorcery Points equal to the spell's level. If you cast it using Sorcery Points, it requires no Verbal or Somatic components, and no Material components unless they are consumed by the spell or have a cost specified in it.
-    condition: $(meta.level >= 6)
+    minLevel: 6

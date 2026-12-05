@@ -10,7 +10,7 @@ children:
       - hellishRebuke
       - witchBolt
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - crownOfMadness
       - darkness
@@ -36,7 +36,7 @@ children:
     target:
       - skeleton
       - zombie
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: dreadfulAspect
     type: Activity
     time: free action
@@ -68,7 +68,7 @@ children:
     name: Aura of Hate
     target: activities[id=auraOfProtection].mechanic.payloads
     operation: push
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value:
       type: text
       text: deals an extra $(stats.cha.mod) Necrotic damage on melee attack hits (you and friendly Fiends and Undead in the aura)

@@ -13,12 +13,12 @@ children:
     target:
       - heroism
       - shield
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - shiningSmite
       - wardingBond
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: pactOfTheBlade
     type: Attribute
     value: true
@@ -51,14 +51,14 @@ children:
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: extraAttackSteelDefender
     type: Effect
     name: Command Steel Defender
     description: a command to your Steel Defender to take an action in its stat block
     target: traits[id=extraAttack].extra
     operation: push
-    condition: $(meta.level >= 5)
+    minLevel: 5
     value:
       id: extraAttackSteelDefender
       name: Command Steel Defender

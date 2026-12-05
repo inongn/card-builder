@@ -40,7 +40,7 @@ children:
           - thunder
       success:
         halfDamage: true
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: elementalAttunement
     type: Activity
     name: Elemental Attunement

@@ -42,6 +42,11 @@ describe('diagnostics', () => {
         expect(e[0].line).toBeGreaterThan(0);
     });
 
+    it('rejects a minLevel that is not a positive integer', () => {
+        const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren:\n  - {id: b, type: Attribute, minLevel: 0}\n  - {id: c, type: Attribute, minLevel: x}\n  - {id: d, type: Attribute, minLevel: 3}\n' });
+        expect(errorsOf(ds, 'bad-min-level').map(d => d.nodeId)).toEqual(['b', 'c']);
+    });
+
     it('reports YAML parse failures with file:line', () => {
         const ds = run({ 'a.yml': 'id: a\ntype: Folder\nchildren: [\n' });
         const e = errorsOf(ds, 'yaml-parse');

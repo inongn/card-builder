@@ -11,17 +11,17 @@ children:
       - levitate
       - shield
       - thunderwave
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - slow
       - telekineticCrush
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - otilukesResilientSphere
       - stoneShape
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: telekineticTechniques
     type: Effect
     target: activities[id=telekineticPropel].mechanic.failure
@@ -43,7 +43,7 @@ children:
           text: "the target cannot make Opportunity Attacks until the start of its next turn"
         - name: Telekinetic Bolt
           text: "the target takes 1d$(attributes.psiDice) Force damage"
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: destructiveTrance
     type: Activity
     name: Destructive Trance
@@ -62,7 +62,7 @@ children:
           hover: true
         - type: text
           text: "when you cast a Psion spell using a spell slot, add 1d$(attributes.psiDice) to one damage roll of that spell"
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: reboundingField
     type: Effect
     target: activities[id=shield].mechanic.blocks
@@ -90,4 +90,4 @@ children:
         healing:
           type: tempHitPoints
           text: gain Temporary Hit Points equal to the damage dealt
-    condition: $(meta.level >= 6)
+    minLevel: 6

@@ -9,11 +9,11 @@ children:
     target: fireBolt
   - type: Reference
     target: hellishRebuke
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       resource: limited
   - type: Reference
     target: darkness
-    condition: $(meta.level >= 5)
+    minLevel: 5
     overwrite:
       resource: limited

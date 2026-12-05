@@ -9,13 +9,13 @@ children:
     target:
       - oneThirdCaster
       - wisCaster
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Slot
     id: mysticArtsCantrips
     name: Mystic Arts Cantrips
     target: sorcerer AND cantrip
     quantity: 2
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       variables.classification: spellcasting
       tags:
@@ -27,11 +27,11 @@ children:
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: '$(meta.level >= 8 ? 6 : meta.level >= 7 ? 5 : meta.level >= 4 ? 4 : 3)'
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - extraAttackCantrip
-    condition: $(meta.level >= 6)
+    minLevel: 6
 
   - id: mysticFocusPoints
     type: Activity
@@ -48,7 +48,7 @@ children:
       payloads:
         - type: text
           text: expend a spell slot (no action required) to regain a number of expended Focus Points equal to the slot's level
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: mysticFocusSlots
     type: Activity
     name: Mystic Focus (Focus Points to Spell Slot)
@@ -64,4 +64,4 @@ children:
       payloads:
         - type: text
           text: when you finish a Short Rest or use Uncanny Metabolism, transform unexpended Focus Points to recover one expended spell slot, spending 2 Focus Points for a level 1 slot (Monk level 6+) or 3 for a level 2 slot (Monk level 7+)
-    condition: $(meta.level >= 6)
+    minLevel: 6

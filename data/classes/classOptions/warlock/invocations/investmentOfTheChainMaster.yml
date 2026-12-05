@@ -3,7 +3,7 @@ summary: Enhance your familiar with flying/swimming speed and boosted attacks.
 name: Investment of the Chain Master
 tags:
   - eldritchInvocation
-condition: $(meta.level >= 5)
+minLevel: 5
 prerequisite: Pact of the Chain
 prerequisiteCondition: $(attributes.pactOfTheChain == true)
 type: Folder

@@ -64,7 +64,7 @@ children:
     time: free action
     duration: Instantaneous
     resource: actionSurge
-    condition: $(meta.level >= 2)
+    minLevel: 2
     mechanic:
       pattern: automatic
       target:
@@ -75,7 +75,7 @@ children:
         count: 1
   - id: actionSurge
     type: Resource
-    condition: $(meta.level >= 2)
+    minLevel: 2
     name: Action Surge
     quantity: $(progression(0, 1, 1, 1, 1, 1, 1, 1))
     sr: all
@@ -86,7 +86,7 @@ children:
     resource: secondWind
     time: free action
     name: Tactical Mind
-    condition: $(meta.level >= 2)
+    minLevel: 2
     mechanic:
       pattern: automatic
       trigger:
@@ -103,7 +103,7 @@ children:
       reliable: true
   - id: fighterSubclass
     name: Fighter Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: fighterSubclass
   - id: level4feat
@@ -111,7 +111,7 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: tacticalShift
     type: Effect
     target: activities[id=secondWind].mechanic
@@ -125,20 +125,20 @@ children:
         movementType: allow
         distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
         provokesOpportunityAttacks: false
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: level6feat
     name: Level 6 Feat
     type: Slot
-    condition: $(meta.level >= 6)
+    minLevel: 6
     quantity: 1
     target: feat
   - id: level8feat
     name: Level 8 Feat
     type: Slot
-    condition: $(meta.level >= 8)
+    minLevel: 8
     quantity: 1
     target: feat

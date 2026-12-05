@@ -6,4 +6,4 @@ tags:
 type: Slot
 target: feat
 quantity: 1
-condition: $(meta.level >= 2)
+minLevel: 2

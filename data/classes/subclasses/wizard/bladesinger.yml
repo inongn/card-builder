@@ -33,12 +33,12 @@ children:
           text: add a $(Math.max(1, stats.int.mod)) bonus to Concentration saving throws
         - type: text
           text: your speed increases by 10 feet, you gain Advantage on Acrobatics checks, and whenever you attack with a weapon with which you have proficiency, you can do so with a $(formatBonus(attributes.spellcasting.attack)) attack roll and a $(formatBonus(attributes.spellcasting.bonus)) damage bonus.
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: bladesong
     type: Resource
     name: Bladesong
     quantity: $(Math.max(1, stats.int.mod))
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - martialWeaponProficiency
@@ -51,4 +51,4 @@ children:
     target:
       - extraAttack
       - extraAttackCantrip
-    condition: $(meta.level >= 6)
+    minLevel: 6

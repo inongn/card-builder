@@ -35,7 +35,7 @@ children:
           condition:
             - charmed
             - frightened
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: mantleOfInspiration
     type: Activity
     duration: instantaneous
@@ -64,10 +64,10 @@ children:
               movementType: allow
               provokesOpportunityAttacks: false
               text: each target can use its Reaction to move up to its Speed without provoking Opportunity Attacks
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target: command
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: mantleOfMajesty
     type: Activity
     range: self
@@ -93,4 +93,4 @@ children:
                 while: active
             - type: text
               text: any creature Charmed by you automatically fails its save against this Command
-    condition: $(meta.level >= 6)
+    minLevel: 6

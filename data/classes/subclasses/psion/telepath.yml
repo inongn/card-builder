@@ -11,17 +11,17 @@ children:
       - command
       - detectThoughts
       - mindSpike
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - counterspell
       - slow
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - compulsion
       - confusion
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: mindInfiltrator
     type: Effect
     target: activities[id=detectThoughts].mechanic.failure
@@ -29,7 +29,7 @@ children:
     value:
       type: text
       text: If the target fails its saving throw, it does not know you are probing its mind.
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: telepathicDistraction
     type: Activity
     name: Telepathic Distraction
@@ -51,7 +51,7 @@ children:
             sides: $(attributes.psiDice)
           targetRolls: attack
           text: subtract 1d$(attributes.psiDice) from the attack roll, potentially causing it to miss
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: bulwarkMind
     type: Activity
     name: Bulwark Mind
@@ -78,9 +78,9 @@ children:
                 - wis
                 - cha
           scope: all
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - type: Effect
     target: activities[tags=cantrip AND tags=psion AND tags=damageSpell].mechanic.hit.dice.bonus
     operation: add
     value: $(stats.int.mod)
-    condition: $(meta.level >= 6)
+    minLevel: 6

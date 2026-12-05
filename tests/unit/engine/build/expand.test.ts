@@ -32,6 +32,19 @@ describe('expansion', () => {
     expect(node.condition).toBe('$($(meta.lvl >= 2) && $(meta.lvl >= 3))');
   });
 
+  it('minLevel gates a node exactly like the condition `meta.level >= N`, and combines with a condition', () => {
+    const r = build([
+      { id: 'level', type: 'Input', default: 3 },
+      { id: 'early', type: 'Attribute', value: 1, minLevel: 3 },
+      { id: 'late', type: 'Attribute', value: 1, minLevel: 4 },
+      { id: 'both', type: 'Attribute', value: 1, minLevel: 3, condition: '$(meta.level > 2)' },
+    ]);
+    expect(r.character.attributes.early).toBe(1);
+    expect(r.character.attributes.late).toBeUndefined();
+    expect(findNode(r.tree, (n) => n.id === 'early')!.condition).toBe('$(meta.level >= 3)');
+    expect(findNode(r.tree, (n) => n.id === 'both')!.condition).toBe('$(meta.level >= 3 && (meta.level > 2))');
+  });
+
   it('overwrite applies to resolved content: variables.* and tag merge (not to Slots/References themselves)', () => {
     const r = build(
       [{ type: 'Reference', target: 'act', overwrite: { 'variables.dmg': 9, tags: ['extra'] } }],

@@ -58,7 +58,7 @@ children:
       resource: limited
   - id: artificerSubclass
     name: Artificer Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: artificerSubclass
   - id: level4feat
@@ -66,7 +66,7 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: magicItemTinker
     type: Activity
     name: Magic Item Tinker
@@ -86,7 +86,7 @@ children:
         - pattern: automatic
           name: Transmute Magic Item
           text: as a Magic action, touch an item you created with Replicate Magic Item and turn it into a different item based on a magic item plan you know; once per Long Rest
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: flashOfGenius
     type: Activity
     duration: instantaneous
@@ -94,7 +94,7 @@ children:
     name: Flash of Genius
     range: 30 feet
     resource: flashOfGeniusResource
-    condition: $(meta.level >= 7)
+    minLevel: 7
     mechanic:
       trigger:
         event: [fail_check, fail_save]
@@ -112,10 +112,10 @@ children:
     name: Flash of Genius
     type: Resource
     quantity: $(Math.max(stats.int.mod, 1))
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

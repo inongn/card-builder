@@ -11,4 +11,4 @@ value:
   movementType: forced
   direction: push
   distance: 10
-condition: $(meta.level >= 2)
+minLevel: 2

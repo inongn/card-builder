@@ -6,7 +6,7 @@ children:
       quantity: $(progression(2, 2, 3, 3, 4, 4, 4, 4))
   - type: Reference
     reference: level2SpellSlot
-    condition: $(meta.level >= 5)
+    minLevel: 5
     overwrite:
       quantity: $(progression(0, 0, 0, 0, 2, 2, 3, 3))
   - id: maxSpellLevel

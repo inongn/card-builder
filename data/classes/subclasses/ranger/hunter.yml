@@ -25,4 +25,4 @@ children:
     name: Defensive Tactics
     quantity: 1
     target: classOption OR defensiveTactics
-    condition: $(meta.level >= 7)
+    minLevel: 7

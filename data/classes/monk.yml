@@ -38,7 +38,7 @@ children:
       classification: finesse
       type: unarmed
       bonus: $(attributes.finesse.attack)
-    condition: $(meta.level >= 1)
+    minLevel: 1
   - id: martialArtsReplacementUnarmedDamage
     type: Effect
     target: activities[tags=weaponAttack].mechanic.hit.dice
@@ -52,7 +52,7 @@ children:
     target: activities[(tags=simple or tags=light) and tags=weaponAttack].mechanic.hit.dice.sides
     operation: set
     value: $(attributes.martialArtsDie)
-    condition: $(meta.level >= 1)
+    minLevel: 1
   - id: martialArtsFlag
     type: Attribute
     value: true
@@ -78,7 +78,7 @@ children:
     condition: $(!attributes.armorWorn && !attributes.shieldEquipped)
   - id: focusPoints
     type: Resource
-    condition: $(meta.level >= 2)
+    minLevel: 2
     name: Focus Points
     quantity: $(progression(0, 2, 3, 4, 5, 6, 7, 8))
     sr: all
@@ -103,12 +103,12 @@ children:
       target:
         type: self
       text: and you regain all expended Focus Points
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: uncannyMetabolism
     type: Resource
     name: Uncanny Metabolism
     quantity: 1
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: monkSaveDC
     type: Attribute
     value: $(8 + stats.wis.mod + attributes.prof)
@@ -127,7 +127,7 @@ children:
         type: action
         action: unarmedStrike
         count: '$(2)'
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: patientDefense
     type: Activity
     name: Patient Defense
@@ -144,7 +144,7 @@ children:
           all:
             - disengage
             - dodge
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: stepOfTheWind
     type: Activity
     name: Step of the Wind
@@ -169,12 +169,12 @@ children:
             for:
               amount: 1
               unit: turn
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: unarmoredMovement
     type: Effect
     target: attributes.movement.walk
     operation: add
-    condition: $(meta.level >= 2)
+    minLevel: 2
     value: $(progression(0, 10, 10, 10, 10, 15, 15, 15))
   - id: deflectAttacks
     type: Activity
@@ -194,7 +194,7 @@ children:
             type: damageReduction
             amount: 1d10+$(stats.dex.mod + meta.level)
             source: triggering
-    condition: $(meta.level >= 3)
+    minLevel: 3
 
 
   - id: redirectAttacks
@@ -225,12 +225,12 @@ children:
             damageType: same type
           success:
             halfDamage: true
-    condition: $(meta.level >= 3)
+    minLevel: 3
 
 
   - id: monkSubclass
     name: Monk Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: monkSubclass
   - id: level4feat
@@ -238,7 +238,7 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: slowFall
     type: Activity
     name: Slow Fall
@@ -255,11 +255,11 @@ children:
         type: damageReduction
         amount: $(meta.level * 5)
         source: fall
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: stunningStrike
     type: Activity
     time: free action
@@ -289,21 +289,21 @@ children:
         - type: rollModifier
           modifierType: attacksAgainstAdvantage
           targetRolls: attack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: martialArtsEmpoweredStrikes
     type: Effect
     target: activities[tags=unarmed].mechanic.hit.damageType
     operation: set
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value: force
   - id: evasion
     type: Trait
     name: Evasion
     description: When you're subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you instead take no damage if you succeed and only half damage if you fail.
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

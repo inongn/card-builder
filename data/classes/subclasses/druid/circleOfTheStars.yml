@@ -8,19 +8,19 @@ children:
   - type: Reference
     target:
       - guidance
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: starMap
     type: Reference
     target:
       - guidingBolt
-    condition: $(meta.level >= 3)
+    minLevel: 3
     overwrite:
       resource: starMap
   - id: starMap
     type: Resource
     name: Star Map
     quantity: $(Math.max(1, stats.wis.mod))
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: starryForm
     type: Activity
     range: self
@@ -66,7 +66,7 @@ children:
         - pattern: automatic
           name: Dragon
           text: When making an Intelligence or Wisdom check or a Constitution saving throw for Concentration, treat a roll of 9 or lower on the d20 as a 10
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: cosmicOmen
     type: Activity
     duration: instantaneous
@@ -106,9 +106,9 @@ children:
                 - attack
                 - check
                 - save
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: cosmicOmen
     type: Resource
     name: Cosmic Omen
     quantity: $(Math.max(1, stats.wis.mod))
-    condition: $(meta.level >= 6)
+    minLevel: 6

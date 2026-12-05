@@ -24,9 +24,9 @@ children:
       payloads:
         - type: text
           text: "roll 2d20s and record the numbers; replace any D20 Test made by you or a creature you see with one of these foretelling rolls"
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: expertDivination
     type: Trait
     name: Expert Divination
     description: When you cast a Divination spell of 2nd level or higher, you regain an expended spell slot of a lower level.
-    condition: $(meta.level >= 6)
+    minLevel: 6

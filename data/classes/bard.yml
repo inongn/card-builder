@@ -68,7 +68,7 @@ children:
       payloads:
         - type: text
           text: regain one expended use of Bardic Inspiration
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: spellcasting
     type: Reference
     target:
@@ -91,10 +91,10 @@ children:
     type: Slot
     target: skillExpertise
     quantity: '$(2)'
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: jackOfAllTrades
     type: Reference
-    condition: $(meta.level >= 2)
+    minLevel: 2
     target:
       - acrobaticsHalfProficiency
       - animalHandlingHalfProficiency
@@ -118,13 +118,13 @@ children:
     name: Bard Subclass
     type: Slot
     target: bardSubclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: level4Feat
     name: Level 4 Feat
     type: Slot
     target: feat
     quantity: 1
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: countercharm
     type: Activity
     duration: instantaneous
@@ -146,10 +146,10 @@ children:
         - type: rollModifier
           modifierType: advantage
           targetRolls: save
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8Feat
     name: Level 8 Feat
     type: Slot
     target: feat
     quantity: 1
-    condition: $(meta.level >= 8)
+    minLevel: 8

@@ -63,7 +63,7 @@ children:
         type: hitPoints
       target:
         type: self
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: wholenessOfBody
     type: Resource
     name: Wholeness of Body

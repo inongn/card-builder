@@ -49,7 +49,7 @@ children:
     name: Channel Divinity
     quantity: '$(meta.level >= 6 ? 3 : 2)'
     sr: 1
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: divineSpark
     type: Activity
     name: Divine Spark
@@ -90,7 +90,7 @@ children:
               - radiant
           success:
             halfDamage: true
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: turnUndead
     type: Activity
     name: Turn Undead
@@ -117,10 +117,10 @@ children:
         - type: condition
           condition: incapacitated
           end: take_damage
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: clericSubclass
     name: Cleric Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: clericSubclass
   - id: level4feat
@@ -128,7 +128,7 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: searUndead
     type: Effect
     name: Sear Undead
@@ -140,16 +140,16 @@ children:
         count: '$(Math.max(1, stats.wis.mod))'
         sides: 8
       damageType: radiant
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: blessedStrikes
     type: Slot
     name: Blessed Strikes
     quantity: 1
     target: blessedStrikes OR classOption
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

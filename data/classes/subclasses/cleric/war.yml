@@ -11,17 +11,17 @@ children:
       - magicWeapon
       - shieldOfFaith
       - spiritualWeapon
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - crusadersMantle
       - spiritGuardians
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - fireShield
       - freedomOfMovement
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: guidedStrike
     type: Activity
     name: Guided Strike
@@ -43,7 +43,7 @@ children:
             sides: 0
             bonus: 10
           targetRolls: attack
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: warPriest
     type: Activity
     name: War Priest
@@ -58,21 +58,21 @@ children:
       payloads:
         - type: action
           actionType: attack
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: warPriest
     type: Resource
     name: War Priest
     quantity: $(Math.max(1, stats.wis.mod))
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: warGodsBlessingShield
     type: Effect
     target: activities[id=shieldOfFaith].resource
     operation: set
     value: channelDivinity
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: warGodsBlessingSpirit
     type: Effect
     target: activities[id=spiritualWeapon].resource
     operation: set
     value: channelDivinity
-    condition: $(meta.level >= 6)
+    minLevel: 6

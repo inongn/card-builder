@@ -10,12 +10,12 @@ children:
       - falseLife
       - spareTheDying
       - witchBolt
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - blindnessdeafness
       - enhanceAbility
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - alchemistsTools
@@ -23,7 +23,7 @@ children:
     type: Resource
     name: Jolt to Life
     quantity: $(Math.max(1, stats.int.mod))
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: joltToLife
     type: Activity
     duration: instantaneous
@@ -65,7 +65,7 @@ children:
             damageType: lightning
           success:
             halfDamage: true
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target: reanimatedCompanion
   - id: commandReanimatedCompanion
@@ -74,7 +74,7 @@ children:
     time: bonus action
     range: 60 feet
     duration: instantaneous
-    condition: $(meta.level >= 3)
+    minLevel: 3
     mechanic:
       pattern: automatic
       target:
@@ -88,4 +88,4 @@ children:
     name: Strange Modifications
     type: Slot
     target: strangeModifications or classoption
-    condition: $(meta.level >= 5)
+    minLevel: 5

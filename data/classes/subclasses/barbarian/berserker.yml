@@ -16,9 +16,9 @@ children:
     type: Reference
     target: charmedImmunity
     form: rage
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: mindlessRageFrightened
     type: Reference
     target: frightenedImmunity
     form: rage
-    condition: $(meta.level >= 6)
+    minLevel: 6

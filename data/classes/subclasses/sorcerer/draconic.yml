@@ -10,7 +10,7 @@ children:
     target: attributes.hp
     operation: add
     value: $(meta.level)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: draconicResilienceAC
     type: Effect
     target: attributes.ac
@@ -23,19 +23,19 @@ children:
       - chromaticOrb
       - command
       - dragonsBreath
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - fear
       - fly
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - arcaneEye
       - charmMonster
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: elementalAffinity
     type: Slot
     name: Elemental Affinity
-    condition: $(meta.level >= 6)
+    minLevel: 6
     target: classOptions OR elementalAffinity

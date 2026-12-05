@@ -55,16 +55,16 @@ children:
     name: Deft Explorer Expertise
     quantity: 1
     target: skillExpertise
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: fightingStyle
     type: Slot
     name: Fighting Style
     quantity: 1
     target: fightingStyle OR druidicWarrior
-    condition: $(meta.level >= 2)
+    minLevel: 2
   - id: rangerSubclass
     name: Ranger Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: rangerSubclass
   - id: masteryProperties
@@ -75,32 +75,32 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - type: Reference
     target:
       - extraAttack
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: rovingSpeed
     type: Effect
     target: attributes.movement.walk
     operation: add
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value: 10
   - id: rovingClimb
     type: Effect
     target: attributes.movement.climb
     operation: set
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value: $(attributes.movement.walk)
   - id: rovingSwim
     type: Effect
     target: attributes.movement.swim
     operation: set
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value: $(attributes.movement.walk)
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

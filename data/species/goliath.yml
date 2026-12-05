@@ -31,7 +31,7 @@ children:
           modifierType: advantage
           targetRolls: check
           text: gain Advantage on Strength checks, your size becomes Large, and your Speed increases by 10 feet
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: powerfulBuildGrappled
     type: Reference
     target: grappledAdvantage

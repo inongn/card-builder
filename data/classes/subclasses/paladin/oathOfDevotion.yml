@@ -13,7 +13,7 @@ children:
     target:
       - aid
       - zoneOfTruth
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: sacredWeapon
     type: Activity
     range: self
@@ -39,4 +39,4 @@ children:
       type: defense
       defense: immunity
       conditions: [charmed]
-    condition: $(meta.level >= 7)
+    minLevel: 7

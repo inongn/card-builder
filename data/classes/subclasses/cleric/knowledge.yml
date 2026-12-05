@@ -10,19 +10,19 @@ children:
     type: Slot
     target: tool NOT gamingSet NOT musicalInstrument NOT thievesTools NOT poisonersKit NOT navigatorsTools NOT herbalismKit NOT forgeryKit NOT disguiseKit OR artisansToolsProficiency
     quantity: 1
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: blessingsOfKnowledgeSkills
     name: Blessings of Knowledge Skill Proficiencies
     type: Slot
     target: arcanaProficiency OR historyProficiency OR natureProficiency OR religionProficiency
     quantity: 2
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: blessingsOfKnowledgeExpertise
     name: Blessings of Knowledge Expertises
     type: Slot
     target: arcanaExpertise OR historyExpertise OR natureExpertise OR religionExpertise
     quantity: 2
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - command
@@ -31,19 +31,19 @@ children:
       - detectThoughts
       - identify
       - mindSpike
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - dispelMagic
       - nondetection
       - tongues
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - arcaneEye
       - banishment
       - confusion
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: mindMagic
     type: Activity
     duration: instantaneous
@@ -58,7 +58,7 @@ children:
       payloads:
         - type: text
           text: cast one of the following spells without expending a spell slot or requiring Material components - Comprehend Languages, Detect Magic, Detect Thoughts, Identify, or Mind Spike
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: unfetteredMindTelepathy
     type: Activity
     time: free action
@@ -75,7 +75,7 @@ children:
         - type: sense
           kind: telepathy
           count: $(Math.max(1, stats.wis.mod))
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - type: Reference
     target: intSave
-    condition: $(meta.level >= 6)
+    minLevel: 6

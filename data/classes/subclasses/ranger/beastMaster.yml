@@ -38,7 +38,7 @@ children:
     description: "a command to your Primal Companion beast to take the Beast's Strike action"
     target: traits[id=extraAttack].extra
     operation: push
-    condition: $(meta.level >= 5)
+    minLevel: 5
     value:
       id: commandCompanionExtraAttack
       name: Command Primal Companion
@@ -63,7 +63,7 @@ children:
     name: Exceptional Training
     target: activities[id=commandPrimalCompanion].mechanic.payloads
     operation: push
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value:
       type: text
       text: also command the beast to Dash, Disengage, Dodge, or Help as a Bonus Action; its attacks can deal Force damage instead of their normal type

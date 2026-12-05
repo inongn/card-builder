@@ -130,6 +130,10 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                 }
             }
 
+            if (node.minLevel !== undefined && !(Number.isInteger(node.minLevel) && (node.minLevel as number) >= 1)) {
+                report('error', 'bad-min-level', f, [...p, 'minLevel'], nodeId, `minLevel must be a positive integer, got ${JSON.stringify(node.minLevel)}`);
+            }
+
             switch (type) {
                 case 'Effect': checkEffect(node, p, nodeId); break;
                 case 'Reference': checkReference(node, p, nodeId); break;

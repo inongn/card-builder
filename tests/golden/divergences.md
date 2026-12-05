@@ -338,3 +338,11 @@ Compared per level against the previous baseline, keyed by activity / resource /
   because `pactOfTheChainFolder` is now a Folder (a chosen Folder option is not in the recipe path, an Attribute option is). Saved characters with that pick lose the
   familiar choice. Codec corpus: `encoded` strings of the 6 samples whose recipes changed (`samples:generate`); `storedEncodedDecodesToRecipe` follows.
 - **Formatter corpus** (82 files): the text of the activities above; `statblocks` gain the three Giant Insect statblocks (6 samples).
+
+## System-as-data (recommendations 1-5, 9): data-shape changes only
+
+User-visible text, builder and codec corpora are unchanged. Engine-corpus changes are data-shape changes in the raw node dumps:
+
+- **`minLevel`.** `engine/debug-all-activities.json.gz` dumps the raw source nodes: 526 `condition: $(meta.level >= N)` fields became `minLevel: N`
+  (232 differences in that file, Activities only). The engine folds `minLevel` into the identical `condition` string when the library is built, so every built
+  character, builder option and formatter output is byte-identical.

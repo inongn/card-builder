@@ -11,17 +11,17 @@ children:
       - command
       - scorchingRay
       - suggestion
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - fireball
       - stinkingCloud
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - fireShield
       - wallOfFire
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: darkOnesBlessing
     type: Activity
     range: self
@@ -40,7 +40,7 @@ children:
           count: 0
           sides: 0
           bonus: $(meta.level + stats.cha.mod)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: darkOnesOwnLuck
     type: Activity
     duration: instantaneous
@@ -62,10 +62,10 @@ children:
           dice:
             count: 1
             sides: 10
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: darkOnesOwnLuck
     type: Resource
     name: Dark One's Own Luck
     quantity: $(Math.max(1, stats.cha.mod))
-    condition: $(meta.level >= 6)
+    minLevel: 6
     sr: 0

@@ -11,17 +11,17 @@ children:
       - dissonantWhispers
       - phantasmalForce
       - tashasHideousLaughter
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - clairvoyance
       - hungerOfHadar
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - confusion
       - summonAberration
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: awakenedMind
     type: Activity
     name: Awakened Mind
@@ -31,14 +31,14 @@ children:
     mechanic:
       pattern: automatic
       text: You form a telepathic connection between your mind and the mind of another to communicate telepathically while within $(Math.max(1, stats.cha.mod)) miles
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: psychicSpellsDamage
     type: Effect
     name: Psychic Spells
     target: activities[tags=warlock and tags=damageSpell].mechanic.hit.damageType
     operation: push
     value: psychic
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: clairvoyantCombatant
     type: Activity
     duration: instantaneous
@@ -65,4 +65,4 @@ children:
           modifierType: advantage
           targetRolls: attack
           text: you have Advantage on attack rolls against that creature
-    condition: $(meta.level >= 6)
+    minLevel: 6

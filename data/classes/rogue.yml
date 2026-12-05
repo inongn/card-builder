@@ -66,7 +66,7 @@ children:
     time: bonus action
     range: self
     duration: Instantaneous
-    condition: $(meta.level >= 2)
+    minLevel: 2
     mechanic:
       pattern: automatic
       target:
@@ -83,7 +83,7 @@ children:
     time: bonus action
     range: self
     duration: Instantaneous
-    condition: $(meta.level >= 3)
+    minLevel: 3
     mechanic:
       pattern: automatic
       target:
@@ -95,7 +95,7 @@ children:
           text: gain Advantage on your next attack roll on the current turn (only if you haven't moved this turn; your Speed becomes 0 until the end of the current turn)
   - id: rogueSubclass
     name: Rogue Subclass
-    condition: $(meta.level >= 3)
+    minLevel: 3
     type: Slot
     target: rogueSubclass
   - id: level4feat
@@ -103,21 +103,21 @@ children:
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 4)
+    minLevel: 4
   - id: cunningStrike
     type: Activity
     time: free action
     duration: instantaneous
     range: self
     name: Cunning Strike
-    condition: $(meta.level >= 5)
+    minLevel: 5
     mechanic:
       mode: choice
       text: "When you deal Sneak Attack damage to a creature, you can choose to spend dice from the Sneak Attack to create one of the following effects:"
       blocks: []
   - id: cunningStrikeSave
     type: Attribute
-    condition: $(meta.level >= 5)
+    minLevel: 5
     value: $(8 + stats.dex.mod + attributes.prof)
   - id: cunningStrikePoison
     type: Effect
@@ -135,7 +135,7 @@ children:
         type: condition
         condition: poisoned
         end: turn_repeat_save
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: cunningStrikeTrip
     type: Effect
     target: activities[id=cunningStrike].mechanic
@@ -152,7 +152,7 @@ children:
       failure:
         type: condition
         condition: prone
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: cunningStrikeWithdraw
     type: Effect
     target: activities[id=cunningStrike].mechanic
@@ -167,14 +167,14 @@ children:
         movementType: allow
         distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
         provokesOpportunityAttacks: false
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: uncannyDodge
     type: Activity
     name: Uncanny Dodge
     time: reaction
     range: self
     duration: Instantaneous
-    condition: $(meta.level >= 5)
+    minLevel: 5
     mechanic:
       trigger:
         event: be_hit
@@ -190,21 +190,21 @@ children:
     name: Expertise
     quantity: 2
     target: skillExpertise
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: evasion
     type: Trait
     name: Evasion
     description: When you're subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you instead take no damage if you succeed and only half damage if you fail.
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: reliableTalent
     type: Effect
     target: skills[proficiency>=1].min
     operation: set
     value: 10
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: level8feat
     name: Level 8 Feat
     type: Slot
     quantity: 1
     target: feat
-    condition: $(meta.level >= 8)
+    minLevel: 8

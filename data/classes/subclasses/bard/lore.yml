@@ -31,7 +31,7 @@ children:
         - type: rollModifier
           mode: penalty
           dice: 1d$(attributes.bardicDie)
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: magicalDiscoveries
     name: Magical Discoveries
     type: Slot
@@ -39,4 +39,4 @@ children:
     variables:
       maxLevel: '$(attributes.maxSpellLevel)'
     quantity: 2
-    condition: $(meta.level >= 6)
+    minLevel: 6

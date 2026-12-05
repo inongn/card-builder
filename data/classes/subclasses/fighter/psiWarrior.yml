@@ -82,7 +82,7 @@ children:
           operation: set
           value: $(attributes.movement.walk * 2)
           duration: end_of_current_turn
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: telekineticThrust
     type: Effect
     target: activities[id=psionicStrike].mechanic
@@ -100,4 +100,4 @@ children:
         - type: movement
           movementType: forced
           distance: 10
-    condition: $(meta.level >= 7)
+    minLevel: 7

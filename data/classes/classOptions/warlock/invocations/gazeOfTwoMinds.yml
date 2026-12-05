@@ -3,7 +3,7 @@ summary: Perceive through the senses of a willing humanoid target.
 name: Gaze of Two Minds
 tags:
   - eldritchInvocation
-condition: $(meta.level >= 5)
+minLevel: 5
 type: Activity
 range: self
 time: bonus action

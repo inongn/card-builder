@@ -13,19 +13,19 @@ children:
     target:
       - shield
       - thunderwave
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - scorchingRay
       - shatter
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: eldritchCannonFlamethrower
     type: Activity
     duration: instantaneous
     name: Flamethrower
     time: bonus action
     range: self
-    condition: $(meta.level >= 3)
+    minLevel: 3
     mechanic:
       pattern: save
       save:
@@ -52,7 +52,7 @@ children:
     name: Force Ballista
     time: bonus action
     range: 120 feet
-    condition: $(meta.level >= 3)
+    minLevel: 3
     mechanic:
       pattern: attack
       attack:
@@ -78,7 +78,7 @@ children:
     name: Protector
     time: bonus action
     range: 10 feet
-    condition: $(meta.level >= 3)
+    minLevel: 3
     mechanic:
       pattern: healing
       healing:
@@ -98,7 +98,7 @@ children:
       dice:
         count: 1
         sides: 8
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Effect
     target: activities[(tags=artificer AND tags=damageSpell) OR id=thunderwave OR id=shatter OR id=scorchingRay].mechanic.failure
     operation: push
@@ -107,4 +107,4 @@ children:
       dice:
         count: 1
         sides: 8
-    condition: $(meta.level >= 5)
+    minLevel: 5

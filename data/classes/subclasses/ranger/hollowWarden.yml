@@ -9,7 +9,7 @@ children:
     target:
       - wrathfulSmite
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - alterSelf
   - id: wrathOfTheWild
@@ -54,14 +54,14 @@ children:
     type: Effect
     target: saves.constitution.bonus
     operation: add
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value: $(Math.max(1, stats.wis.mod))
   - id: hungeringMightHeal
     type: Effect
     name: Hungering Might
     target: activities[id=wrathOfTheWild].mechanic.payloads
     operation: push
-    condition: $(meta.level >= 7)
+    minLevel: 7
     value:
       type: healing
       healing:

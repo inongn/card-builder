@@ -11,52 +11,52 @@ children:
       - cureWounds
       - findFamiliar
       - unseenServant
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - type: Reference
     target:
       - summonFey
       - summonAstralEntity
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - type: Reference
     target:
       - summonAberration
       - summonElemental
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: astralShapingBeast
     type: Effect
     target: activities[id=summonBeast].resource
     operation: set
     value: psionicEnergyDice
-    condition: $(meta.level >= 3)
+    minLevel: 3
   - id: astralShapingFey
     type: Effect
     target: activities[id=summonFey].resource
     operation: set
     value: psionicEnergyDice
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: astralShapingAstral
     type: Effect
     target: activities[id=summonAstralEntity].resource
     operation: set
     value: psionicEnergyDice
-    condition: $(meta.level >= 5)
+    minLevel: 5
   - id: astralShapingAberration
     type: Effect
     target: activities[id=summonAberration].resource
     operation: set
     value: psionicEnergyDice
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: astralShapingElemental
     type: Effect
     target: activities[id=summonElemental].resource
     operation: set
     value: psionicEnergyDice
-    condition: $(meta.level >= 7)
+    minLevel: 7
   - id: ectoplasmicShiftPropel
     type: Effect
     target: activities[id=telekineticPropel].mechanic
     operation: push
-    condition: $(meta.level >= 3)
+    minLevel: 3
     value:
       pattern: automatic
       text: "When targeting a creature summoned by your Psion spells, you do not need to expend a Psionic Energy Die, and you can move the target up to 15 feet or swap it for another summon."
@@ -64,13 +64,13 @@ children:
     type: Effect
     target: statblocks[tags=summon].hp
     operation: add
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value: $(meta.level * 2)
   - id: empoweredServitorPsionicStrike
     type: Effect
     target: statblocks[tags=summon].actions[tags=strike].mechanic.hit
     operation: push
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value:
       type: damage
       dice:
@@ -80,7 +80,7 @@ children:
     type: Effect
     target: statblocks[tags=summon].traits
     operation: push
-    condition: $(meta.level >= 6)
+    minLevel: 6
     value:
       name: Harmonic Conduit
       description: You can cast spells through the summon.

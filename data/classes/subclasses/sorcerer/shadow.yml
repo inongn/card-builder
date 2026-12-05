@@ -12,12 +12,12 @@ children:
       - inflictWounds
       - passWithoutTrace
   - type: Reference
-    condition: $(meta.level >= 5)
+    minLevel: 5
     target:
       - hungerOfHadar
       - nondetection
   - type: Reference
-    condition: $(meta.level >= 7)
+    minLevel: 7
     target:
       - greaterInvisibility
       - phantasmalKiller
@@ -48,7 +48,7 @@ children:
   - id: beastsOfIllOmen
     type: Reference
     target: summonBeast
-    condition: $(meta.level >= 6)
+    minLevel: 6
   - id: beastsOfIllOmenEffect
     type: Effect
     target: activities[id=summonBeast].time
