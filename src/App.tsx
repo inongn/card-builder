@@ -10,7 +10,7 @@ import { CurrentView, Overlays } from './app/views';
 function Shell() {
     const view = useNavigation(s => s.view);
     const featuredImage = useCharacterList()[0]?.image;
-    const playedImage = useCharacter().meta?.image;
+    const playedImage = useCharacter().meta?.image as string | undefined;
     useHeroTint(view, featuredImage, playedImage);
 
     return (

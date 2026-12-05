@@ -29,7 +29,6 @@ export function DashboardView() {
             savedCharacters={savedCharacters}
             handleNewCharacter={actions.newCharacter}
             handleOpenSaved={actions.openSaved}
-            onNavigate={navigate}
             onOpenImport={openPlayImport}
             onLoadSampleCharacters={actions.loadSampleCharacters}
             toggleTheme={toggleTheme}
@@ -125,7 +124,6 @@ export function Overlays() {
                     useActivitySheet={useActivitySheet}
                     onToggleActivitySheet={() => actions.setUseActivitySheet(!preferences.get().useActivitySheet)}
                     onLoadDebugAllActivities={() => { actions.loadDebugAllActivities(); closeDebug(); }}
-                    width={'1200px'}
                 />
             )}
 
@@ -142,7 +140,7 @@ export function Overlays() {
                 <ImportRecipeDialog
                     open={importDialog.open}
                     onClose={closeImport}
-                    onImport={(code) => actions.importRecipe(code, importDialog.target)}
+                    onImport={(code: string) => actions.importRecipe(code, importDialog.target)}
                 />
             )}
         </Suspense>

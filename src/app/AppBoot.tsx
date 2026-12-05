@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useState } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
 import { boot } from './boot';
 
 /**
@@ -6,12 +7,14 @@ import { boot } from './boot';
  * Plain state rather than `use()`: a Suspense reveal is throttled by React (~300 ms), which would delay the
  * first dashboard render and change when mdui measures its extended FAB relative to the font load.
  */
-function BootGate({ children }) {
-    const [state, setState] = useState({ status: 'loading', error: null });
+type BootState = { status: 'loading' } | { status: 'ready' } | { status: 'failed'; error: unknown };
+
+function BootGate({ children }: { children: ReactNode }) {
+    const [state, setState] = useState<BootState>({ status: 'loading' });
     useEffect(() => {
         let active = true;
         boot().then(
-            () => { if (active) setState({ status: 'ready', error: null }); },
+            () => { if (active) setState({ status: 'ready' }); },
             (error) => { if (active) setState({ status: 'failed', error }); },
         );
         return () => { active = false; };
@@ -33,21 +36,21 @@ function LoadingScreen() {
     );
 }
 
-export class ErrorBoundary extends React.Component {
-    state = { error: null };
+export class ErrorBoundary extends React.Component<{ children: ReactNode }, { error: unknown }> {
+    state: { error: unknown } = { error: null };
 
-    static getDerivedStateFromError(error) {
+    static getDerivedStateFromError(error: unknown) {
         return { error };
     }
 
-    componentDidCatch(error, info) {
+    componentDidCatch(error: unknown, info: ErrorInfo) {
         console.error('Unhandled error:', error, info?.componentStack);
     }
 
     render() {
         const { error } = this.state;
         if (!error) return this.props.children;
-        const message = error?.message || String(error);
+        const message = (error as { message?: string } | null)?.message || String(error);
         return (
             <div
                 role="alert"
@@ -73,7 +76,7 @@ export class ErrorBoundary extends React.Component {
 }
 
 /** Error boundary, top-level Suspense with the loading screen, and the boot gate. */
-export function AppBoot({ children }) {
+export function AppBoot({ children }: { children: ReactNode }) {
     return (
         <ErrorBoundary>
             <Suspense fallback={<LoadingScreen />}>

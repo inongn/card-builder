@@ -1,6 +1,18 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import type { Select } from 'mdui/components/select.js';
 import 'mdui/components/select.js';
 import 'mdui/components/menu-item.js';
+
+/** Props of `<mdui-select>` that the wrapper does not own. */
+type SelectProps = Omit<ComponentProps<'mdui-select'>, 'ref' | 'value' | 'children'>;
+
+interface MduiSelectProps extends SelectProps {
+    value: string;
+    /** Called with the committed value once the menu has closed. */
+    onCommit?: (value: string) => void;
+    children?: ReactNode;
+}
 
 /**
  * `<mdui-select>` that reports its value only after the menu has closed.
@@ -12,8 +24,8 @@ import 'mdui/components/menu-item.js';
  *
  * Children are `<mdui-menu-item value="...">` elements; `value` is controlled.
  */
-export function MduiSelect({ value, onCommit, children, ...rest }) {
-    const ref = useRef(null);
+export function MduiSelect({ value, onCommit, children, ...rest }: MduiSelectProps) {
+    const ref = useRef<Select>(null);
     const commit = useRef(onCommit);
     useEffect(() => { commit.current = onCommit; });
 
@@ -21,7 +33,7 @@ export function MduiSelect({ value, onCommit, children, ...rest }) {
         const el = ref.current;
         if (!el) return undefined;
         let isOpen = false;
-        let pending = null;
+        let pending: { value: string } | null = null;
         const flush = () => {
             if (pending === null) return;
             const next = pending.value;
@@ -31,7 +43,7 @@ export function MduiSelect({ value, onCommit, children, ...rest }) {
         const onOpen = () => { isOpen = true; };
         const onClosed = () => { isOpen = false; flush(); };
         const onChange = () => {
-            pending = { value: el.value };
+            pending = { value: el.value as string };
             if (!isOpen) flush();
         };
         el.addEventListener('open', onOpen);
