@@ -26,11 +26,7 @@ function BootGate({ children }: { children: ReactNode }) {
 
 function LoadingScreen() {
     return (
-        <div
-            role="status"
-            aria-live="polite"
-            style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgb(var(--mdui-color-background))' }}
-        >
+        <div role="status" aria-live="polite" className="boot-loading">
             <mdui-circular-progress></mdui-circular-progress>
         </div>
     );
@@ -52,22 +48,11 @@ export class ErrorBoundary extends React.Component<{ children: ReactNode }, { er
         if (!error) return this.props.children;
         const message = (error as { message?: string } | null)?.message || String(error);
         return (
-            <div
-                role="alert"
-                style={{
-                    minHeight: '100vh', boxSizing: 'border-box', padding: '48px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                    justifyContent: 'center', gap: '16px', textAlign: 'center', fontFamily: 'inherit',
-                    background: 'rgb(var(--mdui-color-background, 255 255 255))', color: 'rgb(var(--mdui-color-on-background, 0 0 0))',
-                }}
-            >
-                <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Something went wrong</h1>
-                <p style={{ margin: 0, maxWidth: '40rem' }}>The character builder could not start or hit an unexpected problem. Your saved characters are not affected.</p>
-                <pre style={{ margin: 0, maxWidth: '40rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.85rem', opacity: 0.8 }}>{message}</pre>
-                <button
-                    type="button"
-                    onClick={() => window.location.reload()}
-                    style={{ padding: '10px 24px', borderRadius: '20px', border: 'none', cursor: 'pointer', font: 'inherit', background: 'rgb(var(--mdui-color-primary, 0 0 0))', color: 'rgb(var(--mdui-color-on-primary, 255 255 255))' }}
-                >
+            <div role="alert" className="boot-error">
+                <h1 className="boot-error__title">Something went wrong</h1>
+                <p className="boot-error__text">The character builder could not start or hit an unexpected problem. Your saved characters are not affected.</p>
+                <pre className="boot-error__detail">{message}</pre>
+                <button type="button" onClick={() => window.location.reload()} className="boot-error__reload">
                     Reload
                 </button>
             </div>

@@ -1,11 +1,7 @@
 /* Print declarations that must beat the app's own !important rules. For !important the earlier layer wins, so
    these live in a layer ahead of `app` (see styles/index.css). Everything else in print.css wins by layer order. */
 
-/* The app keeps card containers and activity rows' backgrounds fixed on screen with !important */
-.print-mode .card-container {
-  overflow: hidden !important;
-}
-
+/* sheet.css holds activity rows' fill with !important (it also beats :hover), so paper needs an !important of its own */
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item,
 .print-mode :is(.activity-sheet-print-slot, .cps-activity-slot) .activity-sheet-item:hover {
   background: transparent !important;
