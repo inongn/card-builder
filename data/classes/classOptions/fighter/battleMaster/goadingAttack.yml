@@ -25,6 +25,8 @@ mechanic:
       sides: $(attributes.superiorityDie)
   failure:
     - type: rollModifier
-      modifierType: disadvantage
-      targetRolls: attack
-      text: has Disadvantage on attack rolls against targets other than you until the end of your next turn
+      mode: disadvantage
+      rolls:
+        - kind: attack
+      attackTarget: othersThanYou
+      duration: end_of_your_next_turn

@@ -69,6 +69,29 @@ export interface ActionSpec {
     free: boolean;
 }
 
+/** One roll a `rollModifier` applies to: attack/save/check/initiative/d20Test/damage, with optional ability and skill ids. */
+export interface RollSel { kind: string; ability: string[]; skill: string[] }
+
+/** Structured `rollModifier` (mode/rolls/who/scope), as opposed to the legacy `modifierType`/`targetRolls`. */
+export interface RollModSpec {
+    mode: string;
+    dice: Dice | null;
+    rolls: RollSel[];
+    /** `bearer` (the creature makes the rolls) or `attackersAgainst`. */
+    who: string;
+    scope: string | null;
+    attackTarget: string | null;
+}
+
+/** Structured `damageReduction`: `amount` is dice, a flat value or `half`. */
+export interface ReductionSpec {
+    amount: Dice | 'half' | null;
+    source: string;
+    cancelsCriticalHit: boolean;
+    roundDown: boolean;
+    setHp: string | null;
+}
+
 export type Payload = PayloadCore & { duration?: DurationIR | null };
 
 type PayloadCore =
@@ -82,7 +105,7 @@ type PayloadCore =
     | {
         kind: 'rollModifier'; text: Text | null; modifier: string; rolls: { raw: string; ev: string }[];
         hasTargetRolls: boolean; end: EndRule | null; saveAbilities: string[] | null; saveText: Text | null;
-        dice: Dice | null;
+        dice: Dice | null; spec: RollModSpec | null;
     }
     | { kind: 'movement'; text: Text | null; direction: string; distance: string | null; forced: boolean; provokes: boolean }
     | {
@@ -90,7 +113,11 @@ type PayloadCore =
         text: Text | null; end: EndRule | null;
     }
     | { kind: 'defense'; defense: string; damageTypes: string[] | null; conditions: string[] | null; end: EndRule | null; text: Text | null }
-    | { kind: 'damageReduction'; text: Text | null; dice: Dice | null; flat: string | null; damageTypes: string[] | null; halve: boolean }
+    | {
+        kind: 'damageReduction'; text: Text | null; dice: Dice | null; flat: string | null; damageTypes: string[] | null;
+        halve: boolean; spec: ReductionSpec | null;
+    }
+    | { kind: 'restriction'; blocks: string[]; text: Text | null }
     | { kind: 'teleport'; text: Text | null; distance: string; target: string | null }
     | { kind: 'conditionCleanse'; all: boolean; conditions: string[]; count: string | null }
     | {

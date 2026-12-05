@@ -28,6 +28,7 @@ mechanic:
         count: '$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)'
         sides: 8
       damageType: lightning
-    - type: text
-      text: the target cannot make Opportunity Attacks
+    - type: restriction
+      blocks:
+        - opportunityAttacks
       duration: start_of_its_next_turn

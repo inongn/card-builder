@@ -19,8 +19,9 @@ mechanic:
       target:
         type: self
       payloads:
-        - type: text
-          text: "reduce incoming attack damage by 2d$(attributes.psiDice)+$(stats.int.mod)"
+        - type: damageReduction
+          amount: 2d$(attributes.psiDice)+$(stats.int.mod)
+          source: incomingAttack
     - pattern: save
       save:
         ability: wis

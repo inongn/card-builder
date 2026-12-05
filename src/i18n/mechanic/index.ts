@@ -9,9 +9,14 @@ export type { ActivityInput, CharacterInput, DescribeOptions } from './describe'
 export type * from './ir';
 export { renderEn, renderEs };
 
-/** English mechanic text of an activity (Markdown). */
-export function formatActivityMechanic(activity: ActivityInput | null | undefined, characterData?: CharacterInput | null): string {
-    const ir = describeMechanic(activity, characterData);
+/** English mechanic text of an activity (Markdown). `names` is the English `data.json` (id -> { name }), used for the
+ *  display names of spells and companions the mechanic refers to by id (humanized from the id when absent). */
+export function formatActivityMechanic(
+    activity: ActivityInput | null | undefined,
+    characterData?: CharacterInput | null,
+    names?: Translations | null,
+): string {
+    const ir = describeMechanic(activity, characterData, { names: names ?? null });
     return ir ? renderEn(ir) : '';
 }
 
@@ -32,5 +37,5 @@ export function formatMechanic(
     locale: string,
     translations?: Translations | null,
 ): string {
-    return locale === 'es' ? formatActivityMechanicEs(activity, characterData, translations) : formatActivityMechanic(activity, characterData);
+    return locale === 'es' ? formatActivityMechanicEs(activity, characterData, translations) : formatActivityMechanic(activity, characterData, translations);
 }

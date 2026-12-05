@@ -800,6 +800,7 @@
           "description": "Which damage is reduced; selects the sentence form."
         },
         "cancelsCriticalHit": { "type": "boolean" },
+        "rounding": { "type": "string", "enum": ["down"], "description": "With amount half: the result rounds down (rendered as '(round down)')." },
         "then": {
           "type": "object",
           "properties": {
@@ -961,7 +962,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["reactions", "opportunityAttacks", "bonusAction", "actionOrBonusAction", "regainHitPoints", "benefitFromInvisible", "benefitFromCover", "lie", "verbalSpells"]
+            "enum": ["reactions", "opportunityAttacks", "bonusAction", "actionOrBonusAction", "bothActionAndBonusAction", "regainHitPoints", "benefitFromInvisible", "benefitFromCover", "lie", "verbalSpells"]
           },
           "minItems": 1
         },

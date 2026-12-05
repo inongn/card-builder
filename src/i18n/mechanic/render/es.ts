@@ -1,6 +1,7 @@
 /** Spanish renderer: grammar, agreement and word order only. Everything it needs is in the IR. */
 import type {
-    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, Target, Text, Trigger, UpcastLabel,
+    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
+    Target, Text, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
 import { capitalize, diceText, lowerFirst, trailingSentence } from './util';
@@ -308,6 +309,7 @@ const condName = (c: string) => CONDITIONS_ES[c.toLowerCase()] || capitalize(c);
 
 function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: ClauseCtx): string {
     if (p.text) return tx(p.text);
+    if (p.spec) return rollModifierSpecEs(p.spec, ctx);
     const mod = p.modifier;
     const endStr = endPhrase(p.end, TURN_PHRASES);
     const you = ctx.subject.you;
@@ -370,6 +372,103 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
     if (p.operation === 'subtract' || isNeg) return `su ${statName} se reduce en ${abs}${speedSuffix}${endStr}`;
     if (stat === 'speed') return `gana un bonificador de +${abs} pies a su ${statName}${endStr}`;
     return `gana un bonificador de +${abs} a su ${statName}${speedSuffix}${endStr}`;
+}
+
+// --- Structured roll modifiers, damage reduction, restrictions (schema v2) ------------------------
+
+const SKILL_NAMES_ES = termMap('es', 'skills');
+const abilityNameEs = (a: string): string => ABILITY_NAMES_ES[a.toLowerCase()] ?? capitalize(a);
+const skillNameEs = (s: string): string => SKILL_NAMES_ES[s] ?? capitalize(s);
+
+/** "Fuerza", "Destreza (Sigilo)", "Historia, Perspicacia o Investigación": what follows "prueba de". */
+function checkHeadEs(r: RollSel, conj: string): string {
+    const ability = listJoin(r.ability.map(abilityNameEs), conj);
+    const skills = listJoin(r.skill.map(skillNameEs), conj);
+    if (skills) return ability ? `${ability} (${skills})` : skills;
+    return ability || 'característica';
+}
+
+/** One roll without article: "tirada de ataque" / "tiradas de ataque basadas en Fuerza". */
+function rollItemEs(r: RollSel, plural: boolean): string {
+    const conj = plural ? 'y' : 'o';
+    const ability = listJoin(r.ability.map(abilityNameEs), conj);
+    const s = plural ? 's' : '';
+    switch (r.kind) {
+        case 'attack': return `tirada${s} de ataque${ability ? ` basada${s} en ${ability}` : ''}`;
+        case 'damage': return `tirada${s} de daño${ability ? ` basada${s} en ${ability}` : ''}`;
+        case 'd20Test': return `Prueba${s} de d20`;
+        case 'initiative': return `tirada${s} de iniciativa`;
+        case 'save': return `tirada${s} de salvación${ability ? ` de ${ability}` : ''}`;
+        default: return `prueba${s} de ${checkHeadEs(r, conj)}`;
+    }
+}
+
+/** "una prueba de Destreza (Sigilo) o una tirada de iniciativa" / "las tiradas de ataque y las tiradas de salvación". */
+function rollsPhraseEs(rolls: RollSel[], plural: boolean, withArticle: boolean): string {
+    if (rolls.length === 0) return 'la tirada';
+    if (rolls.length === 1 && rolls[0].kind === 'initiative' && !plural) return 'la iniciativa';
+    if (plural && rolls.length > 1 && rolls.every(r => r.kind === 'check')) {
+        return `las pruebas de ${rolls.map(r => checkHeadEs(r, 'y')).join(' y de ')}`;
+    }
+    const items = rolls.map(r => rollItemEs(r, plural));
+    if (plural) return listJoin(items.map(i => `las ${i}`), 'y');
+    return listJoin(items.map(i => (withArticle ? `una ${i}` : i)), 'o');
+}
+
+/** Roll modifier in the shared clause form (`tiene Ventaja en ...`, `añade ... a ...`) the list formatter conjugates. */
+function rollModifierSpecEs(s: RollModSpec, ctx: ClauseCtx): string {
+    const you = ctx.subject.you;
+    const self = ctx.targetSelf;
+    const pronoun = self ? (you ? 'ti' : ctx.subject.es.toLowerCase()) : 'el objetivo';
+    const possessive = self && you ? 'tu' : 'su';
+    if (s.mode === 'bonus' || s.mode === 'penalty') {
+        const formula = dice(s.dice);
+        const target = s.scope === 'next' ? `${possessive} siguiente ${rollsPhraseEs(s.rolls, false, false)}`
+            : rollsPhraseEs(s.rolls, s.scope === 'all', true);
+        return s.mode === 'bonus' ? `añade ${formula} a ${target}` : `resta ${formula} de ${target}`;
+    }
+    const word = s.mode === 'advantage' ? 'Ventaja' : 'Desventaja';
+    if (s.who === 'attackersAgainst') return `las tiradas de ataque contra ${pronoun} tienen ${word}`;
+    const rolls = s.scope === 'next' ? `${possessive} siguiente ${rollsPhraseEs(s.rolls, false, false)}` : rollsPhraseEs(s.rolls, true, false);
+    const against = s.attackTarget === 'you' ? ' contra ti' : s.attackTarget === 'othersThanYou' ? ' contra objetivos distintos de ti' : '';
+    return `tiene ${word} en ${rolls}${against}`;
+}
+
+function damageReductionSpecEs(s: ReductionSpec, you: boolean): string {
+    if (s.amount === null) {
+        const n = s.setHp ?? '1';
+        return `${you ? 'pasas' : 'pasa'} a tener ${n} ${n === '1' ? 'Punto' : 'Puntos'} de Golpe en su lugar`;
+    }
+    const verb = you ? 'reduces' : 'reduce';
+    if (s.amount === 'half') {
+        return `${verb} a la mitad el daño del ataque${s.roundDown ? ' (redondeando hacia abajo)' : ''}${s.cancelsCriticalHit ? ', y si el ataque fue un Impacto Crítico, sus efectos de Impacto Crítico se cancelan' : ''}`;
+    }
+    const v = dice(s.amount);
+    switch (s.source) {
+        case 'triggering': return `${verb} el daño en ${v}`;
+        case 'incomingAttack': return `${verb} el daño de ataque recibido en ${v}`;
+        case 'fall': return `${verb} en ${v} cualquier daño por caída que recibas`;
+        default: return `${verb} el daño recibido en ${v}`;
+    }
+}
+
+function restrictionClauseEs(blocks: string[], ctx: ClauseCtx): string {
+    const you = ctx.targetSelf && ctx.subject.you;
+    const poss = you ? 'tu' : 'su';
+    const verbs: Record<string, string> = {
+        reactions: 'realizar Reacciones',
+        opportunityAttacks: 'realizar Ataques de Oportunidad',
+        bonusAction: 'realizar Acciones Adicionales',
+        actionOrBonusAction: `realizar acciones ni Acciones Adicionales en ${poss} turno`,
+        bothActionAndBonusAction: `realizar a la vez una acción y una Acción Adicional en ${poss} turno`,
+        regainHitPoints: 'recuperar Puntos de Golpe',
+        benefitFromInvisible: 'beneficiarse de la condición de Invisible',
+        benefitFromCover: 'beneficiarse de la Cobertura',
+        lie: 'mentir a sabiendas',
+        verbalSpells: 'lanzar conjuros con componentes Verbales',
+    };
+    const list = blocks.map(b => verbs[b] ?? b);
+    return `${you ? 'no puedes' : 'no puede'} ${listJoin(list, 'ni')}`;
 }
 
 // --- Duration, action and cast clauses (schema v2) ---------------------------------------------
@@ -511,8 +610,10 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             if (parts.length === 0) return p.text ? tx(p.text) : '';
             return `gana ${label} ${parts.join(' y ')}${endStr}`;
         }
+        case 'restriction': return p.text ? tx(p.text) : restrictionClauseEs(p.blocks, ctx);
         case 'damageReduction': {
             if (p.text) return tx(p.text);
+            if (p.spec) return damageReductionSpecEs(p.spec, ctx.subject.you);
             const val = p.dice ? dice(p.dice) : (p.flat ?? '');
             const dt = listJoin((p.damageTypes ?? []).map(t => damageType([t])).filter(Boolean));
             const typeStr = dt ? ` ${dt}` : '';
@@ -616,15 +717,18 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         } else if (p.kind === 'rollModifier') {
             if (f) {
                 if (/^(tiene|añade|resta|vuelve)\b/i.test(f)) {
-                    predicates.push(selfYou
-                        ? f.replace(/^tiene\b/i, 'tienes').replace(/^añade\b/i, 'añades').replace(/^resta\b/i, 'restas').replace(/^vuelve\b/i, 'vuelves')
-                        : f);
+                    const second = f.replace(/^tiene\b/i, 'tienes').replace(/^añade\b/i, 'añades').replace(/^resta\b/i, 'restas').replace(/^vuelve\b/i, 'vuelves');
+                    // Structured clauses of the player read as bare verbs ("Añades 1d8 a ..."), like the authored text did.
+                    if (selfYou && p.spec) others.push(second);
+                    else predicates.push(selfYou ? second : f);
                 } else others.push(f);
             }
         } else if (p.kind === 'action' && p.spec) {
             if (f) others.push(f);
         } else if (p.kind === 'action') {
             if (f) actionStrs.push(f);
+        } else if (p.kind === 'restriction') {
+            if (f) predicates.push(f);
         } else if (p.kind === 'defense') {
             if (f) predicates.push(selfYou ? f.replace(/^gana\b/i, 'ganas') : f);
         } else if (p.kind === 'teleport') {

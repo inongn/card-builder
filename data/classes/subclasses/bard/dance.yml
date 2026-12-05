@@ -73,10 +73,8 @@ children:
         range: 30 feet
       payloads:
         - type: rollModifier
-          modifierType: add
-          dice:
-            count: 1
-            sides: $(attributes.bardicDie)
-          targetRolls: check
-          text: add 1d$(attributes.bardicDie) to Initiative
+          mode: bonus
+          dice: 1d$(attributes.bardicDie)
+          rolls:
+            - kind: initiative
     condition: $(meta.level >= 6)

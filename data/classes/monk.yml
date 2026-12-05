@@ -163,8 +163,9 @@ children:
           target:
             type: self
           payloads:
-            type: text
-            text: 'reduce the damage by 1d10+$(stats.dex.mod + meta.level)'
+            type: damageReduction
+            amount: 1d10+$(stats.dex.mod + meta.level)
+            source: triggering
     condition: $(meta.level >= 3)
 
 
@@ -226,8 +227,9 @@ children:
       target:
         type: self
       payloads:
-        type: text
-        text: 'reduce any fall damage you take by $(meta.level * 5)'
+        type: damageReduction
+        amount: $(meta.level * 5)
+        source: fall
     condition: $(meta.level >= 4)
   - type: Reference
     target:

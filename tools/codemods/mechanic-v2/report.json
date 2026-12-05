@@ -1,61 +1,5 @@
 [
   {
-    "file": "data/classes/barbarian.yml",
-    "line": 48,
-    "activityId": "rage",
-    "path": "mechanic.payloads[1].text",
-    "kind": "typed-payload-text",
-    "original": "add $(formatBonus(attributes.rageDamage)) to Strength-based attack damage",
-    "cluster": "narrative-residual",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": null,
-    "key": "rage:mechanic.payloads[1].text"
-  },
-  {
-    "file": "data/classes/barbarian.yml",
-    "line": 49,
-    "activityId": "rage",
-    "path": "mechanic.payloads[2].text",
-    "kind": "typed-payload-text",
-    "original": "gain Advantage on Strength checks and Strength saving throws",
-    "cluster": "rollModifier",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "rage:mechanic.payloads[2].text"
-  },
-  {
-    "file": "data/classes/barbarian.yml",
-    "line": 100,
-    "activityId": "recklessAttack",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "gain Advantage on Strength-based attack rolls until the start of your next turn",
-    "cluster": "rollModifier",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "recklessAttack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/barbarian.yml",
-    "line": 101,
-    "activityId": "recklessAttack",
-    "path": "mechanic.payloads[1].text",
-    "kind": "typed-payload-text",
-    "original": "attack rolls against you have Advantage until the start of your next turn",
-    "cluster": "rollModifier",
-    "proposal": null,
-    "nearMiss": {
-      "cluster": "rollModifier",
-      "rendered": "attack rolls against you have Advantage until the start of your next turn",
-      "reason": "first-letter-case"
-    },
-    "reason": "compound or unsupported wording",
-    "key": "recklessAttack:mechanic.payloads[1].text"
-  },
-  {
     "file": "data/classes/bard.yml",
     "line": 54,
     "activityId": "bardicInspiration",
@@ -207,45 +151,6 @@
     "key": "shadowShot:mechanic.failure[0].text"
   },
   {
-    "file": "data/classes/classOptions/fighter/battleMaster/ambush.yml",
-    "line": 25,
-    "activityId": "ambush",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "add 1d$(attributes.superiorityDie) to a Dexterity (Stealth) check or Initiative roll",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "bonus",
-        "dice": "1d$(attributes.superiorityDie)",
-        "rolls": [
-          {
-            "kind": "check",
-            "ability": "dex",
-            "skill": "stealth"
-          },
-          {
-            "kind": "initiative"
-          }
-        ]
-      },
-      "dropped": [
-        "modifierType",
-        "dice",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "ambush:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/classOptions/fighter/battleMaster/baitAndSwitch.yml",
     "line": 18,
     "activityId": "baitAndSwitch",
@@ -283,46 +188,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "commandersStrike:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/classOptions/fighter/battleMaster/commandingPresence.yml",
-    "line": 23,
-    "activityId": "commandingPresence",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "add 1d$(attributes.superiorityDie) to a Charisma (Intimidation, Performance, or Persuasion) check",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "bonus",
-        "dice": "1d$(attributes.superiorityDie)",
-        "rolls": [
-          {
-            "kind": "check",
-            "ability": "cha",
-            "skill": [
-              "intimidation",
-              "performance",
-              "persuasion"
-            ]
-          }
-        ]
-      },
-      "dropped": [
-        "modifierType",
-        "dice",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "commandingPresence:mechanic.payloads[0].text"
   },
   {
     "file": "data/classes/classOptions/fighter/battleMaster/disarmingAttack.yml",
@@ -375,40 +240,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "feintingAttack:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/classOptions/fighter/battleMaster/goadingAttack.yml",
-    "line": 30,
-    "activityId": "goadingAttack",
-    "path": "mechanic.failure[0].text",
-    "kind": "typed-payload-text",
-    "original": "has Disadvantage on attack rolls against targets other than you until the end of your next turn",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.failure[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "disadvantage",
-        "rolls": [
-          {
-            "kind": "attack"
-          }
-        ],
-        "attackTarget": "othersThanYou",
-        "duration": "end_of_your_next_turn"
-      },
-      "dropped": [
-        "modifierType",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "goadingAttack:mechanic.failure[0].text"
   },
   {
     "file": "data/classes/classOptions/fighter/battleMaster/lungingAttack.yml",
@@ -476,58 +307,6 @@
     "key": "riposte:mechanic.payloads[0].text"
   },
   {
-    "file": "data/classes/classOptions/fighter/battleMaster/tacticalAssessment.yml",
-    "line": 23,
-    "activityId": "tacticalAssessment",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "add 1d$(attributes.superiorityDie) to a History, Insight, or Investigation check",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "bonus",
-        "dice": "1d$(attributes.superiorityDie)",
-        "rolls": [
-          {
-            "kind": "check",
-            "skill": [
-              "history",
-              "insight",
-              "investigation"
-            ]
-          }
-        ]
-      },
-      "dropped": [
-        "modifierType",
-        "dice",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "tacticalAssessment:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/classOptions/psion/disciplines/bolsteringPrecognition.yml",
-    "line": 31,
-    "activityId": "bolsteringPrecognition",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "add 1d$(attributes.psiDice) to the next D20 Test the target makes",
-    "cluster": "narrative-residual",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": null,
-    "key": "bolsteringPrecognition:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/classOptions/psion/disciplines/devilishTongue.yml",
     "line": 17,
     "activityId": "devilishTongue",
@@ -581,29 +360,7 @@
   },
   {
     "file": "data/classes/classOptions/psion/disciplines/psionicBacklash.yml",
-    "line": 23,
-    "activityId": "psionicBacklash",
-    "path": "mechanic.blocks[0].payloads[0].text",
-    "kind": "payload-text",
-    "original": "reduce incoming attack damage by 2d$(attributes.psiDice)+$(stats.int.mod)",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads[0]",
-      "with": {
-        "type": "damageReduction",
-        "amount": "2d$(attributes.psiDice)+$(stats.int.mod)",
-        "source": "incomingAttack"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "psionicBacklash:mechanic.blocks[0].payloads[0].text"
-  },
-  {
-    "file": "data/classes/classOptions/psion/disciplines/psionicBacklash.yml",
-    "line": 33,
+    "line": 34,
     "activityId": "psionicBacklash",
     "path": "mechanic.blocks[1].failure.text",
     "kind": "typed-payload-text",
@@ -891,29 +648,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 167,
-    "activityId": "deflectAttacks",
-    "path": "mechanic.blocks[0].payloads.text",
-    "kind": "payload-text",
-    "original": "reduce the damage by 1d10+$(stats.dex.mod + meta.level)",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads",
-      "with": {
-        "type": "damageReduction",
-        "amount": "1d10+$(stats.dex.mod + meta.level)",
-        "source": "triggering"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "deflectAttacks:mechanic.blocks[0].payloads.text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 185,
+    "line": 186,
     "activityId": "redirectAttacks",
     "path": "mechanic.blocks[0].trigger.text",
     "kind": "trigger-text",
@@ -926,29 +661,7 @@
   },
   {
     "file": "data/classes/monk.yml",
-    "line": 230,
-    "activityId": "slowFall",
-    "path": "mechanic.payloads.text",
-    "kind": "payload-text",
-    "original": "reduce any fall damage you take by $(meta.level * 5)",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads",
-      "with": {
-        "type": "damageReduction",
-        "amount": "$(meta.level * 5)",
-        "source": "fall"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "slowFall:mechanic.payloads.text"
-  },
-  {
-    "file": "data/classes/monk.yml",
-    "line": 259,
+    "line": 261,
     "activityId": "stunningStrike",
     "path": "mechanic.success[0].text",
     "kind": "payload-text",
@@ -1076,19 +789,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "cunningStrike:mechanic.text"
-  },
-  {
-    "file": "data/classes/rogue.yml",
-    "line": 181,
-    "activityId": "uncannyDodge",
-    "path": "mechanic.payloads.text",
-    "kind": "typed-payload-text",
-    "original": "halve the attack's damage against you (round down)",
-    "cluster": "damageReduction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "uncannyDodge:mechanic.payloads.text"
   },
   {
     "file": "data/classes/sorcerer.yml",
@@ -1271,38 +971,7 @@
   },
   {
     "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 33,
-    "activityId": "spiritualProtectors",
-    "path": "mechanic.blocks[0].payloads.text",
-    "kind": "payload-text",
-    "original": "has Disadvantage on attack rolls against targets other than you until the start of your next turn",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads",
-      "with": {
-        "type": "rollModifier",
-        "mode": "disadvantage",
-        "rolls": [
-          {
-            "kind": "attack"
-          }
-        ],
-        "attackTarget": "othersThanYou",
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": [],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "spiritualProtectors:mechanic.blocks[0].payloads.text"
-  },
-  {
-    "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 40,
+    "line": 44,
     "activityId": "spiritualProtectors",
     "path": "mechanic.blocks[1].payloads.text",
     "kind": "payload-text",
@@ -1315,7 +984,7 @@
   },
   {
     "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 68,
+    "line": 72,
     "activityId": "spiritShield",
     "path": "mechanic.trigger.text",
     "kind": "trigger-text",
@@ -1333,28 +1002,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "spiritShield:mechanic.trigger.text"
-  },
-  {
-    "file": "data/classes/subclasses/barbarian/ancestralGuardian.yml",
-    "line": 74,
-    "activityId": "spiritShield",
-    "path": "mechanic.payloads.text",
-    "kind": "payload-text",
-    "original": "reduce the damage taken by $(attributes.rageDamage)d6",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads",
-      "with": {
-        "type": "damageReduction",
-        "amount": "$(attributes.rageDamage)d6",
-        "source": "taken"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "spiritShield:mechanic.payloads.text"
   },
   {
     "file": "data/classes/subclasses/barbarian/lament.yml",
@@ -1518,40 +1165,6 @@
     "key": "tandemFootwork:mechanic.target.filter"
   },
   {
-    "file": "data/classes/subclasses/bard/dance.yml",
-    "line": 81,
-    "activityId": "tandemFootwork",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "add 1d$(attributes.bardicDie) to Initiative",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "bonus",
-        "dice": "1d$(attributes.bardicDie)",
-        "rolls": [
-          {
-            "kind": "initiative"
-          }
-        ]
-      },
-      "dropped": [
-        "modifierType",
-        "dice",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "tandemFootwork:mechanic.payloads[0].text"
-  },
-  {
     "file": "data/classes/subclasses/bard/glamour.yml",
     "line": 68,
     "activityId": "mantleOfInspiration",
@@ -1589,35 +1202,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "cuttingWords:mechanic.trigger.text"
-  },
-  {
-    "file": "data/classes/subclasses/bard/lore.yml",
-    "line": 41,
-    "activityId": "cuttingWords",
-    "path": "mechanic.payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "subtract 1d$(attributes.bardicDie) from the roll",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "penalty",
-        "dice": "1d$(attributes.bardicDie)"
-      },
-      "dropped": [
-        "modifierType",
-        "dice",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "cuttingWords:mechanic.payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/bard/moon.yml",
@@ -1699,40 +1283,6 @@
   },
   {
     "file": "data/classes/subclasses/bard/spirits.yml",
-    "line": 95,
-    "activityId": "spiritChanneling",
-    "path": "mechanic.blocks[4].payloads[0].text",
-    "kind": "typed-payload-text",
-    "original": "has Advantage on D20 Tests until the start of your next turn",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[4].payloads[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "advantage",
-        "rolls": [
-          {
-            "kind": "d20Test"
-          }
-        ],
-        "duration": "start_of_your_next_turn"
-      },
-      "dropped": [
-        "modifierType",
-        "targetRolls",
-        "end"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "spiritChanneling:mechanic.blocks[4].payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/bard/spirits.yml",
     "line": 112,
     "activityId": "spiritChanneling",
     "path": "mechanic.blocks[5].payloads[0].text",
@@ -1769,28 +1319,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "sentinelAtDeathsDoor:mechanic.trigger.text"
-  },
-  {
-    "file": "data/classes/subclasses/cleric/grave.yml",
-    "line": 91,
-    "activityId": "sentinelAtDeathsDoor",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "halve the attack's damage, and if the attack was a Critical Hit, its Critical Hit effects are canceled",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "damageReduction",
-        "amount": "half",
-        "cancelsCriticalHit": true
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "sentinelAtDeathsDoor:mechanic.payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/cleric/knowledge.yml",
@@ -2180,29 +1708,7 @@
   },
   {
     "file": "data/classes/subclasses/fighter/psiWarrior.yml",
-    "line": 32,
-    "activityId": "protectiveField",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "reduce the damage taken by 1d$(attributes.psiDice)$(formatBonus(stats.int.mod))",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "damageReduction",
-        "amount": "1d$(attributes.psiDice)$(formatBonus(stats.int.mod))",
-        "source": "taken"
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "protectiveField:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/fighter/psiWarrior.yml",
-    "line": 70,
+    "line": 71,
     "activityId": "telekineticMovement",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
@@ -2215,7 +1721,7 @@
   },
   {
     "file": "data/classes/subclasses/fighter/psiWarrior.yml",
-    "line": 85,
+    "line": 86,
     "activityId": "psiPoweredLeap",
     "path": "mechanic.payloads[0].text",
     "kind": "payload-text",
@@ -2280,33 +1786,6 @@
     "key": "openHandTechnique:mechanic.text"
   },
   {
-    "file": "data/classes/subclasses/monk/openHand.yml",
-    "line": 26,
-    "activityId": "openHandTechnique",
-    "path": "mechanic.blocks[0].payloads.text",
-    "kind": "payload-text",
-    "original": "can't make Opportunity Attacks until the start of its next turn",
-    "cluster": "restriction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.blocks[0].payloads",
-      "with": {
-        "type": "restriction",
-        "blocks": [
-          "opportunityAttacks"
-        ],
-        "duration": "start_of_its_next_turn"
-      },
-      "dropped": [],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "openHandTechnique:mechanic.blocks[0].payloads.text"
-  },
-  {
     "file": "data/classes/subclasses/monk/shadows.yml",
     "line": 36,
     "activityId": "shadowStep",
@@ -2369,20 +1848,7 @@
   },
   {
     "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 36,
-    "activityId": "envenomWeapon",
-    "path": "mechanic.blocks[0].payloads[1].text",
-    "kind": "payload-text",
-    "original": "target can't take Reactions, and can take either an action or a Bonus Action on its turn, not both",
-    "cluster": "restriction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "envenomWeapon:mechanic.blocks[0].payloads[1].text"
-  },
-  {
-    "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 91,
+    "line": 93,
     "activityId": "toxicTouch",
     "path": "mechanic.failure[1].text",
     "kind": "typed-payload-text",
@@ -2392,19 +1858,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "toxicTouch:mechanic.failure[1].text"
-  },
-  {
-    "file": "data/classes/subclasses/monk/venom.yml",
-    "line": 105,
-    "activityId": "toxicTouch",
-    "path": "mechanic.failure[1].options[2].payloads[0].text",
-    "kind": "payload-text",
-    "original": "target can't knowingly tell a lie",
-    "cluster": "restriction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "toxicTouch:mechanic.failure[1].options[2].payloads[0].text"
   },
   {
     "file": "data/classes/subclasses/paladin/oathOfDevotion.yml",
@@ -2997,40 +2450,7 @@
   },
   {
     "file": "data/classes/subclasses/warlock/greatOldOnePatron.yml",
-    "line": 71,
-    "activityId": "clairvoyantCombatant",
-    "path": "mechanic.failure[0].text",
-    "kind": "typed-payload-text",
-    "original": "has Disadvantage on attack rolls against you",
-    "cluster": "rollModifier",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.failure[0]",
-      "with": {
-        "type": "rollModifier",
-        "mode": "disadvantage",
-        "rolls": [
-          {
-            "kind": "attack"
-          }
-        ],
-        "attackTarget": "you"
-      },
-      "dropped": [
-        "modifierType",
-        "targetRolls"
-      ],
-      "renderHint": {
-        "subject": "none"
-      }
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "clairvoyantCombatant:mechanic.failure[0].text"
-  },
-  {
-    "file": "data/classes/subclasses/warlock/greatOldOnePatron.yml",
-    "line": 75,
+    "line": 76,
     "activityId": "clairvoyantCombatant",
     "path": "mechanic.failure[1].text",
     "kind": "typed-payload-text",
@@ -3527,42 +2947,6 @@
     "key": "dauntingRoar:mechanic.target.filter"
   },
   {
-    "file": "data/species/orc.yml",
-    "line": 60,
-    "activityId": "relentlessEndurance",
-    "path": "mechanic.payloads[0].text",
-    "kind": "payload-text",
-    "original": "drop to 1 Hit Point instead",
-    "cluster": "damageReduction",
-    "proposal": {
-      "op": "replacePayload",
-      "at": "mechanic.payloads[0]",
-      "with": {
-        "type": "damageReduction",
-        "then": {
-          "setHp": 1
-        }
-      },
-      "dropped": []
-    },
-    "nearMiss": null,
-    "reason": null,
-    "key": "relentlessEndurance:mechanic.payloads[0].text"
-  },
-  {
-    "file": "data/spells/cantrips/chillTouch.yml",
-    "line": 32,
-    "activityId": "chillTouch",
-    "path": "mechanic.hit[1].text",
-    "kind": "payload-text",
-    "original": "the target cannot regain hit points",
-    "cluster": "restriction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "chillTouch:mechanic.hit[1].text"
-  },
-  {
     "file": "data/spells/cantrips/friends.yml",
     "line": 33,
     "activityId": "friends",
@@ -3639,23 +3023,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "shillelagh:mechanic.text"
-  },
-  {
-    "file": "data/spells/cantrips/shockingGrasp.yml",
-    "line": 32,
-    "activityId": "shockingGrasp",
-    "path": "mechanic.hit[1].text",
-    "kind": "payload-text",
-    "original": "the target cannot make Opportunity Attacks",
-    "cluster": "action",
-    "proposal": null,
-    "nearMiss": {
-      "cluster": "restriction",
-      "rendered": "the target can't make Opportunity Attacks",
-      "reason": "wording"
-    },
-    "reason": "compound or unsupported wording",
-    "key": "shockingGrasp:mechanic.hit[1].text"
   },
   {
     "file": "data/spells/cantrips/sorcerousBurst.yml",
@@ -3749,19 +3116,6 @@
     "key": "armorOfAgathys:mechanic.blocks[1].text"
   },
   {
-    "file": "data/spells/level1Spells/armsOfHadar.yml",
-    "line": 39,
-    "activityId": "armsOfHadar",
-    "path": "mechanic.failure[1].text",
-    "kind": "payload-text",
-    "original": "the target can't take reactions",
-    "cluster": "restriction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "armsOfHadar:mechanic.failure[1].text"
-  },
-  {
     "file": "data/spells/level1Spells/bless.yml",
     "line": 25,
     "activityId": "bless",
@@ -3812,19 +3166,6 @@
     "nearMiss": null,
     "reason": null,
     "key": "command:mechanic.failure.text"
-  },
-  {
-    "file": "data/spells/level1Spells/compelledDuel.yml",
-    "line": 28,
-    "activityId": "compelledDuel",
-    "path": "mechanic.failure.text",
-    "kind": "payload-text",
-    "original": "the target has Disadvantage on attack rolls against creatures other than you",
-    "cluster": "rollModifier",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "compelledDuel:mechanic.failure.text"
   },
   {
     "file": "data/spells/level1Spells/createOrDestroyWater.yml",
@@ -4817,19 +4158,6 @@
     "key": "zoneOfTruth:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level2Spells/zoneOfTruth.yml",
-    "line": 45,
-    "activityId": "zoneOfTruth",
-    "path": "mechanic.blocks[1].failure.text",
-    "kind": "payload-text",
-    "original": "the target can't speak a deliberate lie",
-    "cluster": "restriction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "zoneOfTruth:mechanic.blocks[1].failure.text"
-  },
-  {
     "file": "data/spells/level3Spells/animateDead.yml",
     "line": 39,
     "activityId": "animateDead",
@@ -5285,19 +4613,6 @@
     "key": "stinkingCloud:mechanic.blocks[0].text"
   },
   {
-    "file": "data/spells/level3Spells/stinkingCloud.yml",
-    "line": 46,
-    "activityId": "stinkingCloud",
-    "path": "mechanic.blocks[1].failure[1].text",
-    "kind": "payload-text",
-    "original": "the target can't take an action or bonus action on its turn",
-    "cluster": "action",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "stinkingCloud:mechanic.blocks[1].failure[1].text"
-  },
-  {
     "file": "data/spells/level3Spells/vampiricTouch.yml",
     "line": 39,
     "activityId": "vampiricTouch",
@@ -5699,19 +5014,6 @@
     "nearMiss": null,
     "reason": "compound or unsupported wording",
     "key": "beastsStrike:mechanic.hit[1].text"
-  },
-  {
-    "file": "data/statblocks/companions/reanimatedCompanion.yml",
-    "line": 50,
-    "activityId": "dreadfulSwipe",
-    "path": "mechanic.hit[1].text",
-    "kind": "payload-text",
-    "original": "the target can't take Opportunity Attacks",
-    "cluster": "restriction",
-    "proposal": null,
-    "nearMiss": null,
-    "reason": "compound or unsupported wording",
-    "key": "dreadfulSwipe:mechanic.hit[1].text"
   },
   {
     "file": "data/statblocks/companions/steed/otherworldlySteedFey.yml",

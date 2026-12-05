@@ -21,12 +21,16 @@ type Raw = any;
 
 export type ActivityInput = { [key: string]: unknown };
 export type CharacterInput = { [key: string]: unknown };
-export interface DescribeOptions { translations?: Translations | null }
+export interface DescribeOptions {
+    translations?: Translations | null;
+    /** English `data.json` (id -> { name }): the English display names of spells and companions referenced by id. */
+    names?: Translations | null;
+}
 
 /** Canonical order of payloads within a clause. */
 export const PAYLOAD_ORDER: Record<string, number> = {
     damage: 1, damageReduction: 2, healing: 3, movement: 4, teleport: 5, condition: 6,
-    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, text: 11, narrative: 11, cast: 11, action: 12,
+    conditionCleanse: 7, defense: 8, statModifier: 9, rollModifier: 10, restriction: 10.5, text: 11, narrative: 11, cast: 11, action: 12,
 };
 
 // --- Upcast utilities -------------------------------------------------------------------
@@ -251,8 +255,10 @@ export function describeMechanic(
         const d = p && typeof p === 'object' ? duration(p.duration) : null;
         return d ? { ...core, duration: d } : core;
     };
+    const names = (opts.names ?? null) as Raw;
+    const humanize = (id: string) => id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
     const spellOf = (id: string) => ({
-        id, en: id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase()),
+        id, en: names?.[id]?.name ?? humanize(id),
         tr: translated ? (translations?.[id]?.name ?? null) : null,
     });
     /** `familiar` stays lower case (a common noun); `steelDefender` becomes "Steel Defender". */
@@ -287,6 +293,13 @@ export function describeMechanic(
                     rolls: rolls.map((r: Raw) => ({ raw: r, ev: ev(r) })), hasTargetRolls: !!p.targetRolls, end: e(),
                     saveAbilities: sf?.ability ? strs(sf.ability) : null, saveText: fld(sf, 'text'),
                     dice: dice(p.dice || p.formula),
+                    spec: p.mode ? {
+                        mode: String(p.mode), dice: dice(p.dice ?? p.value),
+                        rolls: asList(p.rolls ?? []).map((r: Raw) => ({
+                            kind: String(r.kind), ability: r.ability ? strs(r.ability) : [], skill: r.skill ? strs(r.skill) : [],
+                        })),
+                        who: p.who ?? 'bearer', scope: p.scope ?? null, attackTarget: p.attackTarget ?? null,
+                    } : null,
                 };
             }
             case 'movement':
@@ -311,7 +324,14 @@ export function describeMechanic(
                     kind: 'damageReduction', text: fld(p, 'text'), dice: p.dice ? dice(p.dice) : null,
                     flat: !p.dice && p.flat ? ev(p.flat) : null,
                     damageTypes: p.damageTypes ? strs(p.damageTypes) : null, halve: !!p.halve,
+                    spec: p.amount !== undefined || p.then ? {
+                        amount: p.amount === undefined ? null : p.amount === 'half' ? 'half' : dice(p.amount),
+                        source: p.source ?? 'taken', cancelsCriticalHit: !!p.cancelsCriticalHit, roundDown: p.rounding === 'down',
+                        setHp: p.then?.setHp !== undefined ? String(ev(p.then.setHp)) : null,
+                    } : null,
                 };
+            case 'restriction':
+                return { kind: 'restriction', blocks: strs(p.blocks), text: fld(p, 'text') };
             case 'teleport':
                 return {
                     kind: 'teleport', text: fld(p, 'text'), distance: String(ev(p.distance || '30')).trim(),

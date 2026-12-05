@@ -15,9 +15,11 @@ mechanic:
     type: self
   payloads:
     - type: rollModifier
-      modifierType: add
-      dice:
-        count: 1
-        sides: $(attributes.superiorityDie)
-      targetRolls: check
-      text: add 1d$(attributes.superiorityDie) to a History, Insight, or Investigation check
+      mode: bonus
+      dice: 1d$(attributes.superiorityDie)
+      rolls:
+        - kind: check
+          skill:
+            - history
+            - insight
+            - investigation

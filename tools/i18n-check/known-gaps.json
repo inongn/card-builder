@@ -29,8 +29,7 @@
       "healer/battleMedic:mechanic.healing.text",
       "otherworldlySteedFey/feyStep:mechanic.payloads.text",
       "protectionFromPoison/protectionFromPoison:mechanic.payloads[1].saveFilter.text",
-      "psykinetic/reboundingField:value.failureOrSuccess.healing.text",
-      "venom/toxicTouch:mechanic.failure[1].options[2].payloads[0].text"
+      "psykinetic/reboundingField:value.failureOrSuccess.healing.text"
     ]
   }
 }

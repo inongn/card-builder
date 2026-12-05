@@ -1,6 +1,7 @@
 /** English renderer: grammar and word order only. Everything it needs is in the IR. */
 import type {
-    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, Subject, Target, Trigger, UpcastLabel,
+    ActionSpec, Block, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
+    Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
 import { capitalize, diceText, lowerFirst, trailingSentence } from './util';
@@ -228,6 +229,7 @@ function conditionEnd(end: EndRule | null): string {
 
 function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: ClauseCtx): string {
     if (p.text) return p.text.text;
+    if (p.spec) return rollModifierSpec(p.spec, ctx);
     const mod = p.modifier;
     const endStr = endPhrase(p.end, END_TURN_PHRASES);
     const you = ctx.subject.you;
@@ -289,6 +291,99 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
     if (p.operation === 'set') return `base ${statName} becomes ${p.value}${endStr}`;
     if (p.operation === 'subtract' || isNeg) return `has its ${statName} reduced by ${abs}${speedSuffix}${endStr}`;
     return `gains a +${abs} bonus to ${statName}${speedSuffix}${endStr}`;
+}
+
+// --- Structured roll modifiers, damage reduction, restrictions (schema v2) ------------------------
+
+const SKILL_NAMES = termMap('en', 'skills');
+const abilityName = (a: string): string => ABILITY_NAMES[a.toLowerCase()] ?? capitalize(a);
+const skillName = (s: string): string => SKILL_NAMES[s] ?? capitalize(s.replace(/([a-z])([A-Z])/g, '$1 $2'));
+
+/** "Strength", "Dexterity (Stealth)" ... the part of a check before the noun. */
+function checkHead(r: RollSel, conj: string): string {
+    const ability = listJoin(r.ability.map(abilityName), conj);
+    const skills = listJoin(r.skill.map(skillName), conj);
+    if (skills) return ability ? `${ability} (${skills})` : skills;
+    return ability || 'ability';
+}
+
+function rollItem(r: RollSel, plural: boolean): string {
+    const s = plural ? 's' : '';
+    const conj = plural ? 'and' : 'or';
+    const ability = listJoin(r.ability.map(abilityName), conj);
+    switch (r.kind) {
+        case 'attack': return `${ability ? `${ability}-based ` : ''}attack roll${s}`;
+        case 'damage': return `${ability ? `${ability}-based ` : ''}damage roll${s}`;
+        case 'd20Test': return `D20 Test${s}`;
+        case 'initiative': return `Initiative roll${s}`;
+        case 'save': return `${ability ? `${ability} ` : ''}saving throw${s}`;
+        default: return `${checkHead(r, conj)} check${s}`;
+    }
+}
+
+/** "a Dexterity (Stealth) check or Initiative roll" (singular) / "attack rolls and saving throws" (plural). */
+function rollsPhrase(rolls: RollSel[], plural: boolean, withArticle: boolean): string {
+    if (rolls.length === 0) return 'the roll';
+    if (rolls.length === 1 && rolls[0].kind === 'initiative' && !plural) return 'Initiative';
+    const conj = plural ? 'and' : 'or';
+    if (plural && rolls.length > 1 && rolls.every(r => r.kind === 'check')) {
+        return `${listJoin(rolls.map(r => checkHead(r, 'and')), 'and')} checks`;
+    }
+    const items = rolls.map(r => rollItem(r, plural));
+    if (withArticle && !plural) items[0] = `${article(items[0])} ${items[0]}`;
+    return listJoin(items, conj);
+}
+
+/** Roll modifier in the shared clause form (`has Advantage on ...`, `adds ... to ...`) the list formatter conjugates. */
+function rollModifierSpec(s: RollModSpec, ctx: ClauseCtx): string {
+    const you = ctx.subject.you;
+    const self = ctx.targetSelf;
+    const pronoun = self ? (you ? 'you' : 'it') : 'the target';
+    const possessive = self && you ? 'your' : 'its';
+    if (s.mode === 'bonus' || s.mode === 'penalty') {
+        const formula = dice(s.dice);
+        const target = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, s.scope === 'all', true);
+        return s.mode === 'bonus' ? `adds ${formula} to ${target}` : `subtracts ${formula} from ${target}`;
+    }
+    const word = s.mode === 'advantage' ? 'Advantage' : 'Disadvantage';
+    if (s.who === 'attackersAgainst') return `attack rolls against ${pronoun} have ${word}`;
+    const rolls = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, true, false);
+    const against = s.attackTarget === 'you' ? ' against you' : s.attackTarget === 'othersThanYou' ? ' against targets other than you' : '';
+    return `has ${word} on ${rolls}${against}`;
+}
+
+function damageReductionSpec(s: ReductionSpec): string {
+    if (s.amount === null) {
+        const n = s.setHp ?? '1';
+        return `drop to ${n} Hit Point${n === '1' ? '' : 's'} instead`;
+    }
+    if (s.amount === 'half') {
+        return `halve the attack's damage${s.roundDown ? ' (round down)' : ''}${s.cancelsCriticalHit ? ', and if the attack was a Critical Hit, its Critical Hit effects are canceled' : ''}`;
+    }
+    const v = dice(s.amount);
+    switch (s.source) {
+        case 'triggering': return `reduce the damage by ${v}`;
+        case 'incomingAttack': return `reduce incoming attack damage by ${v}`;
+        case 'fall': return `reduce any fall damage you take by ${v}`;
+        default: return `reduce the damage taken by ${v}`;
+    }
+}
+
+function restrictionClause(blocks: string[], ctx: ClauseCtx): string {
+    const poss = ctx.targetSelf && ctx.subject.you ? 'your' : 'its';
+    const verbs: Record<string, string> = {
+        reactions: 'take Reactions',
+        opportunityAttacks: 'make Opportunity Attacks',
+        bonusAction: 'take Bonus Actions',
+        actionOrBonusAction: `take an action or a Bonus Action on ${poss} turn`,
+        bothActionAndBonusAction: `take both an action and a Bonus Action on ${poss} turn`,
+        regainHitPoints: 'regain Hit Points',
+        benefitFromInvisible: 'benefit from the Invisible condition',
+        benefitFromCover: 'benefit from Cover',
+        lie: 'knowingly tell a lie',
+        verbalSpells: 'cast spells with Verbal components',
+    };
+    return `can't ${listJoin(blocks.map(b => verbs[b] ?? b), 'or')}`;
 }
 
 // --- Duration, action and cast clauses (schema v2) ---------------------------------------------
@@ -420,8 +515,10 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             if (parts.length === 0) return p.text ? p.text.text : '';
             return `gain ${label} to ${parts.join(' and ')}${endStr}`;
         }
+        case 'restriction': return p.text ? p.text.text : restrictionClause(p.blocks, ctx);
         case 'damageReduction': {
             if (p.text) return p.text.text;
+            if (p.spec) return damageReductionSpec(p.spec);
             const val = p.dice ? dice(p.dice) : (p.flat ?? '');
             const dt = listJoin((p.damageTypes ?? []).map(capitalize).filter(Boolean), 'or');
             const typeStr = dt ? `${dt} ` : '';
@@ -484,6 +581,9 @@ function conjugateToThirdPerson(body: string): string {
     });
 }
 
+/** A clause that continues the subject's predicate (starts with a verb), as opposed to one with its own subject. */
+const PREDICATE_CONTINUATION = /^(?:gains?|has|have|gets?|takes?|knows?|treats?|pursues?|regards?|ends?|must|can|can't|cannot|is|are|becomes?|deals?|drops?|glows?|casts?|teleports?|moves?|makes?|uses?|adds?|subtracts?|rerolls?|reduces?|increases?|halves?|doubles?|regains?|loses?|ignores?|suppresses?|creates?|summons?|transforms?|sheds?|learns?|speaks?|perceives?|swaps?|spends?|rolls?|replaces?|imposes?|grants?|gives?|chooses?|expends?|releases?|flees?)\b/i;
+
 export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): string {
     if (!list) return '';
     const you = ctx.subject.you;
@@ -532,9 +632,11 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             if (f) actionStrs.push(f);
         } else if (p.kind === 'defense') {
             if (f) predicates.push(f.replace(/^gain\b/i, selfYou ? 'gain' : 'has'));
+        } else if (p.kind === 'restriction') {
+            if (f) predicates.push(f);
         } else if (p.kind === 'damageReduction') {
             if (f) {
-                if (/^damage taken/i.test(f) || p.text) others.push(f);
+                if (/^damage taken/i.test(f) || p.text || p.spec) others.push(f);
                 else predicates.push(selfYou ? f : f.replace(/^reduce\b/i, 'reduces'));
             }
         } else if (p.kind === 'teleport') {
@@ -581,7 +683,12 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         const part = clauses[i];
         result = result.replace(/\.$/, '');
         if (part.includes('\n\n') || part.startsWith('choose ')) result = `${result}, ${part}`;
-        else if (i === clauses.length - 1) result = /^and\s+/i.test(part) ? `${result}, ${part}` : `${result}, and ${part}`;
+        else if (i === clauses.length - 1) {
+            // Two predicates of one subject ("You cast Moonbeam and glow faintly") take no comma; independent clauses
+            // ("..., and your Speed is halved") and lists of three or more do.
+            const sameSubject = clauses.length === 2 && PREDICATE_CONTINUATION.test(part);
+            result = /^and\s+/i.test(part) ? `${result}, ${part}` : `${result}${sameSubject ? '' : ','} and ${part}`;
+        }
         else result = `${result}, ${part}`;
     }
     return result

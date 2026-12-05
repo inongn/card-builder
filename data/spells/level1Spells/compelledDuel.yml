@@ -24,5 +24,8 @@ mechanic:
     type: single
     range: $(range)
   failure:
-    type: text
-    text: the target has Disadvantage on attack rolls against creatures other than you
+    type: rollModifier
+    mode: disadvantage
+    rolls:
+      - kind: attack
+    attackTarget: othersThanYou

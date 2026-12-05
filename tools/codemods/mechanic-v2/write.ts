@@ -16,18 +16,18 @@ import { collectSites, pathString } from './sites.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
-interface Edit { start: number; end: number; text: string }
+export interface Edit { start: number; end: number; text: string }
 
 /** Block-style YAML of `value` for placing at `col` (the first line goes at the insertion point, the rest is indented). */
-function blockYaml(value: unknown, col: number): string {
+export function blockYaml(value: unknown, col: number): string {
     const lines = stringify(value, { indent: 2, lineWidth: 0 }).trimEnd().split('\n');
     return lines.map((l, i) => (i === 0 ? l : `${' '.repeat(col)}${l}`)).join('\n');
 }
 
-const columnOf = (src: string, pos: number): number => pos - (src.lastIndexOf('\n', pos - 1) + 1);
+export const columnOf = (src: string, pos: number): number => pos - (src.lastIndexOf('\n', pos - 1) + 1);
 
 /** Replaces the `remove` keys of a block map by the `add` entries (at the position of the first removed key). */
-function patchBlockEdit(doc: Document, src: string, blockPath: Array<string | number>, remove: string[], add: Record<string, unknown>): Edit[] {
+export function patchBlockEdit(doc: Document, src: string, blockPath: Array<string | number>, remove: string[], add: Record<string, unknown>): Edit[] {
     const map = doc.getIn(blockPath, true) as YAMLMap;
     if (!isMap(map)) throw new Error(`not a map: ${blockPath.join('.')}`);
     const pairs = map.items.filter(p => isScalar(p.key) && remove.includes(String(p.key.value)));
@@ -46,7 +46,7 @@ function patchBlockEdit(doc: Document, src: string, blockPath: Array<string | nu
 }
 
 /** Replaces the map at `p` (a payload or trigger) by `value`. */
-function replaceEdit(doc: Document, src: string, p: Array<string | number>, value: unknown): Edit[] {
+export function replaceEdit(doc: Document, src: string, p: Array<string | number>, value: unknown): Edit[] {
     const node = doc.getIn(p, true) as YAMLMap;
     if (!isMap(node)) throw new Error(`not a map: ${p.join('.')}`);
     if (node.flow) throw new Error(`flow map not supported: ${p.join('.')}`);

@@ -32,8 +32,10 @@ children:
             - type: text
               text: target's Speed is halved
               duration: start_of_your_next_turn
-            - type: text
-              text: target can't take Reactions, and can take either an action or a Bonus Action on its turn, not both
+            - type: restriction
+              blocks:
+                - reactions
+                - bothActionAndBonusAction
         - pattern: automatic
           name: Venom
           target:
@@ -101,6 +103,7 @@ children:
                   condition: unconscious
             - name: Truth Serum
               payloads:
-                - type: text
-                  text: target can't knowingly tell a lie
+                - type: restriction
+                  blocks:
+                    - lie
     condition: $(meta.level >= 6)

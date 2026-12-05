@@ -15,6 +15,9 @@ mechanic:
     type: self
   payloads:
     - type: rollModifier
-      modifierType: advantage
-      targetRolls: attack
-      text: have Advantage on your next attack roll. If that attack hits, add 1d$(attributes.superiorityDie) to the attack's damage roll
+      mode: advantage
+      rolls:
+        - kind: attack
+      scope: next
+    - type: text
+      text: if that attack hits, add 1d$(attributes.superiorityDie) to the attack's damage roll

@@ -28,8 +28,9 @@ children:
       target:
         inherit: trigger
       payloads:
-        - type: text
-          text: reduce the damage taken by 1d$(attributes.psiDice)$(formatBonus(stats.int.mod))
+        - type: damageReduction
+          amount: 1d$(attributes.psiDice)$(formatBonus(stats.int.mod))
+          source: taken
   - id: psionicStrike
     type: Activity
     time: free action

@@ -235,7 +235,7 @@ function localizer(dict) {
 
 function formatters(ctx) {
     return {
-        en: (a, c) => ctx.mods.mech.formatActivityMechanic(a, c),
+        en: (a, c) => ctx.mods.mech.formatActivityMechanic(a, c, ctx.data.en),
         es: (a, c) => ctx.mods.mechEs.formatActivityMechanicEs(a, c, ctx.data.es)
     };
 }

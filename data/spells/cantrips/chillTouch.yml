@@ -28,6 +28,7 @@ mechanic:
         sides: 10
         bonus: 0
       damageType: necrotic
-    - type: text
-      text: the target cannot regain hit points
+    - type: restriction
+      blocks:
+        - regainHitPoints
       duration: end_of_your_next_turn

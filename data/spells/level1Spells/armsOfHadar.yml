@@ -35,8 +35,9 @@ mechanic:
         count: 2
         sides: 6
       damageType: necrotic
-    - type: text
-      text: the target can't take reactions
+    - type: restriction
+      blocks:
+        - reactions
       duration: start_of_its_next_turn
   success:
     halfDamage: true

@@ -87,6 +87,7 @@ children:
       target:
         inherit: trigger
       payloads:
-        - type: text
-          text: halve the attack's damage, and if the attack was a Critical Hit, its Critical Hit effects are canceled
+        - type: damageReduction
+          amount: half
+          cancelsCriticalHit: true
     condition: $(meta.level >= 6)

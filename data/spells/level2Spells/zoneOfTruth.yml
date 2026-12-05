@@ -41,5 +41,6 @@ mechanic:
       target:
         inherit: prev_step
       failure:
-        type: text
-        text: the target can't speak a deliberate lie
+        type: restriction
+        blocks:
+          - lie

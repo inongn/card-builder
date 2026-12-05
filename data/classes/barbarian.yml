@@ -45,8 +45,21 @@ children:
         - type: defense
           defense: resistance
           damageTypes: [bludgeoning, piercing, slashing]
-        - text: "add $(formatBonus(attributes.rageDamage)) to Strength-based attack damage"
-        - text: "gain Advantage on Strength checks and Strength saving throws"
+        - type: rollModifier
+          mode: bonus
+          dice: $(formatBonus(attributes.rageDamage))
+          rolls:
+            - kind: damage
+              ability: str
+          scope: all
+        - type: rollModifier
+          mode: advantage
+          rolls:
+            - kind: check
+              ability: str
+            - kind: save
+              ability: str
+          scope: all
   - id: rage
     type: Form
     name: Rage
@@ -97,8 +110,19 @@ children:
       target:
         type: self
       payloads:
-        - text: "gain Advantage on Strength-based attack rolls until the start of your next turn"
-        - text: "attack rolls against you have Advantage until the start of your next turn"
+        - type: rollModifier
+          mode: advantage
+          rolls:
+            - kind: attack
+              ability: str
+          scope: all
+          duration: start_of_your_next_turn
+        - type: rollModifier
+          mode: advantage
+          rolls:
+            - kind: attack
+          who: attackersAgainst
+          duration: start_of_your_next_turn
   - id: primalKnowledgeSkill
     type: Slot
     name: Primal Knowledge Skill Proficiency
