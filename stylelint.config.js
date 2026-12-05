@@ -13,7 +13,6 @@ export default {
     'src/features/sheet/sheet.css',
     'src/features/print/print.css',
     'src/features/print/print-overrides.css',
-    'src/features/debug/debug.css',
   ],
   rules: {
     'declaration-no-important': true,
