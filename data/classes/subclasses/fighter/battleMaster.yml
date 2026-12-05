@@ -7,7 +7,7 @@ type: Folder
 children:
   - id: superiorityDie
     type: Attribute
-    value: '$(meta.level >= 18 ? 12 : meta.level >= 10 ? 10 : 8)'
+    value: '$(8)'
   - id: superioritySave
     type: Attribute
     value: $(8 + attributes.prof + Math.max(stats.str.mod, stats.dex.mod))
@@ -29,7 +29,7 @@ children:
   - id: superiorityDice
     name: Combat Superiority
     type: Resource
-    quantity: '$(meta.level >= 15 ? 6 : meta.level >= 7 ? 5 : 4)'
+    quantity: '$(meta.level >= 7 ? 5 : 4)'
     sr: all
   - id: knowYourEnemy
     name: Know Your Enemy

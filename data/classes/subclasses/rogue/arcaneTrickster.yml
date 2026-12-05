@@ -13,7 +13,7 @@ children:
     id: arcaneTricksterCantrips
     name: Arcane Trickster Cantrips
     target: cantrip AND wizard
-    quantity: '$(meta.level >= 10 ? 3 : 2)'
+    quantity: '$(2)'
   - type: Slot
     id: arcaneTricksterSpells
     name: Arcane Trickster Spells

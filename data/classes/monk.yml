@@ -92,7 +92,7 @@ children:
     range: self
     duration: Instantaneous
     resource: 1 focusPoints
-    description: 'You make $(meta.level >= 10 ? ''three'' : ''two'') Unarmed Strikes.'
+    description: 'You make two Unarmed Strikes.'
     mechanic:
       pattern: automatic
       target:
@@ -100,7 +100,7 @@ children:
       payloads:
         type: action
         action: unarmedStrike
-        count: '$(meta.level >= 10 ? 3 : 2)'
+        count: '$(2)'
     condition: $(meta.level >= 2)
   - id: patientDefense
     type: Activity
@@ -109,7 +109,7 @@ children:
     range: self
     resource: 1 focusPoints
     duration: Instantaneous
-    description: 'You take both the Disengage and Dodge actions$(meta.level >= 10 ? '' and gain '' + (2) + ''d'' + attributes.martialArtsDie + '' Temporary Hit Points'' : '''').'
+    description: 'You take both the Disengage and Dodge actions.'
     mechanic:
       pattern: automatic
       target:
@@ -127,7 +127,7 @@ children:
     range: self
     resource: 1 focusPoints
     duration: Instantaneous
-    description: 'You take both the Disengage and Dash actions, and your jump distance is doubled for the turn.$(meta.level >= 10 ? '' You can also move a willing creature (Large or smaller) within 5 feet with you until the end of your turn without provoking Opportunity Attacks.'' : '''')'
+    description: 'You take both the Disengage and Dash actions, and your jump distance is doubled for the turn.'
     mechanic:
       pattern: automatic
       target:
@@ -159,7 +159,7 @@ children:
     range: self
     duration: Instantaneous
     description: |
-      When an attack hits you and deals $(meta.level >= 13 ? 'any damage type' : 'Bludgeoning, Piercing, or Slashing damage'), you reduce the total damage by 1d10+$(stats.dex.mod + meta.level). 
+      When an attack hits you and deals Bludgeoning, Piercing, or Slashing damage, you reduce the total damage by 1d10+$(stats.dex.mod + meta.level). 
     mechanic:
       mode: succession
       blocks:
@@ -182,7 +182,7 @@ children:
     resource: 1 focusPoints
     duration: Instantaneous
     description: |
-          If you reduce the damage to 0, you redirect the force. Choose creature within $(meta.level >= 13 ? '60' : '5') feet. The target must succeed on a DC $(attributes.monkSaveDC) Dexterity saving throw or take 2d$(attributes.martialArtsDie)+$(stats.dex.mod) damage of the same type.
+          If you reduce the damage to 0, you redirect the force. Choose creature within 5 feet. The target must succeed on a DC $(attributes.monkSaveDC) Dexterity saving throw or take 2d$(attributes.martialArtsDie)+$(stats.dex.mod) damage of the same type.
     mechanic:
       mode: succession
       blocks:
@@ -195,7 +195,7 @@ children:
             dc: $(attributes.monkSaveDC)
           target:
             type: single
-            range: '$(meta.level >= 13 ? 60 : 5) feet'
+            range: '5 feet'
           failure:
             type: damage
             dice:

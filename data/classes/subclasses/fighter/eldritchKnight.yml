@@ -13,7 +13,7 @@ children:
     name: Eldritch Knight Cantrips
     target: cantrip AND wizard
     id: eldritchKnightCantrips
-    quantity: '$(meta.level >= 10 ? 3 : 2)'
+    quantity: '$(2)'
   - type: Slot
     id: eldritchKnightSpells
     name: Eldritch Knight Spells

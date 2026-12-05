@@ -413,16 +413,16 @@
       "source": "a2334dc1"
     },
     "diviner/portent:mechanic.payloads[0].text": {
-      "text": "tiras $(meta.level >= 14 ? '3' : '2')d20s y anotas los números; sustituye cualquier Prueba de D20 hecha por ti o una criatura que veas con una de estas tiradas proféticas",
-      "source": "9c812def"
+      "text": "tiras 2d20s y anotas los números; sustituye cualquier Prueba de D20 hecha por ti o una criatura que veas con una de estas tiradas proféticas",
+      "source": "90343a90"
     },
     "dragonsBreath/dragonsBreath:mechanic.blocks[0].text": {
       "text": "tocas a una criatura voluntaria. Hasta que el conjuro termine, el objetivo puede realizar la siguiente Acción",
       "source": "45bd85f8"
     },
     "dreadnaughtModel/giantStature:mechanic.payloads.text": {
-      "text": "transformas y agrandas tu armadura durante 1 minuto: el alcance aumenta en $(meta.level >= 15 ? 10 : 5) pies, y si eres menor que Grande pasas a ser Grande",
-      "source": "da2a92be"
+      "text": "transformas y agrandas tu armadura durante 1 minuto: el alcance aumenta en 5 pies, y si eres menor que Grande pasas a ser Grande",
+      "source": "9a6f5ed9"
     },
     "druid/wildShapeActivity:mechanic.payloads[0].text": {
       "text": "te transformas en una forma de Bestia cuyo bloque de estadísticas sustituye tus estadísticas físicas",
@@ -845,8 +845,8 @@
       "source": "ac9c985b"
     },
     "paladin/layOnHands:mechanic.text": {
-      "text": "por carga gastada$(meta.level >= 14 ? '. También puedes gastar 1 carga para eliminar Cegado, Hechizado, Ensordecido, Asustado, Paralizado o Aturdido' : '')",
-      "source": "6c587a67"
+      "text": "por carga gastada",
+      "source": "2de95a45"
     },
     "passWithoutTrace/passWithoutTrace:mechanic.blocks[0].text": {
       "text": "sombras y silencio",
@@ -1225,8 +1225,8 @@
       "source": "f581eda5"
     },
     "trickeryDomain/invokeDuplicity:mechanic.blocks[1].text": {
-      "text": "cuando tú$(meta.level >= 17 ? ' o tus aliados' : '') y la ilusión estéis a 5 pies de una criatura, las tiradas de ataque contra ella tienen Ventaja.",
-      "source": "7738b44c"
+      "text": "cuando tú y la ilusión estéis a 5 pies de una criatura, las tiradas de ataque contra ella tienen Ventaja.",
+      "source": "9609ede1"
     },
     "trickeryDomain/invokeDuplicity:mechanic.blocks[2].text": {
       "text": "como Acción Adicional, mueve la ilusión hasta 30 pies a un espacio a 120 pies de ti.$(meta.level >= 6 ? ' Puedes teletransportarte para intercambiar lugares con ella.' : '')",

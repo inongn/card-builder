@@ -28,7 +28,7 @@ children:
     id: sorcererCantrips
     name: Sorcerer Cantrips
     target: cantrip AND sorcerer
-    quantity: '$(meta.level >= 10 ? 6 : meta.level >= 4 ? 5 : 4)'
+    quantity: '$(meta.level >= 4 ? 5 : 4)'
   - type: Slot
     id: sorcererPreparedSpells
     name: Sorcerer Prepared Spells
@@ -75,7 +75,7 @@ children:
     type: Slot
     name: Metamagic
     target: metamagic OR classOption
-    quantity: '$(meta.level >= 17 ? 6 : meta.level >= 10 ? 4 : 2)'
+    quantity: '$(2)'
     condition: $(meta.level >= 2)
   - id: level4feat
     name: Level 4 Feat

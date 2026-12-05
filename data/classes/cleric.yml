@@ -31,7 +31,7 @@ children:
     name: Cleric Cantrips
     id: clericCantrips
     target: cantrip AND cleric
-    quantity: '$(meta.level >= 10 ? 5 : meta.level >= 4 ? 4 : 3)'
+    quantity: '$(meta.level >= 4 ? 4 : 3)'
   - type: Slot
     name: Cleric Prepared Spells
     id: clericPreparedSpells
@@ -47,7 +47,7 @@ children:
   - id: channelDivinity
     type: Resource
     name: Channel Divinity
-    quantity: '$(meta.level >= 18 ? 4 : meta.level >= 6 ? 3 : 2)'
+    quantity: '$(meta.level >= 6 ? 3 : 2)'
     sr: 1
     condition: $(meta.level >= 2)
   - id: divineSpark
@@ -57,7 +57,7 @@ children:
     range: 30 feet
     duration: Instantaneous
     resource: channelDivinity
-    description: 'You point your Holy Symbol at another creature you can see. Roll $(meta.level >= 18 ? ''4d8'' : meta.level >= 13 ? ''3d8'' : meta.level >= 7 ? ''2d8'' : ''1d8'')$(formatBonus(stats.wis.mod)). You either restore Hit Points to the creature equal to that total or force the creature to make a DC $(attributes.spellcasting.save) Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).'
+    description: 'You point your Holy Symbol at another creature you can see. Roll $(meta.level >= 7 ? ''2d8'' : ''1d8'')$(formatBonus(stats.wis.mod)). You either restore Hit Points to the creature equal to that total or force the creature to make a DC $(attributes.spellcasting.save) Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).'
     mechanic:
       mode: choice
       blocks:
@@ -68,7 +68,7 @@ children:
             range: $(range)
           healing:
             dice:
-              count: '$(meta.level >= 18 ? 4 : meta.level >= 13 ? 3 : meta.level >= 7 ? 2 : 1)'
+              count: '$(meta.level >= 7 ? 2 : 1)'
               sides: 8
               bonus: $(stats.wis.mod)
             type: hitPoints
@@ -83,7 +83,7 @@ children:
           failure:
             type: damage
             dice:
-              count: '$(meta.level >= 18 ? 4 : meta.level >= 13 ? 3 : meta.level >= 7 ? 2 : 1)'
+              count: '$(meta.level >= 7 ? 2 : 1)'
               sides: 8
               bonus: $(stats.wis.mod)
             damageType:

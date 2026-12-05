@@ -13,7 +13,7 @@ range: 60 feet
 duration: instantaneous
 summary: Flame-like radiance descends on a target.
 description: |
-  Flame-like radiance descends on a creature that you can see within range. The target must succeed on a DC $(attributes.spellcasting.save) Dexterity saving throw or take $(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)d8 Radiant damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save.
+  Flame-like radiance descends on a creature that you can see within range. The target must succeed on a DC $(attributes.spellcasting.save) Dexterity saving throw or take $(meta.level >= 5 ? 2 : 1)d8 Radiant damage. The target gains no benefit from Half Cover or Three-Quarters Cover for this save.
 mechanic:
   pattern: save
   save:
@@ -25,7 +25,7 @@ mechanic:
   failure:
     - type: damage
       dice:
-        count: '$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)'
+        count: '$(meta.level >= 5 ? 2 : 1)'
         sides: 8
       damageType: radiant
     - type: text

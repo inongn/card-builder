@@ -29,7 +29,7 @@ children:
     range: self
     name: Dreadful Strike
     resource: dreadfulStrike
-    description: 'Once per turn when you attack a creature and hit it with a weapon, you deal an extra $(meta.level >= 11 ? ''2d8'' : ''2d6'') Psychic damage. $(meta.level >= 11 ? ''Additionally, you can cause one of the following effects:'' : '''')'
+    description: 'Once per turn when you attack a creature and hit it with a weapon, you deal an extra 2d6 Psychic damage. '
     mechanic:
       pattern: automatic
       trigger:
@@ -39,8 +39,8 @@ children:
       payloads:
         type: damage
         dice:
-          count: '$(meta.level >= 11 ? 2 : 2)'
-          sides: '$(meta.level >= 11 ? 8 : 6)'
+          count: '$(2)'
+          sides: '$(6)'
         damageType: psychic
   - id: dreadfulStrike
     type: Resource

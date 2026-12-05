@@ -28,7 +28,7 @@ children:
     name: Wizard Cantrips
     id: wizardCantrips
     target: cantrip AND wizard
-    quantity: '$(meta.level >= 10 ? 5 : meta.level >= 4 ? 4 : 3)'
+    quantity: '$(meta.level >= 4 ? 4 : 3)'
   - type: Slot
     name: Wizard Prepared Spells
     id: wizardPreparedSpells

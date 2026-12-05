@@ -33,11 +33,11 @@ children:
 
       Whenever you assume your starry form, choose which of the following constellations glimmers on your body; your choice gives you certain benefits while in the form.
 
-      **Archer.** You hurl a mote of light at a creature or object within range. Make a $(formatBonus(attributes.spellcasting.attack)) attack against the target. On a hit, the target takes $(meta.level >= 10 ? 2 : 1)d8$(formatBonus(stats.wis.mod)) Radiant damage. You can repeat this attack as a Bonus Action while the form lasts.
+      **Archer.** You hurl a mote of light at a creature or object within range. Make a $(formatBonus(attributes.spellcasting.attack)) attack against the target. On a hit, the target takes 1d8$(formatBonus(stats.wis.mod)) Radiant damage. You can repeat this attack as a Bonus Action while the form lasts.
 
-      **Chalice.** When you cast a healing spell with a slot, you or creature within 30 feet regains $(meta.level >= 10 ? 2 : 1)d8$(formatBonus(stats.wis.mod)) HP.
+      **Chalice.** When you cast a healing spell with a slot, you or creature within 30 feet regains 1d8$(formatBonus(stats.wis.mod)) HP.
 
-      **Dragon.** When you make an Intelligence or a Wisdom check or a Constitution saving throw to maintain Concentration, you can treat a roll of 9 or lower on the d20 as a 10. $(meta.level >= 10 ? "You have a Fly Speed of 20 feet and can hover." : "")
+      **Dragon.** When you make an Intelligence or a Wisdom check or a Constitution saving throw to maintain Concentration, you can treat a roll of 9 or lower on the d20 as a 10. 
     mechanic:
       mode: choice
       text: "You take on one of the following forms. This form sheds Bright Light in a 10-foot radius and Dim Light for an additional 10 feet."
@@ -54,7 +54,7 @@ children:
           hit:
             type: damage
             dice:
-              count: '$(meta.level >= 10 ? 2 : 1)'
+              count: '$(1)'
               sides: 8
               bonus: $(stats.wis.mod)
             damageType: radiant
@@ -69,7 +69,7 @@ children:
             range: 30 feet
           healing:
             dice:
-              count: '$(meta.level >= 10 ? 2 : 1)'
+              count: '$(1)'
               sides: 8
               bonus: $(stats.wis.mod)
             type: hitPoints

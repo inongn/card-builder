@@ -14,7 +14,7 @@ children:
       type: damage
       dice:
         count: 1
-        sides: '$(meta.level >= 11 ? 6 : 4)'
+        sides: '$(4)'
       damageType: psychic
   - type: Reference
     target: charmPerson

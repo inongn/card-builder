@@ -213,3 +213,16 @@ is the Elemental Fury slot losing the 12 forms). `cleric.yml` slot name `Blessed
   Blessed Strikes slot) and category pending counts change accordingly.
 - Engine corpus (15 fuzz files): recipes whose random fill chose a Wild Shape form in a non-Moon slot lose that statblock and the slot
   is `filled: null`. No sample engine file changed.
+
+### Data cleanup: expression branches only reachable above level 8 simplified (baseline regenerated)
+
+120 template strings in 50 data files lost ternary branches whose tests are constant over levels 1-8
+(`$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 5 ? 2 : 1)` -> `$(meta.level >= 5 ? 2 : 1)`, `$(meta.level >= 9 ? 4 : 2)` -> `$(2)`,
+`(meta.level >= 9 ? 1 : 0)` -> dropped term, and templates inside longer text that became a constant were inlined:
+`$(meta.level >= 13 ? 60 : 5) feet` -> `5 feet`). Four Spanish mechanic texts that embed the same templates were edited the same way
+and re-stamped with the new English source hash.
+
+- Engine corpus only (120 files, `~` changes of raw template strings, no additions or removals): the engine corpus stores unevaluated
+  `mechanic.*` strings and activity descriptions (`dice.count`, `target.range`, `payloads.value`, `text`, ...). Every old/new pair
+  evaluates identically (same value and same type through `legacyEvaluate`) at levels 1-8 (checked for all 120 pairs).
+- Formatter corpus (evaluated text, EN and ES), builder and codec corpora: identical.

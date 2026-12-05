@@ -40,7 +40,7 @@ children:
       failure:
         type: damage
         dice:
-          count: '$(meta.level >= 9 ? 3 : 2)'
+          count: '$(2)'
           sides: 8
           bonus: 0
         damageType: fire
@@ -65,7 +65,7 @@ children:
       hit:
         - type: damage
           dice:
-            count: '$(meta.level >= 9 ? 3 : 2)'
+            count: '$(2)'
             sides: 8
           damageType: force
         - type: movement
@@ -83,7 +83,7 @@ children:
       pattern: healing
       healing:
         dice:
-          count: '$(meta.level >= 9 ? 2 : 1)'
+          count: '$(1)'
           sides: 8
           bonus: $(stats.int.mod)
         type: tempHitPoints

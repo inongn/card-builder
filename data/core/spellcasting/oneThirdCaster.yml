@@ -25,4 +25,4 @@ children:
     value: $(progression(0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4))
   - id: maxSpellLevel
     type: Attribute
-    value: '$(meta.level >= 19 ? 4 : meta.level >= 13 ? 3 : meta.level >= 7 ? 2 : 1)'
+    value: '$(meta.level >= 7 ? 2 : 1)'

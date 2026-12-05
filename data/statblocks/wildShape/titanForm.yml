@@ -39,7 +39,7 @@ children:
           hit:
             - type: damage
               dice:
-                count: "$(meta.level >= 12 ? 3 : meta.level >= 6 ? 2 : 1)"
+                count: "$(meta.level >= 6 ? 2 : 1)"
                 sides: 8
                 bonus: "$(stats.wis.mod)"
               damageType: slashing
@@ -107,7 +107,7 @@ children:
           hit:
             - type: damage
               dice:
-                count: "$(meta.level >= 12 ? 3 : meta.level >= 6 ? 2 : 1)"
+                count: "$(meta.level >= 6 ? 2 : 1)"
                 sides: 8
                 bonus: "$(stats.wis.mod)"
               damageType: bludgeoning
@@ -122,7 +122,7 @@ children:
     ac: $(13 + stats.wis.mod)
     movement:
       walk: 40
-      fly: "$(meta.level >= 10 ? 40 : 0)"
+      fly: "$(0)"
     stats:
       str: $(stats.wis.score)
       dex: $(stats.wis.score)
@@ -152,7 +152,7 @@ children:
           hit:
             - type: damage
               dice:
-                count: "$(meta.level >= 12 ? 3 : meta.level >= 6 ? 2 : 1)"
+                count: "$(meta.level >= 6 ? 2 : 1)"
                 sides: 8
                 bonus: "$(stats.wis.mod)"
               damageType: piercing

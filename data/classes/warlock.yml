@@ -30,13 +30,13 @@ children:
   - type: Resource
     id: pactMagicSpellSlot
     name: Pact Magic Spell Slot
-    quantity: '$(meta.level >= 17 ? 4 : meta.level >= 11 ? 3 : meta.level >= 2 ? 2 : 1)'
+    quantity: '$(meta.level >= 2 ? 2 : 1)'
     sr: all
   - type: Slot
     id: warlockCantrips
     name: Warlock Cantrips
     target: cantrip AND warlock
-    quantity: '$(meta.level >= 10 ? 4 : meta.level >= 4 ? 3 : 2)'
+    quantity: '$(meta.level >= 4 ? 3 : 2)'
   - type: Slot
     id: warlockPreparedSpells
     name: Warlock Prepared Spells

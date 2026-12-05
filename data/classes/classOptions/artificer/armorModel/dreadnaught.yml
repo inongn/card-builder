@@ -15,7 +15,7 @@ children:
       - weaponAttack
       - attack
     description: |
-      Make a $(formatBonus(stats.int.mod + attributes.prof + (meta.level >= 9 ? 1 : 0))) attack. On a hit, the target takes $(meta.level >= 15 ? '2d6' : '1d10')$(formatBonus(stats.int.mod + (meta.level >= 9 ? 1 : 0))) Force damage.
+      Make a $(formatBonus(stats.int.mod + attributes.prof)) attack. On a hit, the target takes 1d10$(formatBonus(stats.int.mod)) Force damage.
 
       If you hit a creature that is at least one size smaller than you with the demolisher, you can push the creature up to 10 feet straight away from yourself or pull the creature up to 10 feet toward yourself.
     mechanic:
@@ -23,16 +23,16 @@ children:
       attack:
         classification: melee
         type: weapon
-        bonus: '$(stats.int.mod + attributes.prof + (meta.level >= 9 ? 1 : 0))'
+        bonus: '$(stats.int.mod + attributes.prof)'
       target:
         type: single
         range: 10 feet
       hit:
         type: damage
         dice:
-          count: '$(meta.level >= 15 ? 2 : 1)'
-          sides: '$(meta.level >= 15 ? 6 : 10)'
-          bonus: '$(stats.int.mod + (meta.level >= 9 ? 1 : 0))'
+          count: '$(1)'
+          sides: '$(10)'
+          bonus: '$(stats.int.mod)'
         damageType: force
   - id: giantStatureResource
     type: Resource
@@ -47,7 +47,7 @@ children:
     resource: giantStatureResource
     description: |
       As a Bonus Action, you transform and enlarge your armor for 1 minute. For the duration:
-      - Your reach increases by $(meta.level >= 15 ? '10' : '5') feet.
+      - Your reach increases by 5 feet.
       - If you are smaller than Large, you become Large.
     mechanic:
       pattern: automatic
@@ -55,4 +55,4 @@ children:
         type: self
       payloads:
         type: text
-        text: 'transform and enlarge your armor for 1 minute: reach increases by $(meta.level >= 15 ? 10 : 5) feet, and if smaller than Large you become Large'
+        text: 'transform and enlarge your armor for 1 minute: reach increases by 5 feet, and if smaller than Large you become Large'

@@ -63,7 +63,7 @@ children:
     type: Slot
     name: Psion Cantrips
     target: cantrip AND psion
-    quantity: '$(meta.level >= 10 ? 4 : meta.level >= 4 ? 3 : 2)'
+    quantity: '$(meta.level >= 4 ? 3 : 2)'
   - id: psionPreparedSpells
     type: Slot
     name: Psion Prepared Spells
@@ -75,7 +75,7 @@ children:
     type: Slot
     name: Psionic Discipline
     target: psionicDiscipline OR classOption
-    quantity: '$(meta.level >= 17 ? 6 : meta.level >= 13 ? 5 : meta.level >= 10 ? 4 : meta.level >= 5 ? 3 : 2)'
+    quantity: '$(meta.level >= 5 ? 3 : 2)'
     condition: $(meta.level >= 2)
   - id: psionSubclass
     name: Psion Subclass
