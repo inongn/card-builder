@@ -2,7 +2,7 @@ id: gnome
 name: Gnome
 tags:
   - species
-description: Petite, inventive folk imbued with wild wonder, keen intellect, and natural magic.
+summary: Petite, inventive folk imbued with wild wonder, keen intellect, and natural magic.
 type: Folder
 children:
   - id: gnomeDarkvision

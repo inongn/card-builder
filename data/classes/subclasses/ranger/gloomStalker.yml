@@ -1,6 +1,6 @@
 id: gloomStalker
 name: Gloom Stalker
-description: Feel at home in the darkest places, wielding Shadowfell magic to combat enemies lurking in darkness.
+summary: Feel at home in the darkest places, wielding Shadowfell magic to combat enemies lurking in darkness.
 tags:
   - rangerSubclass
 type: Folder

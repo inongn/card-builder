@@ -1,6 +1,6 @@
 id: hermit
 name: Hermit
-description: You lived in quiet solitude away from civilization, contemplating creation and wild mysteries.
+summary: You lived in quiet solitude away from civilization, contemplating creation and wild mysteries.
 tags:
   - background
 type: Folder

@@ -2,7 +2,7 @@ id: gith
 name: Gith
 tags:
   - species
-description: Planar travelers forged by ancestral psionic potential, divided into the martial Githyanki and the disciplined Githzerai.
+summary: Planar travelers forged by ancestral psionic potential, divided into the martial Githyanki and the disciplined Githzerai.
 type: Folder
 children:
   - id: githSpeed

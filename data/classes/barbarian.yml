@@ -1,6 +1,6 @@
 id: barbarian
 name: Barbarian
-description: Fierce warriors fueled by primal rage, embodying the raw ferocity and stamina of nature.
+summary: Fierce warriors fueled by primal rage, embodying the raw ferocity and stamina of nature.
 tags:
   - class
 type: Folder

@@ -1,6 +1,6 @@
 id: wayfarer
 name: Wayfarer
-description: Raised on city streets, you survived hardship through resourcefulness, grit, and hope.
+summary: Raised on city streets, you survived hardship through resourcefulness, grit, and hope.
 tags:
   - background
 type: Folder

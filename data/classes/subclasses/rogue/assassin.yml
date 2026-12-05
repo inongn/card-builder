@@ -1,6 +1,6 @@
 id: assassin
 name: Assassin
-description: Use stealth, poison, and disguise to eliminate foes with deadly efficiency as a trained killer.
+summary: Use stealth, poison, and disguise to eliminate foes with deadly efficiency as a trained killer.
 tags:
   - rogueSubclass
 type: Folder

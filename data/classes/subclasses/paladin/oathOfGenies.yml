@@ -1,6 +1,6 @@
 id: oathOfGenies
 name: Oath of the Noble Genies
-description: Pledge to noble Genies, channeling ancient elemental magic and wielding divine, elementally-infused armor.
+summary: Pledge to noble Genies, channeling ancient elemental magic and wielding divine, elementally-infused armor.
 tags:
   - paladinSubclass
 type: Folder

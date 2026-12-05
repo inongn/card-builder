@@ -1,6 +1,6 @@
 id: oathOfVengeance
 name: Oath of Vengeance
-description: Make a solemn commitment to hunt down and relentlessly punish those who have committed grievously evil acts.
+summary: Make a solemn commitment to hunt down and relentlessly punish those who have committed grievously evil acts.
 tags:
   - paladinSubclass
 type: Folder

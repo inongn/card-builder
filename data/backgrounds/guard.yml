@@ -1,6 +1,6 @@
 id: guard
 name: Guard
-description: You spent long watches on city walls, trained to spot marauders and keep urban order.
+summary: You spent long watches on city walls, trained to spot marauders and keep urban order.
 tags:
   - background
 type: Folder

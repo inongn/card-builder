@@ -1,6 +1,6 @@
 id: graveDomain
 name: Grave Domain
-description: Guard the boundary between life and death, drawing upon transitional energy to heal or smite.
+summary: Guard the boundary between life and death, drawing upon transitional energy to heal or smite.
 type: Folder
 tags:
   - clericSubclass

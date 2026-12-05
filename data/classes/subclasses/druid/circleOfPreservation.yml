@@ -1,6 +1,6 @@
 id: circleOfPreservation
 name: Circle of Preservation
-description: Defend natural sanctuaries, revitalize damaged land, and protect allies from toxic or hostile elements.
+summary: Defend natural sanctuaries, revitalize damaged land, and protect allies from toxic or hostile elements.
 type: Folder
 tags:
   - druidSubclass

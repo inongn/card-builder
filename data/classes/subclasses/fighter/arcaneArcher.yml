@@ -1,6 +1,6 @@
 id: arcaneArcher
 name: Arcane Archer
-description: Study a unique method of elven archery that weaves magic into shots to create supernatural effects.
+summary: Study a unique method of elven archery that weaves magic into shots to create supernatural effects.
 type: Folder
 tags:
   - fighterSubclass

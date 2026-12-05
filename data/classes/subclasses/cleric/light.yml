@@ -1,6 +1,6 @@
 id: lightDomain
 name: Light Domain
-description: Emphasize the divine power of blazing fire and revelation, burning away darkness and chasing away lies.
+summary: Emphasize the divine power of blazing fire and revelation, burning away darkness and chasing away lies.
 type: Folder
 tags:
   - clericSubclass

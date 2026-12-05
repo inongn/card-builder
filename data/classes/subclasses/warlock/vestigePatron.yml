@@ -1,6 +1,6 @@
 id: vestigePatron
 name: Vestige Patron
-description: Draw power from a ghostly vestige of a lost god, manifesting a companion to channel divine magic.
+summary: Draw power from a ghostly vestige of a lost god, manifesting a companion to channel divine magic.
 tags:
   - warlockSubclass
 type: Folder

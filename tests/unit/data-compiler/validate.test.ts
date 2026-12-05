@@ -35,11 +35,20 @@ describe('diagnostics', () => {
     it('rejects a `description` on an Activity (top level and nested), not on other nodes', () => {
         const ds = run({
             'a.yml': 'id: a\ntype: Activity\nsummary: s\ndescription: d\n',
-            'b.yml': 'id: b\ntype: Folder\ndescription: fine\nchildren:\n  - id: c\n    type: Activity\n    description: nested\n',
+            'b.yml': 'id: b\ntype: Folder\nsummary: fine\nchildren:\n  - id: c\n    type: Activity\n    description: nested\n',
         });
         const e = errorsOf(ds, 'activity-description');
         expect(e.map(d => d.nodeId).sort()).toEqual(['a', 'c']);
         expect(e[0].line).toBeGreaterThan(0);
+    });
+
+    it('rejects a `description` on a Folder (top level and nested), not on a Trait', () => {
+        const ds = run({
+            'a.yml': 'id: a\ntype: Folder\ndescription: d\n',
+            'b.yml': 'id: b\ntype: Folder\nsummary: s\nchildren:\n  - id: c\n    type: Folder\n    description: nested\n  - id: t\n    type: Trait\n    description: body\n',
+        });
+        const e = errorsOf(ds, 'folder-description');
+        expect(e.map(d => d.nodeId).sort()).toEqual(['a', 'c']);
     });
 
     it('reports YAML parse failures with file:line', () => {

@@ -1,6 +1,6 @@
 id: elements
 name: Warrior of the Elements
-description: Harness elemental power to shape strikes, manifest reaching tendrils, and unleash devastating bursts.
+summary: Harness elemental power to shape strikes, manifest reaching tendrils, and unleash devastating bursts.
 tags:
   - monkSubclass
 type: Folder

@@ -1,6 +1,6 @@
 id: dance
 name: College of Dance
-description: Harmonize with the whirling cosmos through agile, speedy, and graceful dances that weave magic.
+summary: Harmonize with the whirling cosmos through agile, speedy, and graceful dances that weave magic.
 type: Folder
 tags:
   - bardSubclass

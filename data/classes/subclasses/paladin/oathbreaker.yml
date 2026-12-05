@@ -1,6 +1,6 @@
 id: oathbreaker
 name: Oathbreaker
-description: Break your sacred vows to pursue dark ambitions, extinguishing the light in your heart for demonic power.
+summary: Break your sacred vows to pursue dark ambitions, extinguishing the light in your heart for demonic power.
 tags:
   - paladinSubclass
 type: Folder

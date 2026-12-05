@@ -1,6 +1,6 @@
 id: lament
 name: Path of the Lament
-description: Draw upon mournful departed spirits, unleashing their sorrow in terrifying wails and strikes.
+summary: Draw upon mournful departed spirits, unleashing their sorrow in terrifying wails and strikes.
 type: Folder
 tags:
   - barbarianSubclass

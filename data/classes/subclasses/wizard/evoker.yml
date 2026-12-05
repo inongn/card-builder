@@ -1,6 +1,6 @@
 id: evoker
 name: Evoker
-description: Create powerful elemental effects like searing flame and crackling lightning, blasting armies afar.
+summary: Create powerful elemental effects like searing flame and crackling lightning, blasting armies afar.
 type: Folder
 tags:
   - wizardSubclass

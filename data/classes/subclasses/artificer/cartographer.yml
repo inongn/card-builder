@@ -1,6 +1,6 @@
 id: cartographer
 name: Cartographer
-description: Navigate and scout, using your creations to highlight threats, safeguard allies, and carve portals.
+summary: Navigate and scout, using your creations to highlight threats, safeguard allies, and carve portals.
 type: Folder
 tags:
   - artificerSubclass

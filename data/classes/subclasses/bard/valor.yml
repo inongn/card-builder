@@ -1,6 +1,6 @@
 id: valor
 name: College of Valor
-description: Sing tales of the mighty in combat, preserving the memories of great heroes as a daring storyteller.
+summary: Sing tales of the mighty in combat, preserving the memories of great heroes as a daring storyteller.
 type: Folder
 tags:
   - bardSubclass

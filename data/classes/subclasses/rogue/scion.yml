@@ -1,6 +1,6 @@
 id: scion
 name: Scion
-description: Channel dark power through malevolent dread aspects, shifting your allegiance to unleash sinister magic.
+summary: Channel dark power through malevolent dread aspects, shifting your allegiance to unleash sinister magic.
 tags:
   - rogueSubclass
 type: Folder

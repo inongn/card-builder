@@ -6,7 +6,7 @@ The full, checked reference is **`docs/authoring/`**; start at `docs/authoring/R
 
 ## What an Activity shows
 
-- There is no card view. An Activity's text is its **`summary`** (narrative) or its **`mechanic` block** (rendered by `src/i18n/mechanic/`, EN and ES from one shared IR). `description` is **not used on Activities**; `data:check` rejects it (`activity-description`). Statblock entries, Traits and Folders still use `description`.
+- There is no card view. An Activity's text is its **`summary`** (narrative) or its **`mechanic` block** (rendered by `src/i18n/mechanic/`, EN and ES from one shared IR). `description` is **not used on Activities**; `data:check` rejects it (`activity-description`). Statblock entries and Traits still use `description` (a Trait's is the sheet/print body); a Folder has a one-sentence `summary` and **no** `description` (`data:check` rejects it, `folder-description`).
 - Narrative rule (flavour, nothing to mechanize): write a one-line `summary` and a `{ type: narrative, source: summary }` payload, which prints the summary. An Activity with no `mechanic` prints the first line of its `summary`. Every selectable option needs a `summary` (the builder list shows it; weapons show a chip line instead).
 - Translate the rule into the `mechanic` block literally. Do not add rules, durations or effects the source text does not state.
 

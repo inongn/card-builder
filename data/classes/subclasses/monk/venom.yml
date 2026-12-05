@@ -1,6 +1,6 @@
 id: venom
 name: Warrior of Venom
-description: Harvest blood toxins to coat weapons in debilitating poison and use toxic touches to sedate or charm.
+summary: Harvest blood toxins to coat weapons in debilitating poison and use toxic touches to sedate or charm.
 type: Folder
 tags:
   - monkSubclass

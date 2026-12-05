@@ -1,6 +1,6 @@
 id: circleOfTheLand
 name: Circle of the Land
-description: Safeguard ancient knowledge and rites as a mystic and sage, whispering primal secrets in Druidic.
+summary: Safeguard ancient knowledge and rites as a mystic and sage, whispering primal secrets in Druidic.
 tags:
   - druidSubclass
 type: Folder

@@ -1,6 +1,6 @@
 id: illusionist
 name: Illusionist
-description: Specialize in magic that dazzles senses and tricks the mind, crafting illusions that seem utterly real.
+summary: Specialize in magic that dazzles senses and tricks the mind, crafting illusions that seem utterly real.
 type: Folder
 tags:
   - wizardSubclass

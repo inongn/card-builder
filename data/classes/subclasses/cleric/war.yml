@@ -1,6 +1,6 @@
 id: warDomain
 name: War Domain
-description: Excel in battle by tapping into the magic of war, inspiring others or offering violence as a prayer.
+summary: Excel in battle by tapping into the magic of war, inspiring others or offering violence as a prayer.
 type: Folder
 tags:
   - clericSubclass

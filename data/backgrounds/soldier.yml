@@ -1,6 +1,6 @@
 id: soldier
 name: Soldier
-description: Trained for battlefield combat, you carry martial discipline and war memories into every fight.
+summary: Trained for battlefield combat, you carry martial discipline and war memories into every fight.
 tags:
   - background
 type: Folder

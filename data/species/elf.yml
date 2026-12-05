@@ -2,7 +2,7 @@ id: elf
 name: Elf
 tags:
   - species
-description: Magical, long-lived beings born of the Feywild who rest in a trance rather than sleep.
+summary: Magical, long-lived beings born of the Feywild who rest in a trance rather than sleep.
 type: Folder
 children:
   - id: elfDarkvision

@@ -12,13 +12,13 @@ How this was checked:
 
 | Classification | Count | Meaning |
 |---|---|---|
-| faithful | 94 | matches the wiki text/numbers (audited) |
+| faithful | 96 | matches the wiki text/numbers (audited) |
 | parity | 167 | name, level and structure match; wording not line-audited |
-| simplified | 51 | same intent, rules text dropped (see note) |
+| simplified | 50 | same intent, rules text dropped (see note) |
 | restructured | 80 | same rules, different shape (activity / effect / slot / resource) |
 | homebrew | 8 | differs on purpose (or looks like it) |
 | drift | 0 | looks unintentional (wrong number, outdated rule) |
-| missing | 1 | in the rules at level <= 8 but not in data |
+| missing | 0 | in the rules at level <= 8 but not in data |
 | extra | 20 | in data, not in the 2024 PHB / wiki |
 | **total rows** | 421 | |
 
@@ -53,7 +53,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Primal Knowledge | 3 | simplified | Skill slot ok; the "use Strength for 5 skills while raging" part is one real Effect (Acrobatics) plus a text payload on Rage. | `data/classes/barbarian.yml` |
 | ASI | 4 | restructured | Level 4/8 feat Slots. | `data/classes/barbarian.yml` |
 | Extra Attack | 5 | simplified | Reference only. | `data/classes/barbarian.yml` |
-| Fast Movement | 5 | simplified | +10 ft unconditional (no "not in Heavy armor"). | `data/classes/barbarian.yml` |
+| Fast Movement | 5 | faithful | +10 ft, gated on `!attributes.heavyArmorWorn` (flag set by Chain Mail, Ring Mail, Splint, Plate). | `data/classes/barbarian.yml` |
 | Feral Instinct | 7 | faithful | Reference `initiativeAdvantage`. | `data/classes/barbarian.yml` |
 | Instinctive Pounce | 7 | restructured | Effect pushes a movement payload onto Rage. | `data/classes/barbarian.yml` |
 
@@ -910,7 +910,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Aasimar | 1 | faithful | Healing Hands (Prof d4), Celestial Revelation (choice of three transformations at 3), Light, resistances, darkvision. | `data/species/aasimar.yml` |
-| Dragonborn (+10 ancestries) | 1 | simplified | Breath Weapon 1d10 -> 2d10 at 5 and Draconic Flight at 5 present; only the 15-ft Cone shape modelled (RAW: Cone or Line). | `data/species/dragonborn.yml` |
+| Dragonborn (+10 ancestries) | 1 | faithful | Breath Weapon 1d10 -> 2d10 at 5 and Draconic Flight at 5 present; Breath Weapon is a `mode: choice` of a 15-ft Cone or a 30-ft Line. | `data/species/dragonborn.yml` |
 | Dwarf | 1 | faithful | Darkvision 120, poison resistance + poisoned advantage, Stonecunning (Resource Prof). Dwarven Toughness is `attributes.hp += 1` (per-level growth unverified). | `data/species/dwarf.yml` |
 | Elf (Drow / High / Wood) | 1 | faithful | Lineage Slot; Keen Senses Slot; Fey Ancestry reference; Trance as Trait. | `data/species/elf.yml` |
 | Gnome (Forest / Rock) | 1 | parity | Present with two lineages. | `data/species/gnome.yml` |
@@ -957,9 +957,9 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Magic Initiate (Cleric / Druid / Wizard) | 1 | restructured | One feat file per list (2024 has one feat with three variants). | `data/feats/origin/magicInitiate*.yml` |
 | Savage Attacker | 1 | simplified | Trait "reroll damage once per turn" (take-higher clause lost). | `data/feats/origin/savageAttacker.yml` |
 | Tavern Brawler | 1 | restructured | Effects pushed onto core `unarmed` (reroll 1s, push 5 ft). | `data/feats/origin/tavernBrawler.yml` |
-| 43 general feats (Actor ... Weapon Master) | 4 | parity | Every PHB general feat except Martial Weapon Training exists; ASI +1 expressed as Effect `attributes.asiPoolLimit`. Sentinel / Great Weapon Master audited and faithful as restructured Effects/Activities. | `data/feats/general/` |
+| 43 general feats (Actor ... Weapon Master) | 4 | parity | Every PHB general feat exists (Martial Weapon Training added); ASI +1 expressed as Effect `attributes.asiPoolLimit`. Sentinel / Great Weapon Master audited and faithful as restructured Effects/Activities. | `data/feats/general/` |
 | Ability Score Improvement I/II/III | 4 | homebrew | Three feats (repeat ASI) instead of one repeatable feat. | `data/feats/general/abilityScoreImprovement*.yml` |
-| Martial Weapon Training | 4 | missing | Listed on the wiki next to Weapon Master; no file. | `data/feats/general/` |
+| Martial Weapon Training | 4 | simplified | `martialWeaponTraining.yml`: ASI +1 and martial weapon proficiency; the "Strength or Dexterity only" restriction of the +1 is not modelled (any ability, like the other general feats). | `data/feats/general/` |
 | Archery -> "Archer" | 2 | homebrew | Fighting Style renamed; +2 ranged attack Effect. | `data/feats/fightingStyles/archery.yml` |
 | Defense -> "Defender" | 2 | simplified | Renamed; +1 AC unconditional (RAW: while wearing armor). | `data/feats/fightingStyles/defense.yml` |
 | Great Weapon / Interception / Protection / Thrown / Two-Weapon / Unarmed | 2 | homebrew | Six more renamed styles (Great Weapon Fighter, Interceptor, Protector, ...). | `data/feats/fightingStyles/` |
@@ -987,7 +987,7 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Actions (Dash, Disengage, Dodge, Help, Hide, Influence, Ready, Search, Study) | 1 | faithful | One Activity each; 2024 action names including Influence and Study. | `data/core/coreActivities/` |
-| Opportunity Attack, Off-hand attack | 1 | restructured | Activities with trigger `leave_area`; Sentinel edits them via Effects. | `data/core/coreActivities/opportunityAttack.yml` |
+| Opportunity Attack, Off-hand attack | 1 | restructured | Activities with trigger `leave_reach` (`enter_reach` too with Polearm Master); Sentinel edits them via Effects. | `data/core/coreActivities/opportunityAttack.yml` |
 | Short / Long Rest | 1 | faithful | Activities with time 1 hour / 8 hours; resources carry `sr:`. | `data/core/coreActivities/longRest.yml` |
 | Conditions | 1 | restructured | No Condition nodes: conditions are enum values inside payloads; `*Advantage` Effects push the condition name onto `attributes.advantages`, `*Immunity` files do the same for immunities. | `data/core/advantages/` |
 | Weapon Mastery (graze, slow, nick, cleave, push, topple, vex, sap) | 1 | simplified | Effects patch weapon activities by tag; no per-character "chosen weapons". | `data/core/coreExtras/masteryProperties.yml` |

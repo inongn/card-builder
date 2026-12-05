@@ -2,7 +2,7 @@ id: leonin
 name: Leonin
 tags:
   - species
-description: Fierce, golden-furred hunters who value pride, martial prowess, and fierce independence.
+summary: Fierce, golden-furred hunters who value pride, martial prowess, and fierce independence.
 type: Folder
 children:
   - type: Effect

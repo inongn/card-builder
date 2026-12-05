@@ -65,8 +65,11 @@ covers every fixed item in both languages):
    melee attack", "When you cast Divine Smite", "When you cast an Evocation
    or Conjuration spell", "fail a Dexterity saving throw"). A trigger on the
    top level of a multi-block mechanic is printed in front of the blocks.
-   Still not printed: `saveFilter.text`, `weaponFilter`, `checkFilter`,
-   `damageFilter`, `spellFilter.level`.
+   FIXED later: `saveFilter.text`, `weaponFilter`, `checkFilter`, `damageFilter`
+   and `spellFilter.level` are printed in both languages (see mechanic-reference
+   section 4); `saveFilter.dc` is still not printed. Opportunity Attack uses
+   the new `leave_reach` event ("When a creature you can see leaves your
+   reach"; ES "Cuando una criatura que puedas ver abandona tu alcance").
 8. FIXED Cones, cubes and emanations print a side/length, not a radius: "15-foot
    Cone", "20-foot Cube", "10-foot Emanation" (ES "un cono de 15 pies"). Spheres
    and cylinders stay "N-foot-radius".
@@ -78,10 +81,11 @@ covers every fixed item in both languages):
 11. FIXED Duration casing: `Instantaneous` is capitalized by the renderer; only
     `concentration` and `instantaneous` are parsed.
 
-Not renderer gaps but data omissions behind the same symptoms (left to data
-work): Divine Smite's extra 1d8 against a Fiend or Undead is not modelled;
-Defense is a flat +1 AC with no armor condition; Unarmored Defense ignores
-worn armor (section A).
+Not renderer gaps but data omissions behind the same symptoms: Divine
+Smite's extra 1d8 against a Fiend or Undead is now a `text` payload (the engine
+has no creature-type model, so the rider is prose). Barbarian Fast Movement is
+gated on the new `attributes.heavyArmorWorn` flag (set by Chain Mail, Ring Mail,
+Splint and Plate, next to `armorWorn`).
 
 ## C. Code versus docs disagreements
 

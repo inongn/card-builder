@@ -1,6 +1,6 @@
 id: mercy
 name: Warrior of Mercy
-description: Manipulate life force as a masked wandering physician, acting as a faceless bringer of life and death.
+summary: Manipulate life force as a masked wandering physician, acting as a faceless bringer of life and death.
 tags:
   - monkSubclass
 type: Folder

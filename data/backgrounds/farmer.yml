@@ -1,6 +1,6 @@
 id: farmer
 name: Farmer
-description: Years tending crops and livestock gave you patience, endurance, and deep respect for nature.
+summary: Years tending crops and livestock gave you patience, endurance, and deep respect for nature.
 tags:
   - background
 type: Folder

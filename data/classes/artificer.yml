@@ -1,6 +1,6 @@
 id: artificer
 name: Artificer
-description: Masters of invention who use ingenuity and magic to infuse extraordinary power into objects.
+summary: Masters of invention who use ingenuity and magic to infuse extraordinary power into objects.
 tags:
   - class
 type: Folder

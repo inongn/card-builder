@@ -1,6 +1,6 @@
 id: psiWarper
 name: Psi Warper
-description: Tune psionic powers to manipulate space between objects, teleporting across battlefields and warping space.
+summary: Tune psionic powers to manipulate space between objects, teleporting across battlefields and warping space.
 type: Folder
 tags:
   - psionSubclass

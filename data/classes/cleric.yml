@@ -1,6 +1,6 @@
 id: cleric
 name: Cleric
-description: Divine champions who channel holy magic to heal allies, smite foes, and serve their deity.
+summary: Divine champions who channel holy magic to heal allies, smite foes, and serve their deity.
 tags:
   - class
 type: Folder

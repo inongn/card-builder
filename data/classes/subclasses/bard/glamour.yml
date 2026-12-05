@@ -1,6 +1,6 @@
 id: glamour
 name: College of Glamour
-description: Weave threads of Feywild beauty and terror into your performances to cloak yourself in majesty.
+summary: Weave threads of Feywild beauty and terror into your performances to cloak yourself in majesty.
 type: Folder
 tags:
   - bardSubclass

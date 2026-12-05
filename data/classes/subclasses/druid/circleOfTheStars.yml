@@ -1,6 +1,6 @@
 id: circleOfTheStars
 name: Circle of the Stars
-description: Track heavenly patterns to discover cosmic secrets, harnessing the power of constellations.
+summary: Track heavenly patterns to discover cosmic secrets, harnessing the power of constellations.
 type: Folder
 tags:
   - druidSubclass

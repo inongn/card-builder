@@ -2,7 +2,7 @@ id: dragonborn
 name: Dragonborn
 tags:
   - species
-description: Descendants of metallic and chromatic dragons with scaly skin and elemental breath weapons.
+summary: Descendants of metallic and chromatic dragons with scaly skin and elemental breath weapons.
 type: Folder
 children:
   - id: breathWeapon

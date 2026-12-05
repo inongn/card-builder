@@ -1,6 +1,6 @@
 id: warlock
 name: Warlock
-description: Seekers of arcane power bound by pacts to enigmatic otherworldly patrons.
+summary: Seekers of arcane power bound by pacts to enigmatic otherworldly patrons.
 tags:
   - class
 type: Folder

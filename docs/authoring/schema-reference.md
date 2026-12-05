@@ -140,6 +140,18 @@ Rules:
 - The saved recipe stores only `{path, propertyId}` per Slot. Removing an
   option from the data invalidates saved recipes that chose it; the engine
   prunes them (`validateSelections`).
+- **Slot paths and the chosen node's type.** A recipe `path` is the chain of
+  ids from the root to the Slot (plus `slotIndex` for `quantity > 1`). What a
+  Slot is filled with decides whether the chosen node appears in the paths
+  below it (`src/engine/build/expand.ts`, `fillSlot`): a **Folder** is
+  expanded in the Slot's place, so its own id is elided and its children sit
+  directly under the Slot (a Slot declared inside a chosen Folder has the path
+  `outerSlot/innerSlot`, not `outerSlot/folderId/innerSlot`); any **other
+  type** (Activity, Effect, Trait, Statblock, ...) is itself the one child, so
+  anything nested under it carries its id. A **Reference** is flattened into
+  its parent and never has a step. So turning an option from a plain node into
+  a Folder (or back) changes the paths of the Slots under it and orphans saved
+  picks for them; keep the type of a published option stable.
 
 ### 2.4 Input
 
@@ -220,6 +232,14 @@ dice sizes (`superiorityDie`), DCs (`superioritySave`), flags
   value: $(progression(1, 1, 2, 2, 3, 3, 4, 4))
 ```
 
+Worn-armor flags (`data/base.yml`, both `false` by default): `armorWorn` is set
+to `true` by every armor Folder in `data/equipment/armor/` (not by Unarmored or
+the shield); `heavyArmorWorn` is set to `true` only by the Heavy armors (Chain
+Mail, Ring Mail, Splint, Plate). Gate a feature on them with a `condition`:
+Unarmored Defense uses `!attributes.armorWorn`, Barbarian Fast Movement uses
+`meta.level >= 5 && !attributes.heavyArmorWorn`. A new armor Folder must add the
+matching Effects (`id: armorWornFlag`, and `id: heavyArmorWornFlag` for Heavy).
+
 An Attribute is the only way to make a value that other expressions can
 read as `attributes.<id>`. Naming is global: two classes defining the same
 attribute id clash at build time only if both are active, so class-specific
@@ -232,7 +252,7 @@ A pool of uses.
 | Field | Meaning |
 | --- | --- |
 | `quantity` | max uses (expression) |
-| `sr` | short rest recovery: absent or 0 = long rest only, `all` = everything on a short rest, N = N uses per short rest |
+| `sr` | short rest recovery: absent or 0 = long rest only, `all` = everything on a short rest, N = N uses per short rest. **An expression is accepted** (`sr: $(progression(0, 1, 1, 2, 2, 2, 3, 3))`): it is evaluated like `quantity`, and the result is read as above |
 | `restore` | carried through, not rendered |
 | `icon` | cosmetic; real icons come from `src/features/sheet/termIcons.ts` keyed by resource id |
 | `condition` | resource exists only when true |
@@ -299,7 +319,7 @@ Parsed by `tools/data-compiler/resources.ts`:
 | `2 sorceryPoints` | spends 2 of Resource `sorceryPoints` |
 | `level2SpellSlot` | a spell slot of that level; upcasting uses higher slots |
 | `limited` | one use per long rest, no named Resource (innate casting) |
-| `[a, b]` | list of alternatives |
+| `[a, b]` | list of **OR-alternatives**: the player pays with one of them. The **first entry drives upcasting**: when it is a spell slot (`level2SpellSlot`) its level is the base level, so put the slot first (`[level2SpellSlot, sorceryPoints]`); the others are just other ways to pay and never set the base level |
 
 An unknown resource id is the warning `unknown-resource`.
 
@@ -526,7 +546,13 @@ does nothing (see archery in open-questions).
   `key>=value` and the other comparisons, or a dotted path (truthy field).
 - For library queries a leading `NOT` is the complement of all ids.
 - In bracket queries `tags=x` means "tags array contains x"; `type=`
-  defaults to `damage` when the item has `dice`.
+  defaults to `damage` when the item has `dice`. **`NOT tags=x` works there
+  too** and removes the matches: `activities[tags=weaponAttack AND tags=melee
+  NOT tags=twoHanded NOT tags=unarmed]` (Dueling).
+- `meta.classId` (and `meta.subId`, `meta.speciesId`, ...) is available in a
+  Slot `target`, because the target's `$(...)` is evaluated first:
+  `target: "$(meta.classId == 'druid' ? 'familiarFey' : 'familiarCelestial OR familiarFey')"`
+  (Find Familiar). The same ids work in `condition`s.
 - A `$(...)` inside a query is evaluated first, so a query can be built
   from a ternary (the spell-level cap, pattern P25).
 

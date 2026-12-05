@@ -2,7 +2,7 @@ id: aasimar
 name: Aasimar
 tags:
   - species
-description: Mortals who carry a spark of the Upper Planes, bringing light, healing, and celestial fury.
+summary: Mortals who carry a spark of the Upper Planes, bringing light, healing, and celestial fury.
 type: Folder
 children:
   - type: Reference

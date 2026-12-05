@@ -1,6 +1,6 @@
 id: reanimator
 name: Reanimator
-description: Stitch together servants from corpses, transforming the dark art of necromancy into a grim science.
+summary: Stitch together servants from corpses, transforming the dark art of necromancy into a grim science.
 type: Folder
 tags:
   - artificerSubclass

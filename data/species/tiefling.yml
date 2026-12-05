@@ -2,7 +2,7 @@ id: tiefling
 name: Tiefling
 tags:
   - species
-description: Mortals carrying a fiendish heritage that sparks supernatural power and planar resistance.
+summary: Mortals carrying a fiendish heritage that sparks supernatural power and planar resistance.
 type: Folder
 children:
   - id: tieflingDarkvision

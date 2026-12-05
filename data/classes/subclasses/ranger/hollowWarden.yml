@@ -1,6 +1,6 @@
 id: hollowWarden
 name: Hollow Warden
-description: Draw power from ancient horrors to grow bark armor and unleash nature's primal, terrifying vengeance.
+summary: Draw power from ancient horrors to grow bark armor and unleash nature's primal, terrifying vengeance.
 tags:
   - rangerSubclass
 type: Folder

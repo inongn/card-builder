@@ -1,6 +1,6 @@
 id: celestialPatron
 name: Celestial Patron
-description: Draw power from the Upper Planes, forging a pact with heavenly entities to wield light and healing.
+summary: Draw power from the Upper Planes, forging a pact with heavenly entities to wield light and healing.
 tags:
   - warlockSubclass
 type: Folder

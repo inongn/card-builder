@@ -1,6 +1,6 @@
 id: paladin
 name: Paladin
-description: Holy warriors bound by sacred oaths, smiting evil with radiant power and protective auras.
+summary: Holy warriors bound by sacred oaths, smiting evil with radiant power and protective auras.
 tags:
   - class
 type: Folder

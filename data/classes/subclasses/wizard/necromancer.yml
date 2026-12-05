@@ -1,6 +1,6 @@
 id: necromancer
 name: Necromancer
-description: Explore the cosmic forces of life and death, draining life force and raising loyal undead thralls.
+summary: Explore the cosmic forces of life and death, draining life force and raising loyal undead thralls.
 tags:
   - wizardSubclass
 type: Folder

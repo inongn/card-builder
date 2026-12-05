@@ -1,6 +1,6 @@
 id: abjurer
 name: Abjurer
-description: Focus your magical study on spells that block, banish, and protect, warding against magical harm.
+summary: Focus your magical study on spells that block, banish, and protect, warding against magical harm.
 type: Folder
 tags:
   - wizardSubclass

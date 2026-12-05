@@ -1,6 +1,6 @@
 id: battleSmith
 name: Battle Smith
-description: Combine protection and healing, accompanied by a loyal Steel Defender of your own creation.
+summary: Combine protection and healing, accompanied by a loyal Steel Defender of your own creation.
 tags:
   - artificerSubclass
 type: Folder

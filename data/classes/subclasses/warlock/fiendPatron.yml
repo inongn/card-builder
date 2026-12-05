@@ -1,6 +1,6 @@
 id: fiendPatron
 name: Fiend Patron
-description: Draw power from the Lower Planes, forging a dark bargain with a demon lord or archdevil.
+summary: Draw power from the Lower Planes, forging a dark bargain with a demon lord or archdevil.
 tags:
   - warlockSubclass
 type: Folder

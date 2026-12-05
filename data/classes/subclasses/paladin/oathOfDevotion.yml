@@ -1,6 +1,6 @@
 id: oathOfDevotion
 name: Oath of Devotion
-description: Bind yourself to Justice and Order, embodying the classic archetype of a knight in shining armor.
+summary: Bind yourself to Justice and Order, embodying the classic archetype of a knight in shining armor.
 tags:
   - paladinSubclass
 type: Folder

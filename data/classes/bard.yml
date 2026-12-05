@@ -1,6 +1,6 @@
 id: bard
 name: Bard
-description: Inspiring performers who weave magic into music, words, and lore to manipulate battle and mind.
+summary: Inspiring performers who weave magic into music, words, and lore to manipulate battle and mind.
 tags:
   - class
 type: Folder

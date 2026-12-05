@@ -1,6 +1,6 @@
 id: shaper
 name: Shaper
-description: Manifest raw mental mass, ectoplasm, and psionic constructs from the Astral Plane to fight alongside you.
+summary: Manifest raw mental mass, ectoplasm, and psionic constructs from the Astral Plane to fight alongside you.
 type: Folder
 tags:
   - psionSubclass

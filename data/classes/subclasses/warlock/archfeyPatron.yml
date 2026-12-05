@@ -1,6 +1,6 @@
 id: archfeyPatron
 name: Archfey Patron
-description: Draw power from the Feywild, making a pact with a powerful archfey to weave beguiling, mirthful magic.
+summary: Draw power from the Feywild, making a pact with a powerful archfey to weave beguiling, mirthful magic.
 tags:
   - warlockSubclass
 type: Folder

@@ -1,6 +1,6 @@
 id: ranger
 name: Ranger
-description: Deadly wilderness scouts and trackers who combine martial skill with nature magic.
+summary: Deadly wilderness scouts and trackers who combine martial skill with nature magic.
 tags:
   - class
 type: Folder

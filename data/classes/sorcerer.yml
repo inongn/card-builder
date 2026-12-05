@@ -1,6 +1,6 @@
 id: sorcerer
 name: Sorcerer
-description: Spellcasters carrying innate magic in their bloodline, twisting raw arcana at will.
+summary: Spellcasters carrying innate magic in their bloodline, twisting raw arcana at will.
 tags:
   - class
 type: Folder

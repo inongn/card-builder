@@ -1,6 +1,6 @@
 id: druid
 name: Druid
-description: Guardians of nature who wield primal magic and shape-shift into dangerous wilderness beasts.
+summary: Guardians of nature who wield primal magic and shape-shift into dangerous wilderness beasts.
 tags:
   - class
 type: Folder

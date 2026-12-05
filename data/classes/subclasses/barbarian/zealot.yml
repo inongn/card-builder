@@ -1,6 +1,6 @@
 id: zealot
 name: Path of the Zealot
-description: Receive boons from a god, experiencing Rage as a divine union that infuses you with holy power.
+summary: Receive boons from a god, experiencing Rage as a divine union that infuses you with holy power.
 tags:
   - barbarianSubclass
 type: Folder

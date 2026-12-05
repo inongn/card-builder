@@ -1,6 +1,6 @@
 id: lifeDomain
 name: Life Domain
-description: Tap into the positive energy of the multiverse as a master of healing, using life force to cure.
+summary: Tap into the positive energy of the multiverse as a master of healing, using life force to cure.
 type: Folder
 tags:
   - clericSubclass
@@ -8,7 +8,7 @@ children:
   - id: discipleOfLife
     name: Disciple of Life
     type: Folder
-    description: The creature regains an additional $(2+(stats.wis.mod)) Hit Points.
+    summary: The creature regains an additional $(2+(stats.wis.mod)) Hit Points.
     children:
       - type: Effect
         target: activities[tags=healingSpell].mechanic.healing.dice.bonus

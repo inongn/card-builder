@@ -2,7 +2,7 @@ id: human
 name: Human
 tags:
   - species
-description: Ambitious and resourceful mortals whose diverse talents drive them across every realm.
+summary: Ambitious and resourceful mortals whose diverse talents drive them across every realm.
 type: Folder
 children:
   - id: resourceful

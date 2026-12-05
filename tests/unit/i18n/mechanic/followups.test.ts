@@ -47,7 +47,8 @@ describe('remaining trigger filters', () => {
     it('reach events (Opportunity Attack)', () => {
         expect(en(trig({ event: 'leave_reach' }))).toContain('When a creature you can see leaves your reach.');
         expect(es(trig({ event: 'leave_reach' }))).toContain('Cuando una criatura que puedas ver abandona tu alcance.');
-        expect(en(trig({ event: ['leave_reach', 'enter_reach'] }))).toContain('leaves your reach');
+        expect(en(trig({ event: ['leave_reach', 'enter_reach'] }))).toContain('When a creature you can see leaves your reach or enters your reach.');
+        expect(es(trig({ event: ['leave_reach', 'enter_reach'] }))).toContain('Cuando una criatura que puedas ver abandona tu alcance');
     });
 });
 

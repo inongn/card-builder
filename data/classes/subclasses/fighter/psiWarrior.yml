@@ -1,6 +1,6 @@
 id: psiWarrior
 name: Psi Warrior
-description: Awaken the power of your mind to augment physical might, infusing weapon strikes with psionic power.
+summary: Awaken the power of your mind to augment physical might, infusing weapon strikes with psionic power.
 tags:
   - fighterSubclass
 type: Folder

@@ -2,7 +2,7 @@ id: minotaur
 name: Minotaur
 tags:
   - species
-description: Powerful horned humanoids with an uncanny sense of direction and relentless charge.
+summary: Powerful horned humanoids with an uncanny sense of direction and relentless charge.
 type: Folder
 children:
   - id: labyrinthineRecall

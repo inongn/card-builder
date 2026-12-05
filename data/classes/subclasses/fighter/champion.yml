@@ -1,6 +1,6 @@
 id: champion
 name: Champion
-description: Focus on martial prowess and relentless pursuit of victory to deal devastating blows and garner glory.
+summary: Focus on martial prowess and relentless pursuit of victory to deal devastating blows and garner glory.
 tags:
   - fighterSubclass
 type: Folder

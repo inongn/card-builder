@@ -1,6 +1,6 @@
 id: worldTree
 name: Path of the World Tree
-description: Connect with the cosmic World Tree through your Rage, drawing on its magic for vitality and travel.
+summary: Connect with the cosmic World Tree through your Rage, drawing on its magic for vitality and travel.
 tags:
   - barbarianSubclass
 type: Folder

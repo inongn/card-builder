@@ -1,6 +1,6 @@
 id: telepath
 name: Telepath
-description: Master tactics in the landscape of the mind, bolstering mental defenses of allies and probing thoughts undetected.
+summary: Master tactics in the landscape of the mind, bolstering mental defenses of allies and probing thoughts undetected.
 type: Folder
 tags:
   - psionSubclass

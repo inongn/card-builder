@@ -1,6 +1,6 @@
 id: entertainer
 name: Entertainer
-description: You traveled with carnivals and fairs, captivating crowds with song, dance, and acrobatics.
+summary: You traveled with carnivals and fairs, captivating crowds with song, dance, and acrobatics.
 tags:
   - background
 type: Folder

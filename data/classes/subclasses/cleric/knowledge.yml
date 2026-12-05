@@ -1,6 +1,6 @@
 id: knowledgeDomain
 name: Knowledge Domain
-description: Value learning and information, using divine insights to uncover secrets and influence minds.
+summary: Value learning and information, using divine insights to uncover secrets and influence minds.
 type: Folder
 tags:
   - clericSubclass

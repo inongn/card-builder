@@ -1,6 +1,6 @@
 id: feyWanderer
 name: Fey Wanderer
-description: Embody a fey mystique to brighten hearts with joyful laughter and strike terror with martial prowess.
+summary: Embody a fey mystique to brighten hearts with joyful laughter and strike terror with martial prowess.
 tags:
   - rangerSubclass
 type: Folder

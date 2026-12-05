@@ -1,6 +1,6 @@
 id: banneret
 name: Banneret
-description: Rally allies to fight against evil as a paragon of valor, utilizing inspiring presence and diplomacy.
+summary: Rally allies to fight against evil as a paragon of valor, utilizing inspiring presence and diplomacy.
 type: Folder
 tags:
   - fighterSubclass

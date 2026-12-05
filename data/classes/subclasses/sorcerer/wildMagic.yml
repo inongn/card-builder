@@ -1,6 +1,6 @@
 id: wildMagic
 name: Wild Magic Sorcery
-description: Channel the underlying chaos of creation, unleashing unpredictable raw magic in spectacular bursts.
+summary: Channel the underlying chaos of creation, unleashing unpredictable raw magic in spectacular bursts.
 type: Folder
 tags:
   - sorcererSubclass

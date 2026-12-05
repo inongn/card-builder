@@ -1,6 +1,6 @@
 id: lore
 name: College of Lore
-description: Collect spells and secrets from diverse sources, uncovering ancient knowledge and mystical rites.
+summary: Collect spells and secrets from diverse sources, uncovering ancient knowledge and mystical rites.
 type: Folder
 tags:
   - bardSubclass

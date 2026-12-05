@@ -1,6 +1,6 @@
 id: armorer
 name: Armorer
-description: Modify armor to function as a second skin, enhancing magic, attacks, and generating defense.
+summary: Modify armor to function as a second skin, enhancing magic, attacks, and generating defense.
 type: Folder
 tags:
   - artificerSubclass

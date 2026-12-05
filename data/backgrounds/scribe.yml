@@ -1,6 +1,6 @@
 id: scribe
 name: Scribe
-description: You trained in scriptoriums copying rare texts, developing meticulous precision and calligraphic skill.
+summary: You trained in scriptoriums copying rare texts, developing meticulous precision and calligraphic skill.
 tags:
   - background
 type: Folder

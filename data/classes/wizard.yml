@@ -1,6 +1,6 @@
 id: wizard
 name: Wizard
-description: Scholarly mages who master the arcane arts through intense study and spellbooks.
+summary: Scholarly mages who master the arcane arts through intense study and spellbooks.
 tags:
   - class
 type: Folder

@@ -1,6 +1,6 @@
 id: criminal
 name: Criminal
-description: You learned to survive in dark alleyways through picking pockets, burglary, and street smarts.
+summary: You learned to survive in dark alleyways through picking pockets, burglary, and street smarts.
 tags:
   - background
 type: Folder

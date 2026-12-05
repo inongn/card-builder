@@ -1,6 +1,6 @@
 id: circleOfTheMoon
 name: Circle of the Moon
-description: Draw on lunar magic to transform yourself into various beasts, changeable and powerful as the moon.
+summary: Draw on lunar magic to transform yourself into various beasts, changeable and powerful as the moon.
 type: Folder
 tags:
   - druidSubclass

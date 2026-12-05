@@ -99,6 +99,11 @@ function filterText(filter: string[] | null, plural: boolean): string {
 
 function joinOr(arr: string[]): string {
     if (arr.length === 2) {
+        // "a creature you can see leaves your reach" + "a creature you can see enters your reach": share the long subject.
+        const w1 = arr[0].split(' '), w2 = arr[1].split(' ');
+        let k = 0;
+        while (k < w1.length && k < w2.length && w1[k] === w2[k]) k++;
+        if (k >= 3 && k < w2.length) return `${arr[0]} or ${w2.slice(k).join(' ')}`;
         const m1 = arr[0].match(/^([a-z]+)\s+(.+)$/i);
         const m2 = arr[1].match(/^([a-z]+)\s+(.+)$/i);
         if (m1 && m2 && m1[1].toLowerCase() === m2[1].toLowerCase()) return `${arr[0]} or ${m2[2]}`;

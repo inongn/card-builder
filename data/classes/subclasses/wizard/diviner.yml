@@ -1,6 +1,6 @@
 id: diviner
 name: Diviner
-description: Part the veils of space and time as a Diviner, mastering spells of discernment, foresight, and truth.
+summary: Part the veils of space and time as a Diviner, mastering spells of discernment, foresight, and truth.
 type: Folder
 tags:
   - wizardSubclass

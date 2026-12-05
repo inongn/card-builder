@@ -2,7 +2,7 @@ id: goliath
 name: Goliath
 tags:
   - species
-description: Towering descendants of giants who command supernatural martial boons and sudden growth.
+summary: Towering descendants of giants who command supernatural martial boons and sudden growth.
 type: Folder
 children:
   - id: goliathSpeed

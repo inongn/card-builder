@@ -2,7 +2,7 @@ id: triton
 name: Triton
 tags:
   - species
-description: Aquatic guardians from the Plane of Water who defend both ocean depths and surface shores.
+summary: Aquatic guardians from the Plane of Water who defend both ocean depths and surface shores.
 type: Folder
 children:
   - type: Effect

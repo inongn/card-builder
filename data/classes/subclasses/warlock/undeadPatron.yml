@@ -1,6 +1,6 @@
 id: undeadPatron
 name: Undead Patron
-description: Make a pact with a legendary undead entity, gaining dreadful powers to ward off death and terrify foes.
+summary: Make a pact with a legendary undead entity, gaining dreadful powers to ward off death and terrify foes.
 tags:
   - warlockSubclass
 type: Folder

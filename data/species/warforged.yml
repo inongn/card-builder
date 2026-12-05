@@ -2,7 +2,7 @@ id: warforged
 name: Warforged
 tags:
   - species
-description: Mechanical beings, infused with alchemical fluids and wooden-metal bodies capable of pain and emotion.
+summary: Mechanical beings, infused with alchemical fluids and wooden-metal bodies capable of pain and emotion.
 type: Folder
 children:
   - id: speed

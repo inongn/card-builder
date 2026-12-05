@@ -135,6 +135,10 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                 case 'Reference': checkReference(node, p, nodeId); break;
                 case 'Slot': checkSlot(node, p, nodeId); break;
                 case 'Activity': checkActivity(node, p, nodeId); break;
+                case 'Folder':
+                    // The builder list shows a Folder's `summary`; `description` is only read for Traits.
+                    if (node.description !== undefined) report('error', 'folder-description', f, [...p, 'description'], nodeId, 'Folder has a `description`, which is not used: write a one-sentence `summary`');
+                    break;
                 case 'Statblock': checkStatblock(node, p, nodeId); break;
                 default: break;
             }

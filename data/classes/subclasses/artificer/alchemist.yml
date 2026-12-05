@@ -1,6 +1,6 @@
 id: alchemist
 name: Alchemist
-description: Combine reagents to produce magical effects, using creations to give life and to leech it away.
+summary: Combine reagents to produce magical effects, using creations to give life and to leech it away.
 type: Folder
 tags:
   - artificerSubclass

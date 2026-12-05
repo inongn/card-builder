@@ -1,6 +1,6 @@
 id: psion
 name: Psion
-description: Masters of psionic power who weave magic and extraordinary powers through the raw force of their minds.
+summary: Masters of psionic power who weave magic and extraordinary powers through the raw force of their minds.
 tags:
   - class
 type: Folder

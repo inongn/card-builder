@@ -1,6 +1,6 @@
 id: shadow
 name: Shadow Sorcery
-description: Draw magic from the Shadowfell to command darkness, wrap yourself in gloom, and summon foul beasts.
+summary: Draw magic from the Shadowfell to command darkness, wrap yourself in gloom, and summon foul beasts.
 tags:
   - sorcererSubclass
 type: Folder

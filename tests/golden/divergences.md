@@ -338,3 +338,25 @@ Compared per level against the previous baseline, keyed by activity / resource /
   because `pactOfTheChainFolder` is now a Folder (a chosen Folder option is not in the recipe path, an Attribute option is). Saved characters with that pick lose the
   familiar choice. Codec corpus: `encoded` strings of the 6 samples whose recipes changed (`samples:generate`); `storedEncodedDecodesToRecipe` follows.
 - **Formatter corpus** (82 files): the text of the activities above; `statblocks` gain the three Giant Insect statblocks (6 samples).
+
+## Follow-up bug list: renderer wording, thrown weapons, rules fixes, Folder summaries (ui-polish)
+
+Baseline regenerated after reviewing every diff (grouped by category; all intended):
+
+- **Thrown melee weapons** (Dagger, Handaxe, Javelin, Light Hammer, Spear, Trident): `range` and `mechanic.target.range` are `5 feet` (was 20/30 feet) and
+  `mechanic.attack.thrown {normal, long}` is new. Text: "Melee Attack Roll: +3, range 20 feet" -> "reach 5 feet (thrown, range 20/60 feet)" (ES "alcance de 5 pies (arrojadiza, alcance 20/60 pies)").
+  engine corpus (all samples with the weapon, fuzz, debug list) and formatter corpus.
+- **Touch attacks** (Chill Touch, formatter only): "reach Touch" -> "Touch" (ES "alcance de Toque" -> "Toque").
+- **Chromatic Orb** text: "a different the target" -> "a different target" (EN only; ES already read fine).
+- **Mage Armor**: payload `value: $(13 + stats.dex.mod)` -> `value: 13` + `abilityModifier: dex` (engine, 21 files); text "base AC becomes 13" -> "base AC becomes 13 plus its Dexterity modifier" (ES "... de 13 más su modificador de Destreza").
+- **Telepathic Speech** (Aberrant Sorcerer): target `single`/`filter` -> `self`, new text "You form a telepathic connection with one creature you can see within 30 feet; you can communicate telepathically with it while ..., N mile(s)/miles ..." (the `mile(s)` is now singular or plural); ES text updated by key.
+- **Unarmed damage**: Unarmed Strike dice bonus `Math.max(1, melee.bonus)` -> `1 + melee.bonus`; Martial Arts and Bard Dance `Math.max(1, finesse.bonus)` -> `finesse.bonus`
+  (the floor is gone). Texts change only for a negative modifier (druid_sea "1" -> "0 Bludgeoning damage") or, for Unarmed Strike, by +1 for a positive Strength modifier (fighter_banneret 4 -> 5).
+- **Fast Movement**: gated on the new `attributes.heavyArmorWorn` flag; the attribute is in every sample's `attributes` (false) and set by Chain Mail, Ring Mail, Splint and Plate. No sample wears Heavy armor with Fast Movement, so no speed changes.
+- **Breath Weapon** (Dragonborn, 8 samples): `mechanic` changes from one `save` block to `mode: choice` with a Cone and a Line block; text gains "Choose one of the following:" and the two named blocks (ES labels Cono / Línea).
+- **Opportunity Attack / Polearm Master**: trigger event `leave_area` -> `leave_reach` (Polearm Master: `leave_reach`, `enter_reach`); text "When a creature leaves the area" -> "When a creature you can see leaves your reach" (Polearm: "... leaves your reach or enters your reach"). ES "Cuando una criatura que puedas ver abandona tu alcance".
+- **Countercharm**: the trigger now prints its `saveFilter.text` ("... fail a saving throw against an effect that applies the Charmed or Frightened condition").
+- **Divine Smite** (7 samples + upcast texts): new `text` payload "if the target is a Fiend or an Undead, it takes an extra 1d8 Radiant damage" (ES "si el objetivo es un Infernal o un No Muerto, recibe 1d8 de daño radiante adicional"), also in every `upcast.maxSlotN` / `pactN` text.
+- **Unresolved attributes (debug list only)**: an expression that is a bare `$(attributes.x)` which the context character does not have now prints `[x]` (`1d[superiorityDie]`) instead of `1d$(attributes.superiorityDie)` (about 70 activities in `formatter/debug-all-activities`, EN and ES). Sample characters are unchanged.
+- **Martial Weapon Training** (new general feat): inserted in the feat options, so the builder corpus (124 files) shifts later `slotOptions[].options[]` entries by one (ids, `requirementText`, `disabledReason`, `isDisabled` compare by index).
+- **Folders**: 131 Folders moved `description` -> first-sentence `summary` (the ES `description` became `summary` as well). No golden field changes (the builder corpus does not carry the Folder text).

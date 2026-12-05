@@ -1,6 +1,6 @@
 id: shadows
 name: Warrior of Shadow
-description: Practice stealth and subterfuge by harnessing Shadowfell power to hide, shadow-leap, and become wraithlike.
+summary: Practice stealth and subterfuge by harnessing Shadowfell power to hide, shadow-leap, and become wraithlike.
 tags:
   - monkSubclass
 type: Folder

@@ -1,6 +1,6 @@
 id: seer
 name: Seer
-description: Master the stream of time and foresight, slipping through attacks, guiding allies, and altering outcomes.
+summary: Master the stream of time and foresight, slipping through attacks, guiding allies, and altering outcomes.
 type: Folder
 tags:
   - psionSubclass

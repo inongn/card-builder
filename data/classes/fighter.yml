@@ -1,6 +1,6 @@
 id: fighter
 name: Fighter
-description: Unmatched martial experts skilled with every weapon and armor to dominate the battlefield.
+summary: Unmatched martial experts skilled with every weapon and armor to dominate the battlefield.
 tags:
   - class
 type: Folder

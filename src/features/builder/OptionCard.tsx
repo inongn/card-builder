@@ -56,18 +56,9 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
             return resolveOptionSummary(characterData, rawSummary);
         }
 
-        // An Activity shows its summary only (its mechanic is on the sheet; weapons have the chip line); `description` is not used on activities.
-        if (fullOpt.type === 'Activity') return '';
-
-        // Other nodes (features, traits, species...) fall back to the first sentence of their description.
-        const rawText = localize(fullOpt.id, 'description', fullOpt.description);
-        if (!rawText) return '';
-
-        const evaluated = resolveOptionSummary(characterData, rawText);
-
-        const clean = evaluated;
-        const match = clean.match(/^.*?[.!?](?:\s|$)/);
-        return match ? match[0].trim() : clean;
+        // Every option shows its `summary` only: Activities have no `description`, Folders carry a summary instead
+        // (`data:check` rejects a Folder `description`), and Trait descriptions are the sheet body, not a list line.
+        return '';
     }, [fullOpt, characterData, localize]);
 
     const displayName = localize(option.id, 'name', option.displayName || option.name);

@@ -35,8 +35,10 @@ Settled rules this guide relies on:
   A `{type: narrative, source: summary}` payload prints the `summary` inside
   the mechanic; an Activity with no mechanic prints the first line of its
   `summary`. The builder option list shows the `summary` of an Activity
-  (weapons show their chip line instead); other nodes (Folders, Traits)
-  still use `summary`, falling back to the first sentence of `description`.
+  (weapons show their chip line instead); other options (Folders, feats,
+  species...) show their `summary` too. A Folder has **no** `description`
+  (`data:check` rejects it: `folder-description`); a Trait keeps its
+  `description` as the sheet/print body and the builder does not read it.
 - Statblock `cr`/`challenge` is being dropped while `languages` and
   `vulnerabilities` are rendered.
 - The level cap is 8 (no content above level 8, every `progression(...)`

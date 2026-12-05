@@ -2,7 +2,7 @@ id: satyr
 name: Satyr
 tags:
   - species
-description: Fey revelers with goatlike legs whose music and magic thrive on unbridled joy.
+summary: Fey revelers with goatlike legs whose music and magic thrive on unbridled joy.
 type: Folder
 children:
   - type: Effect

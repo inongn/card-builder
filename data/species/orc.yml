@@ -2,7 +2,7 @@ id: orc
 name: Orc
 tags:
   - species
-description: Strong, driven warriors endowed with Gruumsh's endurance, unyielding grit, and darkvision.
+summary: Strong, driven warriors endowed with Gruumsh's endurance, unyielding grit, and darkvision.
 type: Folder
 children:
   - id: adrenalineRush

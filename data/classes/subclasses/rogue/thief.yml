@@ -1,6 +1,6 @@
 id: thief
 name: Thief
-description: Mix burglary and exploration, gaining abilities to delve into ruins and maximize magic item benefits.
+summary: Mix burglary and exploration, gaining abilities to delve into ruins and maximize magic item benefits.
 tags:
   - rogueSubclass
 type: Folder

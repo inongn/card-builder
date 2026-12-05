@@ -1,6 +1,6 @@
 id: merchant
 name: Merchant
-description: You learned the flow of trade, buying and selling goods across busy markets and caravans.
+summary: You learned the flow of trade, buying and selling goods across busy markets and caravans.
 tags:
   - background
 type: Folder

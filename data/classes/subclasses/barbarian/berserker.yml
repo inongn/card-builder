@@ -1,6 +1,6 @@
 id: berserker
 name: Path of the Berserker
-description: Direct your Rage toward violence, thrilling in untrammeled fury and the chaos of battle.
+summary: Direct your Rage toward violence, thrilling in untrammeled fury and the chaos of battle.
 tags:
   - barbarianSubclass
 type: Folder

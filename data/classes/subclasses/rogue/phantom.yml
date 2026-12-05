@@ -1,6 +1,6 @@
 id: phantom
 name: Phantom
-description: Slip between the living and dead, drawing on spectral power to strike with supernatural lethality.
+summary: Slip between the living and dead, drawing on spectral power to strike with supernatural lethality.
 tags:
   - rogueSubclass
 type: Folder

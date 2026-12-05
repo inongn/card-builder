@@ -1,6 +1,6 @@
 id: beastMaster
 name: Beast Master
-description: Form a mystical bond with a special animal, drawing on primal magic and deep natural connection.
+summary: Form a mystical bond with a special animal, drawing on primal magic and deep natural connection.
 tags:
   - rangerSubclass
 type: Folder

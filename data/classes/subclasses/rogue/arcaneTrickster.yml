@@ -1,6 +1,6 @@
 id: arcaneTrickster
 name: Arcane Trickster
-description: Enhance your stealth and agility with spells, learning magical tricks for burglary or pranks.
+summary: Enhance your stealth and agility with spells, learning magical tricks for burglary or pranks.
 tags:
   - rogueSubclass
 type: Folder

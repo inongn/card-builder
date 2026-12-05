@@ -1,6 +1,6 @@
 id: clockwork
 name: Clockwork Sorcery
-description: Channel the cosmic force of order, utilizing clockwork magic from Mechanus to manipulate reality.
+summary: Channel the cosmic force of order, utilizing clockwork magic from Mechanus to manipulate reality.
 type: Folder
 tags:
   - sorcererSubclass

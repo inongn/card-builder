@@ -1,6 +1,6 @@
 id: artillerist
 name: Artillerist
-description: Specialize in using magic to hurl energy, projectiles, and deadly explosions on the battlefield.
+summary: Specialize in using magic to hurl energy, projectiles, and deadly explosions on the battlefield.
 type: Folder
 tags:
   - artificerSubclass

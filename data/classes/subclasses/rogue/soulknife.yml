@@ -1,6 +1,6 @@
 id: soulknife
 name: Soulknife
-description: Strike with your mind, channeling innate psionic power to cut through physical and psychic barriers.
+summary: Strike with your mind, channeling innate psionic power to cut through physical and psychic barriers.
 tags:
   - rogueSubclass
 type: Folder

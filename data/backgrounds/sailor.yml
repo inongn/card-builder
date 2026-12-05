@@ -1,6 +1,6 @@
 id: sailor
 name: Sailor
-description: You braved ocean storms and foreign ports, forged by a life navigating swaying decks.
+summary: You braved ocean storms and foreign ports, forged by a life navigating swaying decks.
 tags:
   - background
 type: Folder

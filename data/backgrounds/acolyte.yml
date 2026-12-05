@@ -1,6 +1,6 @@
 id: acolyte
 name: Acolyte
-description: You devoted your youth to temple service, learning sacred rites and channeling divine favor.
+summary: You devoted your youth to temple service, learning sacred rites and channeling divine favor.
 tags:
   - background
 type: Folder

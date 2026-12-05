@@ -1,6 +1,6 @@
 id: battleMaster
 name: Battle Master
-description: Combine honed combat skills with academic study to master martial techniques passed down generations.
+summary: Combine honed combat skills with academic study to master martial techniques passed down generations.
 tags:
   - fighterSubclass
 type: Folder

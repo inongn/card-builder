@@ -1,6 +1,6 @@
 id: oathOfGlory
 name: Oath of Glory
-description: Embrace a destiny of greatness, leading companions to achieve immortal glory through heroic deeds.
+summary: Embrace a destiny of greatness, leading companions to achieve immortal glory through heroic deeds.
 tags:
   - paladinSubclass
 type: Folder

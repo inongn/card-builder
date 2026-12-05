@@ -1,6 +1,6 @@
 id: artisan
 name: Artisan
-description: You honed a craft in an artisan's workshop, gaining a sharp eye for detail and customer trade.
+summary: You honed a craft in an artisan's workshop, gaining a sharp eye for detail and customer trade.
 tags:
   - background
 type: Folder

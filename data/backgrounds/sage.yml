@@ -1,6 +1,6 @@
 id: sage
 name: Sage
-description: You spent long nights in ancient archives, devouring scrolls and mastering arcane lore.
+summary: You spent long nights in ancient archives, devouring scrolls and mastering arcane lore.
 tags:
   - background
 type: Folder

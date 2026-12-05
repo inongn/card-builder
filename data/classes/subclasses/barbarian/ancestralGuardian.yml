@@ -1,6 +1,6 @@
 id: ancestralGuardian
 name: Path of the Ancestral Guardian
-description: Commune with the spirits of your ancestors, calling them forth to shield allies and harass enemies.
+summary: Commune with the spirits of your ancestors, calling them forth to shield allies and harass enemies.
 type: Folder
 tags:
   - barbarianSubclass

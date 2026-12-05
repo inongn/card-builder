@@ -1,6 +1,6 @@
 id: eldritchKnight
 name: Eldritch Knight
-description: Combine martial mastery with a careful study of magic, casting spells to extend your combat skills.
+summary: Combine martial mastery with a careful study of magic, casting spells to extend your combat skills.
 tags:
   - fighterSubclass
 type: Folder

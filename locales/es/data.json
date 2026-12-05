@@ -1,11 +1,11 @@
 {
   "aasimar": {
     "name": "Aasimar",
-    "description": "Mortales que llevan una chispa de los Planos Superiores, trayendo luz, curación y furia celestial."
+    "summary": "Mortales que llevan una chispa de los Planos Superiores, trayendo luz, curación y furia celestial."
   },
   "aberrant": {
     "name": "Hechicería Aberrante",
-    "description": "Empuña poder psiónico concedido por una influencia alienígena, tocando mentes y alterando el mundo a tu alrededor."
+    "summary": "Empuña poder psiónico concedido por una influencia alienígena, tocando mentes y alterando el mundo a tu alrededor."
   },
   "aberrantSpiritBeholderkin": {
     "name": "Espíritu Aberrante (Contemplador)"
@@ -34,7 +34,7 @@
   },
   "abjurer": {
     "name": "Abjurador",
-    "description": "Centra tu estudio mágico en conjuros que bloquean, destierran y protegen, resguardando contra el daño mágico."
+    "summary": "Centra tu estudio mágico en conjuros que bloquean, destierran y protegen, resguardando contra el daño mágico."
   },
   "abyssalRealm": {
     "name": "Reino Abisal"
@@ -58,7 +58,7 @@
   },
   "acolyte": {
     "name": "Acólito",
-    "description": "Dedicaste tu juventud al servicio del templo, aprendiendo ritos sagrados y canalizando el favor divino."
+    "summary": "Dedicaste tu juventud al servicio del templo, aprendiendo ritos sagrados y canalizando el favor divino."
   },
   "acrobatics": {
     "name": "Acrobacias"
@@ -111,7 +111,7 @@
   },
   "alchemist": {
     "name": "Alquimista",
-    "description": "Combina reactivos para producir efectos mágicos, usando creaciones para dar vida y arrebatarla."
+    "summary": "Combina reactivos para producir efectos mágicos, usando creaciones para dar vida y arrebatarla."
   },
   "alchemistsTools": {
     "name": "Suministros de alquimista"
@@ -130,7 +130,7 @@
   },
   "ancestralGuardian": {
     "name": "Senda del Guardián Ancestral",
-    "description": "Comunícate con los espíritus de tus ancestros, invocándolos para proteger aliados y acosar enemigos."
+    "summary": "Comunícate con los espíritus de tus ancestros, invocándolos para proteger aliados y acosar enemigos."
   },
   "animal_handling": {
     "name": "Trato con Animales"
@@ -186,7 +186,7 @@
   },
   "arcaneArcher": {
     "name": "Arquero Arcano",
-    "description": "Estudia un método único de arquería élfica que entreteje magia en los disparos para crear efectos sobrenaturales."
+    "summary": "Estudia un método único de arquería élfica que entreteje magia en los disparos para crear efectos sobrenaturales."
   },
   "arcaneArcherLoreCantrip": {
     "name": "Truco de Tradición de Arquero Arcano"
@@ -218,7 +218,7 @@
   },
   "arcaneTrickster": {
     "name": "Embaucador Arcano",
-    "description": "Mejora tu sigilo y agilidad con conjuros, aprendiendo trucos mágicos para robos o bromas."
+    "summary": "Mejora tu sigilo y agilidad con conjuros, aprendiendo trucos mágicos para robos o bromas."
   },
   "arcaneTricksterCantrips": {
     "name": "Trucos de Embaucador Arcano"
@@ -246,7 +246,7 @@
   },
   "archfeyPatron": {
     "name": "Patrón Archifeérico",
-    "description": "Extrae poder de Feywild, forjando un pacto con un poderoso archifeérico para tejer una magia alegre y cautivadora."
+    "summary": "Extrae poder de Feywild, forjando un pacto con un poderoso archifeérico para tejer una magia alegre y cautivadora."
   },
   "aridLand": {
     "name": "Terreno árido",
@@ -260,7 +260,7 @@
   },
   "armorer": {
     "name": "Armero",
-    "description": "Modifica la armadura para que funcione como una segunda piel, mejorando la magia, los ataques y generando defensa."
+    "summary": "Modifica la armadura para que funcione como una segunda piel, mejorando la magia, los ataques y generando defensa."
   },
   "armorModel": {
     "name": "Modelo de Armadura"
@@ -279,7 +279,7 @@
   },
   "artificer": {
     "name": "Artífice",
-    "description": "Maestros de la invención que utilizan el ingenio y la magia para infundir un poder extraordinario a los objetos."
+    "summary": "Maestros de la invención que utilizan el ingenio y la magia para infundir un poder extraordinario a los objetos."
   },
   "artificerCantrips": {
     "name": "Trucos de Artífice"
@@ -295,11 +295,11 @@
   },
   "artillerist": {
     "name": "Artillero",
-    "description": "Especialízate en usar magia para arrojar energía, proyectiles y explosiones mortales en el campo de batalla."
+    "summary": "Especialízate en usar magia para arrojar energía, proyectiles y explosiones mortales en el campo de batalla."
   },
   "artisan": {
     "name": "Artesano",
-    "description": "Perfeccionaste un oficio en el taller de un artesano, ganando un ojo agudo para el detalle y el comercio con los clientes."
+    "summary": "Perfeccionaste un oficio en el taller de un artesano, ganando un ojo agudo para el detalle y el comercio con los clientes."
   },
   "artisansTools": {
     "name": "Herramientas de artesano"
@@ -313,7 +313,7 @@
   },
   "assassin": {
     "name": "Asesino",
-    "description": "Utiliza el sigilo, el veneno y el disfraz para eliminar a los enemigos con una eficacia letal como asesino entrenado."
+    "summary": "Utiliza el sigilo, el veneno y el disfraz para eliminar a los enemigos con una eficacia letal como asesino entrenado."
   },
   "astralEntityCrystal": {
     "name": "Espíritu Psiónico (Entidad de Cristal)"
@@ -409,14 +409,14 @@
   },
   "banneret": {
     "name": "Abanderado",
-    "description": "Reúne a los aliados para luchar contra el mal como un dechado de valor, utilizando presencia inspiradora y diplomacia."
+    "summary": "Reúne a los aliados para luchar contra el mal como un dechado de valor, utilizando presencia inspiradora y diplomacia."
   },
   "bansheesWail": {
     "name": "Lamento de la Banshee"
   },
   "barbarian": {
     "name": "Bárbaro",
-    "description": "Feroces guerreros impulsados por la furia primigenia, personificando la ferocidad y la resistencia salvaje de la naturaleza."
+    "summary": "Feroces guerreros impulsados por la furia primigenia, personificando la ferocidad y la resistencia salvaje de la naturaleza."
   },
   "barbarianSkillProficiencies": {
     "name": "Competencias en Habilidades de Bárbaro"
@@ -426,7 +426,7 @@
   },
   "bard": {
     "name": "Bardo",
-    "description": "Inspiradores intérpretes que tejen magia en la música, las palabras y el saber para manipular el combate y la mente."
+    "summary": "Inspiradores intérpretes que tejen magia en la música, las palabras y el saber para manipular el combate y la mente."
   },
   "bardCantrips": {
     "name": "Trucos de Bardo"
@@ -453,14 +453,14 @@
   },
   "battleMaster": {
     "name": "Maestro de Batalla",
-    "description": "Combina habilidades de combate perfeccionadas con el estudio académico para dominar técnicas marciales transmitidas por generaciones."
+    "summary": "Combina habilidades de combate perfeccionadas con el estudio académico para dominar técnicas marciales transmitidas por generaciones."
   },
   "battleMedic": {
     "name": "Médico de Batalla"
   },
   "battleSmith": {
     "name": "Herrero de Batalla",
-    "description": "Combina protección y curación, acompañado por un leal Defensor de Acero de tu propia creación."
+    "summary": "Combina protección y curación, acompañado por un leal Defensor de Acero de tu propia creación."
   },
   "beaconOfHope": {
     "name": "Señal de esperanza",
@@ -471,7 +471,7 @@
   },
   "beastMaster": {
     "name": "Maestro de las Bestias",
-    "description": "Forma un vínculo místico con un animal especial, recurriendo a la magia primigenia y a una profunda conexión natural."
+    "summary": "Forma un vínculo místico con un animal especial, recurriendo a la magia primigenia y a una profunda conexión natural."
   },
   "beastOfTheLand": {
     "name": "Bestia de la Tierra"
@@ -507,7 +507,7 @@
   },
   "berserker": {
     "name": "Senda del berserker",
-    "description": "Los bárbaros que recorren la senda del berserker ponen su furia principalmente al servicio de la violencia. Su senda se asienta en una rabia sin cortapisas y estos bárbaros se embriagan del caos del combate."
+    "summary": "Los bárbaros que recorren la senda del berserker ponen su furia principalmente al servicio de la violencia."
   },
   "berserkLashing": {
     "name": "Azote Enloquecido"
@@ -542,7 +542,7 @@
   },
   "bladesinger": {
     "name": "Cantor de la Hoja",
-    "description": "Domina una tradición mágica que mezcla el juego de espadas y la danza para canalizar magia en tus hojas cantarinas."
+    "summary": "Domina una tradición mágica que mezcla el juego de espadas y la danza para canalizar magia en tus hojas cantarinas."
   },
   "bladesingerSkillProficiencies": {
     "name": "Competencias en Habilidades de Cantor de la Hoja"
@@ -698,14 +698,14 @@
   },
   "cartographer": {
     "name": "Cartógrafo",
-    "description": "Navega y explora, usando tus creaciones para destacar amenazas, salvaguardar aliados y abrir portales."
+    "summary": "Navega y explora, usando tus creaciones para destacar amenazas, salvaguardar aliados y abrir portales."
   },
   "cartographersTools": {
     "name": "Herramientas de cartógrafo"
   },
   "celestialPatron": {
     "name": "Patrón Celestial",
-    "description": "Extrae poder de los Planos Superiores, forjando un pacto con entidades celestiales para empuñar la luz y la curación."
+    "summary": "Extrae poder de los Planos Superiores, forjando un pacto con entidades celestiales para empuñar la luz y la curación."
   },
   "celestialRevelation": {
     "name": "Revelación Celestial"
@@ -730,7 +730,7 @@
   },
   "champion": {
     "name": "Campeón",
-    "description": "Se centra en el desarrollo de la destreza marcial en su incansable afán de victoria para asestar golpes devastadores y alcanzar la gloria."
+    "summary": "Se centra en el desarrollo de la destreza marcial en su incansable afán de victoria para asestar golpes devastadores y alcanzar la gloria."
   },
   "channelDivinity": {
     "name": "Canalizar Divinidad",
@@ -749,7 +749,7 @@
   },
   "charlatan": {
     "name": "Charlatán",
-    "description": "Dominaste el arte de las estafas de taberna, vendiendo mentiras reconfortantes y bienes falsificados a los ingenuos."
+    "summary": "Dominaste el arte de las estafas de taberna, vendiendo mentiras reconfortantes y bienes falsificados a los ingenuos."
   },
   "charmedAdvantage": {
     "name": "Ventaja en estado Hechizado"
@@ -795,30 +795,30 @@
   },
   "circleOfPreservation": {
     "name": "Círculo de Preservación",
-    "description": "Defiende santuarios naturales, revitaliza la tierra dañada y protege a los aliados de elementos tóxicos u hostiles."
+    "summary": "Defiende santuarios naturales, revitaliza la tierra dañada y protege a los aliados de elementos tóxicos u hostiles."
   },
   "circleOfTheLand": {
     "name": "Círculo de la tierra",
-    "description": "El círculo de la tierra se compone de místicos y sabios que custodian ritos y conocimientos antiguos, susurrando secretos primordiales en lengua druídica."
+    "summary": "El círculo de la tierra se compone de místicos y sabios que custodian ritos y conocimientos antiguos, susurrando secretos primordiales en lengua druídica."
   },
   "circleOfTheLandType": {
     "name": "Tipo de terreno"
   },
   "circleOfTheMoon": {
     "name": "Círculo de la Luna",
-    "description": "Recurre a la magia lunar para transformarte en diversas bestias, cambiantes y poderosas como la luna."
+    "summary": "Recurre a la magia lunar para transformarte en diversas bestias, cambiantes y poderosas como la luna."
   },
   "circleOfTheSea": {
     "name": "Círculo del Mar",
-    "description": "Extrae poder de las tempestuosas fuerzas de océanos y tormentas, encarnando la ira de la naturaleza o la unidad mística."
+    "summary": "Extrae poder de las tempestuosas fuerzas de océanos y tormentas, encarnando la ira de la naturaleza o la unidad mística."
   },
   "circleOfTheStars": {
     "name": "Círculo de las Estrellas",
-    "description": "Rastrea patrones celestes para descubrir secretos cósmicos, aprovechando el poder de las constelaciones."
+    "summary": "Rastrea patrones celestes para descubrir secretos cósmicos, aprovechando el poder de las constelaciones."
   },
   "circleOfTheTitan": {
     "name": "Círculo del Titán",
-    "description": "Canaliza el poder cataclísmico de los monstruos gigantes, adoptando Formas de Titán colosales y desatando ondas de choque."
+    "summary": "Canaliza el poder cataclísmico de los monstruos gigantes, adoptando Formas de Titán colosales y desatando ondas de choque."
   },
   "clairvoyance": {
     "name": "Clarividencia",
@@ -838,7 +838,7 @@
   },
   "cleric": {
     "name": "Clérigo",
-    "description": "Campeones divinos que canalizan magia sagrada para curar aliados, castigar enemigos y servir a su deidad."
+    "summary": "Campeones divinos que canalizan magia sagrada para curar aliados, castigar enemigos y servir a su deidad."
   },
   "clericCantrips": {
     "name": "Trucos de Clérigo"
@@ -854,7 +854,7 @@
   },
   "clockwork": {
     "name": "Hechicería Mecánica",
-    "description": "Canaliza la fuerza cósmica del orden, utilizando magia mecánica de Mechanus para manipular la realidad."
+    "summary": "Canaliza la fuerza cósmica del orden, utilizando magia mecánica de Mechanus para manipular la realidad."
   },
   "clockworkDevice": {
     "name": "Dispositivo Mecánico"
@@ -1036,7 +1036,7 @@
   },
   "criminal": {
     "name": "Criminal",
-    "description": "Aprendiste a sobrevivir en callejones oscuros vaciando bolsillos, robando y siendo astuto en la calle."
+    "summary": "Aprendiste a sobrevivir en callejones oscuros vaciando bolsillos, robando y siendo astuto en la calle."
   },
   "crossbowExpert": {
     "name": "Experto en Ballestas",
@@ -1089,7 +1089,7 @@
   },
   "dance": {
     "name": "Colegio de la Danza",
-    "description": "Armoniza con el cosmos en movimiento a través de danzas ágiles, rápidas y elegantes que tejen magia."
+    "summary": "Armoniza con el cosmos en movimiento a través de danzas ágiles, rápidas y elegantes que tejen magia."
   },
   "dancingLights": {
     "name": "Luces danzantes",
@@ -1190,7 +1190,7 @@
   },
   "demonic": {
     "name": "Hechicería Demoníaca",
-    "description": "Extrae magia de una fisura hacia el Abismo, abriendo rupturas para canalizar el caótico poder demoníaco."
+    "summary": "Extrae magia de una fisura hacia el Abismo, abriendo rupturas para canalizar el caótico poder demoníaco."
   },
   "destructiveThoughts": {
     "name": "Pensamientos Destructivos",
@@ -1242,7 +1242,7 @@
   },
   "discipleOfLife": {
     "name": "Discípulo de la vida",
-    "description": "La criatura recupera $(2+(stats.wis.mod)) Puntos de Golpe adicionales."
+    "summary": "La criatura recupera $(2+(stats.wis.mod)) Puntos de Golpe adicionales."
   },
   "disengage": {
     "name": "Destrabarse",
@@ -1297,7 +1297,7 @@
   },
   "diviner": {
     "name": "Adivino",
-    "description": "Atraviesa los velos del espacio y el tiempo como Adivino, dominando conjuros de discernimiento, previsión y verdad."
+    "summary": "Atraviesa los velos del espacio y el tiempo como Adivino, dominando conjuros de discernimiento, previsión y verdad."
   },
   "divineSense": {
     "name": "Sentidos divinos"
@@ -1323,7 +1323,7 @@
   },
   "draconic": {
     "name": "Hechicería dracónica",
-    "description": "Empuña magia innata concedida por dragones, canalizando su antiguo poder en conjuros devastadores."
+    "summary": "Empuña magia innata concedida por dragones, canalizando su antiguo poder en conjuros devastadores."
   },
   "draconicAncestry": {
     "name": "Linaje dracónico"
@@ -1363,7 +1363,7 @@
   },
   "dragonborn": {
     "name": "Dracónido",
-    "description": "Descendientes de dragones metálicos y cromáticos con piel escamosa y armas de aliento elemental."
+    "summary": "Descendientes de dragones metálicos y cromáticos con piel escamosa y armas de aliento elemental."
   },
   "dragonsBreath": {
     "name": "Aliento de dragón",
@@ -1396,7 +1396,7 @@
   },
   "druid": {
     "name": "Druida",
-    "description": "Guardianes de la naturaleza que empuñan magia primigenia y cambian de forma en peligrosas bestias salvajes."
+    "summary": "Guardianes de la naturaleza que empuñan magia primigenia y cambian de forma en peligrosas bestias salvajes."
   },
   "druidCantrips": {
     "name": "Trucos de Druida"
@@ -1438,7 +1438,7 @@
   },
   "dwarf": {
     "name": "Enano",
-    "description": "Pueblo resistente forjado de piedra y metal, duradero como las montañas y con gran afinidad por la artesanía."
+    "summary": "Pueblo resistente forjado de piedra y metal, duradero como las montañas y con gran afinidad por la artesanía."
   },
   "dwarvenToughness": {
     "name": "Aguante enano"
@@ -1473,7 +1473,7 @@
   },
   "eldritchKnight": {
     "name": "Caballero Arcano",
-    "description": "Combina el dominio marcial con un cuidadoso estudio de la magia, lanzando conjuros para ampliar tus habilidades en combate."
+    "summary": "Combina el dominio marcial con un cuidadoso estudio de la magia, lanzando conjuros para ampliar tus habilidades en combate."
   },
   "eldritchKnightCantrips": {
     "name": "Trucos de Caballero Arcano"
@@ -1537,11 +1537,11 @@
   },
   "elements": {
     "name": "Guerrero de los Elementos",
-    "description": "Aprovecha el poder elemental para dar forma a los golpes, manifestar zarcillos de largo alcance y desatar estallidos devastadores."
+    "summary": "Aprovecha el poder elemental para dar forma a los golpes, manifestar zarcillos de largo alcance y desatar estallidos devastadores."
   },
   "elf": {
     "name": "Elfo",
-    "description": "Seres mágicos y longevos nacidos de Feywild que descansan en un trance meditativo en lugar de dormir."
+    "summary": "Seres mágicos y longevos nacidos de Feywild que descansan en un trance meditativo en lugar de dormir."
   },
   "elvenLineage": {
     "name": "Linaje élfico"
@@ -1600,7 +1600,7 @@
   },
   "entertainer": {
     "name": "Animador",
-    "description": "Viajaste con carnavales y ferias, cautivando multitudes con canciones, bailes y acrobacias."
+    "summary": "Viajaste con carnavales y ferias, cautivando multitudes con canciones, bailes y acrobacias."
   },
   "enthrall": {
     "name": "Embelesar",
@@ -1638,7 +1638,7 @@
   },
   "evoker": {
     "name": "Evocador",
-    "description": "Haces hincapié en el estudio de la magia capaz de crear poderosos efectos elementales, como llamas abrasadoras o violentos relámpagos."
+    "summary": "Haces hincapié en el estudio de la magia capaz de crear poderosos efectos elementales, como llamas abrasadoras o violentos relámpagos."
   },
   "exceptionalTraining": {
     "name": "Entrenamiento Excepcional"
@@ -1860,7 +1860,7 @@
   },
   "farmer": {
     "name": "Granjero",
-    "description": "Años cuidando cultivos y ganado te dieron paciencia, resistencia y un profundo respeto por la naturaleza."
+    "summary": "Años cuidando cultivos y ganado te dieron paciencia, resistencia y un profundo respeto por la naturaleza."
   },
   "fastCrafting": {
     "name": "Fabricación Rápida",
@@ -1919,7 +1919,7 @@
   },
   "feyWanderer": {
     "name": "Errante Feérico",
-    "description": "Encarna un misticismo feérico para alegrar corazones con risas jubilosas y sembrar el terror con destreza marcial."
+    "summary": "Encarna un misticismo feérico para alegrar corazones con risas jubilosas y sembrar el terror con destreza marcial."
   },
   "fiendishLegacy": {
     "name": "Legado infernal"
@@ -1939,14 +1939,14 @@
   },
   "fiendPatron": {
     "name": "Patrón infernal",
-    "description": "Tu pacto recurre a los Planos Inferiores, negociando con un señor demoníaco, archidiablo o infernal notable."
+    "summary": "Tu pacto recurre a los Planos Inferiores, negociando con un señor demoníaco, archidiablo o infernal notable."
   },
   "fiendVestige": {
     "name": "Vestigio Infernal"
   },
   "fighter": {
     "name": "Guerrero",
-    "description": "Expertos marciales inigualables hábiles con cualquier arma y armadura para dominar el campo de batalla."
+    "summary": "Expertos marciales inigualables hábiles con cualquier arma y armadura para dominar el campo de batalla."
   },
   "fighterskillproficiencies": {
     "name": "Competencias en Habilidades de Guerrero"
@@ -2127,7 +2127,7 @@
   },
   "gith": {
     "name": "Gith",
-    "description": "Viajeros planares forjados por un potencial psiónico ancestral, divididos entre los marciales Githyanki y los disciplinados Githzerai."
+    "summary": "Viajeros planares forjados por un potencial psiónico ancestral, divididos entre los marciales Githyanki y los disciplinados Githzerai."
   },
   "githLineage": {
     "name": "Linaje Gith"
@@ -2146,14 +2146,14 @@
   },
   "glamour": {
     "name": "Colegio del Glamour",
-    "description": "Entreteje hilos de belleza y terror de Feywild en tus actuaciones para envolverte en majestad."
+    "summary": "Entreteje hilos de belleza y terror de Feywild en tus actuaciones para envolverte en majestad."
   },
   "glassblowersTools": {
     "name": "Herramientas de soplador de vidrio"
   },
   "gloomStalker": {
     "name": "Acechador de la Penumbra",
-    "description": "Siéntete como en casa en los lugares más oscuros, empuñando la magia de Shadowfell para combatir a los enemigos que acechan en la oscuridad."
+    "summary": "Siéntete como en casa en los lugares más oscuros, empuñando la magia de Shadowfell para combatir a los enemigos que acechan en la oscuridad."
   },
   "glyphOfWarding": {
     "name": "Glifo custodio",
@@ -2161,7 +2161,7 @@
   },
   "gnome": {
     "name": "Gnomo",
-    "description": "Gente menuda e inventiva imbuida de asombro salvaje, agudo intelecto y magia natural."
+    "summary": "Gente menuda e inventiva imbuida de asombro salvaje, agudo intelecto y magia natural."
   },
   "gnomishLineage": {
     "name": "Linaje gnomo"
@@ -2178,7 +2178,7 @@
   },
   "goliath": {
     "name": "Goliat",
-    "description": "Imponentes descendientes de gigantes que dominan dones marciales sobrenaturales y crecimiento súbito."
+    "summary": "Imponentes descendientes de gigantes que dominan dones marciales sobrenaturales y crecimiento súbito."
   },
   "goodberry": {
     "name": "Buenas bayas",
@@ -2215,7 +2215,7 @@
   },
   "graveDomain": {
     "name": "Dominio de la Tumba",
-    "description": "Guarda el límite entre la vida y la muerte, recurriendo a energía transicional para sanar o castigar."
+    "summary": "Guarda el límite entre la vida y la muerte, recurriendo a energía transicional para sanar o castigar."
   },
   "graze": {
     "name": "Rozar"
@@ -2236,7 +2236,7 @@
   },
   "greatOldOnePatron": {
     "name": "Patrón del Gran Antiguo",
-    "description": "Extrae poder del Reino Lejano o de un dios primigenio incomprensible, dominando la magia cósmica que altera la mente."
+    "summary": "Extrae poder del Reino Lejano o de un dios primigenio incomprensible, dominando la magia cósmica que altera la mente."
   },
   "greatsword": {
     "name": "Espadón"
@@ -2257,7 +2257,7 @@
   },
   "guard": {
     "name": "Guardia",
-    "description": "Pasaste largas guardias en las murallas de la ciudad, entrenado para detectar merodeadores y mantener el orden urbano."
+    "summary": "Pasaste largas guardias en las murallas de la ciudad, entrenado para detectar merodeadores y mantener el orden urbano."
   },
   "guardianModel": {
     "name": "Guardián",
@@ -2273,7 +2273,7 @@
   },
   "guide": {
     "name": "Guía",
-    "description": "Creciste explorando tierras salvajes indómitas, guiando a los viajeros a través de fronteras peligrosas."
+    "summary": "Creciste explorando tierras salvajes indómitas, guiando a los viajeros a través de fronteras peligrosas."
   },
   "guidedPrecision": {
     "name": "Precisión Guiada"
@@ -2301,7 +2301,7 @@
   },
   "halfling": {
     "name": "Mediano",
-    "description": "Gente pequeña y ágil bendecida con una suerte extraordinaria, valentía y amor por el hogar."
+    "summary": "Gente pequeña y ágil bendecida con una suerte extraordinaria, valentía y amor por el hogar."
   },
   "halflingNimbleness": {
     "name": "Agilidad de mediano",
@@ -2395,7 +2395,7 @@
   },
   "hermit": {
     "name": "Ermitaño",
-    "description": "Viviste en tranquila soledad lejos de la civilización, contemplando la creación y los misterios salvajes."
+    "summary": "Viviste en tranquila soledad lejos de la civilización, contemplando la creación y los misterios salvajes."
   },
   "heroism": {
     "name": "Heroísmo",
@@ -2450,7 +2450,7 @@
   },
   "hollowWarden": {
     "name": "Celador Hueco",
-    "description": "Extrae poder de horrores antiguos para hacer crecer armadura de corteza y desatar la venganza primigenia y aterradora de la naturaleza."
+    "summary": "Extrae poder de horrores antiguos para hacer crecer armadura de corteza y desatar la venganza primigenia y aterradora de la naturaleza."
   },
   "hordeBreaker": {
     "name": "Destructor de hordas",
@@ -2462,7 +2462,7 @@
   },
   "human": {
     "name": "Humano",
-    "description": "Mortales ambiciosos y llenos de recursos cuyos diversos talentos los impulsan a través de todos los reinos."
+    "summary": "Mortales ambiciosos y llenos de recursos cuyos diversos talentos los impulsan a través de todos los reinos."
   },
   "hungeringMightHeal": {
     "name": "Poder Hambriento"
@@ -2473,7 +2473,7 @@
   },
   "hunter": {
     "name": "Cazador",
-    "description": "Acechas a tus presas en las tierras salvajes y en otros lugares, empleando tus habilidades de cazador para proteger la naturaleza y a la gente."
+    "summary": "Acechas a tus presas en las tierras salvajes y en otros lugares, empleando tus habilidades de cazador para proteger la naturaleza y a la gente."
   },
   "huntersLore": {
     "name": "Tradición del Cazador"
@@ -2513,7 +2513,7 @@
   },
   "illusionist": {
     "name": "Ilusionista",
-    "description": "Especialízate en magia que deslumbra los sentidos y engaña la mente, elaborando ilusiones que parecen completamente reales."
+    "summary": "Especialízate en magia que deslumbra los sentidos y engaña la mente, elaborando ilusiones que parecen completamente reales."
   },
   "illusoryScript": {
     "name": "Texto ilusorio",
@@ -2715,14 +2715,14 @@
   },
   "knowledgeDomain": {
     "name": "Dominio del Conocimiento",
-    "description": "Valora el aprendizaje y la información, utilizando percepciones divinas para descubrir secretos e influir en las mentes."
+    "summary": "Valora el aprendizaje y la información, utilizando percepciones divinas para descubrir secretos e influir en las mentes."
   },
   "knowYourEnemy": {
     "name": "Conoce a tu Enemigo"
   },
   "lament": {
     "name": "Senda del Lamento",
-    "description": "Recurre a espíritus de difuntos enlutados, desatando su dolor en chillidos y ataques aterradores."
+    "summary": "Recurre a espíritus de difuntos enlutados, desatando su dolor en chillidos y ataques aterradores."
   },
   "lance": {
     "name": "Lanza de caballería"
@@ -2753,7 +2753,7 @@
   },
   "leonin": {
     "name": "Leonino",
-    "description": "Feroces cazadores de pelaje dorado que valoran el orgullo, la destreza marcial y una feroz independencia."
+    "summary": "Feroces cazadores de pelaje dorado que valoran el orgullo, la destreza marcial y una feroz independencia."
   },
   "leoninSkillProficiency": {
     "name": "Competencia en Habilidades de Proeza Leonina"
@@ -2805,7 +2805,7 @@
   },
   "lifeDomain": {
     "name": "Dominio de la vida",
-    "description": "Se centra en la energía positiva que ayuda a sustentar la vida en el multiverso. Eres un maestro de la curación que emplea la fuerza vital para sanar."
+    "summary": "Se centra en la energía positiva que ayuda a sustentar la vida en el multiverso."
   },
   "lifeDomainVestige": {
     "name": "Dominio de la Vida",
@@ -2830,7 +2830,7 @@
   },
   "lightDomain": {
     "name": "Dominio de la Luz",
-    "description": "Enfatiza el poder divino del fuego abrasador y la revelación, quemando la oscuridad y ahuyentando las mentiras."
+    "summary": "Enfatiza el poder divino del fuego abrasador y la revelación, quemando la oscuridad y ahuyentando las mentiras."
   },
   "lightDomainVestige": {
     "name": "Dominio de la Luz",
@@ -2895,7 +2895,7 @@
   },
   "lore": {
     "name": "Colegio del conocimiento",
-    "description": "Recaba conjuros y secretos de diversas fuentes, explorando las profundidades del conocimiento mágico y ritos místicos."
+    "summary": "Recaba conjuros y secretos de diversas fuentes, explorando las profundidades del conocimiento mágico y ritos místicos."
   },
   "loreKnowledge": {
     "name": "Competencia en Habilidades de Tradición"
@@ -3096,11 +3096,11 @@
   },
   "merchant": {
     "name": "Mercader",
-    "description": "Aprendiste el flujo del comercio, comprando y vendiendo bienes en ajetreados mercados y caravanas."
+    "summary": "Aprendiste el flujo del comercio, comprando y vendiendo bienes en ajetreados mercados y caravanas."
   },
   "mercy": {
     "name": "Guerrero de la Misericordia",
-    "description": "Manipula la fuerza vital como un médico errante enmascarado, actuando como un portador sin rostro de vida y muerte."
+    "summary": "Manipula la fuerza vital como un médico errante enmascarado, actuando como un portador sin rostro de vida y muerte."
   },
   "message": {
     "name": "Mensaje",
@@ -3112,7 +3112,7 @@
   },
   "metamorph": {
     "name": "Metamorfo",
-    "description": "Esculpe psíquicamente la vida y la carne, moldeando tu cuerpo para convertirlo en el arma y recipiente supremo de poder psiónico."
+    "summary": "Esculpe psíquicamente la vida y la carne, moldeando tu cuerpo para convertirlo en el arma y recipiente supremo de poder psiónico."
   },
   "mindMagic": {
     "name": "Magia Mental"
@@ -3131,7 +3131,7 @@
   },
   "minotaur": {
     "name": "Minotauro",
-    "description": "Poderosos humanoides con cuernos dotados de un sentido de orientación infalible y una carga implacable."
+    "summary": "Poderosos humanoides con cuernos dotados de un sentido de orientación infalible y una carga implacable."
   },
   "mirrorImage": {
     "name": "Imagen múltiple",
@@ -3154,7 +3154,7 @@
   },
   "monk": {
     "name": "Monje",
-    "description": "Artistas marciales ascéticos que aprovechan el enfoque interior para golpear con velocidad y precisión relámpago."
+    "summary": "Artistas marciales ascéticos que aprovechan el enfoque interior para golpear con velocidad y precisión relámpago."
   },
   "monkSkillProficiencies": {
     "name": "Competencias en Habilidades de Monje"
@@ -3167,7 +3167,7 @@
   },
   "moon": {
     "name": "Colegio de la Luna",
-    "description": "Busca inspiración en las fases lunares, mezclando secretos de la luz de la luna con magia marcial y druídica."
+    "summary": "Busca inspiración en las fases lunares, mezclando secretos de la luz de la luna con magia marcial y druídica."
   },
   "moonbeam": {
     "name": "Rayo de luna",
@@ -3219,7 +3219,7 @@
   },
   "mysticArts": {
     "name": "Guerrero de las Artes Místicas",
-    "description": "Empuña magia para complementar la habilidad marcial, aprovechando un enfoque sobrenatural para potenciar capacidades mágicas y físicas."
+    "summary": "Empuña magia para complementar la habilidad marcial, aprovechando un enfoque sobrenatural para potenciar capacidades mágicas y físicas."
   },
   "mysticArtsCantrips": {
     "name": "Trucos de Artes Místicas"
@@ -3262,7 +3262,7 @@
   },
   "necromancer": {
     "name": "Nigromante",
-    "description": "Explora las fuerzas cósmicas de la vida y la muerte, drenando la fuerza vital y alzando leales siervos muertos vivientes."
+    "summary": "Explora las fuerzas cósmicas de la vida y la muerte, drenando la fuerza vital y alzando leales siervos muertos vivientes."
   },
   "necromancerCommandFamiliar": {
     "name": "Comandar Familiar",
@@ -3285,7 +3285,7 @@
   },
   "noble": {
     "name": "Noble",
-    "description": "Criado entre la riqueza y la política de la corte, aprendiste liderazgo, etiqueta y privilegios."
+    "summary": "Criado entre la riqueza y la política de la corte, aprendiste liderazgo, etiqueta y privilegios."
   },
   "nondetection": {
     "name": "Indetectable",
@@ -3297,27 +3297,27 @@
   },
   "oathbreaker": {
     "name": "Rompejuramentos",
-    "description": "Rompe tus votos sagrados para perseguir ambiciones oscuras, extinguiendo la luz en tu corazón por poder demoníaco."
+    "summary": "Rompe tus votos sagrados para perseguir ambiciones oscuras, extinguiendo la luz en tu corazón por poder demoníaco."
   },
   "oathOfDevotion": {
     "name": "Juramento de entrega",
-    "description": "El juramento de entrega vincula al paladín con los ideales de la justicia y el orden, encarnando el ideal del caballero de brillante armadura."
+    "summary": "El juramento de entrega vincula al paladín con los ideales de la justicia y el orden, encarnando el ideal del caballero de brillante armadura."
   },
   "oathOfGenies": {
     "name": "Juramento de los Genios Nobles",
-    "description": "Jura lealtad a los Genios nobles, canalizando magia elemental antigua y empuñando una armadura divina infundida de elementos."
+    "summary": "Jura lealtad a los Genios nobles, canalizando magia elemental antigua y empuñando una armadura divina infundida de elementos."
   },
   "oathOfGlory": {
     "name": "Juramento de Gloria",
-    "description": "Abraza un destino de grandeza, guiando a tus compañeros a alcanzar la gloria inmortal a través de actos heroicos."
+    "summary": "Abraza un destino de grandeza, guiando a tus compañeros a alcanzar la gloria inmortal a través de actos heroicos."
   },
   "oathOfTheAncients": {
     "name": "Juramento de los Ancestros",
-    "description": "Atesora la luz, amando las cosas bellas y vivificantes del mundo por encima de todos los demás principios."
+    "summary": "Atesora la luz, amando las cosas bellas y vivificantes del mundo por encima de todos los demás principios."
   },
   "oathOfVengeance": {
     "name": "Juramento de Venganza",
-    "description": "Haz un compromiso solemne de dar caza y castigar implacablemente a aquellos que han cometido actos gravemente malignos."
+    "summary": "Haz un compromiso solemne de dar caza y castigar implacablemente a aquellos que han cometido actos gravemente malignos."
   },
   "observant": {
     "name": "Observador",
@@ -3340,7 +3340,7 @@
   },
   "openHand": {
     "name": "Guerrero de la mano abierta",
-    "description": "Maestros del combate sin armas, aprendiendo técnicas para empujar y derribar adversarios y manipular energía protectora."
+    "summary": "Maestros del combate sin armas, aprendiendo técnicas para empujar y derribar adversarios y manipular energía protectora."
   },
   "openHandTechnique": {
     "name": "Técnica de la mano abierta"
@@ -3351,7 +3351,7 @@
   },
   "orc": {
     "name": "Orco",
-    "description": "Guerreros fuertes y decididos dotados de la resistencia de Gruumsh, coraje inquebrantable y visión en la oscuridad."
+    "summary": "Guerreros fuertes y decididos dotados de la resistencia de Gruumsh, coraje inquebrantable y visión en la oscuridad."
   },
   "otherworldlyFamiliarAirCelestial": {
     "name": "$(meta.familiarname || meta.familiarName || 'Familiar de Otro Mundo')"
@@ -3450,7 +3450,7 @@
   },
   "paladin": {
     "name": "Paladín",
-    "description": "Guerreros sagrados vinculados por juramentos solemnes, castigando el mal con poder radiante y auras protectoras."
+    "summary": "Guerreros sagrados vinculados por juramentos solemnes, castigando el mal con poder radiante y auras protectoras."
   },
   "paladinSkillProficiencies": {
     "name": "Competencias en Habilidades de Paladín"
@@ -3564,7 +3564,7 @@
   },
   "phantom": {
     "name": "Fantasma",
-    "description": "Deslízate entre los vivos y los muertos, aprovechando el poder espectral para atacar con letalidad sobrenatural."
+    "summary": "Deslízate entre los vivos y los muertos, aprovechando el poder espectral para atacar con letalidad sobrenatural."
   },
   "phantomSteed": {
     "name": "Corcel fantasma",
@@ -3774,7 +3774,7 @@
   },
   "psion": {
     "name": "Psiónico",
-    "description": "Maestros del poder psiónico que tejen magia y facultades extraordinarias a través de la pura fuerza de sus mentes."
+    "summary": "Maestros del poder psiónico que tejen magia y facultades extraordinarias a través de la pura fuerza de sus mentes."
   },
   "psionCantrips": {
     "name": "Trucos de Psiónico"
@@ -3810,11 +3810,11 @@
   },
   "psiWarper": {
     "name": "Alterador Psíquico",
-    "description": "Sintoniza poderes psiónicos para manipular el espacio entre objetos, teletransportándose por los campos de batalla y alterando el espacio."
+    "summary": "Sintoniza poderes psiónicos para manipular el espacio entre objetos, teletransportándose por los campos de batalla y alterando el espacio."
   },
   "psiWarrior": {
     "name": "Guerrero Psíquico",
-    "description": "Despierta el poder de tu mente para aumentar el poderío físico, infundiendo ataques de armas con poder psiónico."
+    "summary": "Despierta el poder de tu mente para aumentar el poderío físico, infundiendo ataques de armas con poder psiónico."
   },
   "psychicBlade": {
     "name": "Hoja Psíquica"
@@ -3836,7 +3836,7 @@
   },
   "psykinetic": {
     "name": "Psicoquinético",
-    "description": "Moldea la fuerza psiónica como una herramienta maleable, erigiendo robustas barreras y golpeando con la fuerza de un ariete."
+    "summary": "Moldea la fuerza psiónica como una herramienta maleable, erigiendo robustas barreras y golpeando con la fuerza de un ariete."
   },
   "purifyFoodAndDrink": {
     "name": "Purificar comida y bebida",
@@ -3884,7 +3884,7 @@
   },
   "ranger": {
     "name": "Explorador",
-    "description": "Letales exploradores y rastreadores de tierras salvajes que combinan destreza marcial con magia de la naturaleza."
+    "summary": "Letales exploradores y rastreadores de tierras salvajes que combinan destreza marcial con magia de la naturaleza."
   },
   "rangerSkillProficiencies": {
     "name": "Competencias en Habilidades de Explorador"
@@ -3923,11 +3923,10 @@
   },
   "reanimator": {
     "name": "Reanimador",
-    "description": "Ensambla sirvientes a partir de cadáveres, transformando el oscuro arte de la nigromancia en una ciencia sombría."
+    "summary": "Ensambla sirvientes a partir de cadáveres, transformando el oscuro arte de la nigromancia en una ciencia sombría."
   },
   "reboundingField": {
-    "name": "Campo de Rebote",
-    "description": "El atacante debe hacer una tirada de salvación de Destreza (CD $(attributes.spellcasting.save)), sufriendo 1d$(attributes.psiDice)$(formatBonus(stats.int.mod)) de daño de Fuerza en un fallo, o la mitad en un éxito. Tú obtienes Puntos de Golpe Temporales iguales al daño infligido."
+    "name": "Campo de Rebote"
   },
   "recklessAttack": {
     "name": "Ataque Temerario",
@@ -4017,7 +4016,7 @@
   },
   "rogue": {
     "name": "Pícaro",
-    "description": "Astutos embaucadores que confían en el sigilo, la precisión y la vulnerabilidad para golpear eficazmente."
+    "summary": "Astutos embaucadores que confían en el sigilo, la precisión y la vulnerabilidad para golpear eficazmente."
   },
   "rogueExpertise1": {
     "name": "Pericia de Pícaro I"
@@ -4047,11 +4046,11 @@
   },
   "sage": {
     "name": "Erudito",
-    "description": "Pasaste largas noches en archivos antiguos, devorando pergaminos y dominando la tradición arcana."
+    "summary": "Pasaste largas noches en archivos antiguos, devorando pergaminos y dominando la tradición arcana."
   },
   "sailor": {
     "name": "Marinero",
-    "description": "Desafiaste las tormentas oceánicas y puertos extranjeros, forjado por una vida navegando en cubiertas oscilantes."
+    "summary": "Desafiaste las tormentas oceánicas y puertos extranjeros, forjado por una vida navegando en cubiertas oscilantes."
   },
   "salmon": {
     "name": "Aspecto de Salmón",
@@ -4066,7 +4065,7 @@
   },
   "satyr": {
     "name": "Sátiro",
-    "description": "Juerguistas feéricos con patas de cabra cuya música y magia florecen con el júbilo desenfrenado."
+    "summary": "Juerguistas feéricos con patas de cabra cuya música y magia florecen con el júbilo desenfrenado."
   },
   "savageAttacker": {
     "name": "Atacante salvaje",
@@ -4084,7 +4083,7 @@
   },
   "scion": {
     "name": "Vástago",
-    "description": "Canaliza poder oscuro a través de aspectos de pavor malévolos, cambiando tu lealtad para desatar magia siniestra."
+    "summary": "Canaliza poder oscuro a través de aspectos de pavor malévolos, cambiando tu lealtad para desatar magia siniestra."
   },
   "scorchingRay": {
     "name": "Rayo abrasador",
@@ -4092,7 +4091,7 @@
   },
   "scribe": {
     "name": "Escriba",
-    "description": "Te entrenaste en scriptoriums copiando textos raros, desarrollando una precisión meticulosa y habilidad caligráfica."
+    "summary": "Te entrenaste en scriptoriums copiando textos raros, desarrollando una precisión meticulosa y habilidad caligráfica."
   },
   "sculptSpells": {
     "name": "Esculpir conjuros",
@@ -4133,7 +4132,7 @@
   },
   "seer": {
     "name": "Vidente",
-    "description": "Domina el flujo del tiempo y la previsión, eludiendo ataques, guiando a tus aliados y alterando los resultados."
+    "summary": "Domina el flujo del tiempo y la previsión, eludiendo ataques, guiando a tus aliados y alterando los resultados."
   },
   "sending": {
     "name": "Recado",
@@ -4158,14 +4157,14 @@
   },
   "shadow": {
     "name": "Hechicería Sombría",
-    "description": "Extrae magia de Shadowfell para controlar la oscuridad, envolverte en penumbra y convocar bestias inmundas."
+    "summary": "Extrae magia de Shadowfell para controlar la oscuridad, envolverte en penumbra y convocar bestias inmundas."
   },
   "shadowMagicSpell": {
     "name": "Conjuro de Magia Sombría"
   },
   "shadows": {
     "name": "Guerrero de la Sombra",
-    "description": "Practica el sigilo y el subterfugio aprovechando el poder de Shadowfell para ocultarte, dar saltos sombríos y volverte fantasmal."
+    "summary": "Practica el sigilo y el subterfugio aprovechando el poder de Shadowfell para ocultarte, dar saltos sombríos y volverte fantasmal."
   },
   "shadowShot": {
     "name": "Disparo Sombrío",
@@ -4180,7 +4179,7 @@
   },
   "shaper": {
     "name": "Formador",
-    "description": "Manifiesta masa mental pura, ectoplasma y constructos psiónicos del Plano Astral para luchar junto a ti."
+    "summary": "Manifiesta masa mental pura, ectoplasma y constructos psiónicos del Plano Astral para luchar junto a ti."
   },
   "shardSwarm": {
     "name": "Enjambre de Fragmentos"
@@ -4365,11 +4364,11 @@
   },
   "soldier": {
     "name": "Soldado",
-    "description": "Entrenado para el combate en el campo de batalla, llevas disciplina marcial y recuerdos de guerra a cada contienda."
+    "summary": "Entrenado para el combate en el campo de batalla, llevas disciplina marcial y recuerdos de guerra a cada contienda."
   },
   "sorcerer": {
     "name": "Hechicero",
-    "description": "Lanzadores de conjuros que portan magia innata en su linaje, moldeando el arcano puro a su voluntad."
+    "summary": "Lanzadores de conjuros que portan magia innata en su linaje, moldeando el arcano puro a su voluntad."
   },
   "sorcererCantrips": {
     "name": "Trucos de Hechicero"
@@ -4392,7 +4391,7 @@
   },
   "soulknife": {
     "name": "Cuchillo del Alma",
-    "description": "Golpea con tu mente, canalizando poder psiónico innato para atravesar barreras físicas y psíquicas."
+    "summary": "Golpea con tu mente, canalizando poder psiónico innato para atravesar barreras físicas y psíquicas."
   },
   "spareTheDying": {
     "name": "Piedad con los moribundos",
@@ -4456,7 +4455,7 @@
   },
   "spirits": {
     "name": "Colegio de los Espíritus",
-    "description": "Comunícate con espíritus del pasado, canalizando sus relatos y sabiduría para realizar magia asombrosa."
+    "summary": "Comunícate con espíritus del pasado, canalizando sus relatos y sabiduría para realizar magia asombrosa."
   },
   "spiritsFromBeyond": {
     "name": "Espíritus del Más Allá"
@@ -4721,12 +4720,9 @@
   "telekineticShove": {
     "name": "Empuje Telecinético"
   },
-  "telekineticTechniques": {
-    "description": "Puedes tirar 5d4 en lugar de gastar un Dado de Energía Psiónica.\n\nCuando un objetivo falle su tirada de salvación, puedes aplicar uno de los siguientes efectos:\n* **Impulso.** La Velocidad del objetivo aumenta en 3 m hasta el principio de tu siguiente turno.\n* **Desorientar.** El objetivo no puede realizar Ataques de Oportunidad hasta el principio de su siguiente turno.\n* **Saeta Telecinética.** El objetivo recibe daño de Fuerza equivalente al número obtenido en el dado."
-  },
   "telepath": {
     "name": "Telépata",
-    "description": "Domina tácticas en el paisaje de la mente, reforzando las defensas mentales aliadas y sondeando pensamientos sin ser detectado."
+    "summary": "Domina tácticas en el paisaje de la mente, reforzando las defensas mentales aliadas y sondeando pensamientos sin ser detectado."
   },
   "telepathic": {
     "name": "Telepático",
@@ -4759,7 +4755,7 @@
   },
   "thief": {
     "name": "Ladrón",
-    "description": "Mezcla de ladrón, cazatesoros y explorador que destaca por su agilidad, sigilo y dominio de objetos mágicos."
+    "summary": "Mezcla de ladrón, cazatesoros y explorador que destaca por su agilidad, sigilo y dominio de objetos mágicos."
   },
   "thievesTools": {
     "name": "Herramientas de ladrón"
@@ -4802,7 +4798,7 @@
   },
   "tiefling": {
     "name": "Tiflin",
-    "description": "Mortales con herencia infernal que despierta un poder sobrenatural y resistencia planar."
+    "summary": "Mortales con herencia infernal que despierta un poder sobrenatural y resistencia planar."
   },
   "tinkersTools": {
     "name": "Herramientas de manitas"
@@ -4854,7 +4850,7 @@
   },
   "trickeryDomain": {
     "name": "Dominio del Engaño",
-    "description": "Empuña magia de engaño, ilusión y sigilo como fuerza disruptiva que castiga el orgullo y la tiranía."
+    "summary": "Empuña magia de engaño, ilusión y sigilo como fuerza disruptiva que castiga el orgullo y la tiranía."
   },
   "trickeryDomainVestige": {
     "name": "Dominio del Engaño",
@@ -4869,7 +4865,7 @@
   },
   "triton": {
     "name": "Tritón",
-    "description": "Guardianes acuáticos del Plano del Agua que defienden tanto las profundidades oceánicas como las costas."
+    "summary": "Guardianes acuáticos del Plano del Agua que defienden tanto las profundidades oceánicas como las costas."
   },
   "tropicalLand": {
     "name": "Terreno tropical",
@@ -4923,7 +4919,7 @@
   },
   "undeadPatron": {
     "name": "Patrón No Muerto",
-    "description": "Haz un pacto con una entidad muerta viviente legendaria, obteniendo poderes pavorosos para desafiar a la muerte y aterrar enemigos."
+    "summary": "Haz un pacto con una entidad muerta viviente legendaria, obteniendo poderes pavorosos para desafiar a la muerte y aterrar enemigos."
   },
   "undeadSpiritGhostly": {
     "name": "Espíritu No Muerto (Fantasmal)"
@@ -4946,7 +4942,7 @@
   },
   "valor": {
     "name": "Colegio del Valor",
-    "description": "Entona cantos sobre hazañas en batalla, preservando la memoria de grandes héroes como un narrador intrépido."
+    "summary": "Entona cantos sobre hazañas en batalla, preservando la memoria de grandes héroes como un narrador intrépido."
   },
   "vampiricTouch": {
     "name": "Toque vampírico",
@@ -4954,7 +4950,7 @@
   },
   "venom": {
     "name": "Guerrero del Veneno",
-    "description": "Recolecta toxinas para impregnar tus armas con veneno debilitante y utiliza toques tóxicos para sedar o encandilar."
+    "summary": "Recolecta toxinas para impregnar tus armas con veneno debilitante y utiliza toques tóxicos para sedar o encandilar."
   },
   "versatile": {
     "name": "Versátil"
@@ -4970,7 +4966,7 @@
   },
   "vestigePatron": {
     "name": "Patrón del Vestigio",
-    "description": "Extrae poder de los vestigios fantasmales de un dios perdido, manifestando un compañero para canalizar magia divina."
+    "summary": "Extrae poder de los vestigios fantasmales de un dios perdido, manifestando un compañero para canalizar magia divina."
   },
   "vestigesStrike": {
     "name": "Ataque del Vestigio"
@@ -5031,7 +5027,7 @@
   },
   "warDomain": {
     "name": "Dominio de la Guerra",
-    "description": "Destaca en combate accediendo a la magia de la guerra, inspirando a otros o dedicando el combate como una oración."
+    "summary": "Destaca en combate accediendo a la magia de la guerra, inspirando a otros o dedicando el combate como una oración."
   },
   "warDomainVestige": {
     "name": "Dominio de la Guerra",
@@ -5039,14 +5035,14 @@
   },
   "warforged": {
     "name": "Forjado",
-    "description": "Seres mecánicos imbuidos de fluidos alquímicos y cuerpos de madera y metal capaces de sentir dolor y emoción."
+    "summary": "Seres mecánicos imbuidos de fluidos alquímicos y cuerpos de madera y metal capaces de sentir dolor y emoción."
   },
   "warhammer": {
     "name": "Martillo de guerra"
   },
   "warlock": {
     "name": "Brujo",
-    "description": "Buscadores de poder arcano vinculados por pactos con enigmáticos patrones de otros mundos."
+    "summary": "Buscadores de poder arcano vinculados por pactos con enigmáticos patrones de otros mundos."
   },
   "warlockCantrips": {
     "name": "Trucos de Brujo"
@@ -5079,7 +5075,7 @@
   },
   "wayfarer": {
     "name": "Caminante",
-    "description": "Criado en las calles urbanas, sobreviviste a las adversidades gracias al ingenio, el coraje y la determinación."
+    "summary": "Criado en las calles urbanas, sobreviviste a las adversidades gracias al ingenio, el coraje y la determinación."
   },
   "weaponMaster": {
     "name": "Maestro de las Armas",
@@ -5110,11 +5106,11 @@
   },
   "wildHeart": {
     "name": "Senda del Corazón Salvaje",
-    "description": "Comunícate con animales y canaliza poder sobrenatural mientras tu Furia profundiza tu vínculo primigenio."
+    "summary": "Comunícate con animales y canaliza poder sobrenatural mientras tu Furia profundiza tu vínculo primigenio."
   },
   "wildMagic": {
     "name": "Hechicería de Magia Salvaje",
-    "description": "Canaliza el caos primordial de la creación, desatando magia pura e impredecible en estallidos espectaculares."
+    "summary": "Canaliza el caos primordial de la creación, desatando magia pura e impredecible en estallidos espectaculares."
   },
   "wildMagicSurge": {
     "name": "Sobrecarga de Magia Salvaje"
@@ -5203,7 +5199,7 @@
   },
   "winterWalker": {
     "name": "Caminante Invernal",
-    "description": "Prospera en tundras heladas, canalizando escarcha y hielo para escudarte y paralizar a tus presas."
+    "summary": "Prospera en tundras heladas, canalizando escarcha y hielo para escudarte y paralizar a tus presas."
   },
   "wis": {
     "name": "SAB"
@@ -5223,7 +5219,7 @@
   },
   "wizard": {
     "name": "Mago",
-    "description": "Eruditos de la magia que dominan las artes arcanas mediante el estudio riguroso y sus libros de conjuros."
+    "summary": "Eruditos de la magia que dominan las artes arcanas mediante el estudio riguroso y sus libros de conjuros."
   },
   "wizardCantrips": {
     "name": "Trucos de Mago"
@@ -5246,7 +5242,7 @@
   },
   "worldTree": {
     "name": "Senda del Árbol del Mundo",
-    "description": "Conéctate con el Árbol del Mundo cósmico a través de tu Furia, recurriendo a su magia para vitalidad y viaje."
+    "summary": "Conéctate con el Árbol del Mundo cósmico a través de tu Furia, recurriendo a su magia para vitalidad y viaje."
   },
   "wrathfulSmite": {
     "name": "Castigo colérico",
@@ -5263,7 +5259,7 @@
   },
   "zealot": {
     "name": "Senda del Fanático",
-    "description": "Recibe bendiciones de un dios, experimentando la Furia como una comunión divina que te imbuye de poder sagrado."
+    "summary": "Recibe bendiciones de un dios, experimentando la Furia como una comunión divina que te imbuye de poder sagrado."
   },
   "zombie": {
     "name": "Zombi"

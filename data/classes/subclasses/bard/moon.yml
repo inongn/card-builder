@@ -1,6 +1,6 @@
 id: moon
 name: College of the Moon
-description: Draw inspiration from lunar phases, blending moonlit secrets with martial and druidic magic.
+summary: Draw inspiration from lunar phases, blending moonlit secrets with martial and druidic magic.
 type: Folder
 tags:
   - bardSubclass

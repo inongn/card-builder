@@ -1,6 +1,6 @@
 id: rogue
 name: Rogue
-description: Cunning tricksters who rely on stealth, precision, and vulnerability to strike effectively.
+summary: Cunning tricksters who rely on stealth, precision, and vulnerability to strike effectively.
 tags:
   - class
 type: Folder

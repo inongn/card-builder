@@ -97,7 +97,16 @@ Variants (all verified):
 - `min: 8` on a damage payload renders `1d8+4 (min: 8) Slashing damage`
   (treat a die roll as at least 8).
 - `miss: {type: damage, dice: 3}` renders `_Miss:_ 3 damage.` (no damage
-  type; Graze mastery uses this form).
+  type; Graze mastery uses this form). Do not add a `miss` to a spell that
+  has none in the rules: 2024 Chill Touch, Fire Bolt and the other attack
+  cantrips have no miss effect (only Acid Arrow's half damage is modelled).
+- A **melee weapon with the Thrown property** keeps `range: 5 feet` (reach) and
+  adds `attack.thrown: {normal: 20, long: 60}`: `_Melee Attack Roll:_ +3, reach
+  5 feet (thrown, range 20/60 feet).` (ES `alcance de 5 pies (arrojadiza,
+  alcance 20/60 pies)`). Dagger, Handaxe, Javelin (30/120), Light Hammer, Spear
+  and Trident use it. Never put the thrown range in `range`/`target.range`.
+- A `touch` range prints `_Melee Attack Roll:_ +9, Touch.` (ES `Toque`), not
+  "reach Touch".
 - `repeat: bonus_action` renders `_Repeat:_ On subsequent turns, you can
   take a Bonus Action to repeat the attack.` (Hex-style re-targeting).
 
@@ -280,7 +289,8 @@ Object form: `event`, optionally a list, plus filters.
 miss_with_attack, be_hit, take_damage, make_save, fail_save, make_check,
 fail_check, roll_initiative, roll_damage, land_crit, drop_enemy_zero,
 cast_spell, on_cast, enter_area, start_turn, end_turn, leave_area,
-move_within_range, area_moves_into_space, move_into_space, long_rest,
+leave_reach, enter_reach, move_within_range, area_moves_into_space,
+move_into_space, long_rest,
 short_rest, fall, activate_rage, drop_to_zero, take_action,
 restore_hit_points, finish_long_rest, custom.
 
@@ -300,6 +310,22 @@ Strike`, `spellFilter: {name: divineSmite}` gives `cast Divine Smite`,
 `spellFilter: {school: [evocation, conjuration]}` gives `cast an Evocation or
 Conjuration spell`, `saveFilter: {ability: dex}` gives `fail a Dexterity
 saving throw`.
+
+The remaining filters are printed too (EN / ES):
+
+| Filter | Renders |
+| --- | --- |
+| `saveFilter: {ability: wis, text: against poison}` | `fail a Wisdom saving throw against poison` (the `text` is translated by key, as in Countercharm) |
+| `spellFilter: {level: 3}` | `cast a level 3 spell` / `lanzas un conjuro de nivel 3`; with `school`: `cast an Evocation spell of level 1` |
+| `weaponFilter: {weaponType: martial, classification: melee}` | `hit a creature with a melee martial weapon attack` / `con un ataque de arma cuerpo a cuerpo marcial`; with `attackFilter.type: weaponOrUnarmed`: `with a simple weapon or Unarmed Strike` |
+| `checkFilter: {ability: dex, skill: stealth}` | `make a Dexterity (Stealth) check` / `haces una prueba de Destreza (Sigilo)`; ability list: `a Strength or Dexterity check` |
+| `damageFilter: {damageType: [fire, cold]}` / `{classification: melee}` | `take Fire or Cold damage` / `take damage from a melee attack` (`roll Radiant damage` for `roll_damage`) |
+
+`saveFilter.dc` is accepted but not printed. `leave_reach` and `enter_reach`
+read `a creature you can see leaves / enters your reach`; use them for
+Opportunity Attack and Polearm Master, and keep `leave_area` /
+`move_within_range` for spell areas. Two reach events are joined as `a
+creature you can see leaves your reach or enters your reach`.
 
 Examples (verified):
 
@@ -416,10 +442,12 @@ Fields: `stat`, `value`, `operation` (`add`, `set`, `multiply`),
 | `stat: jump, value: 2, operation: multiply, duration: end_of_current_turn` | `your jump distance is doubled until the end of the current turn` |
 | `stat: saves, value: 2, operation: add` | `You gain a +2 bonus to Saves` |
 | `stat: str, value: 19, operation: set` | `base Str becomes 19` |
+| `stat: ac, value: 13, operation: set, abilityModifier: dex` | `base AC becomes 13 plus its Dexterity modifier` (ES `una CA base de 13 más su modificador de Destreza`) |
 
-`value` should be a number or `$(...)`. `mageArmor` uses the prose
-`13 plus its Dexterity modifier` instead of `$(13 + stats.dex.mod)`
-(open questions).
+`value` should be a number or `$(...)`. With `operation: set`,
+`abilityModifier: <ability id>` adds that ability's modifier to the printed
+value (Mage Armor); the text never shows the evaluated number, because the
+value depends on the creature that receives the effect.
 
 ### 5.6 movement
 

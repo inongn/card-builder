@@ -1,6 +1,6 @@
 id: draconic
 name: Draconic Sorcery
-description: Wield innate magic granted by dragons, channeling their ancient power into devastating spells.
+summary: Wield innate magic granted by dragons, channeling their ancient power into devastating spells.
 type: Folder
 tags:
   - sorcererSubclass
