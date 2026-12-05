@@ -8,6 +8,7 @@ Phase 3 is split so the formatter work can run before the new engine (2e) lands:
 |---|---|---|
 | 3a | Mechanic describer + EN/ES renderers replacing the twin formatters | nothing (consumes legacy `characterData` shape) |
 | 3b | Locale data layout; dictionaries out of code; regex translation removed | 3a |
+| 3a-drift | Unify EN/ES interpretation per `docs/v2/es-drift.md` (approved; visible text changes, reviewed) | 3b merged |
 | 3c | `engine/sheet`: resolved view model, `resolveActivity`; UI stops evaluating expressions | 2e merged |
 | 3d | Mechanic schema v2: structured payloads replace text fallbacks; residual text keyed by id | 3a merged (3d-prep can run before) |
 
