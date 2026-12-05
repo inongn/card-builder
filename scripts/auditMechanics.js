@@ -47,7 +47,7 @@ const inventory = {
   otherLabel: []
 };
 
-function inspectMechanic(mechanic, filePath, activityId, activityName) {
+function inspectMechanic(mechanic, filePath, activityId) {
   const blocks = mechanic.blocks || [mechanic];
 
   for (const block of blocks) {
