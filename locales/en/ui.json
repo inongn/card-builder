@@ -213,7 +213,13 @@
       "shield": "Shield",
       "martial": "Martial",
       "simple": "Simple"
-    }
+    },
+    "upTo": ", up to ",
+    "fromSource": "From {name}",
+    "referenced": "",
+    "review": "Review",
+    "assignN": "Assign {n}",
+    "pickN": "Pick {n}"
   },
   "stats": {
     "str": "Strength",

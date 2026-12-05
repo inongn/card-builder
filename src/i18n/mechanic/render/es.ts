@@ -2,34 +2,15 @@
 import type {
     Block, ClauseCtx, EndRule, MechanicIR, Outcome, Payload, PayloadList, Target, Text, Trigger, UpcastLabel,
 } from '../ir';
-import { cleanEnglishPhrasesEs as clean } from './es-legacy-phrases';
+import { termMap } from '../../terms';
 import { capitalize, diceText, lowerFirst } from './util';
 
-const ABILITY_NAMES_ES: Record<string, string> = {
-    str: 'Fuerza', dex: 'Destreza', con: 'Constitución', int: 'Inteligencia', wis: 'Sabiduría', cha: 'Carisma',
-};
-const STAT_NAMES_ES: Record<string, string> = {
-    speed: 'velocidad', ac: 'CA', ca: 'CA', hp: 'Puntos de Golpe', temphp: 'Puntos de Golpe Temporales',
-    saves: 'tiradas de salvación', initiative: 'iniciativa', flyspeed: 'Velocidad de Vuelo',
-    swimspeed: 'Velocidad de Nado', climbspeed: 'Velocidad de Escalada', burrowspeed: 'Velocidad de Excavación',
-    darkvision: 'Visión en la Oscuridad', blindsight: 'Visión Ciega', truesight: 'Visión Verdadera',
-    tremorsense: 'Sentido de la Vibración', ...ABILITY_NAMES_ES,
-};
-const DAMAGE_TYPES_ES: Record<string, string> = {
-    acid: 'de ácido', bludgeoning: 'contundente', cold: 'de frío', fire: 'de fuego', force: 'de fuerza',
-    lightning: 'de relámpago', necrotic: 'necrótico', piercing: 'perforante', poison: 'de veneno',
-    psychic: 'psíquico', radiant: 'radiante', slashing: 'cortante', thunder: 'de trueno',
-};
-const SHAPES_ES: Record<string, string> = {
-    sphere: 'esfera', cube: 'cubo', cone: 'cono', line: 'línea', cylinder: 'cilindro', emanation: 'emanación',
-    wall: 'muro', square: 'cuadrado',
-};
-const CONDITIONS_ES: Record<string, string> = {
-    blinded: 'Cegado', charmed: 'Hechizado', deafened: 'Ensordecido', frightened: 'Asustado', grappled: 'Agarrado',
-    incapacitated: 'Incapacitado', invisible: 'Invisible', paralyzed: 'Paralizado', petrified: 'Petrificado',
-    poisoned: 'Envenenado', prone: 'Derribado', restrained: 'Apresado', stunned: 'Aturdido',
-    unconscious: 'Inconsciente', exhaustion: 'Agotamiento',
-};
+// Closed vocabularies live in locales/es/terms.json.
+const ABILITY_NAMES_ES = termMap('es', 'abilities');
+const STAT_NAMES_ES: Record<string, string> = { ...termMap('es', 'statNames'), ...ABILITY_NAMES_ES };
+const DAMAGE_TYPES_ES = termMap('es', 'damageTypesInline');
+const SHAPES_ES = termMap('es', 'shapes');
+const CONDITIONS_ES = termMap('es', 'conditions');
 const TRIGGER_EVENT_PHRASES_ES: Record<string, { subject: string | null; phrase: string }> = {
     make_attack: { subject: null, phrase: 'haces un ataque' },
     hit_with_attack: { subject: null, phrase: 'impactas a una criatura con un ataque' },
@@ -101,8 +82,15 @@ const FILTER_PHRASES: Record<string, [string, string?]> = {
     allies: ['aliados'],
 };
 
+/** Exact-match translation of an English fragment (set per render from the IR; the renderer is synchronous). */
+let phrases: Record<string, string> = {};
+const clean = (text: string | null | undefined): string => {
+    if (!text || typeof text !== 'string') return text || '';
+    return phrases[text] ?? text;
+};
+
 const dice = (d: Parameters<typeof diceText>[0]) => diceText(d, 'mín');
-/** Translated text of a free-text field, falling back to the regex translation of the English. */
+/** Translated text of a free-text field, falling back to the exact-phrase table. */
 const tx = (t: Text): string => t.tr ?? clean(t.text);
 
 /** "a, b o c" (no serial comma in Spanish). */
@@ -897,6 +885,7 @@ const titleOf = (b: Block): string => (b.name ? (b.name.tr || clean(b.name.raw))
 const preambleOf = (t: Text | null): string => (t ? (t.tr || clean(t.text.trim())) : '');
 
 export function renderMechanic(ir: MechanicIR): string {
+    phrases = ir.phrases ?? {};
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${clean(e.body)}`.trim()}`).join('\n\n');
     const suffix = `${ir.duration ? durationText(ir.duration) : ''}${ir.ritual ? ' _Ritual_.' : ''}`

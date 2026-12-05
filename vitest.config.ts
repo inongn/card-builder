@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       'virtual:aspida/db': fileURLToPath(new URL('./tests/stubs/aspida-db.ts', import.meta.url)),
+      'virtual:aspida/locales': fileURLToPath(new URL('./tests/stubs/aspida-locales.ts', import.meta.url)),
     },
   },
   test: {

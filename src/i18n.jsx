@@ -1,31 +1,49 @@
 import React, { useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { LocaleContext } from './context/LocaleContext.js';
-import enUi from './locales/en/ui.json';
-import esUi from './locales/es/ui.json';
 import { formatMechanic as formatMechanicText } from './i18n/mechanic';
+import { composeTranslations } from './i18n/locales.ts';
+import { DEFAULT_LANG, LANGS, isSupportedLang, term as lookupTerm } from './i18n/terms.ts';
 
 export { LocaleContext };
 
-const UI_LOCALES = {
-  en: enUi,
-  es: esUi
-};
+// locales/<lang>/ui.json: small, bundled statically so the UI never waits on a fetch.
+const UI_LOCALES = Object.fromEntries(
+  Object.entries(import.meta.glob('../locales/*/ui.json', { eager: true, import: 'default' }))
+    .map(([file, json]) => [file.split('/').at(-2), json])
+);
 
 const dataCache = {};
+
+const fetchJson = (url) => fetch(url).then(res => {
+  if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+  return res.json();
+});
+
+/** Fetches (once) a language's data.json and mechanic.json, hashed assets from `virtual:aspida/locales`. */
+async function loadLocaleData(lang) {
+  const { default: locales } = await import('virtual:aspida/locales');
+  const files = locales[lang] || {};
+  const [data, mechanic] = await Promise.all([
+    files.data ? fetchJson(files.data) : {},
+    files.mechanic ? fetchJson(files.mechanic) : null
+  ]);
+  return composeTranslations(data, mechanic);
+}
 
 export const LocaleProvider = ({ children }) => {
   const [lang, setLangState] = useState(() => {
     try {
-      return localStorage.getItem('aspida_locale') || 'en';
+      const stored = localStorage.getItem('aspida_locale');
+      return isSupportedLang(stored) ? stored : DEFAULT_LANG;
     } catch {
-      return 'en';
+      return DEFAULT_LANG;
     }
   });
 
   const [dataTranslations, setDataTranslations] = useState(() => dataCache[lang] || {});
 
   const setLang = useCallback((newLang) => {
-    const validLang = newLang === 'es' ? 'es' : 'en';
+    const validLang = isSupportedLang(newLang) ? newLang : DEFAULT_LANG;
     setLangState(validLang);
     try {
       localStorage.setItem('aspida_locale', validLang);
@@ -35,7 +53,7 @@ export const LocaleProvider = ({ children }) => {
   }, []);
 
   const toggleLang = useCallback(() => {
-    setLang(lang === 'en' ? 'es' : 'en');
+    setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]);
   }, [lang, setLang]);
 
   // Load database locale translations for the active language
@@ -46,15 +64,7 @@ export const LocaleProvider = ({ children }) => {
     }
 
     let isCurrent = true;
-    const baseUrl = import.meta.env.BASE_URL || '/';
-    const cleanBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-    const dataUrl = `${cleanBase}locales/${lang}/data.json`;
-
-    fetch(dataUrl)
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-        return res.json();
-      })
+    loadLocaleData(lang)
       .then(json => {
         dataCache[lang] = json;
         if (isCurrent) {
@@ -90,9 +100,9 @@ export const LocaleProvider = ({ children }) => {
     }
     if (curr !== undefined) return curr;
 
-    // Fallback to English
-    if (lang !== 'en') {
-      let enVal = UI_LOCALES.en;
+    // Fallback to the default language
+    if (lang !== DEFAULT_LANG) {
+      let enVal = UI_LOCALES[DEFAULT_LANG];
       for (const part of parts) {
         if (enVal && typeof enVal === 'object' && part in enVal) {
           enVal = enVal[part];
@@ -126,12 +136,11 @@ export const LocaleProvider = ({ children }) => {
   const formatRecovery = useCallback((code) => {
     if (!code) return '';
     const upper = String(code).toUpperCase();
-    if (lang === 'es') {
-      if (upper === 'LR') return 'DL';
-      if (upper === 'SR') return 'DC';
-    }
-    return upper;
+    return lookupTerm(lang, 'recovery', upper, upper);
   }, [lang]);
+
+  // Closed vocabularies (locales/<lang>/terms.json): term('damageTypes', 'fire', 'Fire')
+  const term = useCallback((kind, key, fallback) => lookupTerm(lang, kind, key, fallback), [lang]);
 
   const value = useMemo(() => ({
     lang,
@@ -140,8 +149,9 @@ export const LocaleProvider = ({ children }) => {
     t,
     localize,
     formatMechanic,
-    formatRecovery
-  }), [lang, setLang, toggleLang, t, localize, formatMechanic, formatRecovery]);
+    formatRecovery,
+    term
+  }), [lang, setLang, toggleLang, t, localize, formatMechanic, formatRecovery, term]);
 
   return (
     <LocaleContext.Provider value={value}>

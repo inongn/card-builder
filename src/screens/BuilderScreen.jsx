@@ -6,7 +6,7 @@ import { hasAutoPickSetup, computeAutoPickChoices, computeAutoPickAbilities } fr
 import { formatActivityMechanic } from '../i18n/mechanic';
 import { useLocale } from '../i18n';
 import { getSpeciesArtwork, getClassArtwork, getSubclassArtwork, getBackgroundArtwork, getAssetUrl } from '../data/artworkData.js';
-import { DAMAGE_TYPES_ES } from '../utils/sheetUtils.js';
+import { term } from '../i18n/terms.ts';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import 'mdui/components/button-icon.js';
@@ -41,15 +41,14 @@ const isUnarmored = (opt) => {
 
 const formatAcCalculation = (option, characterData, t = (k, def) => def, lang = 'en') => {
     if (!option) return null;
-    const isEs = lang === 'es';
-    const acLabel = isEs ? 'CA' : 'AC';
-    const dexName = isEs ? 'Destreza' : 'Dexterity';
-    const conName = isEs ? 'Constitución' : 'Constitution';
-    const wisName = isEs ? 'Sabiduría' : 'Wisdom';
-    const chaName = isEs ? 'Carisma' : 'Charisma';
-    const strName = isEs ? 'Fuerza' : 'Strength';
-    const intName = isEs ? 'Inteligencia' : 'Intelligence';
-    const upToStr = isEs ? ', hasta ' : ', up to ';
+    const acLabel = t('builder.ac', 'AC');
+    const dexName = term(lang, 'abilities', 'dex');
+    const conName = term(lang, 'abilities', 'con');
+    const wisName = term(lang, 'abilities', 'wis');
+    const chaName = term(lang, 'abilities', 'cha');
+    const strName = term(lang, 'abilities', 'str');
+    const intName = term(lang, 'abilities', 'int');
+    const upToStr = t('builder.upTo', ', up to ');
 
     const isUnarmoredOption = option.id === 'unarmored' || (option.tags || []).includes('unarmored');
 
@@ -147,9 +146,8 @@ const formatDamageMeta = (vars, t = (k, def) => def, lang = 'en') => {
     }
 
     const typeKey = type.toLowerCase();
-    const formattedType = lang === 'es' && DAMAGE_TYPES_ES[typeKey]
-        ? DAMAGE_TYPES_ES[typeKey]
-        : (type ? (type.charAt(0).toUpperCase() + type.slice(1).toLowerCase()) : '');
+    const formattedType = term(lang, 'damageTypes', typeKey)
+        ?? (type ? (type.charAt(0).toUpperCase() + type.slice(1).toLowerCase()) : '');
 
     if (roll && formattedType) {
         return `${roll} ${formattedType}`;
@@ -305,9 +303,8 @@ const getOptionChips = (option, onGetProperty, characterData, t = (k, def) => de
                     }
                 }
                 const typeKey = String(typeStr).toLowerCase();
-                const formattedType = lang === 'es' && DAMAGE_TYPES_ES[typeKey]
-                    ? DAMAGE_TYPES_ES[typeKey]
-                    : (typeStr ? (String(typeStr).charAt(0).toUpperCase() + String(typeStr).slice(1).toLowerCase()) : '');
+                const formattedType = term(lang, 'damageTypes', typeKey)
+                    ?? (typeStr ? (String(typeStr).charAt(0).toUpperCase() + String(typeStr).slice(1).toLowerCase()) : '');
 
                 if (rollStr && formattedType) {
                     dmgMeta = `${rollStr} ${formattedType}`;
@@ -737,9 +734,10 @@ const OptionCard = React.memo(function OptionCard({ option, isSelected, disabled
 
             let text;
             if (sourceName) {
-                text = lang === 'es' ? `De ${sourceName}` : `From ${sourceName}`;
+                text = t('builder.fromSource', 'From {name}').replace('{name}', sourceName);
             } else {
-                text = lang === 'es' ? 'Referenciado' : (option.sourceText || 'Referenced');
+                // An empty translation means "show the authored sourceText".
+                text = t('builder.referenced', '') || option.sourceText || 'Referenced';
             }
 
             return (
@@ -1586,7 +1584,7 @@ export const BuilderScreen = ({
 
     const nextButtonLabel = React.useMemo(() => {
         if (isComplete) {
-            return isMobileOverlayActive ? (lang === 'es' ? 'Revisar' : 'Review') : t('builder.save', 'Save');
+            return isMobileOverlayActive ? t('builder.review', 'Review') : t('builder.save', 'Save');
         }
         if (isCurrentSelectionFilled) {
             return t('builder.next', 'Next');
@@ -1608,9 +1606,9 @@ export const BuilderScreen = ({
         }
 
         if (displaySlotItem.type === 'Abilities') { // if were in ability selection
-            return lang === 'es' ? `Asignar ${missingCount}` : `Assign ${missingCount}`;
+            return t('builder.assignN', 'Assign {n}').replace('{n}', missingCount);
         }
-        return lang === 'es' ? `Elegir ${missingCount}` : `Pick ${missingCount}`;
+        return t('builder.pickN', 'Pick {n}').replace('{n}', missingCount);
     }, [displaySlotItem, isCurrentSelectionFilled, isComplete, categoryStats, isMobileOverlayActive, t, lang]);
 
     const handleNextOrSaveClick = React.useCallback(() => {

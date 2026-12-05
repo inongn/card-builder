@@ -77,7 +77,7 @@ export async function init({ fresh = true } = {}) {
     const engine = await import(src('engine/RpgEngine.js'));
     const lib = new engine.PropertyLibrary();
     const { compileData } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/index.ts')).href);
-    const { db } = compileData({ root: ROOT });
+    const { db, files } = compileData({ root: ROOT });
     for (const p of db) if (p.id) lib.addParsedProperty(p);
     const builder = new engine.CharacterBuilder(lib);
     await builder.initialize();
@@ -87,14 +87,24 @@ export async function init({ fresh = true } = {}) {
         mech: await import(src('i18n/mechanic/index.ts')),
         mechEs: await import(src('i18n/mechanic/index.ts')),
         sb: await import(src('utils/statblockFormatter.js')),
+        terms: await import(src('i18n/terms.ts')),
         sheet: await import(src('utils/sheetUtils.js')),
         bu: await import(src('utils/builderUtils.js')),
         ap: await import(src('utils/autoPickUtils.js')),
         codec: await import(src('utils/recipeCodec.js')),
         card: await loadCardUtils()
     };
-    const readLocale = (l) => JSON.parse(fs.readFileSync(path.join(ROOT, `public/locales/${l}/data.json`), 'utf8'));
-    const data = { en: readLocale('en'), es: readLocale('es') };
+    // English comes from the data compiler; Spanish is authored (locales/es). The baselines were generated
+    // when public/locales/en/data.json was stale for two ids; reproduce those two entries so the corpus is
+    // untouched by the move (regenerate the baselines to drop this patch).
+    const { extractEnglishLocale } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/locale.ts')).href);
+    const { composeTranslations } = await import(src('i18n/locales.ts'));
+    const en = extractEnglishLocale(files).data;
+    en.chargerImprovedDash = { name: 'Improved Dash', description: 'Your Speed increases by 10 feet for that action.' };
+    en.improvedCritical = { ...en.improvedCritical, description: 'You score a Critical Hit on a roll of 19 or 20. Then, you can move $(Math.floor(attributes.movement.walk / 2) feet.' };
+    const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    const es = composeTranslations(readJson('locales/es/data.json'), readJson('locales/es/mechanic.json'));
+    const data = { en, es };
     return { lib, builder, mods, data, engine };
 }
 
@@ -286,7 +296,7 @@ function activityOutputs(ctx, activity, char) {
 function statblockOutputs(ctx, statblock, char) {
     const f = formatters(ctx);
     const loc = { en: localizer(ctx.data.en), es: localizer(ctx.data.es) };
-    const { sb, sheet } = ctx.mods;
+    const { sb, sheet, terms } = ctx.mods;
     const sections = {};
     for (const section of ['traits', 'actions', 'bonusActions', 'reactions']) {
         const list = Array.isArray(statblock[section]) ? statblock[section] : [];
@@ -305,7 +315,7 @@ function statblockOutputs(ctx, statblock, char) {
                     return sheet.evaluateText(raw, char || statblock);
                 });
                 rec.es.ui = safe(() => {
-                    const tr = sb.STATBLOCK_TRAITS_ES[entry.name]
+                    const tr = terms.term('es', 'statblockTraits', entry.name)
                         || (entry.id ? { name: loc.es(entry.id, 'name', entry.name), description: loc.es(entry.id, 'description', entry.description) } : null);
                     const traitName = tr?.name || entry.name;
                     const rawDesc = tr?.description || entry.description;

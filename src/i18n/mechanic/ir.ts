@@ -171,6 +171,8 @@ export interface MechanicIR {
     upcast: UpcastLabel | null;
     extras: Extra[];
     body: Body;
+    /** `locales/<lang>/mechanic.json` `phrases`: exact English string -> translation, for fragments with no template key. */
+    phrases?: Record<string, string>;
 }
 
 /** Translation table (the ES `data.json`): per-id entries plus `$mechanic.{texts,labels}`. */

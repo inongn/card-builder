@@ -2,11 +2,10 @@
 import type {
     Block, ClauseCtx, EndRule, MechanicIR, Outcome, Payload, PayloadList, Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
+import { termMap } from '../../terms';
 import { capitalize, diceText, lowerFirst } from './util';
 
-const ABILITY_NAMES: Record<string, string> = {
-    str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma',
-};
+const ABILITY_NAMES = termMap('en', 'abilities');
 
 /** Trigger events: `subject: null` is an impersonal "When <phrase>". */
 const TRIGGER_EVENT_PHRASES: Record<string, { subject: string | null; phrase: string }> = {

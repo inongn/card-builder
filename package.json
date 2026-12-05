@@ -8,12 +8,12 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "extract:locales": "node scripts/extractLocaleData.js && node scripts/generateSpanishData.js",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "golden:generate": "tsx tools/golden/generate.mjs",
     "golden:check": "tsx tools/golden/check.mjs",
     "data:check": "tsx tools/data-compiler/cli.ts check",
+    "i18n:check": "tsx tools/i18n-check/cli.ts",
     "data:emit": "tsx tools/data-compiler/cli.ts emit",
     "visual:update": "playwright test --update-snapshots --trace off",
     "visual:check": "playwright test --trace off"

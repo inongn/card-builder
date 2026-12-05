@@ -1,53 +1,5 @@
 import { ExpressionEvaluator } from '../engine/ExpressionEvaluator.js';
-
-export const DAMAGE_TYPES_ES = {
-    acid: 'Ácido',
-    bludgeoning: 'Contundente',
-    cold: 'Frío',
-    fire: 'Fuego',
-    force: 'Fuerza',
-    lightning: 'Relámpago',
-    necrotic: 'Necrótico',
-    piercing: 'Perforante',
-    poison: 'Veneno',
-    psychic: 'Psíquico',
-    radiant: 'Radiante',
-    slashing: 'Cortante',
-    thunder: 'Trueno'
-};
-
-export const CONDITIONS_ES = {
-    blinded: 'Cegado',
-    charmed: 'Hechizado',
-    deafened: 'Ensordecido',
-    frightened: 'Asustado',
-    grappled: 'Agarrado',
-    incapacitated: 'Incapacitado',
-    invisible: 'Invisible',
-    paralyzed: 'Paralizado',
-    petrified: 'Petrificado',
-    poisoned: 'Envenenado',
-    prone: 'Derribado',
-    restrained: 'Apresado',
-    stunned: 'Aturdido',
-    unconscious: 'Inconsciente',
-    exhaustion: 'Agotamiento'
-};
-
-export const SENSES_ES = {
-    darkvision: 'Visión en la oscuridad',
-    blindsight: 'Vista ciega',
-    tremorsense: 'Sentido del temblor',
-    truesight: 'Visión verdadera'
-};
-
-export const MOVEMENT_ES = {
-    fly: 'Vuelo',
-    swim: 'Nado',
-    climb: 'Escalada',
-    burrow: 'Excavación',
-    walk: 'Caminar'
-};
+import { DEFAULT_LANG, pattern, term } from '../i18n/terms.ts';
 
 /**
  * Strips title prefixes/suffixes to extract the core subclass name (works for EN and ES)
@@ -180,10 +132,7 @@ export function formatClassWithSubclass(displayClass, displaySub, lang) {
     if (!displayClass && !displaySub) return '';
     if (!displaySub) return displayClass || '';
     if (!displayClass) return displaySub || '';
-    if (lang === 'es') {
-        return `${displayClass} (${displaySub})`;
-    }
-    return `${displaySub} ${displayClass}`.trim();
+    return pattern(lang, 'classWithSubclass', { class: displayClass, sub: displaySub }).trim();
 }
 
 function cleanPrefix(str) {
@@ -212,7 +161,7 @@ export function localizeInfoboxValue(val, category, localize, lang) {
     if (category === 'tools') {
         const toolData = localize(camel, 'name') || localize(lower, 'name');
         if (toolData && toolData !== camel) return toolData;
-        if (camel === 'thievesTools') return 'Herramientas de ladrón';
+        if (camel === 'thievesTools') return term(lang, 'infobox', 'thievesTools', trimmed);
         return trimmed;
     }
 
@@ -220,8 +169,7 @@ export function localizeInfoboxValue(val, category, localize, lang) {
         const type = lower.replace(/\s+damage$/i, '').trim();
         const resEntry = localize(`${type}Resistance`, 'name');
         if (resEntry && resEntry !== `${type}Resistance`) return cleanPrefix(resEntry);
-        if (DAMAGE_TYPES_ES[type]) return DAMAGE_TYPES_ES[type];
-        return trimmed;
+        return term(lang, 'damageTypes', type, trimmed);
     }
 
     if (category === 'immunities') {
@@ -230,10 +178,12 @@ export function localizeInfoboxValue(val, category, localize, lang) {
             const type = lower.replace(/\s+damage$/i, '').trim();
             const immEntry = localize(`${type}Immunity`, 'name');
             if (immEntry && immEntry !== `${type}Immunity`) return cleanPrefix(immEntry);
-            if (DAMAGE_TYPES_ES[type]) return `Daño ${DAMAGE_TYPES_ES[type].toLowerCase()}`;
+            const dmg = term(lang, 'damageTypes', type);
+            if (dmg) return pattern(lang, 'damageImmunity', { type: dmg.toLowerCase() });
         }
         const condType = lower.replace(/^(state\s+|cond\s+)/i, '').trim();
-        if (CONDITIONS_ES[condType]) return CONDITIONS_ES[condType];
+        const cond = term(lang, 'conditions', condType);
+        if (cond) return cond;
         const immCondEntry = localize(`${toCamelCase(condType)}Immunity`, 'name');
         if (immCondEntry && immCondEntry !== `${toCamelCase(condType)}Immunity`) return cleanPrefix(immCondEntry);
         return trimmed;
@@ -243,9 +193,10 @@ export function localizeInfoboxValue(val, category, localize, lang) {
         if (lower === 'death saves' || lower === 'deathsaves') {
             const ds = localize('deathSaveAdvantage', 'name');
             if (ds && ds !== 'deathSaveAdvantage') return cleanPrefix(ds);
-            return 'Tirada de salvación contra muerte';
+            return term(lang, 'infobox', 'deathSaves', 'Death saves');
         }
-        if (CONDITIONS_ES[lower]) return CONDITIONS_ES[lower];
+        const advCond = term(lang, 'conditions', lower);
+        if (advCond) return advCond;
         const advEntry = localize(`${camel}Advantage`, 'name');
         if (advEntry && advEntry !== `${camel}Advantage`) return cleanPrefix(advEntry);
         return trimmed;
@@ -258,27 +209,12 @@ export function localizeInfoboxValue(val, category, localize, lang) {
  * Localizes senses and movement keys and values for display in passive infobox.
  */
 export function localizeSenseOrMovement(key, value, category, localize, lang) {
-    if (lang !== 'es') {
-        const label = key.charAt(0).toUpperCase() + key.slice(1);
-        const unit = typeof value === 'number' ? ' ft' : '';
-        return `${label} (${value}${unit})`;
-    }
-
-    if (category === 'senses') {
-        const label = SENSES_ES[key.toLowerCase()] || (localize && localize(key.toLowerCase(), 'name')) || (key.charAt(0).toUpperCase() + key.slice(1));
-        const unit = typeof value === 'number' ? ' pies' : '';
-        return `${label} (${value}${unit})`;
-    }
-
-    if (category === 'movement') {
-        const label = MOVEMENT_ES[key.toLowerCase()] || (key.charAt(0).toUpperCase() + key.slice(1));
-        const unit = typeof value === 'number' ? ' pies' : '';
-        return `${label} (${value}${unit})`;
-    }
-
-    const label = key.charAt(0).toUpperCase() + key.slice(1);
-    const unit = typeof value === 'number' ? ' pies' : '';
-    return `${label} (${value}${unit})`;
+    const lower = key.toLowerCase();
+    const capitalized = key.charAt(0).toUpperCase() + key.slice(1);
+    let label = term(lang, category, lower);
+    if (!label && category === 'senses' && lang !== DEFAULT_LANG && localize) label = localize(lower, 'name');
+    const unit = typeof value === 'number' ? ` ${term(lang, 'units', 'feetShort')}` : '';
+    return `${label || capitalized} (${value}${unit})`;
 }
 
 /**

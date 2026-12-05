@@ -119,6 +119,7 @@ export function describeMechanic(
     const translated = translations !== null;
     const mechTexts: Record<string, string> = translations?.$mechanic?.texts || {};
     const mechLabels: Record<string, string> = translations?.$mechanic?.labels || {};
+    const phrases: Record<string, string> | undefined = translations?.$mechanic?.phrases;
 
     const evaluator = new ExpressionEvaluator(characterData || {});
     const activityId = activity.id || '';
@@ -155,27 +156,14 @@ export function describeMechanic(
         return s;
     };
 
-    // Translation lookups. The template scan (keys containing `$` whose evaluation equals the text)
-    // is built once; first key wins, as the original linear scan did. Removed by step 3b.
-    let scanned: Map<string, string> | null = null;
+    // Translation lookups: exact by template key, then by evaluated text (locales/<lang>/mechanic.json).
     const lookupText = (english: unknown): string | null => {
         if (!translated || !english) return null;
         const key = String(english).trim();
         if (mechTexts[key]) return mechTexts[key];
         if (mechTexts[english as string]) return mechTexts[english as string];
         const resolved = ev(english).trim();
-        if (mechTexts[resolved]) return mechTexts[resolved];
-        if (!scanned) {
-            scanned = new Map();
-            for (const [k, v] of Object.entries(mechTexts)) {
-                if (!k.includes('$')) continue;
-                try {
-                    const r = ev(k).trim();
-                    if (!scanned.has(r)) scanned.set(r, v);
-                } catch { /* unresolvable template key */ }
-            }
-        }
-        return scanned.get(resolved) ?? null;
+        return mechTexts[resolved] || null;
     };
     const lookupLabel = (english: unknown): string | null => {
         if (!translated || !english) return null;
@@ -563,7 +551,7 @@ export function describeMechanic(
 
     if (!mech0) {
         const line = (description || summary || '').split('\n')[0].trim();
-        return { ...base, upcast: null, body: { kind: 'fallback', text: ev(line) } };
+        return { ...base, upcast: null, body: { kind: 'fallback', text: ev(line) }, phrases };
     }
 
     const mechanic: Raw = Array.isArray(mech0)
@@ -590,5 +578,5 @@ export function describeMechanic(
     } else {
         body = { kind: 'single', block: describeBlock(effective, 0) };
     }
-    return { ...base, upcast, body };
+    return { ...base, upcast, body, phrases };
 }

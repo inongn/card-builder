@@ -32,6 +32,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Locale check
+        run: npm run i18n:check
+
       - name: Golden check
         run: npm run golden:check
 

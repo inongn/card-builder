@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import { renderGridValue } from '../../utils/cardUtils';
 import { processDiceInChildren, DiceRoller } from './DiceRoller';
 import { formatBonus } from '../../engine/helpers.js';
-import { formatStatblockEntry, statblockEntryLabel, STATBLOCK_TRAITS_ES } from '../../utils/statblockFormatter.js';
+import { formatStatblockEntry, statblockEntryLabel } from '../../utils/statblockFormatter.js';
 import { evaluateText } from '../../utils/sheetUtils.js';
 import 'mdui/components/card.js';
 import 'mdui/components/collapse-item.js';
@@ -12,52 +12,10 @@ import 'mdui/components/divider.js';
 import { AutoFitContent } from '../AutoFitContent';
 import { useLocale } from '../../i18n';
 
-const SIZES_ES = {
-    tiny: 'Diminuto',
-    small: 'Pequeño',
-    medium: 'Mediano',
-    large: 'Grande',
-    huge: 'Enorme',
-    gargantuan: 'Gargantuesco'
-};
-
-const CREATURE_TYPES_ES = {
-    aberration: 'Aberración',
-    beast: 'Bestia',
-    celestial: 'Celestial',
-    construct: 'Autómata',
-    dragon: 'Dragón',
-    elemental: 'Elemental',
-    fey: 'Feérico',
-    fiend: 'Inmunda',
-    giant: 'Gigante',
-    humanoid: 'Humanoide',
-    monstrosity: 'Monstruosidad',
-    ooze: 'Cieno',
-    plant: 'Planta',
-    undead: 'Muerto Viviente'
-};
-
-const MOVEMENT_NAMES_ES = {
-    walk: 'caminar',
-    swim: 'nadar',
-    fly: 'volar',
-    climb: 'escalar',
-    burrow: 'excavar'
-};
-
-const SENSES_ES = {
-    darkvision: 'visión en la oscuridad',
-    blindsight: 'visión a ciegas',
-    tremorsense: 'sentido de la vibración',
-    truesight: 'visión verdadera'
-};
-
 export const StatblockCard = memo(({ statblock, variant = 'collapsible', char }) => {
     if (!statblock) return null;
 
-    const { t, lang, localize, formatMechanic } = useLocale();
-    const isEs = lang === 'es';
+    const { t, lang, localize, formatMechanic, term } = useLocale();
     const isPlayMode = variant !== 'static';
     const isWildShape = statblock.category === 'wildShape' || statblock.tags?.includes('lunarWildShape') || statblock.tags?.includes('wildShapeTemplate');
 
@@ -79,8 +37,8 @@ export const StatblockCard = memo(({ statblock, variant = 'collapsible', char })
 
     const rawDisplayName = localize(statblock.id, 'name', name);
     const displayName = evaluateText(rawDisplayName, char || statblock);
-    const displaySize = isEs ? (SIZES_ES[size?.toLowerCase()] || size) : size;
-    const displayClassif = isEs ? (CREATURE_TYPES_ES[classification?.toLowerCase()] || classification) : classification;
+    const displaySize = term('sizes', size?.toLowerCase(), size);
+    const displayClassif = term('creatureTypes', classification?.toLowerCase(), classification);
 
     const markdownComponents = {
         p: ({ children }) => (
@@ -188,11 +146,11 @@ export const StatblockCard = memo(({ statblock, variant = 'collapsible', char })
     const renderMovement = () => {
         if (!movement) return null;
 
-        const unit = isEs ? 'pies' : 'feet';
+        const unit = term('units', 'feet');
         const activeMovements = Object.entries(movement)
             .filter(([_, speed]) => speed !== 0)
             .map(([type, speed]) => {
-                const label = isEs ? (MOVEMENT_NAMES_ES[type] || type) : type;
+                const label = term('statblockMovement', type, type);
                 return `${label} ${speed} ${unit}`;
             });
 
@@ -222,11 +180,11 @@ export const StatblockCard = memo(({ statblock, variant = 'collapsible', char })
                 {senses && (() => {
                     const sensesObj = { ...senses };
                     delete sensesObj.passivePerception;
-                    const unit = isEs ? 'pies' : 'feet';
+                    const unit = term('units', 'feet');
                     const activeSenses = Object.entries(sensesObj)
                         .filter(([_, range]) => range !== 0)
                         .map(([type, range]) => {
-                            const label = isEs ? (SENSES_ES[type] || type) : type;
+                            const label = term('statblockSenses', type, type);
                             return `${label} ${range} ${unit}`;
                         });
 
@@ -251,7 +209,7 @@ export const StatblockCard = memo(({ statblock, variant = 'collapsible', char })
                             <mdui-divider></mdui-divider>
                         </div>
                         {traits.map((trait, i) => {
-                            const traitTrans = isEs ? (STATBLOCK_TRAITS_ES[trait.name] || (trait.id ? { name: localize(trait.id, 'name', trait.name), description: localize(trait.id, 'description', trait.description) } : null)) : null;
+                            const traitTrans = term('statblockTraits', trait.name) || (trait.id ? { name: localize(trait.id, 'name', trait.name), description: localize(trait.id, 'description', trait.description) } : null);
                             const traitName = traitTrans?.name || trait.name;
                             const rawDesc = traitTrans?.description || trait.description;
                             const traitDesc = evaluateText(rawDesc, char || statblock);

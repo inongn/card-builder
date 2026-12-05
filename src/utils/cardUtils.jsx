@@ -1,6 +1,7 @@
 import React from 'react';
 import 'mdui/components/icon.js';
 import 'mdui/components/chip.js';
+import { term } from '../i18n/terms.ts';
 
 // ============================================================================
 // CONSTANTS
@@ -178,9 +179,8 @@ export const getIconInfo = (text) => {
 };
 
 export const getResourceRecovery = (res, lang = 'en') => {
-    const isEs = lang === 'es' || (typeof localStorage !== 'undefined' && localStorage.getItem('aspida_locale') === 'es');
-    const lrText = isEs ? 'DL' : 'LR';
-    const srText = isEs ? 'DC' : 'SR';
+    const lrText = term(lang, 'recovery', 'LR', 'LR');
+    const srText = term(lang, 'recovery', 'SR', 'SR');
 
     const sr = res?.sr;
     if (sr === undefined || sr === null || sr === 0 || sr === '0' || sr === false) {
