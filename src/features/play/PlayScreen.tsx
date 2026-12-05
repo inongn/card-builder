@@ -3,12 +3,10 @@ import { deleteSaved } from '../../app/actions';
 import { useCharacter } from '../../app/characterSession';
 import { openExport, toggleDebug } from '../../app/dialogs';
 import { navigate, navigateBack, useNavigation } from '../../app/navigation';
-import { usePreference } from '../../app/preferences';
 import { toggleTheme, useIsDarkMode } from '../../app/theme';
-import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
+import { PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
 import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
-import { ActivityCard } from '../sheet/ActivityCard';
 import { ActivitySheet } from '../sheet/ActivitySheet';
 import { CharacterSheet } from '../sheet/CharacterSheet';
 import { StatblockCard } from '../sheet/StatblockCard';
@@ -22,7 +20,6 @@ import 'mdui/components/menu-item.js';
 export const PlayScreen = () => {
     const characterData = useCharacter();
     const loadedCharacterId = useNavigation(s => s.loadedCharacterId);
-    const useActivitySheet = usePreference(p => p.useActivitySheet);
     const isDarkMode = useIsDarkMode();
     const { t, toggleLang } = useLocale();
     const mainCardRef = useRef<HTMLDivElement>(null);
@@ -95,24 +92,7 @@ export const PlayScreen = () => {
                     <CharacterSheet char={characterData} ref={mainCardRef} className="main-card" />
                 </div>
                 <div className="play-content-aside" ref={asideRef}>
-                    {useActivitySheet ? (
-                        <ActivitySheet groupedActivities={groupedActivities} characterData={characterData} />
-                    ) : (
-                        CATEGORY_ORDER.map(key => {
-                            const activities = groupedActivities[key];
-                            if (activities.length === 0) return null;
-                            return (
-                                <div key={key} className="aside-card-group">
-                                    <div className="title-primary">{t(CATEGORY_LABEL_KEYS[key])}</div>
-                                    <mdui-collapse accordion>
-                                        {activities.map((item, i) => (
-                                            <ActivityCard key={`${String(item.id || 'activity')}-${i}`} activity={item} char={characterData} />
-                                        ))}
-                                    </mdui-collapse>
-                                </div>
-                            );
-                        })
-                    )}
+                    <ActivitySheet groupedActivities={groupedActivities} characterData={characterData} />
 
                     {hasStatblocks && (
                         <>

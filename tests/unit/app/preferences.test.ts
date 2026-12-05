@@ -19,17 +19,17 @@ const make = (seed: Record<string, string> = {}) => {
 
 describe('preferences', () => {
   it('has the legacy defaults', () => {
-    expect(make().prefs.get()).toEqual({ sampleCharactersEnabled: false, useActivitySheet: true, printLayoutMode: 'compact' });
+    expect(make().prefs.get()).toEqual({ sampleCharactersEnabled: false, printLayoutMode: 'compact' });
   });
 
   it('reads the persisted legacy values', () => {
-    const { prefs } = make({ sample_characters_enabled: 'true', use_activity_sheet: 'false', print_layout_mode: 'ultra-compact' });
-    expect(prefs.get()).toEqual({ sampleCharactersEnabled: true, useActivitySheet: false, printLayoutMode: 'ultra-compact' });
+    const { prefs } = make({ sample_characters_enabled: 'true', print_layout_mode: 'ultra-compact' });
+    expect(prefs.get()).toEqual({ sampleCharactersEnabled: true, printLayoutMode: 'ultra-compact' });
   });
 
   it('ignores unknown values', () => {
-    const { prefs } = make({ use_activity_sheet: 'maybe', print_layout_mode: 'huge', sample_characters_enabled: 'yes' });
-    expect(prefs.get()).toEqual({ sampleCharactersEnabled: false, useActivitySheet: true, printLayoutMode: 'compact' });
+    const { prefs } = make({ print_layout_mode: 'huge', sample_characters_enabled: 'yes' });
+    expect(prefs.get()).toEqual({ sampleCharactersEnabled: false, printLayoutMode: 'compact' });
   });
 
   it('writes the same string formats, updates state and notifies', () => {
@@ -37,13 +37,11 @@ describe('preferences', () => {
     const fn = vi.fn();
     prefs.subscribe(fn);
     prefs.setSampleCharactersEnabled(true);
-    prefs.setUseActivitySheet(false);
     prefs.setPrintLayoutMode('ultra-compact');
     expect(mem.getItem(KEYS.sampleCharactersEnabled)).toBe('true');
-    expect(mem.getItem(KEYS.useActivitySheet)).toBe('false');
     expect(mem.getItem(KEYS.printLayoutMode)).toBe('ultra-compact');
-    expect(prefs.get()).toEqual({ sampleCharactersEnabled: true, useActivitySheet: false, printLayoutMode: 'ultra-compact' });
-    expect(fn).toHaveBeenCalledTimes(3);
+    expect(prefs.get()).toEqual({ sampleCharactersEnabled: true, printLayoutMode: 'ultra-compact' });
+    expect(fn).toHaveBeenCalledTimes(2);
   });
 
   it('stores extracted colours under the legacy key', () => {
@@ -57,9 +55,9 @@ describe('preferences', () => {
   it('degrades to memory when storage throws', () => {
     const bad: KeyValueStorage = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); }, removeItem() { throw new Error('x'); } };
     const prefs = createPreferences(createSafeStorage(bad));
-    expect(prefs.get().useActivitySheet).toBe(true);
-    prefs.setUseActivitySheet(false);
-    expect(prefs.get().useActivitySheet).toBe(false);
+    expect(prefs.get().printLayoutMode).toBe('compact');
+    prefs.setPrintLayoutMode('ultra-compact');
+    expect(prefs.get().printLayoutMode).toBe('ultra-compact');
     prefs.setExtractedColor('u', '#fff');
     expect(prefs.getExtractedColor('u')).toBe('#fff');
     prefs.setSampleState({ since: 's', lastPlayed: {}, removed: [] });

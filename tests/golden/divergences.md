@@ -247,3 +247,9 @@ samples are byte-identical in the recipe and in every golden file.
 - Picks added per sample (removed = stale or replaced): druid_moon -9/+10 (eight wild shape forms, Saving Throw Proficiency, Elemental Fury), fighter_battleMaster
   -5/+5 (maneuvers), ranger x6 +3..+4 (fighting style, Deft Explorer Expertise, Druidic Warrior cantrips), clerics blessedStrikes, druids elementalFury,
   barbarian_wildHeart aspectOfTheWilds, bard Skill Expertise, keen-observer / saving-throw-proficiency feat sub-choices, warlock invocation, and so on.
+
+## Card view removed (ui-polish)
+
+The activity card view (`ActivityCard`) was removed, so the `formatter` corpus no longer records what only it rendered: the per-activity `ui` field
+(en and es) and `sortedExtra`. Only the `formatter` corpus changed (all 85 files plus `manifest.json`); with those two fields stripped from the old
+files, every file is byte-equal in content to the new one. Statblock `ui` (StatblockCard) is kept. No engine, builder or codec file changed.

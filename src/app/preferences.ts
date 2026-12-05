@@ -4,7 +4,6 @@ import { createStore, useStoreSelector } from './store';
 
 export const KEYS = {
     sampleCharactersEnabled: 'sample_characters_enabled',
-    useActivitySheet: 'use_activity_sheet',
     printLayoutMode: 'print_layout_mode',
     sampleState: 'sample_state',
     extractedColorPrefix: 'extracted_color_',
@@ -14,8 +13,6 @@ export type PrintLayoutMode = 'compact' | 'ultra-compact';
 
 export interface Preferences {
     sampleCharactersEnabled: boolean;
-    /** Default true; only the literal string 'false' turns it off. */
-    useActivitySheet: boolean;
     printLayoutMode: PrintLayoutMode;
 }
 
@@ -32,7 +29,6 @@ export interface PreferencesStore {
     get(): Preferences;
     subscribe(listener: () => void): () => void;
     setSampleCharactersEnabled(value: boolean): void;
-    setUseActivitySheet(value: boolean): void;
     setPrintLayoutMode(value: PrintLayoutMode): void;
     getSampleState(): SampleState | null;
     setSampleState(state: SampleState): void;
@@ -59,7 +55,6 @@ function readSampleState(raw: string | null): SampleState | null {
 export function createPreferences(storage: SafeStorage): PreferencesStore {
     const read = (): Preferences => ({
         sampleCharactersEnabled: storage.get(KEYS.sampleCharactersEnabled) === 'true',
-        useActivitySheet: storage.get(KEYS.useActivitySheet) !== 'false',
         printLayoutMode: storage.get(KEYS.printLayoutMode) === 'ultra-compact' ? 'ultra-compact' : 'compact',
     });
     const store = createStore<Preferences>(read());
@@ -74,7 +69,6 @@ export function createPreferences(storage: SafeStorage): PreferencesStore {
         get: store.getState,
         subscribe: store.subscribe,
         setSampleCharactersEnabled: v => patch(KEYS.sampleCharactersEnabled, String(v), { sampleCharactersEnabled: v }),
-        setUseActivitySheet: v => patch(KEYS.useActivitySheet, String(v), { useActivitySheet: v }),
         setPrintLayoutMode: v => patch(KEYS.printLayoutMode, v, { printLayoutMode: v }),
         getSampleState: () => readSampleState(storage.get(KEYS.sampleState)),
         setSampleState: state => { storage.set(KEYS.sampleState, JSON.stringify(state)); },

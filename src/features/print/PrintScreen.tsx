@@ -4,15 +4,14 @@ import { groupActivities, sortActivitiesByCategory } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { useCharacter } from '../../app/characterSession';
 import { navigateBack } from '../../app/navigation';
-import { preferences, usePreference } from '../../app/preferences';
+import { preferences } from '../../app/preferences';
 import type { PrintLayoutMode } from '../../app/preferences';
 import type { Character } from '../../engine/build';
-import { CompactPrintPage, CompactActivityPrintPage } from './CompactPrintPage';
+import { CompactActivityPrintPage } from './CompactPrintPage';
 import { initialPackState, packStep } from './packing';
 import type { PackState, Probe } from './packing';
 import { useDocumentTitle, useFontsReady } from './printHooks';
 import { UltraCompactPrintPage, UltraCompactOverflowPage, UltraCompactStatblockPage } from './UltraCompactPrintPage';
-import { ActivityCard } from '../sheet/ActivityCard';
 import { ActivitySheet } from '../sheet/ActivitySheet';
 import { CharacterSheet } from '../sheet/CharacterSheet';
 import { StatblockCard } from '../sheet/StatblockCard';
@@ -35,12 +34,11 @@ const pageStyle = (scale: number): CSSProperties | undefined =>
 
 /**
  * Print view. This outer part owns what must survive a re-pack (layout mode, fonts); `PrintPages` holds the packing
- * state and is keyed by everything that invalidates it (character, language, sheet mode, layout, font metrics), so
+ * state and is keyed by everything that invalidates it (character, language, layout, font metrics), so
  * a change starts packing afresh instead of resetting state during render.
  */
 export const PrintScreen = () => {
     const char = useCharacter();
-    const useActivitySheet = usePreference(p => p.useActivitySheet);
     const { lang } = useLocale();
     const { fontsReady, fontVersion } = useFontsReady();
     useDocumentTitle((char?.meta?.name as string | undefined)?.trim() || (char?.name as string | undefined)?.trim());
@@ -71,12 +69,11 @@ export const PrintScreen = () => {
     const charId = String(char.id || char.meta?.name || 'char');
     return (
         <PrintPages
-            key={`${charId}-${lang}-${useActivitySheet}-${layoutMode}-${fontVersion}`}
+            key={`${charId}-${lang}-${layoutMode}-${fontVersion}`}
             char={char}
             topBar={topBar}
             layoutMode={layoutMode}
             fontsReady={fontsReady}
-            useActivitySheet={useActivitySheet}
         />
     );
 };
@@ -86,17 +83,15 @@ interface PrintPagesProps {
     topBar: ReactNode;
     layoutMode: PrintLayoutMode;
     fontsReady: boolean;
-    useActivitySheet: boolean;
 }
 
-const PrintPages = ({ char, topBar, layoutMode, fontsReady, useActivitySheet }: PrintPagesProps) => {
+const PrintPages = ({ char, topBar, layoutMode, fontsReady }: PrintPagesProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const activitySlotRef = useRef<HTMLDivElement | null>(null);
     const overflowSlotRefs = useRef<Array<HTMLDivElement | null>>([]);
     const leftColRef = useRef<HTMLDivElement | null>(null);
     const [scale, setScale] = useState(1);
 
-    const useCompactSheet = layoutMode === 'compact';
     const useCompactActivityLayout = layoutMode === 'compact';
     const isUltraCompact = layoutMode === 'ultra-compact';
 
@@ -123,7 +118,7 @@ const PrintPages = ({ char, topBar, layoutMode, fontsReady, useActivitySheet }: 
     const { slots: activitySlots, placement: col1Placement } = pack;
 
     useLayoutEffect(() => {
-        if (!fontsReady || (!useActivitySheet && !isUltraCompact)) return;
+        if (!fontsReady) return;
 
         // Overflow past the slot's bottom edge, in unscaled page pixels. The portrait page is shown at a different scale.
         const effectiveScale = (isUltraCompact && scale < 1 ? Math.min(1, scale * PREVIEW_PAGE_WIDTH / PORTRAIT_PAGE_WIDTH) : scale) || 1;
@@ -161,9 +156,9 @@ const PrintPages = ({ char, topBar, layoutMode, fontsReady, useActivitySheet }: 
                 slot,
             },
         });
-    }, [char, pack, useActivitySheet, isUltraCompact, fontsReady, scale]);
+    }, [char, pack, isUltraCompact, fontsReady, scale]);
 
-    // ── Ultra-Compact Portrait mode (single page, both sheet modes) ──────────
+    // ── Ultra-Compact Portrait mode (single page) ──────────
     if (isUltraCompact) {
         const ucpAll = sortActivitiesByCategory(char.activities || []);
         const ucpSlots = activitySlots !== null ? activitySlots : [ucpAll];
@@ -212,177 +207,110 @@ const PrintPages = ({ char, topBar, layoutMode, fontsReady, useActivitySheet }: 
         );
     }
 
-    // ── Activity Sheet mode ──────────────────────────────────────────────────
-    if (useActivitySheet) {
-        const statblocks = (char.statblocks || []).map(sb => ({ ...sb, _isStatblock: true }));
-        const rawActivities = char.activities || [];
-        const allActivities = sortActivitiesByCategory(rawActivities);
+    const statblocks = (char.statblocks || []).map(sb => ({ ...sb, _isStatblock: true }));
+    const rawActivities = char.activities || [];
+    const allActivities = sortActivitiesByCategory(rawActivities);
 
-        const page1Acts = activitySlots !== null ? activitySlots[0] : allActivities;
-        const overflowSlotsArr = activitySlots !== null ? activitySlots.slice(1) : [];
+    const page1Acts = activitySlots !== null ? activitySlots[0] : allActivities;
+    const overflowSlotsArr = activitySlots !== null ? activitySlots.slice(1) : [];
 
-        // For compact layout, slot 1 (overflowSlotsArr[0]) is on Page 1 Right; Page 2+ takes overflowSlotsArr.slice(1).
-        // For standard layout, slot 1 (overflowSlotsArr[0]) is on Page 2 Left; Page 2+ takes overflowSlotsArr.
-        const page2PlusSlots = useCompactActivityLayout ? overflowSlotsArr.slice(1) : overflowSlotsArr;
+    // For compact layout, slot 1 (overflowSlotsArr[0]) is on Page 1 Right; Page 2+ takes overflowSlotsArr.slice(1).
+    // For standard layout, slot 1 (overflowSlotsArr[0]) is on Page 2 Left; Page 2+ takes overflowSlotsArr.
+    const page2PlusSlots = useCompactActivityLayout ? overflowSlotsArr.slice(1) : overflowSlotsArr;
 
-        const overflowPages = [];
-        for (let i = 0; i < page2PlusSlots.length; i += 2) {
-            overflowPages.push([
-                page2PlusSlots[i],
-                page2PlusSlots[i + 1]
-            ]);
-        }
-
-        const statblockChunks = [];
-        for (let i = 0; i < statblocks.length; i += 6) {
-            statblockChunks.push(statblocks.slice(i, i + 6));
-        }
-
-        const pageCss = pageStyle(scale);
-
-        return (
-            <div className="container print-screen">
-                {topBar}
-
-                <div className="content print-content print-mode" ref={containerRef}>
-                    {useCompactActivityLayout ? (
-                        <div className="print-page-wrapper">
-                            <CompactActivityPrintPage
-                                char={char}
-                                style={pageCss}
-                                leftColRef={leftColRef}
-                                activitySlotRef={activitySlotRef}
-                                page1OverflowRef={el => { overflowSlotRefs.current[0] = el; }}
-                                groupedActivities={groupActivities(page1Acts)}
-                                page1OverflowActivities={overflowSlotsArr[0] ? groupActivities(overflowSlotsArr[0]) : null}
-                                showResourcesInCol1={col1Placement.resources}
-                                showTraitsInCol1={col1Placement.traits}
-                            />
-                        </div>
-                    ) : (
-                        <div className="print-page-wrapper">
-                            <div className="print-page first-page activity-sheet-print-page" style={pageCss}>
-                                <div className="print-grid activity-sheet-2x1-grid">
-                                    <div className="main-card-print-slot">
-                                        <CharacterSheet char={char} variant="static" interactive={false} />
-                                    </div>
-                                    <div className="activity-sheet-print-slot" ref={activitySlotRef}>
-                                        <ActivitySheet
-                                            groupedActivities={groupActivities(page1Acts)}
-                                            characterData={char}
-                                            printMode={true}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {overflowPages.map((pageSlots, pageIdx) => (
-                        <div key={pageIdx} className="print-page-wrapper">
-                            <div className="print-page" style={pageCss}>
-                                <div className="print-grid activity-sheet-2x1-grid">
-                                    <div
-                                        className="activity-sheet-print-slot"
-                                        ref={el => { overflowSlotRefs.current[(useCompactActivityLayout ? 1 : 0) + pageIdx * 2] = el; }}
-                                    >
-                                        {pageSlots[0] && (
-                                            <ActivitySheet
-                                                groupedActivities={groupActivities(pageSlots[0])}
-                                                characterData={char}
-                                                printMode={true}
-                                            />
-                                        )}
-                                    </div>
-                                    <div
-                                        className="activity-sheet-print-slot"
-                                        ref={el => { overflowSlotRefs.current[(useCompactActivityLayout ? 1 : 0) + pageIdx * 2 + 1] = el; }}
-                                    >
-                                        {pageSlots[1] && (
-                                            <ActivitySheet
-                                                groupedActivities={groupActivities(pageSlots[1])}
-                                                characterData={char}
-                                                printMode={true}
-                                            />
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-
-                    {statblockChunks.map((chunk, pageIdx) => (
-                        <div key={pageIdx} className="print-page-wrapper">
-                            <div className="print-page" style={pageCss}>
-                                <div className="print-grid">
-                                    {chunk.map((card, cardIdx) => (
-                                        <div key={cardIdx} className="action-card-print-slot">
-                                            <StatblockCard statblock={card} variant="static" char={char} />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        );
+    const overflowPages = [];
+    for (let i = 0; i < page2PlusSlots.length; i += 2) {
+        overflowPages.push([
+            page2PlusSlots[i],
+            page2PlusSlots[i + 1]
+        ]);
     }
 
-    // ── Standard Activity Card mode (3×2 grid) ───────────────────────────────
-    const activities = (char.activities || []).filter(act => { const tags = act.tags as string | string[] | undefined; return !tags || !tags.includes('restActivity'); });
-    const statblocks = (char.statblocks || []).map(sb => ({ ...sb, _isStatblock: true }));
-    const allCards = [...activities, ...statblocks];
-
-    const page1Cards = allCards.slice(0, 2);
-    const remainingCards = allCards.slice(2);
-
-    const chunks = [];
-    for (let i = 0; i < remainingCards.length; i += 6) {
-        chunks.push(remainingCards.slice(i, i + 6));
+    const statblockChunks = [];
+    for (let i = 0; i < statblocks.length; i += 6) {
+        statblockChunks.push(statblocks.slice(i, i + 6));
     }
 
     const pageCss = pageStyle(scale);
 
     return (
         <div className="container print-screen">
-                {topBar}
+            {topBar}
 
             <div className="content print-content print-mode" ref={containerRef}>
-                {useCompactSheet ? (
+                {useCompactActivityLayout ? (
                     <div className="print-page-wrapper">
-                        <CompactPrintPage char={char} style={pageCss} />
+                        <CompactActivityPrintPage
+                            char={char}
+                            style={pageCss}
+                            leftColRef={leftColRef}
+                            activitySlotRef={activitySlotRef}
+                            page1OverflowRef={el => { overflowSlotRefs.current[0] = el; }}
+                            groupedActivities={groupActivities(page1Acts)}
+                            page1OverflowActivities={overflowSlotsArr[0] ? groupActivities(overflowSlotsArr[0]) : null}
+                            showResourcesInCol1={col1Placement.resources}
+                            showTraitsInCol1={col1Placement.traits}
+                        />
                     </div>
                 ) : (
                     <div className="print-page-wrapper">
-                        <div className="print-page first-page" style={pageCss}>
-                            <div className="print-grid">
+                        <div className="print-page first-page activity-sheet-print-page" style={pageCss}>
+                            <div className="print-grid activity-sheet-2x1-grid">
                                 <div className="main-card-print-slot">
                                     <CharacterSheet char={char} variant="static" interactive={false} />
                                 </div>
-                                {page1Cards.map((card, idx) => (
-                                    <div key={idx} className="action-card-print-slot">
-                                        {card._isStatblock
-                                            ? <StatblockCard statblock={card} variant="static" char={char} />
-                                            : <ActivityCard activity={card} variant="static" char={char} />
-                                        }
-                                    </div>
-                                ))}
+                                <div className="activity-sheet-print-slot" ref={activitySlotRef}>
+                                    <ActivitySheet
+                                        groupedActivities={groupActivities(page1Acts)}
+                                        characterData={char}
+                                        printMode={true}
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
                 )}
 
-                {!useCompactSheet && chunks.map((chunk, pageIdx) => (
+                {overflowPages.map((pageSlots, pageIdx) => (
+                    <div key={pageIdx} className="print-page-wrapper">
+                        <div className="print-page" style={pageCss}>
+                            <div className="print-grid activity-sheet-2x1-grid">
+                                <div
+                                    className="activity-sheet-print-slot"
+                                    ref={el => { overflowSlotRefs.current[(useCompactActivityLayout ? 1 : 0) + pageIdx * 2] = el; }}
+                                >
+                                    {pageSlots[0] && (
+                                        <ActivitySheet
+                                            groupedActivities={groupActivities(pageSlots[0])}
+                                            characterData={char}
+                                            printMode={true}
+                                        />
+                                    )}
+                                </div>
+                                <div
+                                    className="activity-sheet-print-slot"
+                                    ref={el => { overflowSlotRefs.current[(useCompactActivityLayout ? 1 : 0) + pageIdx * 2 + 1] = el; }}
+                                >
+                                    {pageSlots[1] && (
+                                        <ActivitySheet
+                                            groupedActivities={groupActivities(pageSlots[1])}
+                                            characterData={char}
+                                            printMode={true}
+                                        />
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+
+                {statblockChunks.map((chunk, pageIdx) => (
                     <div key={pageIdx} className="print-page-wrapper">
                         <div className="print-page" style={pageCss}>
                             <div className="print-grid">
                                 {chunk.map((card, cardIdx) => (
                                     <div key={cardIdx} className="action-card-print-slot">
-                                        {card._isStatblock
-                                            ? <StatblockCard statblock={card} variant="static" char={char} />
-                                            : <ActivityCard activity={card} variant="static" char={char} />
-                                        }
+                                        <StatblockCard statblock={card} variant="static" char={char} />
                                     </div>
                                 ))}
                             </div>

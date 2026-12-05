@@ -41,18 +41,6 @@
     "level": "Level",
     "unknownClass": "Unknown Class"
   },
-  "activityCard": {
-    "or": "or",
-    "weaponAttack": "Weapon Attack",
-    "cantrip": "Cantrip",
-    "spell": "Spell",
-    "featBenefit": "Feat Benefit",
-    "speciesTrait": "Species Trait",
-    "subclassFeature": "Subclass Feature",
-    "classFeature": "Class Feature",
-    "coreFeature": "Core Feature",
-    "level": "Level"
-  },
   "activitySheet": {
     "coreActions": "Core Actions",
     "actions": "Actions",

@@ -192,27 +192,11 @@
   font-variation-settings: var(--print-font-width);
 }
 
-.print-mode .card-description-paragraph:last-child {
-  margin-bottom: 0;
-}
-
-.print-mode .card-grid {
-  flex-shrink: 0;
-  margin: var(--print-gap-2) 0;
-}
-
-.print-mode .grid-value-chip {
-  background-color: var(--print-paper);
-  color: black;
-  font-size: var(--mdui-typescale-label-medium-size, 0.8rem);
-}
-
 .print-mode .icon-accent,
 .print-mode mdui-icon[style*="var(--color-accent)"] {
   color: var(--print-ink-subtle) !important; /* beats the inline colour */
 }
 
-.print-mode .card-description.extra,
 .print-mode .text-secondary {
   color: var(--print-ink-emphasis);
 }

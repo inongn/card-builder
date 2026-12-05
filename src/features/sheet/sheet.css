@@ -124,12 +124,6 @@
   justify-content: flex-end;
 }
 
-.card-meta-resource {
-  display: flex;
-  gap: var(--gap-xs);
-  align-items: center;
-}
-
 .card-subtitle-container {
   display: flex;
   flex-direction: row;
@@ -143,27 +137,6 @@
   font-style: italic;
   color: var(--mdui-color-on-surface-variant);
   opacity: 0.85;
-}
-
-/* 3-column stats grid inside a card */
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  text-align: center;
-  margin: var(--gap-sm) 0;
-}
-
-.grid-value-chip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-xs);
-  padding: var(--gap-xs);
-  border: 0.5px solid rgb(var(--mdui-color-outline));
-  margin: var(--gap-xs);
-  border-radius: var(--mdui-shape-corner-small);
-  background-color: rgb(var(--mdui-color-surface));
 }
 
 /* Card description prose */
@@ -187,18 +160,6 @@
   font-size: var(--mdui-typescale-body-medium-size, 0.95rem);
   opacity: 0.9;
   text-align: left;
-}
-
-.card-description.extra {
-  color: rgb(var(--mdui-color-on-surface-variant));
-}
-
-/* Separator between resource options */
-
-.text-or-separator {
-  font-size: var(--mdui-typescale-body-medium-size, 0.8rem);
-  opacity: 0.7;
-  font-weight: bold;
 }
 
 .statblock-stats-row {

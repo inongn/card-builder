@@ -94,8 +94,6 @@ export interface ActivityEvaluated {
 export interface ActivityView extends Obj {
     /** The activity with its localized name/summary, upcast and evaluated `mechanic`, and rendered `extra`. */
     extra?: unknown;
-    /** Localized `description` override, evaluated; `null` when the activity has none (the mechanic is described instead). */
-    descriptionText: string | null;
     /** Evaluated translated mechanic texts by stable key (`<topNodeId>/<activityId>:<path>.<field>`); empty without translations. */
     mechanicTexts: Record<string, string>;
     evaluated: ActivityEvaluated;
@@ -171,15 +169,11 @@ export function resolveActivity(activity: Obj, opts: ResolveActivityOptions = {}
         ...activity,
         name: evalIfTemplate(name !== activity.name ? name : activity.name),
         summary: summary !== activity.summary ? summary : activity.summary,
-        descriptionText: null,
         mechanicTexts: {},
         evaluated: { summary: '', description: '', line: '', spellSave: '', spellAttack: '' },
     };
     if (activity.range !== undefined) view.range = evalIfTemplate(activity.range);
     if (activity.duration !== undefined) view.duration = evalIfTemplate(activity.duration);
-
-    const rawDescription = localize(id, 'description', null);
-    if (rawDescription) view.descriptionText = (evaluateText(rawDescription, ctx, scope) as string) || null;
 
     // Upcast first (it adds to literal numbers), then evaluate the templates of the result.
     let mech = activity.mechanic as Obj | undefined;

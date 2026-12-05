@@ -3,7 +3,7 @@ import { prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, openStep
 
 test.describe('desktop dark es', () => {
   test.beforeEach(async ({ page }) => {
-    await prepare(page, { locale: 'es', activitySheet: 'true', printLayoutMode: 'compact' });
+    await prepare(page, { locale: 'es', printLayoutMode: 'compact' });
   });
 
   test('dashboard', async ({ page }) => {

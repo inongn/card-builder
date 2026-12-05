@@ -79,7 +79,3 @@ export async function toggleSampleCharacters(): Promise<void> {
 export function loadSampleCharacters(): Promise<void> {
     return samples.enable();
 }
-
-export function setUseActivitySheet(value: boolean): void {
-    preferences.setUseActivitySheet(value);
-}
