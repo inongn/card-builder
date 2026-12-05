@@ -97,3 +97,34 @@ removed now that the baseline is regenerated.
   EN before: `... The target gains a +10 bonus to Speed feet.`  after: `... +10 bonus to Speed feet until the end of its next turn.`
   EN before: `... Disadvantage on its next attack roll (start_of_your_next_turn).`  after: `... Disadvantage on its next attack roll until the start of your next turn.`
   (the EN end-rule phrase table now matches the ES one: `end_of_next_turn`, `start_of_*_next_turn` were unmapped and printed the raw code.)
+
+### Step 3d-migrate cluster 1: narrative payload and stable text keys (baseline regenerated)
+
+80 `text: $(summary|description)` mechanics became `{type: narrative, source: summary|description}`; residual text and
+labels are looked up in `locales/es/mechanic.json` by compiler-stamped keys (`<topNodeId>/<activityId>:<json path>`,
+entries `{text, source}`), the English-text lookup is gone. `mechanic.json`: 490 texts + 110 labels before, 455 + 108 after.
+
+- Formatter corpus (EN and ES): 0 diffs. Engine corpora: `.mechanic` subtrees differ for the converted sites (allowlisted
+  as `schema-v2: cluster 1` while iterating, removed now); `$k` keys are stripped from the corpora.
+  Before: `text: $(summary)`. After: `type: narrative, source: summary`.
+
+### Step 3d-migrate cluster 2: duration, action, cast (baseline regenerated)
+
+51 codemod-proposed sites plus 5 manual (cunningAction, blessingOfMoonlight split, spiritChanneling, instantSlip,
+bolsteringPrecognition) now use `duration`, structured `action` and `cast`. ES for converted sites comes from structure
+(`mechanic.json`: 419 texts + 109 labels/phrase keys incl. one new moon entry, orphans removed). Formatter corpus: 172 EN values
+and 84 ES values changed in total (full EN list: `docs/v2/schema-v2-en-changes.md`).
+
+- finesse attack classification renders as a melee attack (172 EN values; ES already printed
+  `Ataque Cuerpo a Cuerpo` for it).
+  EN before: `_Finesse Attack Roll:_ +3, range 20 feet.`  after: `_Melee Attack Roll:_ +3, range 20 feet.`
+- Counts as words: EN `The spirit makes 2 Rend attacks.` -> `The spirit makes two Rend attacks.`;
+  ES `El espíritu realiza 2 ataques de Desgarrar.` -> `El espíritu realiza dos ataques de Desgarrar.`
+- Duration after the clause: EN `Until the end of your next turn, any creature that hits ... takes 1d8 Force damage.` ->
+  `Any creature that hits ... takes 1d8 Force damage until the end of your next turn.`;
+  ES `Hasta el final de tu siguiente turno, cualquier criatura ...` -> `Cualquier criatura ... hasta el final de tu siguiente turno.`
+- ES spell names are the official ones: `Lanzas Haz de Luna` -> `Lanzas Rayo de luna`, `Lanzas Orden` -> `Lanzas Orden imperiosa`,
+  `Lanzas Paso Brumoso` -> `Lanzas Paso brumoso`.
+- ES person/wording: `Realiza dos Ataques Bestiales.` -> `Realizas dos Ataques Bestiales.` (Wild Shape multiattack, 15 + 3 values);
+  `hasta el comienzo de su siguiente turno` -> `hasta el inicio de su siguiente turno`.
+- EN `Blessing of Moonlight`: `You cast Moonbeam and glow ...` -> `You cast Moonbeam, and glow ...`; `You gain a 1d8 to your AC` -> `You gain 1d8 to your AC`.

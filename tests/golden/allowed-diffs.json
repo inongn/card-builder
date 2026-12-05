@@ -1,3 +1,1 @@
-[
-  { "file": "engine/*", "pathRegex": "\\.mechanic(\\.|\\[|$)", "reason": "schema-v2: cluster 1 + cluster 2 (mechanic data converted: narrative payloads, structured action/cast/duration)" }
-]
+[]

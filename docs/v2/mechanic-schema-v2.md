@@ -1,5 +1,7 @@
 # Mechanic schema v2: schematizing the text fallbacks
 
+Migration progress: clusters 1 (narrative, stable text keys) and 2 (duration, action, cast) are done; see `tests/golden/divergences.md` and `schema-v2-en-changes.md`.
+
 Status: approved by the owner; scheduled as Phase 3d (see `phase-3-i18n.md`). **English wording changes approved** for converting near-structured sites (canonical phrasing, splitting compound sentences into several payloads); each changed EN sentence is reviewed in the golden diff and recorded as `schema-v2: <cluster>` before being baked into the baseline.
 
 ## Inventory (at `d5d70d3`)
