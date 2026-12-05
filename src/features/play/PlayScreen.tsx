@@ -1,7 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import type { CharacterId } from '../../app/characterRepository';
-import type { View } from '../../app/navigation';
-import type { Character } from '../../engine/build';
+import { deleteSaved } from '../../app/actions';
+import { useCharacter } from '../../app/characterSession';
+import { openExport, toggleDebug } from '../../app/dialogs';
+import { navigate, useNavigation } from '../../app/navigation';
+import { usePreference } from '../../app/preferences';
+import { toggleTheme, useIsDarkMode } from '../../app/theme';
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
 import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
@@ -16,21 +19,11 @@ import 'mdui/components/menu.js';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu-item.js';
 
-export interface PlayScreenProps {
-    characterData: Character;
-    onNavigate: (view: View) => void;
-    toggleTheme: () => void;
-    isDarkMode: boolean;
-    loadedCharacterId: CharacterId | null;
-    handleDeleteSaved: (id: CharacterId | null) => void;
-    onToggleDebug: () => void;
-    /** The compact activity list instead of collapsible cards. */
-    useActivitySheet: boolean;
-    /** Adds the "export recipe" menu entry when given. */
-    onOpenExport?: () => void;
-}
-
-export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode, loadedCharacterId, handleDeleteSaved, onToggleDebug, useActivitySheet, onOpenExport }: PlayScreenProps) => {
+export const PlayScreen = () => {
+    const characterData = useCharacter();
+    const loadedCharacterId = useNavigation(s => s.loadedCharacterId);
+    const useActivitySheet = usePreference(p => p.useActivitySheet);
+    const isDarkMode = useIsDarkMode();
     const { t, toggleLang } = useLocale();
     const mainCardRef = useRef<HTMLDivElement>(null);
     const asideRef = useRef<HTMLDivElement>(null);
@@ -67,7 +60,7 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
             <mdui-top-app-bar variant="small"
                 scroll-behavior='hide'>
                 <mdui-button-icon
-                    icon="arrow_back" onClick={() => onNavigate('dashboard')}></mdui-button-icon>
+                    icon="arrow_back" onClick={() => navigate('dashboard')}></mdui-button-icon>
                 <mdui-top-app-bar-title>{charName || 'Aspida'}</mdui-top-app-bar-title>
 
                 <mdui-dropdown placement="bottom-end">
@@ -79,19 +72,17 @@ export const PlayScreen = ({ characterData, onNavigate, toggleTheme, isDarkMode,
                         {!charImage ? (charName?.[0]?.toUpperCase() || 'A') : undefined}
                     </mdui-avatar>
                     <mdui-menu>
-                        <mdui-menu-item icon="edit" onClick={() => onNavigate('builder')}>{t('play.editCharacter')}</mdui-menu-item>
-                        {onOpenExport && (
-                            <mdui-menu-item icon="share" onClick={onOpenExport}>{t('play.exportRecipe')}</mdui-menu-item>
-                        )}
-                        <mdui-menu-item icon="print" onClick={() => onNavigate('print')}>{t('play.printSheet')}</mdui-menu-item>
-                        <mdui-menu-item icon="delete" onClick={() => { handleDeleteSaved(loadedCharacterId); onNavigate('dashboard'); }}>{t('play.delete')}</mdui-menu-item>
+                        <mdui-menu-item icon="edit" onClick={() => navigate('builder')}>{t('play.editCharacter')}</mdui-menu-item>
+                        <mdui-menu-item icon="share" onClick={() => openExport()}>{t('play.exportRecipe')}</mdui-menu-item>
+                        <mdui-menu-item icon="print" onClick={() => navigate('print')}>{t('play.printSheet')}</mdui-menu-item>
+                        <mdui-menu-item icon="delete" onClick={() => { deleteSaved(loadedCharacterId); navigate('dashboard'); }}>{t('play.delete')}</mdui-menu-item>
                         <mdui-menu-item icon={isDarkMode ? 'light_mode' : 'dark_mode'} onClick={toggleTheme}>
                             {isDarkMode ? t('play.lightMode') : t('play.darkMode')}
                         </mdui-menu-item>
                         <mdui-menu-item icon="language" onClick={toggleLang}>
                             {t('language.switchTo')}
                         </mdui-menu-item>
-                        <mdui-menu-item icon={'bug_report'} onClick={onToggleDebug}>
+                        <mdui-menu-item icon={'bug_report'} onClick={toggleDebug}>
                             {t('play.debug')}
                         </mdui-menu-item>
 

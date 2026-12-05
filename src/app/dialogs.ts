@@ -1,10 +1,11 @@
+import type { Character } from '../engine/build';
 import type { Recipe } from '../engine/recipe';
 import { characterSession } from './characterSession';
 import { createStore, useStoreSelector } from './store';
 
 export interface ExportRequest {
     open: boolean;
-    character: unknown;
+    character: Character | null;
     recipe: Recipe | null;
 }
 
@@ -29,17 +30,9 @@ export const toggleDebug = (): void =>
     dialogs.setState(s => ({ ...s, debugOpen: !s.debugOpen, debugEverOpened: s.debugEverOpened || !s.debugOpen }));
 export const closeDebug = (): void => dialogs.setState(s => ({ ...s, debugOpen: false }));
 
-/** Opens the export dialog for a stored character (has `recipe`), a bare recipe, or the current character. */
-export function openExport(subject?: { recipe?: Recipe; inputs?: unknown; slots?: unknown } | null): void {
-    const session = characterSession.getState();
-    let character: unknown = session.character;
-    let recipe: Recipe = session.recipe;
-    if (subject && subject.recipe) {
-        character = subject;
-        recipe = subject.recipe;
-    } else if (subject && subject.inputs && subject.slots) {
-        recipe = subject as unknown as Recipe;
-    }
+/** Opens the export dialog for the character being worked on. */
+export function openExport(): void {
+    const { character, recipe } = characterSession.getState();
     dialogs.setState(s => ({ ...s, exportDialog: { open: true, character, recipe } }));
 }
 export const closeExport = (): void => dialogs.setState(s => ({ ...s, exportDialog: { ...s.exportDialog, open: false } }));

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { Dialog } from 'mdui/components/dialog.js';
+import type { Character } from '../../engine/build';
 import type { Recipe } from '../../engine/recipe';
-import { useFlash } from './useFlash';
+import { useFlash } from '../../ui/useFlash';
 import { encodeRecipe } from '../../app/recipeCodec';
 import { getAssetUrl } from '../../ui/artwork';
 import 'mdui/components/dialog.js';
@@ -15,9 +16,9 @@ type Obj = Record<string, unknown>;
 interface ExportRecipeDialogProps {
     open: boolean;
     onClose?: () => void;
-    /** A saved character summary or a built character (`meta`); only name, class, level and image are shown. */
-    character?: unknown;
-    /** The recipe to encode; defaults to the character's own. */
+    /** The built character; only name, class, level and image (from `meta`) are shown. */
+    character?: Character | null;
+    /** The recipe to encode. */
     recipe?: Recipe | null;
 }
 
@@ -27,9 +28,9 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }: ExportR
     const [copied, flashCopied] = useFlash(false, 2500);
     const [error, setError] = useState<string | null>(null);
 
-    const subject = (character ?? {}) as Obj;
+    const subject: Obj = character ?? {};
     const meta = (subject.meta ?? {}) as Obj;
-    const charRecipe = recipe || (subject.recipe as Recipe | undefined);
+    const charRecipe = recipe;
     const charName = (subject.name || meta.name || 'Character') as string;
     const charClass = (subject.class || meta.class || '') as string;
     const charSub = (subject.sub || meta.sub || '') as string;

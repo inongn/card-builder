@@ -1,6 +1,7 @@
 import React from 'react';
-import type { View } from '../../app/navigation';
-import type { Character, TreeNode } from '../../engine/build';
+import { saveCharacter } from '../../app/actions';
+import { useCharacter, usePropertyTree } from '../../app/characterSession';
+import { navigate, setIsNewCharacterCreation, setSelectedCategory, useNavigation } from '../../app/navigation';
 import { useLocale } from '../../i18n';
 import { AllyPane } from './AllyPane';
 import { InputPane } from './InputPane';
@@ -42,31 +43,13 @@ function mobileTitle(displaySlotItem: StepItem, t: Translate, localize: Localize
     return displaySlotItem.title || 'Aspida';
 }
 
-export interface BuilderScreenProps {
-    selectedCategory: string | null;
-    setSelectedCategory: (category: string | null) => void;
-    propertyTree: TreeNode | null;
-    characterData: Character;
-    onNavigate: (view: View) => void;
-    onSave: () => void;
-    /** View the builder was opened from; the back button returns there. */
-    builderSource: View;
-    isNewCharacterCreation: boolean;
-    setIsNewCharacterCreation: (value: boolean) => void;
-}
-
 /** The builder: step navigation on the left, the open step on the right, and the mobile overlay chrome. */
-export const BuilderScreen = ({
-    selectedCategory,
-    setSelectedCategory,
-    propertyTree,
-    characterData,
-    onNavigate,
-    onSave,
-    builderSource,
-    isNewCharacterCreation,
-    setIsNewCharacterCreation,
-}: BuilderScreenProps) => {
+export const BuilderScreen = () => {
+    const propertyTree = usePropertyTree();
+    const characterData = useCharacter();
+    const { selectedCategory, builderSource, isNewCharacterCreation } = useNavigation(s => s);
+    const onNavigate = navigate;
+    const onSave = saveCharacter;
     const { t, localize } = useLocale();
     const isMobile = window.innerWidth <= 890;
 

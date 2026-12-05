@@ -4,7 +4,7 @@ import type { TextField } from 'mdui/components/text-field.js';
 import jsyaml from 'js-yaml';
 import type { PropertyIndex } from '../../app/propertyIndex';
 import { MduiSelect } from '../../ui/MduiSelect';
-import { useFlash } from '../share/useFlash';
+import { useFlash } from '../../ui/useFlash';
 import { highlightYAML } from './yamlHighlight';
 
 import 'mdui/components/text-field.js';

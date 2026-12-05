@@ -3,14 +3,16 @@ import type { Dialog } from 'mdui/components/dialog.js';
 import type { NavigationDrawer } from 'mdui/components/navigation-drawer.js';
 import type { TextField } from 'mdui/components/text-field.js';
 import jsyaml from 'js-yaml';
-import type { CharacterSummary } from '../../app/characterRepository';
-import type { PropertyIndex } from '../../app/propertyIndex';
-import { useSampleCount } from '../../app/samples';
-import type { Recipe } from '../../engine/recipe';
-import { useFlash } from '../share/useFlash';
+import * as actions from '../../app/actions';
+import { useCharacter, usePropertyTree, useSession } from '../../app/characterSession';
+import { closeDebug, useDialogs } from '../../app/dialogs';
+import { usePreference } from '../../app/preferences';
+import { requireLibrary } from '../../app/runtime';
+import { useCharacterList, useSampleCount } from '../../app/samples';
+import { useFlash } from '../../ui/useFlash';
 import PropertyExplorer from './PropertyExplorer';
 import { highlightSearchMatch, highlightYAML } from './yamlHighlight';
-import { useElementEvent } from './useElementEvent';
+import { useElementEvent } from '../../ui/useElementEvent';
 
 import 'mdui/components/navigation-drawer.js';
 import 'mdui/components/tabs.js';
@@ -112,40 +114,22 @@ const EnhancedCodeViewer = ({ code, filename }: { code: string; filename: string
 // MAIN DEBUG DRAWER COMPONENT
 // ============================================================================
 
-interface DebugDrawerProps {
-    open: boolean;
-    onClose: () => void;
-    characterData: unknown;
-    /** Source of the current recipe, shown on the Recipe tab. */
-    builder: { getRecipe(): Recipe } | null;
-    propertyTree: unknown;
-    library: PropertyIndex | null;
-    sampleCharactersEnabled: boolean;
-    handleToggleSampleCharacters: () => void;
-    savedCharacters: readonly CharacterSummary[];
-    onClearCharacters: () => void;
-    useActivitySheet: boolean;
-    onToggleActivitySheet: () => void;
-    onLoadDebugAllActivities: () => void;
-}
-
 const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-export default function DebugDrawer({
-    open,
-    onClose,
-    characterData,
-    builder,
-    propertyTree,
-    library,
-    sampleCharactersEnabled,
-    handleToggleSampleCharacters,
-    savedCharacters,
-    onClearCharacters,
-    useActivitySheet,
-    onToggleActivitySheet,
-    onLoadDebugAllActivities
-}: DebugDrawerProps) {
+export default function DebugDrawer() {
+    const open = useDialogs(s => s.debugOpen);
+    const characterData = useCharacter();
+    const recipe = useSession(s => s.recipe);
+    const propertyTree = usePropertyTree();
+    const library = requireLibrary();
+    const sampleCharactersEnabled = usePreference(p => p.sampleCharactersEnabled);
+    const useActivitySheet = usePreference(p => p.useActivitySheet);
+    const savedCharacters = useCharacterList();
+    const onClose = closeDebug;
+    const handleToggleSampleCharacters = actions.toggleSampleCharacters;
+    const onClearCharacters = actions.clearSavedCharacters;
+    const onToggleActivitySheet = () => actions.setUseActivitySheet(!useActivitySheet);
+    const onLoadDebugAllActivities = () => { actions.loadDebugAllActivities(); closeDebug(); };
     const drawerRef = useRef<NavigationDrawer>(null);
     const confirmRef = useRef<Dialog>(null);
     const sampleCount = useSampleCount();
@@ -187,14 +171,13 @@ export default function DebugDrawer({
     }, [open, characterData]);
 
     const recipeYaml = useMemo(() => {
-        if (!open || !builder) return '# No builder initialized';
-        void characterData; // Ensure recipe updates when character changes in sync
+        if (!open) return '# No builder initialized';
         try {
-            return jsyaml.dump(builder.getRecipe(), { indent: 2, lineWidth: -1 });
+            return jsyaml.dump(recipe, { indent: 2, lineWidth: -1 });
         } catch (e) {
             return `# Error stringifying recipe: ${errorMessage(e)}`;
         }
-    }, [open, builder, characterData]);
+    }, [open, recipe]);
 
     const treeYaml = useMemo(() => {
         if (!open || !propertyTree) return '# No property tree available';

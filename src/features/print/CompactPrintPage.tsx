@@ -7,7 +7,12 @@ import type { GroupedActivities, InfoRow, ResourceView, TraitView } from '../../
 import { useLocale } from '../../i18n';
 import { getIconInfo } from '../sheet/termIcons';
 
-import { ActivityMarkdown, ActivitySheet, AdvantageIndicator, TermIcons, useActivityLine, useSheetView } from './sheetApi';
+import { ActivityMarkdown } from '../sheet/ActivityLine';
+import { ActivitySheet } from '../sheet/ActivitySheet';
+import { AdvantageIndicator } from '../sheet/AdvantageIndicator';
+import { TermIcons } from '../sheet/TermIcons';
+import { useActivityLine } from '../sheet/useActivityLine';
+import { useSheetView } from '../sheet/useSheetView';
 import 'mdui/components/icon.js';
 
 type Obj = Record<string, unknown>;

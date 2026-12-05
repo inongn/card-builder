@@ -1,6 +1,10 @@
 import { useRef } from 'react';
-import type { CharacterId, CharacterSummary } from '../../app/characterRepository';
-import type { Recipe } from '../../engine/recipe';
+import * as actions from '../../app/actions';
+import type { CharacterSummary } from '../../app/characterRepository';
+import { openImport, toggleDebug } from '../../app/dialogs';
+import { usePreference } from '../../app/preferences';
+import { useCharacterList } from '../../app/samples';
+import { toggleTheme, useIsDarkMode } from '../../app/theme';
 import { useScrollRestoration } from './useScrollRestoration';
 import { getAssetUrl } from '../../ui/artwork';
 import { useLocale } from '../../i18n';
@@ -9,31 +13,13 @@ import 'mdui/components/dropdown.js';
 import 'mdui/components/menu.js';
 import 'mdui/components/menu-item.js';
 
-interface DashboardScreenProps {
-    savedCharacters: readonly CharacterSummary[];
-    handleNewCharacter: () => void;
-    handleOpenSaved: (id: CharacterId, recipe: Recipe, target?: 'play') => void;
-    onOpenImport?: () => void;
-    onLoadSampleCharacters?: () => void;
-    toggleTheme: () => void;
-    isDarkMode: boolean;
-    onToggleDebug: () => void;
-    sampleCharactersEnabled: boolean;
-    onToggleSampleCharacters?: () => void;
-}
-
-export const DashboardScreen = ({
-    savedCharacters,
-    handleNewCharacter,
-    handleOpenSaved,
-    onOpenImport,
-    onLoadSampleCharacters,
-    toggleTheme,
-    isDarkMode,
-    onToggleDebug,
-    sampleCharactersEnabled,
-    onToggleSampleCharacters
-}: DashboardScreenProps) => {
+export const DashboardScreen = () => {
+    const savedCharacters = useCharacterList();
+    const sampleCharactersEnabled = usePreference(p => p.sampleCharactersEnabled);
+    const isDarkMode = useIsDarkMode();
+    const handleNewCharacter = actions.newCharacter;
+    const handleOpenSaved = actions.openSaved;
+    const onOpenImport = () => openImport('play');
     const { t, localize, lang, toggleLang } = useLocale();
 
     const screenRef = useRef<HTMLDivElement>(null);
@@ -104,28 +90,24 @@ export const DashboardScreen = ({
                 <mdui-dropdown placement="bottom-end">
                     <mdui-button-icon slot="trigger" icon="more_vert" title="More options"></mdui-button-icon>
                     <mdui-menu>
-                        {onOpenImport && (
-                            <mdui-menu-item icon="file_download" onClick={onOpenImport}>
-                                {t('dashboard.importRecipe')}
-                            </mdui-menu-item>
-                        )}
+                        <mdui-menu-item icon="file_download" onClick={onOpenImport}>
+                            {t('dashboard.importRecipe')}
+                        </mdui-menu-item>
                         <mdui-menu-item icon={isDarkMode ? 'light_mode' : 'dark_mode'} onClick={toggleTheme}>
                             {isDarkMode ? t('play.lightMode') : t('play.darkMode')}
                         </mdui-menu-item>
                         <mdui-menu-item icon="language" onClick={toggleLang}>
                             {t('language.switchTo')}
                         </mdui-menu-item>
-                        <mdui-menu-item icon="bug_report" onClick={onToggleDebug}>
+                        <mdui-menu-item icon="bug_report" onClick={toggleDebug}>
                             Debug
                         </mdui-menu-item>
-                        {onToggleSampleCharacters && (
-                            <mdui-menu-item
-                                icon={sampleCharactersEnabled ? 'group_remove' : 'group_add'}
-                                onClick={onToggleSampleCharacters}
-                            >
-                                {sampleCharactersEnabled ? t('dashboard.hideSampleCharacters') : t('dashboard.showSampleCharacters')}
-                            </mdui-menu-item>
-                        )}
+                        <mdui-menu-item
+                            icon={sampleCharactersEnabled ? 'group_remove' : 'group_add'}
+                            onClick={actions.toggleSampleCharacters}
+                        >
+                            {sampleCharactersEnabled ? t('dashboard.hideSampleCharacters') : t('dashboard.showSampleCharacters')}
+                        </mdui-menu-item>
                     </mdui-menu>
                 </mdui-dropdown>
             </mdui-top-app-bar>
@@ -192,16 +174,12 @@ export const DashboardScreen = ({
                         <p>{t('dashboard.noCharacters')}</p>
                         <div className="empty-state__actions">
                             <mdui-button onClick={handleNewCharacter}>{t('dashboard.createFirst')}</mdui-button>
-                            {onOpenImport && (
-                                <mdui-button variant="tonal" icon="file_download" onClick={onOpenImport}>
-                                    {t('dashboard.importRecipe')}
-                                </mdui-button>
-                            )}
-                            {onLoadSampleCharacters && (
-                                <mdui-button variant="tonal" icon="group_add" onClick={onLoadSampleCharacters}>
-                                    {t('dashboard.loadSamples')}
-                                </mdui-button>
-                            )}
+                            <mdui-button variant="tonal" icon="file_download" onClick={onOpenImport}>
+                                {t('dashboard.importRecipe')}
+                            </mdui-button>
+                            <mdui-button variant="tonal" icon="group_add" onClick={actions.loadSampleCharacters}>
+                                {t('dashboard.loadSamples')}
+                            </mdui-button>
                         </div>
                     </div>
                 )}

@@ -3,7 +3,8 @@ import type { CSSProperties, Ref } from 'react';
 import type { Character } from '../../engine/build';
 import type { GroupedActivities } from '../../engine/sheet';
 import { CompactLeftColumn } from './CompactPrintPage';
-import { ActivitySheet, StatblockCard } from './sheetApi';
+import { ActivitySheet } from '../sheet/ActivitySheet';
+import { StatblockCard } from '../sheet/StatblockCard';
 
 type Obj = Record<string, unknown>;
 type Grouped = GroupedActivities<Obj> | null;

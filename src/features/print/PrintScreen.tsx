@@ -2,7 +2,9 @@ import { useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { groupActivities, sortActivitiesByCategory } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
-import { preferences } from '../../app/preferences';
+import { useCharacter } from '../../app/characterSession';
+import { navigate } from '../../app/navigation';
+import { preferences, usePreference } from '../../app/preferences';
 import type { PrintLayoutMode } from '../../app/preferences';
 import type { Character } from '../../engine/build';
 import { CompactPrintPage, CompactActivityPrintPage } from './CompactPrintPage';
@@ -10,18 +12,15 @@ import { initialPackState, packStep } from './packing';
 import type { PackState, Probe } from './packing';
 import { useDocumentTitle, useFontsReady } from './printHooks';
 import { UltraCompactPrintPage, UltraCompactOverflowPage, UltraCompactStatblockPage } from './UltraCompactPrintPage';
-import { ActivityCard, ActivitySheet, CharacterSheet, StatblockCard } from './sheetApi';
+import { ActivityCard } from '../sheet/ActivityCard';
+import { ActivitySheet } from '../sheet/ActivitySheet';
+import { CharacterSheet } from '../sheet/CharacterSheet';
+import { StatblockCard } from '../sheet/StatblockCard';
 import 'mdui/components/button.js';
 import 'mdui/components/tooltip.js';
 import 'mdui/components/button-icon.js';
 
 type Obj = Record<string, unknown>;
-
-interface PrintScreenProps {
-    char: Character | null;
-    onNavigate: (view: 'play') => void;
-    useActivitySheet: boolean;
-}
 
 /** Page width in the screen preview: 11in @ 96 dpi. */
 const PREVIEW_PAGE_WIDTH = 1056;
@@ -39,7 +38,9 @@ const pageStyle = (scale: number): CSSProperties | undefined =>
  * state and is keyed by everything that invalidates it (character, language, sheet mode, layout, font metrics), so
  * a change starts packing afresh instead of resetting state during render.
  */
-export const PrintScreen = ({ char, onNavigate, useActivitySheet }: PrintScreenProps) => {
+export const PrintScreen = () => {
+    const char = useCharacter();
+    const useActivitySheet = usePreference(p => p.useActivitySheet);
     const { lang } = useLocale();
     const { fontsReady, fontVersion } = useFontsReady();
     useDocumentTitle((char?.meta?.name as string | undefined)?.trim() || (char?.name as string | undefined)?.trim());
@@ -53,11 +54,9 @@ export const PrintScreen = ({ char, onNavigate, useActivitySheet }: PrintScreenP
         preferences.setPrintLayoutMode(next);
     };
 
-    if (!char) return null;
-
     const topBar = (
         <mdui-top-app-bar scroll-behavior="hide" variant="small">
-            <mdui-button-icon icon="arrow_back" onClick={() => onNavigate('play')}></mdui-button-icon>
+            <mdui-button-icon icon="arrow_back" onClick={() => navigate('play')}></mdui-button-icon>
             <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
             <mdui-tooltip content={isUltraCompact ? 'Switch to landscape layout' : 'Switch to portrait layout'}>
                 <mdui-button-icon
