@@ -3,7 +3,7 @@ import type {
     Block, ClauseCtx, EndRule, MechanicIR, Outcome, Payload, PayloadList, Target, Text, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
-import { capitalize, diceText, lowerFirst } from './util';
+import { capitalize, diceText, lowerFirst, trailingSentence } from './util';
 
 // Closed vocabularies live in locales/es/terms.json.
 const ABILITY_NAMES_ES = termMap('es', 'abilities');
@@ -684,10 +684,10 @@ function renderAttack(b: Block, text: string): string {
     const hit = a.hit ? formatPayloadList(a.hit, b.ctx) : '';
     const hitOrMiss = a.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
     const crit = a.crit ? formatPayloadList(a.crit, b.ctx) : '';
-    const trailing = text ? ` ${capitalize(text.replace(/\.$/, ''))}.` : '';
+    const trailing = text ? ` ${trailingSentence(text)}` : '';
     return `_Ataque ${classif}:_ ${a.bonus}, ${rangeOutput.replace(/\.+$/, '')}${targetDesc}.`
         + `${hit ? ` _Impacto:_ ${hit}.` : ''}${hitOrMiss ? ` _Impacto o Fallo:_ ${capitalize(hitOrMiss)}.` : ''}`
-        + `${outcomeText(a.miss, b.ctx, 'Fallo')}${crit ? `_Crítico:_ ${capitalize(crit)}.` : ''}${trailing}`;
+        + `${outcomeText(a.miss, b.ctx, 'Fallo')}${crit ? ` _Crítico:_ ${capitalize(crit)}.` : ''}${trailing}`;
 }
 
 function renderSave(b: Block, text: string): string {
@@ -696,7 +696,7 @@ function renderSave(b: Block, text: string): string {
     const targetDesc = formatTargetText(b.target, formatDistanceEs(b.range), false, b.subject.es);
     const always = s.failureOrSuccess ? formatPayloadList(s.failureOrSuccess, b.ctx) : '';
     const fail = s.failure ? formatPayloadList(s.failure, b.ctx) : '';
-    const trailing = text ? ` ${capitalize(text.replace(/\.$/, ''))}.` : '';
+    const trailing = text ? ` ${trailingSentence(text)}` : '';
     return `_Salvada de ${ability}:_ CD ${s.dc}${targetDesc}.${always ? ` _Fallo o Éxito:_ ${always}.` : ''}`
         + `${fail ? ` _Fallo:_ ${capitalize(fail)}.` : ''}${outcomeText(s.success, b.ctx, 'Éxito')}${trailing}`.replace(/\.\./g, '.');
 }
@@ -898,7 +898,8 @@ export function renderMechanic(ir: MechanicIR): string {
 
     if (body.kind === 'choice') {
         const topTrigger = formatTrigger(body.trigger);
-        const triggerPart = topTrigger ? ` _Desencadenante:_ ${topTrigger}. _Efecto:_` : '';
+        let triggerPart = '';
+        if (topTrigger) triggerPart = body.reaction ? ` _Desencadenante:_ ${topTrigger}. _Respuesta:_` : ` _Condición:_ ${topTrigger}.`;
         const aura = body.blocks[0]?.pattern === 'aura';
         const auraPreamble = aura ? renderBlock(body.blocks[0]) : '';
         const choices = aura ? body.blocks.slice(1) : body.blocks;
@@ -912,22 +913,6 @@ export function renderMechanic(ir: MechanicIR): string {
     }
 
     const blocks = body.blocks;
-    if (blocks.length > 1 && (Boolean(blocks[0]?.name) || blocks.filter(b => b.name).length >= 2)) {
-        const topTrigger = formatTrigger(body.trigger);
-        const triggerPart = topTrigger ? ` _Desencadenante:_ ${topTrigger}. _Respuesta:_` : '';
-        let preamble = preambleOf(body.text);
-        let rest = blocks;
-        if (!blocks[0].name) {
-            const first = renderBlock(blocks[0]);
-            preamble = preamble ? `${first} ${preamble}` : first;
-            rest = blocks.slice(1);
-        }
-        const lines = rest.map(b => {
-            const t = titleOf(b);
-            return `> ${t ? `**${t}**: ` : ''}${renderBlock(b)}`;
-        }).join('\n\n');
-        return `${head}${triggerPart}${preamble ? ` ${preamble}` : ''}${suffix}\n\n${lines}`;
-    }
     const parts = blocks.map(b => {
         const content = renderBlock(b);
         if (!content) return '';

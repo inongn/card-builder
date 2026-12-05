@@ -68,3 +68,32 @@ corrected AC (no allowlist entry remains).
   collected, so the string is built with an unset max level).
 - E5: new `attributes.wieldsLight`; the 8 Light weapon activities carry a `children` Effect;
   `offHandAttack.condition` is `$(attributes.wieldsLight)`.
+
+### Step 3a-drift: EN/ES mechanic interpretation unified (baseline regenerated)
+
+Owner-approved decisions from `docs/v2/es-drift.md`. Only the `formatter` corpus changed (146 differing values, base and ui
+variants counted separately; 36 baseline files untouched). Allowlist entries were `es-drift: #N` while iterating and are
+removed now that the baseline is regenerated.
+
+- #1 ES named succession blocks inline (`**Name.** ...`) like EN: 2 diffs (ES, 1 activity). The first block's name is no
+  longer printed in ES (same as EN, which only names blocks from the second on).
+  ES before: `**Furia.** _Duración:_ 10 minutos.\n\n> **Furia Divina**: La primera criatura ...\n\n> **Enfoque Fanático**: Una vez ...`
+  ES after: `**Furia.** La primera criatura ... adicional. **Enfoque Fanático.** Una vez por Furia activa, ... +2. _Duración:_ 10 minutos.`
+- #2 `pattern: text` prints bare text in ES, like EN: 0 diffs in the corpus (covered by a unit test). The describer now
+  builds `automatic` only for `pattern: automatic`.
+- #3 Top-level trigger on a choice: ES reaction is `_Desencadenante:_ ... _Respuesta:_`, otherwise `_Condición:_ ...`: 36 diffs (ES).
+  ES before: `**Furia de las Tierras Salvajes.** _Desencadenante:_ Cuando activas tu Furia. _Efecto:_ Elige una de las siguientes opciones:`
+  ES after:  `**Furia de las Tierras Salvajes.** _Condición:_ Cuando activas tu Furia. Elige una de las siguientes opciones:`
+- #4 ES space before `_Crítico:_`: 20 diffs (ES).
+  ES before: `... 3 de daño._Crítico:_ El objetivo tiene Desventaja ...`; after: `... 3 de daño. _Crítico:_ El objetivo tiene Desventaja ...`
+- #5 NOT applied (see report): aligning unknown classifications to EN would turn 160 ES finesse attacks into the untranslated
+  `_Ataque Finesse:_`.
+- #6 Trailing text on attack/save blocks is a capitalized, terminated sentence in both languages (shared `trailingSentence`):
+  0 diffs in the corpus (covered by a unit test).
+- #7 EN choice options use the parent clause context: 0 diffs in the corpus (covered by a unit test).
+- #13 EN keeps condition `location`/`text` and stat-modifier end rules (ES unchanged apart from the shared phrase table): 88 diffs (EN).
+  EN before: `_Failure:_ The target has the Incapacitated condition. _Concentration:_ ...`
+  EN after:  `_Failure:_ The target has the Incapacitated condition, banished to a harmless demiplane (or its home plane if native there). _Concentration:_ ...`
+  EN before: `... The target gains a +10 bonus to Speed feet.`  after: `... +10 bonus to Speed feet until the end of its next turn.`
+  EN before: `... Disadvantage on its next attack roll (start_of_your_next_turn).`  after: `... Disadvantage on its next attack roll until the start of your next turn.`
+  (the EN end-rule phrase table now matches the ES one: `end_of_next_turn`, `start_of_*_next_turn` were unmapped and printed the raw code.)

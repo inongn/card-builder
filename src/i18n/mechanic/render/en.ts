@@ -3,7 +3,7 @@ import type {
     Block, ClauseCtx, EndRule, MechanicIR, Outcome, Payload, PayloadList, Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
-import { capitalize, diceText, lowerFirst } from './util';
+import { capitalize, diceText, lowerFirst, trailingSentence } from './util';
 
 const ABILITY_NAMES = termMap('en', 'abilities');
 
@@ -191,6 +191,9 @@ function formatTargetText(t: Target | null, formattedRange: string, isAttack: bo
 const END_TURN_PHRASES: Record<string, string> = {
     end_of_your_next_turn: ' until the end of your next turn',
     end_of_its_next_turn: ' until the end of its next turn',
+    end_of_next_turn: ' until the end of next turn',
+    start_of_your_next_turn: ' until the start of your next turn',
+    start_of_its_next_turn: ' until the start of its next turn',
 };
 
 function endPhrase(end: EndRule | null, map: Record<string, string>): string {
@@ -270,16 +273,17 @@ function statModifier(p: Extract<Payload, { kind: 'statModifier' }>): string {
     const isNeg = !isNaN(num) && num < 0;
     const abs = !isNaN(num) ? Math.abs(num) : p.value;
     const speedSuffix = stat === 'speed' ? ' feet' : '';
-    const suffix = p.text ? ` ${p.text.text}` : '';
+    const endStr = endPhrase(p.end, END_TURN_PHRASES);
+    const suffix = `${p.text ? ` ${p.text.text}` : ''}${endStr}`;
     if (stat === 'flyspeed') return `gain a Fly Speed of ${p.value} feet${p.hover ? ' (hover)' : ''}${suffix}`;
     const named = { swimspeed: 'Swim Speed', climbspeed: 'Climb Speed', burrowspeed: 'Burrow Speed' } as Record<string, string>;
     if (named[stat]) return `gain a ${named[stat]} of ${p.value} feet${suffix}`;
     if (['darkvision', 'blindsight', 'truesight', 'tremorsense'].includes(stat)) {
         return `gain ${capitalize(stat)} with a range of ${p.value} feet${suffix}`;
     }
-    if (p.operation === 'set') return `base ${statName} becomes ${p.value}`;
-    if (p.operation === 'subtract' || isNeg) return `has its ${statName} reduced by ${abs}${speedSuffix}`;
-    return `gains a +${abs} bonus to ${statName}${speedSuffix}`;
+    if (p.operation === 'set') return `base ${statName} becomes ${p.value}${endStr}`;
+    if (p.operation === 'subtract' || isNeg) return `has its ${statName} reduced by ${abs}${speedSuffix}${endStr}`;
+    return `gains a +${abs} bonus to ${statName}${speedSuffix}${endStr}`;
 }
 
 function formatPayload(p: Payload, ctx: ClauseCtx): string {
@@ -309,7 +313,9 @@ function formatPayload(p: Payload, ctx: ClauseCtx): string {
         case 'condition': {
             const cond = p.conditions.map(capitalize).join(' and ');
             const base = cond.toLowerCase() === 'prone' ? 'Prone' : `the ${cond} condition`;
-            return `${base}${conditionEnd(p.end)}`;
+            const loc = p.location ? `, banished to ${p.location.text}` : '';
+            const extra = p.text ? ` ${p.text.text}` : '';
+            return `${base}${loc}${extra}${conditionEnd(p.end)}`;
         }
         case 'rollModifier': return rollModifier(p, ctx);
         case 'movement': {
@@ -334,7 +340,7 @@ function formatPayload(p: Payload, ctx: ClauseCtx): string {
                 const c = p.conditions.map(capitalize);
                 parts.push(`the ${c.length === 1 ? `${c[0]} condition` : `${listJoin(c, 'and')} conditions`}`);
             }
-            const endStr = endPhrase(p.end, { ...END_TURN_PHRASES, start_of_your_next_turn: ' until the start of your next turn' });
+            const endStr = endPhrase(p.end, END_TURN_PHRASES);
             if (parts.length === 0) return p.text ? p.text.text : '';
             return `gain ${label} to ${parts.join(' and ')}${endStr}`;
         }
@@ -381,7 +387,7 @@ function formatPayload(p: Payload, ctx: ClauseCtx): string {
         case 'choice': {
             const lines = p.options.map(o => {
                 const name = o.name ? `**${o.name.raw}**: ` : '';
-                const body = o.text ? o.text.text : (o.payloads ? formatPayloadList(o.payloads, NEUTRAL_CTX) : '');
+                const body = o.text ? o.text.text : (o.payloads ? formatPayloadList(o.payloads, ctx) : '');
                 return `> ${name}${body}`;
             }).join('\n\n');
             return `${p.text ? p.text.text : 'Choose one of the following:'}\n\n${lines}`;
@@ -389,12 +395,6 @@ function formatPayload(p: Payload, ctx: ClauseCtx): string {
         default: return '';
     }
 }
-
-/** Context of nested payload lists (choice options), which the original formatted without one. */
-const NEUTRAL_CTX: ClauseCtx = {
-    isSave: false, targetSelf: false, multiSave: false, hasTrigger: false,
-    subject: { you: true, en: 'You', es: 'Tú' },
-};
 
 const THIRD_PERSON = /^(gain|add|take|roll|reroll|lose|move|make|use|deal|halve|push|pull|reduce|increase|swap|spend|regain|get|learn|cast|teleport|create|detect|end|double|change|give|grant|cause|drop|ignore|suppress|activate|have|become)\b/i;
 function conjugateToThirdPerson(body: string): string {
@@ -608,7 +608,7 @@ function renderAttack(b: Block): string {
     const text = b.text ? b.text.text.trim() : '';
     return `_${classif} Attack Roll:_ ${a.bonus}, ${rangeOutput.replace(/\.+$/, '')}${targetDesc}.`
         + `${hit ? ` _Hit:_ ${hit}.` : ''}${hitOrMiss ? ` _Hit or Miss:_ ${capitalize(hitOrMiss)}.` : ''}`
-        + `${outcomeText(a.miss, b.ctx, 'Miss')}${crit ? ` _Critical Hit:_ ${capitalize(crit)}.` : ''}${text ? ` ${text}` : ''}`;
+        + `${outcomeText(a.miss, b.ctx, 'Miss')}${crit ? ` _Critical Hit:_ ${capitalize(crit)}.` : ''}${text ? ` ${trailingSentence(text)}` : ''}`;
 }
 
 function renderSave(b: Block): string {
@@ -619,7 +619,7 @@ function renderSave(b: Block): string {
     const fail = s.failure ? formatPayloadList(s.failure, b.ctx) : '';
     const text = b.text ? b.text.text.trim() : '';
     return `_${ability} Saving Throw:_ DC ${s.dc}${targetDesc}.${always ? ` _Failure or Success:_ ${always}.` : ''}`
-        + `${fail ? ` _Failure:_ ${capitalize(fail)}.` : ''}${outcomeText(s.success, b.ctx, 'Success')}${text ? ` ${text}` : ''}`.replace(/\.\./g, '.');
+        + `${fail ? ` _Failure:_ ${capitalize(fail)}.` : ''}${outcomeText(s.success, b.ctx, 'Success')}${text ? ` ${trailingSentence(text)}` : ''}`.replace(/\.\./g, '.');
 }
 
 function renderHealing(b: Block): string {
@@ -753,7 +753,7 @@ export function renderBlock(b: Block): string {
     if (b.attack) main = renderAttack(b);
     else if (b.save) main = renderSave(b);
     else if (b.healing) main = renderHealing(b);
-    else if (b.automatic && b.pattern === 'automatic') main = renderAutomatic(b);
+    else if (b.automatic) main = renderAutomatic(b);
     else if (b.aura) main = renderAura(b);
     else main = b.text ? b.text.text.trim() : '';
 

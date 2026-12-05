@@ -12,3 +12,11 @@ export function diceText(d: Dice | null, minWord: string): string {
     if (!d) return '';
     return d.min !== null ? `${d.text} (${minWord}: ${d.min})` : d.text;
 }
+
+/** Free text trailing an attack/save block as a well-formed sentence: capitalized, ending in `.`, `!` or `?`. */
+export function trailingSentence(text: string): string {
+    const t = text.trim();
+    if (!t) return '';
+    const cap = capitalize(t);
+    return /[.!?]$/.test(cap) ? cap : `${cap}.`;
+}

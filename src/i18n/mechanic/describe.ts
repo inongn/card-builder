@@ -456,7 +456,7 @@ export function describeMechanic(
                 pool: !!block.healing.pool,
                 payloads: block.payloads ? asList(block.payloads).filter(Boolean).map(p => describePayload(p, saveDc)) : [],
             };
-        } else if (pattern === 'automatic' || pattern === 'text') {
+        } else if (pattern === 'automatic') {
             b.automatic = { payloads: list(block.payloads) };
         } else if (pattern === 'aura') {
             const mv = block.move;
