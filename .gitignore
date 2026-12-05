@@ -31,3 +31,6 @@ classified_images/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Local agent worktrees
+.claude/

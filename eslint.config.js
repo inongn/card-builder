@@ -51,7 +51,7 @@ const nodeFiles = [
 ]
 
 export default defineConfig([
-  globalIgnores(['dist', ...LEGACY_FILES]),
+  globalIgnores(['dist', '.claude', ...LEGACY_FILES]),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
