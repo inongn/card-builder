@@ -1,7 +1,7 @@
 import React from 'react';
 import { saveCharacter } from '../../app/actions';
 import { useCharacter, usePropertyTree } from '../../app/characterSession';
-import { navigate, setIsNewCharacterCreation, setSelectedCategory, useNavigation } from '../../app/navigation';
+import { navigateBack, setIsNewCharacterCreation, setSelectedCategory, useNavigation } from '../../app/navigation';
 import { useLocale } from '../../i18n';
 import { AllyPane } from './AllyPane';
 import { InputPane } from './InputPane';
@@ -48,7 +48,6 @@ export const BuilderScreen = () => {
     const propertyTree = usePropertyTree();
     const characterData = useCharacter();
     const { selectedCategory, builderSource, isNewCharacterCreation } = useNavigation(s => s);
-    const onNavigate = navigate;
     const onSave = saveCharacter;
     const { t, localize } = useLocale();
     const isMobile = window.innerWidth <= 890;
@@ -103,7 +102,7 @@ export const BuilderScreen = () => {
 
     const topAppBarLeftAction = isMobileOverlayActive
         ? <mdui-button-icon icon="arrow_back" onClick={() => setSelectedSlotItem(null)}></mdui-button-icon>
-        : <mdui-button-icon icon="arrow_back" onClick={() => onNavigate(builderSource)}></mdui-button-icon>;
+        : <mdui-button-icon icon="arrow_back" onClick={() => navigateBack(builderSource)}></mdui-button-icon>;
 
     const topAppBarRightAction = isAutoPickEligible ? (
         <mdui-button

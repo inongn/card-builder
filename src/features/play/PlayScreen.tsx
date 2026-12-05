@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { deleteSaved } from '../../app/actions';
 import { useCharacter } from '../../app/characterSession';
 import { openExport, toggleDebug } from '../../app/dialogs';
-import { navigate, useNavigation } from '../../app/navigation';
+import { navigate, navigateBack, useNavigation } from '../../app/navigation';
 import { usePreference } from '../../app/preferences';
 import { toggleTheme, useIsDarkMode } from '../../app/theme';
 import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, PLAY_CORE_IDS, groupActivities, groupStatblocks } from '../../engine/sheet';
@@ -60,7 +60,7 @@ export const PlayScreen = () => {
             <mdui-top-app-bar variant="small"
                 scroll-behavior='hide'>
                 <mdui-button-icon
-                    icon="arrow_back" onClick={() => navigate('dashboard')}></mdui-button-icon>
+                    icon="arrow_back" onClick={() => navigateBack('dashboard')}></mdui-button-icon>
                 <mdui-top-app-bar-title>{charName || 'Aspida'}</mdui-top-app-bar-title>
 
                 <mdui-dropdown placement="bottom-end">
@@ -75,7 +75,7 @@ export const PlayScreen = () => {
                         <mdui-menu-item icon="edit" onClick={() => navigate('builder')}>{t('play.editCharacter')}</mdui-menu-item>
                         <mdui-menu-item icon="share" onClick={() => openExport()}>{t('play.exportRecipe')}</mdui-menu-item>
                         <mdui-menu-item icon="print" onClick={() => navigate('print')}>{t('play.printSheet')}</mdui-menu-item>
-                        <mdui-menu-item icon="delete" onClick={() => { deleteSaved(loadedCharacterId); navigate('dashboard'); }}>{t('play.delete')}</mdui-menu-item>
+                        <mdui-menu-item icon="delete" onClick={() => { deleteSaved(loadedCharacterId); navigateBack('dashboard'); }}>{t('play.delete')}</mdui-menu-item>
                         <mdui-menu-item icon={isDarkMode ? 'light_mode' : 'dark_mode'} onClick={toggleTheme}>
                             {isDarkMode ? t('play.lightMode') : t('play.darkMode')}
                         </mdui-menu-item>

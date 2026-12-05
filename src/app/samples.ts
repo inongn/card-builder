@@ -125,6 +125,13 @@ export const samples = {
     remove(id: string): void {
         updateState(s => (s.removed.includes(id) ? s : { ...s, removed: [...s.removed, id] }));
     },
+    /** A sample that has not been removed, by id; loads the sample data on first use. */
+    async find(id: string): Promise<SampleSource | undefined> {
+        await loadSamples();
+        const { samples: source, state } = loaded.getState();
+        if (state?.removed.includes(id)) return undefined;
+        return source?.find(sample => sample.id === id);
+    },
     getSource(): readonly SampleSource[] {
         return loaded.getState().samples ?? [];
     },

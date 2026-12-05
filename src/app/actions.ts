@@ -14,7 +14,7 @@ import { samples } from './samples';
 /** Starts an empty character in the builder. */
 export function newCharacter(): void {
     characterSession.reset();
-    patchNavigation({ loadedCharacterId: Date.now(), builderSource: 'dashboard', isNewCharacterCreation: true, view: 'builder' });
+    patchNavigation({ loadedCharacterId: Date.now(), builderSource: 'dashboard', isNewCharacterCreation: true, selectedCategory: 'origin', view: 'builder' });
 }
 
 /** Loads a saved (or sample) character and opens it. */

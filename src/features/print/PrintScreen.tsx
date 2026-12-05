@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { groupActivities, sortActivitiesByCategory } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { useCharacter } from '../../app/characterSession';
-import { navigate } from '../../app/navigation';
+import { navigateBack } from '../../app/navigation';
 import { preferences, usePreference } from '../../app/preferences';
 import type { PrintLayoutMode } from '../../app/preferences';
 import type { Character } from '../../engine/build';
@@ -56,7 +56,7 @@ export const PrintScreen = () => {
 
     const topBar = (
         <mdui-top-app-bar scroll-behavior="hide" variant="small">
-            <mdui-button-icon icon="arrow_back" onClick={() => navigate('play')}></mdui-button-icon>
+            <mdui-button-icon icon="arrow_back" onClick={() => navigateBack('play')}></mdui-button-icon>
             <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
             <mdui-tooltip content={isUltraCompact ? 'Switch to landscape layout' : 'Switch to portrait layout'}>
                 <mdui-button-icon
