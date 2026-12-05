@@ -18,56 +18,6 @@
    1. DESIGN TOKENS
    ========================================================================== */
 
-:root {
-  /* Page geometry (US Letter) */
-  --print-page-margin: 0.25in;
-  --print-landscape-w: 11in;
-  --print-landscape-h: 8.5in;
-  --print-portrait-w: 8.5in;
-  --print-portrait-h: 11in;
-
-  /* Ink & paper */
-  --print-paper: #fff;
-  --print-ink: #111;
-  --print-ink-emphasis: #444;
-  --print-ink-muted: #555;
-  --print-ink-subtle: #777;
-
-  /* Rules & borders */
-  --print-rule: #ccc;
-  --print-rule-soft: #e8e8e8;
-  --print-rule-strong: #999;
-
-  /* Typography */
-  --print-font: 'Google Sans Flex', sans-serif;
-  --print-font-width: "wdth" 60;
-  --print-fs-label: 0.58rem;
-  --print-fs-body: 0.78rem;
-  --print-fs-heading: 0.7rem;
-  --print-fs-stat: 0.95rem;
-  --print-fs-title: 1.05rem;
-  --print-fs-card: 0.8rem;
-  --print-fs-card-lg: 0.9rem;
-  --print-lh-tight: 1.25;
-  --print-lh-body: 1.3;
-  --print-tracking-label: 0.04em;
-  --print-tracking-heading: 0.06em;
-
-  /* Spacing */
-  --print-gap-1: 2px;
-  --print-gap-2: var(--space-1);
-  --print-gap-3: 6px;
-  --print-row-pad: 1px 4px;
-  --print-slot-pad: 8px 10px;
-
-  /* Shape & icons */
-  --print-radius: 6px;
-  --print-radius-card: 12px;
-  --print-icon-size: 12px;
-  --print-icon-size-sm: 10px;
-  --print-preview-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
 
 /* ==========================================================================
    2. VISIBILITY HELPERS
