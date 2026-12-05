@@ -68,17 +68,24 @@ function installRejectionGuard() {
 }
 
 /** Loads library + modules. Returns an opaque context passed to every other function. */
-export async function init({ fresh = true } = {}) {
+function defaultBackend(db, engine) {
+    const lib = new engine.PropertyLibrary();
+    for (const p of db) if (p.id) lib.addParsedProperty(p);
+    return { lib, engine };
+}
+
+export async function init({ fresh = true, backend = null } = {}) {
     installRejectionGuard();
     // cardUtils.getResourceRecovery reads localStorage; Node >= 22 ships an experimental, warning-emitting one.
     Object.defineProperty(globalThis, 'localStorage', {
         value: { getItem: () => null, setItem() {}, removeItem() {} }, configurable: true, writable: true
     });
-    const engine = await import(src('engine/RpgEngine.js'));
-    const lib = new engine.PropertyLibrary();
+    const legacyEngine = await import(src('engine/RpgEngine.js'));
     const { compileData } = await import(pathToFileURL(path.join(ROOT, 'tools/data-compiler/index.ts')).href);
     const { db } = compileData({ root: ROOT });
-    for (const p of db) if (p.id) lib.addParsedProperty(p);
+    // `backend(db, legacyEngine)` lets another producer replace the builder (and library) while every
+    // non-builder module (formatters, builderUtils, codec) stays the legacy code.
+    const { lib, engine } = backend ? await backend(db, legacyEngine) : defaultBackend(db, legacyEngine);
     const builder = new engine.CharacterBuilder(lib);
     await builder.initialize();
 
