@@ -1,5 +1,5 @@
 id: familiarUndead
-type: Feature
+type: Folder
 name: Undead
 tags: [familiarOption]
 condition: $(meta.sub == 'Necromancer')

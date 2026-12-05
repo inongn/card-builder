@@ -1,5 +1,5 @@
 id: familiarWater
-type: Feature
+type: Folder
 name: Water (swim speed)
 tags: [familiarOption]
 children:

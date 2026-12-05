@@ -11,11 +11,14 @@ children:
     target: attributes.asiPoolLimit
     operation: add
     value: 1
-  - name: Improved Dash
-    type: Extra
-    target: dash
-    description: Your Speed increases by 10 feet for that action.
-    id: chargerImprovedDash
+  - id: chargerImprovedDash
+    name: Improved Dash
+    type: Effect
+    target: activities[dash].extra
+    operation: push
+    value:
+      name: Improved Dash
+      description: Your Speed increases by 10 feet for that action.
   - name: Charge
     type: Activity
     range: self

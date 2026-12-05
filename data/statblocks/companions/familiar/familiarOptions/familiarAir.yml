@@ -1,5 +1,5 @@
 id: familiarAir
-type: Feature
+type: Folder
 name: Air (fly speed)
 tags: [familiarOption]
 children:

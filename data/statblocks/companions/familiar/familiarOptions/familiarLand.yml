@@ -1,5 +1,5 @@
 id: familiarLand
-type: Feature
+type: Folder
 name: Land (climb speed)
 tags: [familiarOption]
 children:

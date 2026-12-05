@@ -15,9 +15,11 @@ children:
     name: Reactive Strike
     type: Effect
     target: activities[id=opportunityAttack].mechanic.trigger
-    operation: merge
+    operation: set
     value:
-      event: move_within_range
+      event:
+        - leave_area
+        - move_within_range
   - id: poleStrike
     name: Pole Strike
     type: Activity

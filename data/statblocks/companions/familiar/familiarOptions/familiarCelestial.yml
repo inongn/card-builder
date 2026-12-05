@@ -1,5 +1,5 @@
 id: familiarCelestial
-type: Feature
+type: Folder
 name: Celestial
 tags: [familiarOption]
 children:
