@@ -19,7 +19,8 @@ export interface StepNavProps {
     propertyTree: TreeNode | null;
     characterData: Character;
     selectedItemId: string | null;
-    onSelectItem: (item: SelectableItem) => void;
+    /** `category` is the section the row sits in: bare slots carry none of their own. */
+    onSelectItem: (item: SelectableItem, category: string) => void;
 }
 
 /** The list pane: every step of the builder under its category heading, each row showing what is picked. */
@@ -50,7 +51,7 @@ export const StepNav = ({
                                 char={characterData}
                                 filterCategory={cat.key}
                                 selectedSlotPath={selectedItemId}
-                                onSelectSlot={onSelectItem}
+                                onSelectSlot={item => onSelectItem(item, cat.key)}
                                 abilitiesComplete={!!categoryStats['stats']?.isComplete}
                             />
                         </div>

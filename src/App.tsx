@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import './app/mdui';
 import { AppBoot } from './app/AppBoot';
 import { useCharacter } from './app/characterSession';
@@ -12,6 +12,14 @@ function Shell() {
     const featuredImage = useCharacterList()[0]?.image;
     const playedImage = useCharacter().meta?.image as string | undefined;
     useHeroTint(view, featuredImage, playedImage);
+
+    // The scrolling layout outlives the screens, so a screen opens where the last one was left. The dashboard restores
+    // its own position and print keeps the page as it was; play and the builder start at the top.
+    useLayoutEffect(() => {
+        if (view !== 'play' && view !== 'builder') return;
+        window.scrollTo(0, 0);
+        document.querySelector('.app-main-layout')?.scrollTo(0, 0);
+    }, [view]);
 
     return (
         <mdui-layout className={`app-container ${view === 'print' ? '' : 'app-container--surface'}`} data-view={view}>

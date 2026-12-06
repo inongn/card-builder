@@ -143,8 +143,8 @@ export const BuilderScreen = () => {
                     propertyTree={propertyTree}
                     characterData={characterData}
                     selectedItemId={displaySlotItem ? getItemUniqueId(displaySlotItem) : null}
-                    onSelectItem={(item: SelectableItem) => {
-                        if ('category' in item && item.category) setSelectedCategory(item.category);
+                    onSelectItem={(item: SelectableItem, category: string) => {
+                        setSelectedCategory(('category' in item && item.category) || category);
                         // Bare slots and inputs carry no category; the model resolves them to the step item by id.
                         setSelectedSlotItem(item as StepItem);
                     }}
