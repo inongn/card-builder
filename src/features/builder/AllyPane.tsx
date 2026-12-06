@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Character } from '../../engine/build';
 import { useLocale } from '../../i18n';
 import { builderActions } from './builderActions';
@@ -7,7 +6,7 @@ import { OptionCard } from './OptionCard';
 import 'mdui/components/text-field.js';
 
 /** Companion, steed and familiar steps: a name field plus one section of options per slot. */
-export const AllyPane = ({ allyItem, characterData, nextButton }: { allyItem: StepItem; characterData: Character; nextButton: React.ReactNode }) => {
+export const AllyPane = ({ allyItem, characterData }: { allyItem: StepItem; characterData: Character }) => {
     const { t, localize } = useLocale();
     const { allyType, title, items: allyItems = [] } = allyItem;
 
@@ -22,10 +21,7 @@ export const AllyPane = ({ allyItem, characterData, nextButton }: { allyItem: St
     return (
         <div className="options-pane ally-pane" key={`ally-pane-${allyType}`}>
             <div className="options-pane-header">
-                <div className="options-pane-title-group">
-                    <span className="options-pane-title">{t(`builder.steps.${allyType}`, title)}</span>
-                    {nextButton}
-                </div>
+                <h2 className="options-pane-title">{t(`builder.steps.${allyType}`, title)}</h2>
             </div>
 
             <div className="options-list">

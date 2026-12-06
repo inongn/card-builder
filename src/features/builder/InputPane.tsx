@@ -18,12 +18,11 @@ export interface InputPaneProps {
     characterData: Character;
     handleUpdateInput: (path: LogicalPath, value: string | number) => void;
     isMobile: boolean;
-    actionButton: React.ReactNode;
 }
 
 type InputValue = string | number;
 
-export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, isMobile, actionButton }: InputPaneProps) => {
+export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, isMobile }: InputPaneProps) => {
     const { t, localize } = useLocale();
     const { logicalPath: path } = selectedSlotItem;
     const node = selectedSlotItem.node as InputNode;
@@ -98,17 +97,12 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
     return (
         <div className="input-pane" key={JSON.stringify(path)}>
             <div className="options-pane-header">
-                <div className="options-pane-title-group">
-                    <div className="stack-xs">
-                        <span className="options-pane-title">{label}</span>
-                    </div>
-                    {isLevel && !isMobile && (
-                        <span className="level-display">
-                            {localValue !== '' ? localValue : (node.default as InputValue ?? 1)}
-                        </span>
-                    )}
-                    {actionButton}
-                </div>
+                <h2 className="options-pane-title">{label}</h2>
+                {isLevel && !isMobile && (
+                    <span className="level-display">
+                        {localValue !== '' ? localValue : (node.default as InputValue ?? 1)}
+                    </span>
+                )}
             </div>
 
             <div>
@@ -153,6 +147,7 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
                 ) : (
                     <mdui-text-field
                         variant="outlined"
+                        label={label}
                         type={(node.subtype || 'text') as 'text'}
                         value={String(localValue)}
                         disabled={isDisabled || undefined}

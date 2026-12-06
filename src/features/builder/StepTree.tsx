@@ -20,7 +20,15 @@ export interface StepTreeProps {
     /** Unique id (`getItemUniqueId`) of the open step item. */
     selectedSlotPath: string | null;
     onSelectSlot?: (item: SelectableItem) => void;
+    /** Whether the ability scores step needs nothing more (its row has no picked value of its own to read). */
+    abilitiesComplete?: boolean;
 }
+
+/** The status icon and class of a step row: a check once the step needs nothing more, an empty circle before. */
+const rowStatus = (filled: boolean) => ({
+    icon: filled ? 'check_circle' : 'radio_button_unchecked',
+    className: `step-row ${filled ? 'is-filled' : ''}`,
+});
 
 /** The tree of steps shown under one category of the step navigation. */
 export function StepTree({
@@ -28,7 +36,8 @@ export function StepTree({
     char,
     filterCategory,
     selectedSlotPath,
-    onSelectSlot
+    onSelectSlot,
+    abilitiesComplete = false,
 }: StepTreeProps) {
     const { t, localize } = useLocale();
 
@@ -60,11 +69,11 @@ export function StepTree({
 
         return (
             <mdui-list-item
-
                 key={`input-card-${getItemUniqueId(item)}`}
                 onClick={handleCardClick}
                 active={isActive}
-
+                icon={rowStatus(value !== '').icon}
+                className={rowStatus(value !== '').className}
             >
                 {label}
                 <span slot="description">
@@ -95,15 +104,19 @@ export function StepTree({
             <mdui-list-item
                 key={`slot-${getItemUniqueId(item)}`}
                 onClick={handleCardClick}
-
                 active={isActive}
+                icon={rowStatus(!!filledValue).icon}
+                className={rowStatus(!!filledValue).className}
             >
-                <mdui-button-icon
-                    icon="clear"
-                    onClick={handleClearClick}
-                    variant="standard"
-                    slot="end-icon"
-                ></mdui-button-icon>
+                {filledValue && (
+                    <mdui-button-icon
+                        icon="clear"
+                        onClick={handleClearClick}
+                        variant="standard"
+                        slot="end-icon"
+                        aria-label={t('common.clear', 'Clear')}
+                    ></mdui-button-icon>
+                )}
 
                 {label}
                 <span slot="description">
@@ -144,16 +157,20 @@ export function StepTree({
         return (
             <mdui-list-item
                 key={pathStr}
-
                 onClick={handleCardClick}
                 active={isActive}
+                icon={rowStatus(filledCount === totalCount).icon}
+                className={rowStatus(filledCount === totalCount).className}
             >
-                <mdui-button-icon
-                    icon="clear"
-                    onClick={handleClearAll}
-                    variant="standard"
-                    slot="end-icon"
-                ></mdui-button-icon>
+                {filledCount > 0 && (
+                    <mdui-button-icon
+                        icon="clear"
+                        onClick={handleClearAll}
+                        variant="standard"
+                        slot="end-icon"
+                        aria-label={t('common.clear', 'Clear')}
+                    ></mdui-button-icon>
+                )}
                 {localizedGroupName}
                 <span slot="description">
                     {filledCount > 0 ? filledValues.join(', ') : `${t('builder.selectOption', 'Select...')} (${totalCount})`}
@@ -191,12 +208,15 @@ export function StepTree({
                 key={cardId}
                 onClick={handleCardClick}
                 active={isActive}
+                icon={rowStatus(filledCount === totalCount).icon}
+                className={rowStatus(filledCount === totalCount).className}
             >
                 {filledCount > 0 && (
                     <mdui-button-icon
                         icon="clear"
                         onClick={handleClearAll}
                         variant="standard"
+                        aria-label={t('common.clear', 'Clear')}
                         slot="end-icon"
                     ></mdui-button-icon>
                 )}
@@ -256,12 +276,15 @@ export function StepTree({
                 key={allyItem.id}
                 onClick={handleCardClick}
                 active={isActive}
+                icon={rowStatus(allyItems.filter(i => i.type === 'Slot').every(i => i.node.filled)).icon}
+                className={rowStatus(allyItems.filter(i => i.type === 'Slot').every(i => i.node.filled)).className}
             >
                 {filledValues.length > 0 && (
                     <mdui-button-icon
                         icon="clear"
                         onClick={handleClearAll}
                         variant="standard"
+                        aria-label={t('common.clear', 'Clear')}
                         slot="end-icon"
                     ></mdui-button-icon>
                 )}
@@ -294,9 +317,10 @@ export function StepTree({
         return (
             <mdui-list-item
                 key="ability-scores-card"
-
                 onClick={() => onSelectSlot && onSelectSlot(abilitiesItem)}
                 active={isActive}
+                icon={rowStatus(abilitiesComplete).icon}
+                className={rowStatus(abilitiesComplete).className}
             >
                 {t('builder.steps.stats', t('builder.scores', 'Ability Scores'))}
                 <span slot="description">

@@ -17,10 +17,10 @@ test.describe('phone light en (Pixel 7)', () => {
     await openCharacter(page, WIZARD);
     await page.locator('mdui-avatar[slot="trigger"]').click();
     await page.locator('mdui-menu-item[icon="edit"]').click();
-    await page.locator('.builder-screen').waitFor();
+    await page.locator('.builder').waitFor();
     await settle(page);
     await shot(page, 'builder-list');
-    await page.locator('.stepper__item[value="origin"] mdui-list-item').nth(1).click({ position: { x: 60, y: 20 } });
+    await page.locator('.step-list__section[data-category="origin"] mdui-list-item').nth(1).click({ position: { x: 60, y: 20 } });
     await settle(page);
     await shot(page, 'builder-species-options');
   });

@@ -2,12 +2,15 @@ import React from 'react';
 import { saveCharacter } from '../../app/actions';
 import { useCharacter, usePropertyTree } from '../../app/characterSession';
 import { navigateBack, setIsNewCharacterCreation, setSelectedCategory, useNavigation } from '../../app/navigation';
+import { useWindowClass } from '../../app/windowClass';
 import { useLocale } from '../../i18n';
+import { AppBar, AppBarAction } from '../../ui/AppBar';
 import { AllyPane } from './AllyPane';
 import { InputPane } from './InputPane';
 import { OptionsPane } from './OptionsPane';
 import { StatAllocator } from './StatAllocator';
 import { StepNav } from './StepNav';
+import { StepToolbar } from './StepToolbar';
 import { builderActions } from './builderActions';
 import { getItemUniqueId } from './nodes';
 import type { RenderableItem, StepItem } from './nodes';
@@ -16,19 +19,11 @@ import { allyStepTitle, groupTitle, mergedStepTitle } from './titles';
 import type { Localize, Translate } from './titles';
 import { useAutoPick } from './useAutoPick';
 import { useBuilderModel, useDisplayOptions } from './useBuilderModel';
-import { useStepNavigation } from './useStepNavigation';
-import 'mdui/components/button-icon.js';
-import 'mdui/components/button.js';
+import { isItemFilled, useStepNavigation } from './useStepNavigation';
 import 'mdui/components/icon.js';
-import 'mdui/components/badge.js';
-import 'mdui/components/card.js';
-import 'mdui/components/collapse.js';
-import 'mdui/components/collapse-item.js';
-import 'mdui/components/avatar.js';
-import 'mdui/components/text-field.js';
 
-/** Title shown in the top app bar while a step is open on mobile. */
-function mobileTitle(displaySlotItem: StepItem, t: Translate, localize: Localize): string | undefined {
+/** Title of the open step, shown in the app bar. */
+function stepTitle(displaySlotItem: StepItem, t: Translate, localize: Localize): string | undefined {
     if (displaySlotItem.type === 'Group') return groupTitle(displaySlotItem, localize);
     if (displaySlotItem.type === 'MergedCategory') return mergedStepTitle(displaySlotItem, t);
     if (displaySlotItem.type === 'Abilities') return t('builder.steps.stats', t('builder.scores', 'Ability Scores'));
@@ -43,14 +38,17 @@ function mobileTitle(displaySlotItem: StepItem, t: Translate, localize: Localize
     return displaySlotItem.title || 'Aspida';
 }
 
-/** The builder: step navigation on the left, the open step on the right, and the mobile overlay chrome. */
+/**
+ * The builder, sequential: a list of steps beside the open step (list-detail), progress with Previous / Next / Auto-pick in a bottom toolbar.
+ * On compact windows one pane shows at a time: the open step, or the step list when none is open (the back arrow returns to it).
+ */
 export const BuilderScreen = () => {
     const propertyTree = usePropertyTree();
     const characterData = useCharacter();
     const { selectedCategory, builderSource, isNewCharacterCreation } = useNavigation(s => s);
     const onSave = saveCharacter;
     const { t, localize } = useLocale();
-    const isMobile = window.innerWidth <= 890;
+    const isCompact = useWindowClass() === 'compact';
 
     const categories = React.useMemo(() => [
         { key: 'origin', icon: 'person', label: t('builder.origin', 'Origin') },
@@ -60,15 +58,14 @@ export const BuilderScreen = () => {
     ], [t]);
 
     const { setSelectedSlotItem, availableCategories, isComplete, categoryStats, items, displaySlotItem, abilityNodesMap } = useBuilderModel({
-        propertyTree, characterData, selectedCategory, setSelectedCategory, isNewCharacterCreation, setIsNewCharacterCreation, isMobile, t,
+        propertyTree, characterData, selectedCategory, setSelectedCategory, isNewCharacterCreation, setIsNewCharacterCreation, isMobile: isCompact, t,
     });
     const options = useDisplayOptions(displaySlotItem, propertyTree, characterData);
 
-    const isMobileOverlayActive = isMobile && displaySlotItem !== null;
-    const isMobileOptionsActive = !!displaySlotItem;
+    const isStepOpenOnCompact = isCompact && displaySlotItem !== null;
 
     const { isCurrentSelectionFilled, nextButtonLabel, handlePreviousClick, handleNextOrSaveClick } = useStepNavigation({
-        items, displaySlotItem, categoryStats, isComplete, isMobileOverlayActive, selectedCategory, setSelectedCategory, setSelectedSlotItem, onSave, t,
+        items, displaySlotItem, categoryStats, isComplete, isMobileOverlayActive: isStepOpenOnCompact, selectedCategory, setSelectedCategory, setSelectedSlotItem, onSave, t,
     });
     const { isAutoPickEligible, handleAutoPick } = useAutoPick({ displaySlotItem, characterData, options, abilityNodesMap });
 
@@ -77,45 +74,19 @@ export const BuilderScreen = () => {
         return (displaySlotItem.items ?? []).every(i => i.node.filled);
     }, [displaySlotItem]);
 
-    const autoPickButton = (!isMobile && isAutoPickEligible) ? (
-        <mdui-button
-            variant="outlined"
-            icon="auto_awesome"
-            onClick={handleAutoPick}
-            title="Auto-pick recommended choices"
-        >
-            {t('builder.autopick')}
-        </mdui-button>
-    ) : null;
+    const doneSteps = React.useMemo(() => items.filter(item => isItemFilled(item, categoryStats)).length, [items, categoryStats]);
 
-    const nextButton = isMobile ? null : (
-        <mdui-button
-            variant="filled"
-            disabled={(!isCurrentSelectionFilled && !isComplete) || undefined}
-            onClick={handleNextOrSaveClick}
-        >
-            {isComplete ? t('builder.save', 'Save') : (isCurrentSelectionFilled ? t('builder.next', 'Next') : nextButtonLabel)}
-        </mdui-button>
-    );
+    const characterName = (characterData.meta?.name as string | undefined) || undefined;
+    const openStepTitle = displaySlotItem ? stepTitle(displaySlotItem, t, localize) : undefined;
+    // Compact: the open step is the screen, so it titles the bar; wider windows show the step as the pane heading and the character in the bar.
+    const barTitle = isStepOpenOnCompact ? openStepTitle : (characterName || 'Aspida');
+    const barSubtitle = isStepOpenOnCompact ? characterName : undefined;
 
-    const topAppBarTitle = (isMobileOverlayActive && displaySlotItem) ? mobileTitle(displaySlotItem, t, localize) : 'Aspida';
+    const backAction = isStepOpenOnCompact
+        ? <AppBarAction icon="arrow_back" label={t('builder.stepList', 'Steps')} onClick={() => setSelectedSlotItem(null)} />
+        : <AppBarAction icon="arrow_back" label={t('common.back', 'Back')} onClick={() => navigateBack(builderSource)} />;
 
-    const topAppBarLeftAction = isMobileOverlayActive
-        ? <mdui-button-icon icon="arrow_back" onClick={() => setSelectedSlotItem(null)}></mdui-button-icon>
-        : <mdui-button-icon icon="arrow_back" onClick={() => navigateBack(builderSource)}></mdui-button-icon>;
-
-    const topAppBarRightAction = isAutoPickEligible ? (
-        <mdui-button
-            variant="text"
-            icon="auto_awesome"
-            onClick={handleAutoPick}
-            title="Auto-pick recommended choices"
-        >
-            {t('builder.autopick')}
-        </mdui-button>
-    ) : null;
-
-    const renderOptionsPane = () => {
+    const renderDetail = () => {
         if (!displaySlotItem) {
             return (
                 <div className="instructions-panel">
@@ -131,13 +102,11 @@ export const BuilderScreen = () => {
                     characterData={characterData}
                     abilityNodesMap={abilityNodesMap}
                     handleUpdateInput={builderActions.setInput}
-                    autoPickButton={autoPickButton}
-                    nextButton={nextButton}
                 />
             );
         }
         if (displaySlotItem.type === 'Ally') {
-            return <AllyPane allyItem={displaySlotItem} characterData={characterData} nextButton={nextButton} />;
+            return <AllyPane allyItem={displaySlotItem} characterData={characterData} />;
         }
         if (displaySlotItem.type === 'Input') {
             return (
@@ -146,8 +115,7 @@ export const BuilderScreen = () => {
                     selectedSlotItem={displaySlotItem as RenderableItem}
                     characterData={characterData}
                     handleUpdateInput={builderActions.setInput}
-                    isMobile={isMobile}
-                    actionButton={nextButton}
+                    isMobile={isCompact}
                 />
             );
         }
@@ -157,29 +125,21 @@ export const BuilderScreen = () => {
                 options={options}
                 limitReached={limitReached}
                 characterData={characterData}
-                autoPickButton={autoPickButton}
-                nextButton={nextButton}
             />
         );
     };
 
-    return (
-        <div className={`container builder-screen ${isMobileOptionsActive ? 'is-options-active' : ''}`}>
-            <mdui-top-app-bar
-                variant="small"
-            >
-                {topAppBarLeftAction}
-                <mdui-top-app-bar-title>{topAppBarTitle}</mdui-top-app-bar-title>
-                {topAppBarRightAction}
-            </mdui-top-app-bar>
+    const nextIcon = isComplete ? (isStepOpenOnCompact ? 'visibility' : 'save') : 'arrow_forward';
 
-            <div className="builder-screen__layout">
+    return (
+        <div className={`builder ${isStepOpenOnCompact ? 'is-step-open' : ''}`}>
+            <AppBar title={barTitle} subtitle={barSubtitle} leading={backAction} />
+
+            <div className="builder__body">
                 <StepNav
                     categories={categories}
                     availableCategories={availableCategories}
                     categoryStats={categoryStats}
-                    selectedCategory={selectedCategory}
-                    setSelectedCategory={setSelectedCategory}
                     propertyTree={propertyTree}
                     characterData={characterData}
                     selectedItemId={displaySlotItem ? getItemUniqueId(displaySlotItem) : null}
@@ -190,41 +150,27 @@ export const BuilderScreen = () => {
                     }}
                 />
 
-                {/* Right panel: scrollable options list or instructions */}
-                <div
-                    className="builder-screen__main"
+                <section
+                    className="builder__detail"
                     key={displaySlotItem ? getItemUniqueId(displaySlotItem) : 'instructions'}
+                    aria-label={openStepTitle}
                 >
-                    {renderOptionsPane()}
-                </div>
+                    {renderDetail()}
+                </section>
             </div>
 
-            {isMobile && (isMobileOverlayActive || isComplete) && (
-                <div className="desktop-hidden builder-screen__fabs">
-                    {isMobileOverlayActive && (
-                        <mdui-fab
-                            icon="arrow_back"
-                            onClick={handlePreviousClick}
-                            className="builder-screen__fab"
-                        >
-                            {t('builder.previous', 'Previous')}
-                        </mdui-fab>
-                    )}
-                    <mdui-fab
-                        key={nextButtonLabel}
-                        extended
-                        icon={isComplete
-                            ? (isMobileOverlayActive ? "visibility" : "save")
-                            : (isCurrentSelectionFilled ? "arrow_forward" : "check")
-                        }
-                        disabled={isMobileOverlayActive && (!isCurrentSelectionFilled && !isComplete) ? true : undefined}
-                        onClick={isMobileOverlayActive ? handleNextOrSaveClick : onSave}
-                        className="builder-screen__fab"
-                    >
-                        {nextButtonLabel}
-                    </mdui-fab>
-                </div>
-            )}
+            <StepToolbar
+                doneSteps={doneSteps}
+                totalSteps={items.length}
+                canGoPrevious={displaySlotItem !== null}
+                onPrevious={handlePreviousClick}
+                showAutoPick={isAutoPickEligible}
+                onAutoPick={handleAutoPick}
+                nextLabel={nextButtonLabel}
+                nextIcon={nextIcon}
+                nextDisabled={displaySlotItem !== null && !isCurrentSelectionFilled && !isComplete}
+                onNext={handleNextOrSaveClick}
+            />
         </div>
     );
 };

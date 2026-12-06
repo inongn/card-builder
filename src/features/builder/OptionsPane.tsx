@@ -1,4 +1,3 @@
-import type React from 'react';
 import type { Character } from '../../engine/build';
 import { useLocale } from '../../i18n';
 import { builderActions } from './builderActions';
@@ -26,11 +25,9 @@ export interface OptionsPaneProps {
     options: Opt[];
     limitReached: boolean;
     characterData: Character;
-    autoPickButton: React.ReactNode;
-    nextButton: React.ReactNode;
 }
 
-export const OptionsPane = ({ displaySlotItem, options, limitReached, characterData, autoPickButton, nextButton }: OptionsPaneProps) => {
+export const OptionsPane = ({ displaySlotItem, options, limitReached, characterData }: OptionsPaneProps) => {
     const { t, localize } = useLocale();
     const isMerged = displaySlotItem.type === 'MergedCategory';
 
@@ -45,13 +42,7 @@ export const OptionsPane = ({ displaySlotItem, options, limitReached, characterD
             key={isMerged ? `merged-pane-${displaySlotItem.id || displaySlotItem.category}` : (displaySlotItem.type === 'Group' ? displaySlotItem.id : JSON.stringify(displaySlotItem.logicalPath))}
         >
             <div className="options-pane-header">
-                <div className="options-pane-title-group">
-                    <span className="options-pane-title">{paneTitle(displaySlotItem, t, localize)}</span>
-                    <div className="options-pane-actions">
-                        {autoPickButton}
-                        {nextButton}
-                    </div>
-                </div>
+                <h2 className="options-pane-title">{paneTitle(displaySlotItem, t, localize)}</h2>
             </div>
 
             {options.length === 0 ? (

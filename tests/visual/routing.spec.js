@@ -47,16 +47,16 @@ test.describe('hash routing', () => {
     await editFromPlay(page);
     expect(await hashOf(page)).toMatch(/^#\/builder\/\w+/);
 
-    await page.locator('.stepper__item[value="class"] .stepper__row').click();
+    await page.locator('.step-list__section[data-category="class"] mdui-list-item').first().click();
     await expect.poll(() => hashOf(page)).toBe('#/builder/class');
     const entries = await entryCount(page);
 
     await page.reload();
-    await page.locator('.builder-screen').waitFor();
+    await page.locator('.builder').waitFor();
     expect(await hashOf(page)).toBe('#/builder/class');
-    await expect(page.locator('.stepper__item[value="class"]')).toHaveClass(/is-active/);
+    await expect(page.locator('.step-list__section[data-category="class"] mdui-list-item[active]')).toHaveCount(1);
     // the restored draft is the character being edited
-    await expect(page.locator('.builder-screen')).toContainText(/Wizard/i);
+    await expect(page.locator('.builder')).toContainText(/Wizard/i);
     expect(await entryCount(page)).toBe(entries);
 
     // step changes replaced the entry instead of pushing: one back goes to the play screen
@@ -68,10 +68,10 @@ test.describe('hash routing', () => {
   test('a new character survives a refresh in the builder', async ({ page }) => {
     await gotoApp(page);
     await fabMenu(page, 'person_add');
-    await page.locator('.builder-screen').waitFor();
+    await page.locator('.builder').waitFor();
     await expect.poll(() => hashOf(page)).toMatch(/^#\/builder\//);
     await page.reload();
-    await page.locator('.builder-screen').waitFor();
+    await page.locator('.builder').waitFor();
     await page.goBack();
     await dashboard(page).waitFor();
   });

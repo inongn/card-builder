@@ -223,41 +223,10 @@ mdui-collapse {
   gap: var(--space-2);
 }
 
-mdui-list-item,
-mdui-text-field {
-  background-color: rgb(var(--mdui-color-surface-container-lowest));
-  border: var(--border-subtle);
-  border-radius: var(--mdui-shape-corner-large);
-}
-
-mdui-list-item:hover,
-mdui-list-item:focus,
-mdui-list-item:active {
-  overflow: hidden;
-}
-
-mdui-list-item[active],
-mdui-text-field[focused] {
-  border: var(--border-accent);
-}
-
-mdui-list-item[active] {
-  background-color: rgb(var(--mdui-color-secondary-container));
-}
-
 mdui-list-item::part(description) {
   font-size: var(--mdui-typescale-body-small-size);
   color: rgb(var(--mdui-color-on-surface-variant));
   line-height: var(--line-height-snug);
-}
-
-mdui-text-field::part(container) {
-  box-shadow: none;
-}
-
-mdui-ripple {
-  --shape-corner: var(--mdui-shape-corner-large);
-  --shape-corner-rounded: var(--mdui-shape-corner-large);
 }
 
 mdui-select {

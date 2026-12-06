@@ -15,7 +15,7 @@ test.describe('desktop light en', () => {
     await prepare(page);
     await gotoApp(page);
     await fabMenu(page, 'person_add');
-    await page.locator('.builder-screen').waitFor();
+    await page.locator('.builder').waitFor();
     await settle(page);
     await shot(page, 'new-character-first');
   });

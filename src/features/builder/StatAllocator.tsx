@@ -1,4 +1,3 @@
-import type React from 'react';
 import type { Character } from '../../engine/build';
 import type { LogicalPath } from '../../engine/recipe';
 import { useLocale } from '../../i18n';
@@ -14,11 +13,9 @@ export interface StatAllocatorProps {
     characterData: Character;
     abilityNodesMap: AbilityNodesMap;
     handleUpdateInput: (path: LogicalPath, value: number) => void;
-    autoPickButton: React.ReactNode;
-    nextButton: React.ReactNode;
 }
 
-export const StatAllocator = ({ characterData, abilityNodesMap, handleUpdateInput, autoPickButton, nextButton }: StatAllocatorProps) => {
+export const StatAllocator = ({ characterData, abilityNodesMap, handleUpdateInput }: StatAllocatorProps) => {
     const { t } = useLocale();
     // The engine always reports the pool limits for a built character.
     const attr = (characterData.attributes || {}) as unknown as AbilityLimits;
@@ -33,13 +30,7 @@ export const StatAllocator = ({ characterData, abilityNodesMap, handleUpdateInpu
     return (
         <div className="abilities-pane" key="abilities">
             <div className="options-pane-header">
-                <div className="options-pane-title-group">
-                    <span className="options-pane-title">{t('builder.steps.stats', t('builder.scores', 'Ability Scores'))}</span>
-                    <div className="options-pane-actions">
-                        {autoPickButton}
-                        {nextButton}
-                    </div>
-                </div>
+                <h2 className="options-pane-title">{t('builder.steps.stats', t('builder.scores', 'Ability Scores'))}</h2>
             </div>
 
             <div className="abilities-summary">
@@ -113,7 +104,7 @@ export const StatAllocator = ({ characterData, abilityNodesMap, handleUpdateInpu
                     };
 
                     return (
-                        <mdui-card className="ability-card" variant="outlined" key={stat}>
+                        <mdui-card className="ability-card" variant="filled" key={stat}>
                             <div className="ability-card__header">
                                 <span className="ability-name">{STAT_NAMES[stat]}</span>
                                 <span className="ability-card__total">{totalValue}</span>

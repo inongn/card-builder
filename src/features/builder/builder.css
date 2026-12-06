@@ -1,306 +1,230 @@
-/* Builder (BuilderScreen, StepNav, OptionsPane, OptionCard, StatAllocator, StatSlider, InputPane, AllyPane, PortraitPicker).
+/* Builder (BuilderScreen, StepNav, StepToolbar, OptionsPane, OptionCard, StatAllocator, StatSlider, InputPane, AllyPane, PortraitPicker).
+   Layout: list-detail (step list pane + open step pane) with a bottom toolbar; one pane at a time on compact windows.
    Custom properties (all component-local, named for the block that declares them):
-   --builder-screen-main-clearance                          (screen)
-   --stepper-indicator-size, --stepper-body-indent-mobile   (step navigation)
-   --options-list-clearance, --options-list-row-estimate    (options grid)
+   --step-row-*                                             (step list rows)
+   --step-toolbar-*                                         (bottom toolbar)
+   --options-list-*                                         (options grid)
    --instructions-panel-*                                   (empty-state panel)
    --custom-slider-*                                        (ability slider; -left/-fill and -segment-left/-segment-width are set from StatSlider.tsx)
    --card-vertical-*                                        (option card; --card-vertical-artwork is set from OptionCard.tsx)
    --portrait-picker-*                                      (portrait presets) */
 
-/* ── Screen ────────────────────────────────────────────────────────── */
+/* ── Screen: list-detail ───────────────────────────────────────────── */
 
-.builder-screen {
-  --builder-screen-main-clearance: 80px;
-
+/* Fixed between the top app bar and the viewport bottom, so each pane scrolls on its own and the toolbar never moves. */
+.builder {
+  position: fixed;
+  inset: var(--top-bar-height) 0 0;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--app-bar-height));
-  margin: 0 auto;
-  overflow: hidden;
+  background-color: rgb(var(--mdui-color-surface));
 }
 
-.builder-screen__layout {
+.builder__body {
   display: grid;
-  grid-template-columns: 1fr 1.8fr;
-  gap: var(--space-4);
-  height: 100%;
-  padding: var(--space-3) 0;
-  overflow: hidden;
-}
-
-.builder-screen__aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-right: var(--space-2);
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.builder-screen__main {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding-left: var(--space-2);
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-@media (--narrow) {
-  /* Previous/next buttons float over the page */
-  .builder-screen__fabs {
-    position: fixed;
-    bottom: var(--space-5);
-    right: var(--space-5);
-    left: var(--space-5);
-    z-index: var(--z-fab);
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: var(--space-2);
-    pointer-events: none;
-  }
-
-  .builder-screen__fab {
-    pointer-events: auto;
-  }
-
-  .builder-screen {
-    height: auto;
-    overflow: visible;
-  }
-
-  .builder-screen__layout {
-    grid-template-columns: 1fr;
-    height: auto;
-    padding: var(--space-2) 0;
-    overflow: visible;
-  }
-
-  .builder-screen__aside {
-    width: 100%;
-    padding-right: 0;
-    overflow-y: visible;
-  }
-
-  /* The open step takes over the screen below the app bar */
-  .builder-screen__main {
-    position: fixed;
-    top: var(--app-bar-height);
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: var(--z-popover);
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-2);
-    padding-bottom: var(--builder-screen-main-clearance);
-    overflow-y: auto;
-    background-color: rgb(var(--mdui-color-surface));
-  }
-
-  .builder-screen.is-options-active .builder-screen__aside {
-    display: none;
-  }
-
-  .builder-screen:not(.is-options-active) .builder-screen__main {
-    display: none;
-  }
-}
-
-/* ── Step navigation (StepNav) ─────────────────────────────────────── */
-
-.stepper {
-  --stepper-indicator-size: 36px;
-  --stepper-body-indent-mobile: 30px;
-
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--space-1);
-  padding-left: var(--space-1);
-}
-
-.stepper__item {
-  position: relative;
-  display: block;
-  padding-bottom: var(--space-5);
-}
-
-.stepper__item:last-child {
-  padding-bottom: 0;
-}
-
-/* Connector line under the indicator */
-.stepper__item:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: calc((var(--stepper-indicator-size) - var(--border-width-thick)) / 2);
-  top: var(--stepper-indicator-size);
-  bottom: 0;
-  width: var(--border-width-thick);
-  z-index: var(--z-raised);
-  background-color: rgb(var(--mdui-color-outline-variant));
-}
-
-.stepper__item.is-completed:not(:last-child)::after {
-  background-color: rgb(var(--mdui-color-primary));
-}
-
-.stepper__item.is-disabled {
-  opacity: var(--alpha-50);
-}
-
-.stepper__row {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.stepper__indicator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--stepper-indicator-size);
-  height: var(--stepper-indicator-size);
-  margin-right: var(--space-3);
-  border: var(--border-width-thick) solid rgb(var(--mdui-color-outline));
-  border-radius: var(--radius-circle);
-  z-index: var(--z-overlay);
-  transition: all var(--mdui-motion-duration-short4) ease;
-  font-size: var(--mdui-typescale-body-medium-size);
-  font-weight: var(--font-weight-bold);
-  background-color: rgb(var(--mdui-color-surface-container));
-  color: rgb(var(--mdui-color-on-surface-variant));
-}
-
-.stepper__item.is-active .stepper__indicator {
-  border-color: rgb(var(--mdui-color-primary));
-  transform: scale(1.05);
-  background-color: rgb(var(--mdui-color-primary-container));
-  color: rgb(var(--mdui-color-on-primary-container));
-}
-
-.stepper__item.is-completed .stepper__indicator {
-  border-color: rgb(var(--mdui-color-primary));
-  background-color: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
-}
-
-.stepper__header {
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
+  gap: var(--pane-gap);
+  min-height: 0;
+  padding: 0 var(--page-margin) var(--space-3);
+}
+
+@media (--sm-up) {
+  .builder__body {
+    grid-template-columns: var(--pane-list-width) minmax(0, 1fr);
+  }
+}
+
+/* Compact: the open step, or the step list when none is open */
+@media (--compact) {
+  .builder.is-step-open .step-list,
+  .builder:not(.is-step-open) .builder__detail {
+    display: none;
+  }
+}
+
+.builder__detail {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+@media (--sm-up) {
+  .builder__detail {
+    padding: var(--space-5);
+    border-radius: var(--mdui-shape-corner-extra-large);
+    background-color: rgb(var(--mdui-color-surface-container-low));
+  }
+}
+
+/* ── Step list (StepNav) ───────────────────────────────────────────── */
+
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  padding-bottom: var(--space-4);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.step-list__heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  max-height: var(--stepper-indicator-size);
-  padding: var(--space-1) 0;
-  cursor: pointer;
-  user-select: none;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-3);
+  font: var(--type-emphasized-label-large);
+  letter-spacing: var(--tracking-label-large);
+  color: rgb(var(--mdui-color-primary));
 }
 
-.stepper__item.is-disabled .stepper__header {
-  cursor: not-allowed;
+.step-list__heading-icon {
+  font-size: var(--font-size-2xl);
 }
 
-.stepper__title-group {
+.step-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+/* Rows: tonal tiles, the open step in the secondary container (single-pane windows show no selection, there is only one pane) */
+.step-list mdui-list-item {
+  --shape-corner: var(--mdui-shape-corner-large);
+
+  min-height: var(--target-size);
+  border: none;
+  background-color: rgb(var(--mdui-color-surface-container));
+}
+
+.step-list mdui-list-item[active] {
+  border: none;
+  background-color: rgb(var(--mdui-color-secondary-container));
+}
+
+.step-row::part(icon) {
+  color: rgb(var(--mdui-color-outline));
+}
+
+.step-row.is-filled::part(icon) {
+  color: rgb(var(--mdui-color-primary));
+}
+
+.step-row[active]::part(icon) {
+  color: rgb(var(--mdui-color-on-secondary-container));
+}
+
+/* ── Bottom toolbar (StepToolbar) ──────────────────────────────────── */
+
+.step-toolbar {
+  --step-toolbar-progress-height: var(--space-2);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--toolbar-height);
+  padding: var(--space-3) var(--page-margin) max(var(--space-3), env(safe-area-inset-bottom));
+  background-color: rgb(var(--mdui-color-surface-container));
+}
+
+.step-toolbar__progress {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.step-toolbar__progress mdui-linear-progress {
+  --shape-corner: var(--mdui-shape-corner-full);
+
+  height: var(--step-toolbar-progress-height);
+}
+
+.step-toolbar__label {
+  font: var(--type-label-large);
+  letter-spacing: var(--tracking-label-large);
+  color: rgb(var(--mdui-color-on-surface-variant));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-toolbar__actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.stepper__title {
-  font-size: var(--mdui-typescale-title-medium-size);
-  font-weight: var(--font-weight-medium);
-  transition: color var(--mdui-motion-duration-short4);
-  color: rgb(var(--mdui-color-on-surface));
+.step-toolbar__button,
+.step-toolbar__previous {
+  height: var(--target-size);
+  min-width: var(--target-size);
 }
 
-.stepper__item.is-active .stepper__title {
-  font-weight: var(--font-weight-bold);
-  color: rgb(var(--mdui-color-primary));
+.step-toolbar__button {
+  --shape-corner: var(--mdui-shape-corner-full);
 }
 
-.stepper__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  margin-left: var(--space-8);
-  padding-left: var(--space-1);
-}
-
-@media (--narrow) {
-  .stepper {
-    padding-left: 0;
+/* On compact windows the progress shrinks to its bar so the three actions fit */
+@media (--compact) {
+  .step-toolbar {
+    gap: var(--space-3);
   }
 
-  .stepper__item {
-    padding-left: 0;
-  }
-
-  .stepper__indicator {
-    margin-right: var(--space-2);
-  }
-
-  .stepper__body {
-    margin-left: var(--stepper-body-indent-mobile);
-    padding-left: 0;
+  .step-toolbar__label {
+    display: none;
   }
 }
 
-/* ── Options pane (OptionsPane, AllyPane, StatAllocator, InputPane) ── */
+/* ── Open step (OptionsPane, AllyPane, StatAllocator, InputPane) ───── */
 
 .options-pane-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-3);
-  padding-bottom: var(--space-2);
-  background: rgb(var(--mdui-color-surface));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
-@media (--narrow) {
+/* Compact: the app bar carries the step title */
+@media (--compact) {
   .options-pane-header {
     display: none;
   }
 }
 
-.options-pane-title-group {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  width: 100%;
-}
-
 .options-pane-title {
-  font-size: var(--mdui-typescale-title-large-size);
-  font-weight: var(--font-weight-bold);
+  margin: 0;
+  font: var(--type-headline-small);
+  letter-spacing: var(--tracking-headline-small);
   color: rgb(var(--mdui-color-on-surface));
 }
 
-/* Auto-pick and next buttons beside a pane title */
-.options-pane-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .options-list {
-  --options-list-clearance: 72px;
-  --options-list-row-estimate: 88px;
+  --options-list-row-estimate: 12rem;
+  --options-list-columns: 1;
 
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-  padding-bottom: var(--options-list-clearance);
+  grid-template-columns: repeat(var(--options-list-columns), minmax(0, 1fr));
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
   contain: content;
+}
+
+@media (--sm-up) {
+  .options-list {
+    --options-list-columns: 2;
+  }
+}
+
+@media (--large-up) {
+  .options-list {
+    --options-list-columns: 3;
+  }
 }
 
 /* Skip rendering work for off-screen cards in long lists */
@@ -308,14 +232,6 @@
 .card-vertical-item {
   content-visibility: auto;
   contain-intrinsic-size: 0 var(--options-list-row-estimate);
-}
-
-@media (--wide) {
-  .options-list {
-    grid-template-columns: repeat(2, 1fr);
-    padding: var(--space-3);
-    border-radius: var(--mdui-shape-corner-extra-large);
-  }
 }
 
 .option-summary-text {
@@ -331,7 +247,6 @@
 /* Text input row of the ally pane */
 .ally-input {
   margin-bottom: var(--space-4);
-  padding: 0 var(--space-2);
 }
 
 .ally-input__field {
@@ -340,8 +255,8 @@
 
 /* Empty-state panel: nothing selected / no options */
 .instructions-panel {
-  --instructions-panel-min-height: 350px;
-  --instructions-panel-text-width: 320px;
+  --instructions-panel-min-height: 22rem;
+  --instructions-panel-text-width: 20rem;
   --instructions-panel-icon-size: var(--space-8);
 
   display: flex;
@@ -350,12 +265,10 @@
   justify-content: center;
   height: 100%;
   min-height: var(--instructions-panel-min-height);
-  margin-bottom: var(--space-7);
   padding: var(--space-8) var(--space-5);
-  border: var(--border-width-thick) dashed rgb(var(--mdui-color-outline-variant));
-  border-radius: var(--mdui-shape-corner-large);
+  border-radius: var(--mdui-shape-corner-extra-large);
   text-align: center;
-  background-color: rgb(var(--mdui-color-surface-container-lowest));
+  background-color: rgb(var(--mdui-color-surface-container));
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
@@ -367,15 +280,15 @@
 
 .instructions-title {
   margin-bottom: var(--space-2);
-  font-size: var(--mdui-typescale-title-medium-size);
-  font-weight: var(--font-weight-bold);
+  font: var(--type-emphasized-title-medium);
+  letter-spacing: var(--tracking-title-medium);
   color: rgb(var(--mdui-color-on-surface));
 }
 
 .instructions-text {
   max-width: var(--instructions-panel-text-width);
-  font-size: var(--mdui-typescale-body-medium-size);
-  line-height: var(--line-height-snug);
+  font: var(--type-body-medium);
+  letter-spacing: var(--tracking-body-medium);
 }
 
 /* ── Ability scores (StatAllocator, InputPane) ─────────────────────── */
@@ -393,9 +306,8 @@
 
 .ability-card,
 .input-pane-body {
-  border: var(--border-subtle);
   border-radius: var(--mdui-shape-corner-large);
-  background-color: rgb(var(--mdui-color-surface-container-lowest));
+  background-color: rgb(var(--mdui-color-surface-container-high));
 }
 
 .ability-card {
@@ -403,7 +315,7 @@
   flex-direction: column;
   gap: 0;
   height: 100%;
-  padding: var(--space-3) var(--space-3) 0;
+  padding: var(--space-3) var(--space-4) 0;
   cursor: pointer;
 }
 
@@ -415,13 +327,19 @@
 }
 
 .ability-name {
-  font-size: var(--mdui-typescale-body-large-size);
-  font-weight: var(--font-weight-medium);
+  font: var(--type-emphasized-title-medium);
+  letter-spacing: var(--tracking-title-medium);
 }
 
 .ability-total {
-  font-size: var(--mdui-typescale-title-medium-size);
-  font-weight: var(--font-weight-bold);
+  font: var(--type-emphasized-title-medium);
+  letter-spacing: var(--tracking-title-medium);
+  color: rgb(var(--mdui-color-primary));
+}
+
+.ability-card__total {
+  font: var(--type-emphasized-headline-small);
+  letter-spacing: var(--tracking-headline-small);
   color: rgb(var(--mdui-color-primary));
 }
 
@@ -439,18 +357,19 @@
 }
 
 .level-display {
-  margin-right: var(--space-4);
-  font-size: var(--mdui-typescale-title-large-size);
-  font-weight: var(--font-weight-bold);
+  margin-right: auto;
+  font: var(--type-emphasized-headline-small);
+  letter-spacing: var(--tracking-headline-small);
   color: rgb(var(--mdui-color-primary));
 }
 
 /* ── Ability slider (StatSlider) ───────────────────────────────────── */
 
 .custom-slider {
-  --custom-slider-thumb-size: 22px;
-  --custom-slider-thumb-shadow: 0 2px 4px rgba(var(--black), var(--alpha-25));
-  --custom-slider-cap-border-width: 1.5px;
+  --custom-slider-track-height: var(--space-4);
+  --custom-slider-handle-width: var(--space-1);
+  --custom-slider-handle-height: var(--space-7);
+  --custom-slider-track-gap: var(--space-1);
   --custom-slider-inactive-hatch: repeating-linear-gradient(
     45deg,
     rgb(var(--mdui-color-outline-variant)),
@@ -471,7 +390,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: var(--space-8);
+  height: var(--target-size);
   padding: 0 var(--space-2);
   cursor: pointer;
   user-select: none;
@@ -482,10 +401,10 @@
 .custom-slider__track {
   position: relative;
   width: 100%;
-  height: var(--space-2);
-  border-radius: var(--space-1);
+  height: var(--custom-slider-track-height);
+  border-radius: var(--mdui-shape-corner-full);
   overflow: visible;
-  background-color: rgb(var(--mdui-color-surface-container-highest));
+  background-color: rgb(var(--mdui-color-secondary-container));
 }
 
 .custom-slider__segment {
@@ -497,13 +416,13 @@
 }
 
 .custom-slider__segment--inactive-left {
-  border-radius: var(--space-1) 0 0 var(--space-1);
+  border-radius: var(--mdui-shape-corner-full) 0 0 var(--mdui-shape-corner-full);
   opacity: var(--alpha-60);
   background: var(--custom-slider-inactive-hatch);
 }
 
 .custom-slider__segment--inactive-right {
-  border-radius: 0 var(--space-1) var(--space-1) 0;
+  border-radius: 0 var(--mdui-shape-corner-full) var(--mdui-shape-corner-full) 0;
   background: var(--custom-slider-cap-hatch);
 }
 
@@ -513,13 +432,14 @@
 }
 
 .custom-slider__segment--budget-capped {
-  border-left: var(--custom-slider-cap-border-width) dashed rgb(var(--mdui-color-error));
+  border-left: var(--border-width-thick) dashed rgb(var(--mdui-color-error));
   background: var(--custom-slider-cap-hatch);
 }
 
+/* Fill stops one gap short of the handle (M3 Expressive slider) */
 .custom-slider__segment--fill {
-  width: var(--custom-slider-fill);
-  border-radius: var(--space-1) 0 0 var(--space-1);
+  width: calc(var(--custom-slider-fill) - var(--custom-slider-track-gap));
+  border-radius: var(--mdui-shape-corner-full) var(--mdui-shape-corner-extra-small) var(--mdui-shape-corner-extra-small) var(--mdui-shape-corner-full);
   background-color: rgb(var(--mdui-color-primary));
 }
 
@@ -529,6 +449,7 @@
   left: 0;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -536,8 +457,10 @@
 
 .custom-slider__tick {
   width: var(--space-0-5);
-  height: 100%;
-  background-color: rgba(var(--black), var(--alpha-15));
+  height: var(--space-0-5);
+  border-radius: var(--radius-circle);
+  background-color: rgb(var(--mdui-color-on-secondary-container));
+  opacity: var(--alpha-50);
 }
 
 .custom-slider__thumb {
@@ -545,69 +468,64 @@
   left: var(--custom-slider-left);
   top: 50%;
   z-index: var(--z-sticky);
-  width: var(--custom-slider-thumb-size);
-  height: var(--custom-slider-thumb-size);
-  border-radius: var(--radius-circle);
+  width: var(--custom-slider-handle-width);
+  height: var(--custom-slider-handle-height);
+  border-radius: var(--mdui-shape-corner-full);
   transform: translate(-50%, -50%);
-  box-shadow: var(--custom-slider-thumb-shadow);
   background-color: rgb(var(--mdui-color-primary));
   cursor: grab;
+  transition: width var(--motion-spatial-fast-duration) var(--motion-spatial-fast);
+}
+
+/* The thumb is 4 dp wide; a pseudo-element gives it a 48 dp touch target */
+.custom-slider__thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-4));
 }
 
 .custom-slider__thumb:active {
-  transform: translate(-50%, -50%) scale(1.15);
+  width: var(--space-0-5);
   cursor: grabbing;
 }
 
 /* ── Option card (OptionCard) ──────────────────────────────────────── */
 
+/* One surface, one outline: every edge of every card is drawn the same way (an inset outline over the artwork, so it is never clipped or
+   hidden behind the image), and selection only changes its colour. */
 .card-vertical {
-  --card-vertical-shadow: 0 4px 14px rgba(var(--black), var(--alpha-12));
-  --card-vertical-overlay: linear-gradient(
-    to top,
-    rgba(var(--black), var(--alpha-85)) 0%,
-    rgba(var(--black), var(--alpha-30)) 50%,
-    rgba(var(--black), var(--alpha-5)) 100%
-  );
-  --card-vertical-headline-size: 1.2rem;
-  --card-vertical-headline-line-height: 1.25;
-  --card-vertical-headline-shadow: 0 1px 3px rgba(var(--black), var(--alpha-60));
-  --card-vertical-subhead-shadow: 0 1px 2px rgba(var(--black), var(--alpha-60));
-  --card-vertical-body-shadow: 0 1px 2px rgba(var(--black), var(--alpha-70));
-  --card-vertical-media-body-size: 0.825rem;
-  --card-vertical-media-body-line-height: 1.35;
+  --card-vertical-outline: var(--border-width-thick);
 
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
-  border: var(--border-subtle);
-  border-radius: var(--mdui-shape-corner-large);
+  border-radius: var(--shape-corner-large-increased);
   overflow: hidden;
+  outline: var(--card-vertical-outline) solid transparent;
+  outline-offset: calc(-1 * var(--card-vertical-outline));
   transition:
-    transform var(--mdui-motion-duration-short4) ease,
-    box-shadow var(--mdui-motion-duration-short4) ease,
-    border-color var(--mdui-motion-duration-short4) ease;
-  background-color: rgb(var(--mdui-color-surface-container-lowest));
+    outline-color var(--motion-effects-default-duration) var(--motion-effects-default),
+    background-color var(--motion-effects-default-duration) var(--motion-effects-default),
+    border-radius var(--motion-spatial-fast-duration) var(--motion-spatial-fast);
+  background-color: rgb(var(--mdui-color-surface-container-high));
   cursor: pointer;
 }
 
-.card-vertical:hover,
-.card-vertical.is-selected {
-  border-color: rgb(var(--mdui-color-primary));
-  box-shadow: var(--card-vertical-shadow);
+.card-vertical:hover {
+  outline-color: rgb(var(--mdui-color-outline-variant));
 }
 
 .card-vertical.is-selected {
-  background-color: rgb(var(--mdui-color-surface-container-low));
+  border-radius: var(--shape-corner-extra-large-increased);
+  outline-color: rgb(var(--mdui-color-primary));
+  background-color: rgb(var(--mdui-color-primary-container));
 }
 
 .card-vertical__media {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
   width: 100%;
   aspect-ratio: 5 / 3;
   overflow: hidden;
@@ -615,94 +533,88 @@
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
-  background-color: rgb(var(--mdui-color-surface-container-high));
-}
-
-.card-vertical__media-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-raised);
-  background: var(--card-vertical-overlay);
-  pointer-events: none;
-}
-
-.card-vertical__media-details {
-  position: relative;
-  z-index: var(--z-overlay);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-
-.card-vertical__media-details .card-vertical__headline {
-  text-shadow: var(--card-vertical-headline-shadow);
-  color: rgb(var(--white));
-}
-
-.card-vertical__media-details .card-vertical__subhead {
-  text-shadow: var(--card-vertical-subhead-shadow);
-  color: rgba(var(--white), var(--alpha-85));
-}
-
-.card-vertical__media-details .card-vertical__body {
-  margin-top: var(--space-1);
-  font-size: var(--card-vertical-media-body-size);
-  line-height: var(--card-vertical-media-body-line-height);
-  text-shadow: var(--card-vertical-body-shadow);
-  color: rgba(var(--white), var(--alpha-90));
-}
-
-.card-vertical__header-plain {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  background-color: rgb(var(--mdui-color-surface-container-highest));
 }
 
 .card-selected-badge {
   position: absolute;
-  top: var(--space-2-5);
-  right: var(--space-2-5);
-  z-index: var(--z-above-overlay);
+  top: var(--space-3);
+  right: var(--space-3);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-1);
+  width: var(--space-6);
+  height: var(--space-6);
   border-radius: var(--radius-circle);
-  background: rgba(var(--black), var(--alpha-65));
+  background-color: rgb(var(--mdui-color-primary));
+  color: rgb(var(--mdui-color-on-primary));
+}
+
+.card-vertical__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
 }
 
 .card-vertical__headline {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--card-vertical-headline-size);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--card-vertical-headline-line-height);
+  font: var(--type-emphasized-title-medium);
+  letter-spacing: var(--tracking-title-medium);
   color: rgb(var(--mdui-color-on-surface));
 }
 
+.card-vertical.is-selected .card-vertical__headline {
+  color: rgb(var(--mdui-color-on-primary-container));
+}
+
 .card-vertical__subhead {
-  font-size: var(--mdui-typescale-body-medium-size);
-  font-weight: var(--font-weight-medium);
-  opacity: var(--alpha-90);
+  font: var(--type-label-large);
+  letter-spacing: var(--tracking-label-large);
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .card-vertical__body {
-  font-size: var(--mdui-typescale-body-medium-size);
-  line-height: var(--line-height-normal);
-  opacity: var(--alpha-90);
+  font: var(--type-body-medium);
+  letter-spacing: var(--tracking-body-medium);
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
-/* Resets base.css's bordered, filled list-item look (specificity beats the base :hover/:focus/[active] rules) */
+.card-vertical.is-selected .card-vertical__subhead,
+.card-vertical.is-selected .card-vertical__body {
+  color: rgb(var(--mdui-color-on-primary-container));
+}
+
+.card-vertical__source-text,
+.card-vertical__requirement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.card-vertical__requirement--unmet,
+.card-vertical__disabled-reason {
+  color: rgb(var(--mdui-color-error));
+}
+
+.card-vertical.is-disabled {
+  opacity: var(--alpha-60);
+  cursor: not-allowed;
+}
+
+/* Resets the list-item look the card sits in (the card draws its own surface and outline) */
 .card-vertical-item,
 .card-vertical-item[active],
 .card-vertical-item:hover,
 .card-vertical-item:focus,
 .card-vertical-item:active {
+  --shape-corner: var(--shape-corner-extra-large-increased);
+
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -738,8 +650,8 @@
 
 .portrait-picker__title {
   margin-bottom: var(--space-2);
-  font-size: var(--portrait-picker-title-size);
-  font-weight: var(--font-weight-semibold);
+  font: var(--type-emphasized-title-small);
+  letter-spacing: var(--tracking-title-small);
 }
 
 .portrait-picker__grid {
@@ -758,11 +670,11 @@
   justify-content: center;
   aspect-ratio: 1 / 1;
   border: var(--border-width-thick) solid transparent;
-  border-radius: var(--mdui-shape-corner-medium);
+  border-radius: var(--mdui-shape-corner-large);
   overflow: hidden;
   transition:
-    transform var(--mdui-motion-duration-short3) ease,
-    border-color var(--mdui-motion-duration-short3) ease;
+    transform var(--motion-spatial-fast-duration) var(--motion-spatial-fast),
+    border-color var(--motion-effects-fast-duration) var(--motion-effects-fast);
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;

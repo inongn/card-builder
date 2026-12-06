@@ -208,7 +208,9 @@
     "referenced": "",
     "review": "Review",
     "assignN": "Assign {n}",
-    "pickN": "Pick {n}"
+    "pickN": "Pick {n}",
+    "stepList": "Steps",
+    "progress": "{done} of {total} steps complete"
   },
   "stats": {
     "str": "Strength",
@@ -222,6 +224,7 @@
     "settings": "Settings",
     "back": "Back",
     "moreOptions": "More options",
-    "close": "Close"
+    "close": "Close",
+    "clear": "Clear"
   }
 }

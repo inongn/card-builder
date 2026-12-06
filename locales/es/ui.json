@@ -208,7 +208,9 @@
     "referenced": "Referenciado",
     "review": "Revisar",
     "assignN": "Asignar {n}",
-    "pickN": "Elegir {n}"
+    "pickN": "Elegir {n}",
+    "stepList": "Pasos",
+    "progress": "{done} de {total} pasos completados"
   },
   "stats": {
     "str": "Fuerza",
@@ -222,6 +224,7 @@
     "settings": "Ajustes",
     "back": "Atrás",
     "moreOptions": "Más opciones",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "clear": "Borrar"
   }
 }

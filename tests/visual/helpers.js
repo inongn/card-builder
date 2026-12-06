@@ -141,7 +141,7 @@ async function avatarMenu(page, icon) {
 
 export async function editFromPlay(page) {
   await avatarMenu(page, 'edit');
-  await page.locator('.builder-screen').waitFor();
+  await page.locator('.builder').waitFor();
   await settle(page);
 }
 
@@ -162,24 +162,16 @@ export async function openDebug(page) {
 
 const CATEGORIES = ['origin', 'class', 'abilities', 'arsenal'];
 
-async function ensureCategory(page, cat) {
-  const item = page.locator(`.stepper__item[value="${cat}"]`);
-  const active = await item.evaluate(e => e.classList.contains('is-active'));
-  if (!active) {
-    await item.locator('.stepper__row').click();
-    await page.waitForTimeout(300);
-    await settle(page);
-  }
-  return item;
-}
+/** The rows of one category of the builder's step list. */
+const stepRows = (page, cat) => page.locator(`.step-list__section[data-category="${cat}"] mdui-list-item`);
 
 /** Click every step entry of every category and screenshot the resulting pane (desktop layout). */
 export async function walkBuilder(page, prefix) {
   for (const cat of CATEGORIES) {
-    const item = await ensureCategory(page, cat);
-    const n = await item.locator('mdui-list-item').count();
+    const rows = stepRows(page, cat);
+    const n = await rows.count();
     for (let i = 0; i < n; i++) {
-      await item.locator('mdui-list-item').nth(i).click({ position: { x: 60, y: 20 } });
+      await rows.nth(i).click({ position: { x: 60, y: 20 } });
       await settle(page);
       await shot(page, `${prefix}-${cat}-${i + 1}`);
     }
@@ -187,7 +179,6 @@ export async function walkBuilder(page, prefix) {
 }
 
 export async function openStep(page, cat, index) {
-  const item = await ensureCategory(page, cat);
-  await item.locator('mdui-list-item').nth(index).click({ position: { x: 60, y: 20 } });
+  await stepRows(page, cat).nth(index).click({ position: { x: 60, y: 20 } });
   await settle(page);
 }

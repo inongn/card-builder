@@ -134,6 +134,28 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
         return null;
     };
 
+    const details = (
+        <div className="card-vertical__details">
+            <div className="card-vertical__headline">
+                <span>{displayName}</span>
+                {isSelected && !artworkUrl && (
+                    <mdui-icon name="check_circle" className="icon-primary"></mdui-icon>
+                )}
+            </div>
+            {labels.length > 0 && (
+                <div className="card-vertical__subhead">
+                    {labels.join(' • ')}
+                </div>
+            )}
+            {renderRequirementOrSource()}
+            {evaluatedSummary && (
+                <div className="card-vertical__body">
+                    <OptionSummary text={evaluatedSummary} />
+                </div>
+            )}
+        </div>
+    );
+
     return (
         <mdui-list-item
             active={isSelected}
@@ -142,52 +164,16 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
             className="card-vertical-item"
         >
             <div slot="custom" className={`card-vertical option-card-vertical ${isSelected ? 'is-selected' : ''} ${disabled ? 'is-disabled' : ''}`}>
-                {artworkUrl ? (
+                {artworkUrl && (
                     <div className="card-vertical__media" style={{ '--card-vertical-artwork': `url(${artworkUrl})` } as React.CSSProperties}>
-                        <div className="card-vertical__media-overlay" />
                         {isSelected && (
                             <div className="card-selected-badge">
-                                <mdui-icon name="check_circle" className="icon-primary"></mdui-icon>
-                            </div>
-                        )}
-                        <div className="card-vertical__media-details">
-                            <div className="card-vertical__headline">
-                                <span>{displayName}</span>
-                            </div>
-                            {labels.length > 0 && (
-                                <div className="card-vertical__subhead">
-                                    {labels.join(' • ')}
-                                </div>
-                            )}
-                            {renderRequirementOrSource()}
-                            {evaluatedSummary && (
-                                <div className="card-vertical__body">
-                                    <OptionSummary text={evaluatedSummary} />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                ) : (
-                    <div className="card-vertical__header-plain">
-                        <div className="card-vertical__headline">
-                            <span>{displayName}</span>
-                            {isSelected && (
-                                <mdui-icon name="check_circle" className="icon-primary"></mdui-icon>
-                            )}
-                        </div>
-                        {labels.length > 0 && (
-                            <div className="card-vertical__subhead">
-                                {labels.join(' • ')}
-                            </div>
-                        )}
-                        {renderRequirementOrSource()}
-                        {evaluatedSummary && (
-                            <div className="card-vertical__body">
-                                <OptionSummary text={evaluatedSummary} />
+                                <mdui-icon name="check"></mdui-icon>
                             </div>
                         )}
                     </div>
                 )}
+                {details}
             </div>
         </mdui-list-item>
     );

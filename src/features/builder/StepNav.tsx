@@ -1,12 +1,9 @@
-import type React from 'react';
 import type { Character, TreeNode } from '../../engine/build';
+import { useLocale } from '../../i18n';
 import type { StepStat } from './steps';
 import { StepTree } from './StepTree';
 import type { SelectableItem } from './StepTree';
-import 'mdui/components/collapse.js';
-import 'mdui/components/collapse-item.js';
 import 'mdui/components/badge.js';
-import 'mdui/components/button-icon.js';
 import 'mdui/components/icon.js';
 
 export interface StepNavCategory {
@@ -19,85 +16,47 @@ export interface StepNavProps {
     categories: StepNavCategory[];
     availableCategories: string[];
     categoryStats: Record<string, StepStat>;
-    selectedCategory: string | null;
-    setSelectedCategory: (category: string | null) => void;
     propertyTree: TreeNode | null;
     characterData: Character;
     selectedItemId: string | null;
     onSelectItem: (item: SelectableItem) => void;
 }
 
-/** Left panel: the vertical stepper of categories, each expanding into the tree of its steps. */
+/** The list pane: every step of the builder under its category heading, each row showing what is picked. */
 export const StepNav = ({
     categories,
     availableCategories,
     categoryStats,
-    selectedCategory,
-    setSelectedCategory,
     propertyTree,
     characterData,
     selectedItemId,
     onSelectItem,
-}: StepNavProps) => (
-    <div className="builder-screen__aside">
-        <mdui-collapse
-            accordion
-            value={selectedCategory || ''}
-            onChange={(e: React.SyntheticEvent<HTMLElement>) => {
-                if (e.target === e.currentTarget) {
-                    const newVal = (e.target as HTMLElement & { value?: string }).value;
-                    setSelectedCategory(newVal || null);
-                }
-            }}
-            className="stepper"
-        >
-            {categories.map((cat, index) => {
-                const isAvailable = availableCategories.includes(cat.key);
+}: StepNavProps) => {
+    const { t } = useLocale();
+    return (
+        <nav className="step-list" aria-label={t('builder.stepList', 'Steps')}>
+            {categories.filter(cat => availableCategories.includes(cat.key)).map(cat => {
                 const stats = categoryStats[cat.key] || { pending: 0, isComplete: false };
-                const isActive = selectedCategory === cat.key;
-
-                let stepIndicatorContent: React.ReactNode = index + 1;
-                if (stats.isComplete) {
-                    stepIndicatorContent = <mdui-icon name="check" className="icon-small"></mdui-icon>;
-                } else if (stats.pending > 0) {
-                    stepIndicatorContent = '!';
-                }
-
                 return (
-                    <mdui-collapse-item
-                        key={cat.key}
-                        value={cat.key}
-                        disabled={!isAvailable || undefined}
-                        className={`stepper__item ${isActive ? 'is-active' : ''} ${stats.isComplete ? 'is-completed' : ''} ${!isAvailable ? 'is-disabled' : ''}`}
-                    >
-                        <div slot="header" className="stepper__row">
-                            <div className="stepper__indicator">
-                                {stepIndicatorContent}
-                            </div>
-                            <div className="stepper__header">
-                                <div className="stepper__title-group">
-                                    <span className="stepper__title">{cat.label}</span>
-                                    {stats.pending > 0 && (
-                                        <mdui-badge>{stats.pending}</mdui-badge>
-                                    )}
-                                </div>
-                                {isAvailable && (
-                                    <mdui-button-icon icon={isActive ? "keyboard_arrow_up" : "keyboard_arrow_down"} variant="standard"></mdui-button-icon>
-                                )}
-                            </div>
-                        </div>
-                        <div className="stepper__body">
+                    <section key={cat.key} className={`step-list__section ${stats.isComplete ? 'is-completed' : ''}`} data-category={cat.key}>
+                        <h2 className="step-list__heading">
+                            <mdui-icon name={cat.icon} className="step-list__heading-icon"></mdui-icon>
+                            <span>{cat.label}</span>
+                            {stats.pending > 0 && <mdui-badge>{stats.pending}</mdui-badge>}
+                        </h2>
+                        <div className="step-list__items">
                             <StepTree
                                 tree={propertyTree}
                                 char={characterData}
                                 filterCategory={cat.key}
                                 selectedSlotPath={selectedItemId}
                                 onSelectSlot={onSelectItem}
+                                abilitiesComplete={!!categoryStats['stats']?.isComplete}
                             />
                         </div>
-                    </mdui-collapse-item>
+                    </section>
                 );
             })}
-        </mdui-collapse>
-    </div>
-);
+        </nav>
+    );
+};
