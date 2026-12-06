@@ -28,6 +28,9 @@ children:
     operation: set
     value: $(10 + stats.dex.mod + stats.int.mod)
     condition: $(meta.level >= 3 && !attributes.armorWorn)
+  - id: unarmoredAbilities
+    type: Attribute
+    value: [dex, int]
   - id: splitSecondWarning
     type: Reference
     target: dexAdvantage

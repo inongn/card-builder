@@ -248,7 +248,7 @@ Attributes the sheet and builder read by name (all data-defined):
 
 - `unarmoredAbilities`: the abilities added to the unarmored AC formula,
   shown by the builder AC chip (`base.yml` default `[dex]`; Barbarian
-  `[dex, con]`, Monk `[dex, wis]`, Dance and Draconic `[dex, cha]`). A class
+  `[dex, con]`, Monk `[dex, wis]`, Dance, Draconic and Genies `[dex, cha]`, Seer `[dex, int]`). A class
   with a different unarmored formula sets it alongside its `ac` Effect.
 - `pactSlotLevel`: the level of Pact Magic slots (Warlock:
   `$(Math.min(5, Math.ceil(meta.level / 2)))`). Present only for classes

@@ -392,3 +392,8 @@ User-visible text, builder and codec corpora are unchanged. Engine-corpus change
   engine derives the `bonus` of a Skill or Save that has none from its `stat` and `proficiency` (`engine/dnd5e/checks.ts`). Character values are identical (no golden change).
   The 45 `Math.floor((stats.wis.score - 10) / 2)` in the lunar statblocks became `stats.wis.mod`: `engine/samples/sample_druid_moon.json.gz` lists the statblock action
   expressions (`attack.bonus`, `hit[].dice.bonus`) that way; the evaluated numbers and all text are unchanged.
+
+## Unarmored AC formula for Oath of the Genies and Psion Seer (ui-polish)
+
+Owner decision: Genie's Splendor and Precognitive Defense now set `attributes.unarmoredAbilities` (`[dex, cha]` and `[dex, int]`), so the builder's
+Unarmored AC chip names the ability they add. Engine corpus only: `sample_paladin_nobleGenie`, `sample_psion_seer` and fuzz_13/44/57 gain the attribute value.
