@@ -1,20 +1,14 @@
 /* Self-hosted, subset fonts (rebuilt by tools/fonts/subset.py). Vite hashes the files and the service worker precaches them. */
+/* Roboto Flex (M3 Expressive type): wght 300-800 and slnt -10-0 only, other axes pinned (tools/fonts/subset.py). Latin only. */
 @font-face {
-  font-family: 'Google Sans';
-  font-style: normal;
-  font-weight: 400 700;
+  font-family: 'Roboto Flex';
+  font-style: oblique -10deg 0deg;
+  font-weight: 300 800;
   font-display: swap;
-  src: url('../fonts/google-sans-normal.woff2') format('woff2');
+  src: url('../fonts/roboto-flex.woff2') format('woff2');
 }
 
-@font-face {
-  font-family: 'Google Sans';
-  font-style: italic;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('../fonts/google-sans-italic.woff2') format('woff2');
-}
-
+/* Google Sans Flex is the print typeface only. */
 @font-face {
   font-family: 'Google Sans Flex';
   font-style: normal;

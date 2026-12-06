@@ -1,5 +1,13 @@
 /* Breakpoints. Custom properties cannot be used in media queries, so these are @custom-media (lowered by Lightning CSS, see vite.config.ts).
-   Use as `@media (--narrow) { ... }`. 890/891 are exact complements. */
+   Use as `@media (--narrow) { ... }`. 890/891 are exact complements.
+   --narrow / --wide are the original app split (print and the sheet); --compact, --sm-up, --expanded-up, --large-up and --xlarge-up follow the
+   M3 window size classes (compact < 600, medium 600-839, expanded 840-1199, large 1200-1599, extra-large >= 1600).
+   JS mirrors of the list/detail and tab split are in src/app/windowClass.ts: keep them in step. */
 @custom-media --narrow (max-width: 890px);
 @custom-media --wide (min-width: 891px);
+@custom-media --compact (max-width: 599px);
 @custom-media --sm-up (min-width: 600px);
+@custom-media --below-expanded (max-width: 839px);
+@custom-media --expanded-up (min-width: 840px);
+@custom-media --large-up (min-width: 1200px);
+@custom-media --xlarge-up (min-width: 1600px);

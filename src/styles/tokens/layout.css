@@ -1,0 +1,25 @@
+/* Window size classes (M3: compact < 600, medium 600-839, expanded 840-1199, large 1200-1599, extra-large >= 1600), page margins, pane
+   widths and the minimum touch target. Breakpoints themselves are in media.css. */
+
+:root {
+  --target-size: 3rem;
+  --page-margin: var(--space-4);
+  --pane-gap: var(--space-5);
+  --pane-list-width: 17.5rem;
+  --pane-fixed-width: 22.5rem;
+  --toolbar-height: 5rem;
+  --top-bar-height: 4rem;
+}
+
+@media (--sm-up) {
+  :root {
+    --page-margin: var(--space-5);
+  }
+}
+
+@media (--large-up) {
+  :root {
+    --pane-list-width: 22.5rem;
+    --pane-fixed-width: 25.75rem;
+  }
+}

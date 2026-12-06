@@ -1,6 +1,10 @@
-/* Design tokens entry point (unlayered, imported first). See docs/v2/css-conventions.md. */
+/* Design tokens entry point (unlayered, imported first). See docs/v2/css-conventions.md and docs/v2/md3e-redesign.md. */
 @import './tokens/media.css';
 @import './tokens/scale.css';
+@import './tokens/type.css';
+@import './tokens/shape.css';
+@import './tokens/motion.css';
+@import './tokens/layout.css';
 @import './tokens/semantic.css';
 @import './tokens/game.css';
 @import './tokens/print.css';

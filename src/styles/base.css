@@ -247,7 +247,6 @@ mdui-list-item[active] {
 
 mdui-list-item::part(description) {
   font-size: var(--mdui-typescale-body-small-size);
-  font-style: italic;
   color: rgb(var(--mdui-color-on-surface-variant));
   line-height: var(--line-height-snug);
 }

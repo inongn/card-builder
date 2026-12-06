@@ -1,0 +1,8 @@
+/* M3 Expressive shape scale. mdui already defines none / extra-small / small / medium / large / extra-large / full as --mdui-shape-corner-*;
+   these are the Expressive steps it lacks. */
+
+:root {
+  --shape-corner-large-increased: 1.25rem;
+  --shape-corner-extra-large-increased: 2rem;
+  --shape-corner-extra-extra-large: 3rem;
+}

@@ -54,7 +54,7 @@
   --tracking-wide: 0.05em;
   --tracking-wider: 0.08em;
 
-  --font-sans: 'Google Sans', sans-serif;
+  --font-sans: var(--font-plain);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Stacking */
