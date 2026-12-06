@@ -116,6 +116,13 @@ export async function fullShot(page, name) {
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: vp.width, height: Math.min(Math.max(h, vp.height), 16000) });
   await settle(page);
+  // Lazy images that the taller viewport just brought into view must have loaded
+  await page.evaluate(async () => {
+    const images = [...document.images];
+    for (const img of images) img.loading = 'eager';
+    await Promise.all(images.map(img => img.decode().catch(() => undefined)));
+  });
+  await page.waitForTimeout(300);
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
   await page.setViewportSize(vp);
   await settle(page);

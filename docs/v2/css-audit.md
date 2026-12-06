@@ -509,4 +509,10 @@ Sheet, print and debug rows are listed below. The remaining C2 file (builder) an
 | `11 / 8.5`, `8.5 / 11` | print `--print-page-ratio` | none (page ratio) | none |
 | `color: black` | print `.print-half`, `.statblock-card--static` | `rgb(var(--black))` (equal, used) | none |
 | `ui-monospace, monospace` | debug `--debug-json-font` | `--font-mono` (a longer fallback list) | font fallback on some systems |
-| `32rem`, `50vh` | debug `--debug-drawer-width`, `--debug-json-max-height` | none | layout |
+| `50vh` | debug `--debug-json-max-height` (the sheet width is `--pane-fixed-width`) | none | layout |
+
+## 9. M3 Expressive redesign (since `f4672d9`)
+
+Net CSS change of the redesign: 19 stylesheets, +716 / -684 lines (`git diff --numstat f4672d9 -- '*.css'`). Added: `tokens/{type,shape,motion,layout}.css` (+119 incl. media), `ui/ui.css` (+64, shell, app bar, toolbar). Rewritten: `builder.css` (+263 / -351), `dashboard.css` (+158 / -234), `play.css` (+44 / -25), `debug.css` (+34 / -15). `base.css` lost 52 lines: the global list-item and text-field boxed styling, the italic list description and the `mdui-navigation-drawer` rules (the debug side sheet styles itself). Removed with them: the `--drawer-width` and `--app-bar-height` tokens, the stepper rules in `builder.css`, the `--main-card-height` padding rule and the `ResizeObserver` that published it.
+
+New stylesheet facts: raw lengths and colours outside custom properties 0, `!important` 0 added, ids 0. Component-local custom properties are named at the top of each file. Print is untouched: `print.css` gained one rule (`.print-screen { font-family: var(--print-body-font) }`) because the rest of the app moved to Roboto Flex while paper keeps Google Sans. Play restyles of shared classes (`.activity-sheet-item`, `.title-primary`) are scoped under `.play-screen` so the print route keeps the originals.

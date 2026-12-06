@@ -28,6 +28,8 @@ Where a token comes from, in order:
 2. **Global scale token** from `src/styles/tokens/scale.css` (spacing `--space-*`, `--font-size-*`, `--font-weight-*`, `--line-height-*`, `--tracking-*`, `--border-width-*`, `--z-*`, `--alpha-*`, `--blur-*`, `--black`/`--white` triplets). Semantic aliases are in `semantic.css`; game colours in `game.css`; print in `print.css`.
 3. **Component-local custom property** for a value that is a real, named component dimension or an off-scale design value. Declared at the component root in the component's own stylesheet, prefixed by the block name (`--hero-card-size: 96px`), consumed with `var()`. This is the only place a magic number may live besides `tokens/`. Never snap an off-scale value to the nearest step: name it locally and record it in `css-audit.md` > Normalization candidates.
 
+The M3 Expressive layer sits beside the scale: `tokens/type.css` (`--type-<role>` shorthands and `--tracking-<role>`, Roboto Flex; use `font: var(--type-title-large)`), `tokens/shape.css` (the extra steps mdui lacks), `tokens/motion.css` (spring easings as `linear()` and their durations), `tokens/layout.css` (`--page-margin`, `--pane-*-width`, `--top-bar-height`, `--toolbar-height`, `--target-size`). Prefer these over a new local value.
+
 Do not put component sizes in global tokens. Do not use `rem`/`em` for spacing: spacing tokens are `px`; font sizes are `rem`.
 
 Motion: durations come from `--mdui-motion-duration-*` (all existing 0.15/0.2/0.4/0.5/0.6 s values equal an mdui step). Easing is an mdui easing token or a CSS keyword (`ease`, `linear`).
@@ -77,7 +79,14 @@ Decision recorded in `css-audit.md` section 7: Vite uses Lightning CSS, so `@cus
 |---|---|---|
 | `--narrow` | `(max-width: 890px)` | phone/tablet layout |
 | `--wide` | `(min-width: 891px)` | desktop layout |
-| `--sm-up` | `(min-width: 600px)` | large-phone and up |
+| `--sm-up` | `(min-width: 600px)` | large-phone and up (M3 medium and up) |
+| `--compact` | `(max-width: 599px)` | M3 compact |
+| `--below-expanded` | `(max-width: 839px)` | compact and medium |
+| `--expanded-up` | `(min-width: 840px)` | M3 expanded and up |
+| `--large-up` | `(min-width: 1200px)` | M3 large and up |
+| `--xlarge-up` | `(min-width: 1600px)` | M3 extra-large |
+
+The M3 window size classes (compact < 600, medium 600-839, expanded 840-1199, large 1200-1599, extra-large >= 1600) drive the layouts, see `md3e-redesign.md`. A layout that changes the React tree (tabs against a pane, list-detail against one pane) reads `useWindowClass()` from `src/app/windowClass.ts`, whose limits mirror these queries; a layout that only restyles uses the custom media. `--narrow` and `--wide` stay for print and the sheet.
 
 `@media print` and `@media (prefers-reduced-motion: reduce)` stay as written.
 
