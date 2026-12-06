@@ -23,7 +23,15 @@
     "lightMode": "Modo Claro",
     "darkMode": "Modo Oscuro",
     "debug": "Depuración",
-    "alliesAndForms": "Aliados y Formas"
+    "alliesAndForms": "Aliados y Formas",
+    "deleteConfirmTitle": "¿Eliminar este personaje?",
+    "deleteConfirmText": "{name} se eliminará de este dispositivo. No se puede deshacer.",
+    "tabSheet": "Hoja",
+    "tabActions": "Acciones",
+    "tabFeatures": "Rasgos",
+    "tabAllies": "Aliados",
+    "actionsHeading": "Acciones",
+    "featuresHeading": "Rasgos"
   },
   "characterSheet": {
     "current": "Actual",
@@ -225,6 +233,7 @@
     "back": "Atrás",
     "moreOptions": "Más opciones",
     "close": "Cerrar",
-    "clear": "Borrar"
+    "clear": "Borrar",
+    "cancel": "Cancelar"
   }
 }

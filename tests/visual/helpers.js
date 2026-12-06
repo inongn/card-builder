@@ -134,19 +134,20 @@ export async function openCharacter(page, ch) {
   await settle(page, { theme: true });
 }
 
-async function avatarMenu(page, icon) {
-  await page.locator('mdui-avatar[slot="trigger"]').click();
+/** Picks an item of the play screen's overflow menu. */
+export async function playMenu(page, icon) {
+  await page.locator('.play-screen mdui-button-icon[icon="more_vert"]').click();
   await page.locator(`mdui-menu-item[icon="${icon}"]`).click();
 }
 
 export async function editFromPlay(page) {
-  await avatarMenu(page, 'edit');
+  await page.locator('.play-screen mdui-button-icon[icon="edit"]').click();
   await page.locator('.builder').waitFor();
   await settle(page);
 }
 
 export async function printFromPlay(page) {
-  await avatarMenu(page, 'print');
+  await playMenu(page, 'print');
   await page.locator('.print-screen').waitFor();
   await settle(page);
   await waitDomStable(page, '.print-screen');
@@ -154,7 +155,7 @@ export async function printFromPlay(page) {
 }
 
 export async function openDebug(page) {
-  await avatarMenu(page, 'bug_report');
+  await playMenu(page, 'bug_report');
   await page.locator('.debug-drawer-panel').waitFor();
   await page.waitForTimeout(300);
   await settle(page);

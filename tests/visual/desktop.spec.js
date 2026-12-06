@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { fabMenu, prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, walkBuilder, openDebug, settle, trackExternal, WIZARD, FIGHTER } from './helpers.js';
+import { fabMenu, prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, playMenu, walkBuilder, openDebug, settle, trackExternal, WIZARD, FIGHTER } from './helpers.js';
 
 test.describe('desktop light en', () => {
   test('dashboard', async ({ page }) => {
@@ -34,8 +34,7 @@ test.describe('desktop light en', () => {
     await prepare(page);
     await gotoApp(page, { theme: true });
     await openCharacter(page, WIZARD);
-    await page.locator('mdui-avatar[slot="trigger"]').click();
-    await page.locator('mdui-menu-item[icon="share"]').click();
+    await playMenu(page, 'share');
     await page.locator('.export-recipe-dialog').waitFor();
     const ta = page.locator('.export-recipe-dialog textarea');
     await page.waitForFunction(() => (document.querySelector('.export-recipe-dialog textarea')?.value || '').length > 10);

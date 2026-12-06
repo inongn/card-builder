@@ -1,12 +1,13 @@
 /* Play screen (src/features/play/PlayScreen.tsx).
-   Published at runtime by PlayScreen: --main-card-height on .play-content__aside (lets the last aside card scroll up to the top). */
+   Compact and medium: tabs (Sheet, Actions, Features, Allies) over one panel.
+   Expanded and up: the sheet beside a supporting pane of activities and allies, each scrolling on its own. */
 
 .play-content {
   display: grid;
-  grid-template-columns: 1.8fr 1fr;
-  gap: var(--space-3);
-  position: relative;
-  height: 100%;
+  grid-template-columns: minmax(0, 1fr) var(--pane-fixed-width);
+  gap: var(--space-4);
+  padding: 0 var(--page-margin) var(--space-3);
+  height: calc(100vh - var(--top-bar-height));
 }
 
 .play-content__main,
@@ -14,41 +15,58 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  overflow-y: scroll;
+  overflow-y: auto;
   scrollbar-width: none;
+  min-height: 0;
 }
 
+/* The supporting pane is a tonal container. */
 .play-content__aside {
-  contain: content;
+  padding: var(--space-2);
+  border-radius: var(--mdui-shape-corner-large);
+  background-color: rgb(var(--mdui-color-surface-container-low));
 }
 
-/* Sticky category headings while the aside scrolls */
-.play-content__aside .title-primary {
+/* Sticky category headings while the pane scrolls */
+.play-screen .play-content__aside .title-primary {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background-color: rgb(var(--mdui-color-surface-container-low));
+}
+
+.play-content--tabbed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: auto;
+  padding-inline: 0;
+}
+
+.play-tabs {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
   background-color: rgb(var(--mdui-color-surface));
 }
 
-@media (--narrow) {
-  .play-content {
-    grid-template-columns: 1fr;
-    overflow: visible;
-    margin-bottom: var(--space-3);
-  }
+.play-content__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline: var(--page-margin);
 }
 
-@media (--wide) {
-  .play-content {
-    height: calc(100vh - var(--app-bar-height));
-    overflow: hidden;
-  }
-
-  .play-content__aside {
-    padding-bottom: calc(100vh - var(--app-bar-height) - var(--main-card-height));
-  }
+.play-screen__avatar {
+  flex: none;
 }
 
-.play-avatar {
-  cursor: pointer;
+/* Activity lines are filled tonal cards in the play screen (print keeps its own bordered look). */
+.play-screen .activity-sheet-item {
+  background-color: rgb(var(--mdui-color-surface-container));
+  border-color: transparent;
+}
+
+.play-screen .play-content__aside .activity-sheet-item {
+  background-color: rgb(var(--mdui-color-surface-container-lowest));
 }

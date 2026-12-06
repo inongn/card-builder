@@ -23,7 +23,15 @@
     "lightMode": "Light Mode",
     "darkMode": "Dark Mode",
     "debug": "Debug",
-    "alliesAndForms": "Allies & Forms"
+    "alliesAndForms": "Allies & Forms",
+    "deleteConfirmTitle": "Delete this character?",
+    "deleteConfirmText": "{name} is removed from this device. This cannot be undone.",
+    "tabSheet": "Sheet",
+    "tabActions": "Actions",
+    "tabFeatures": "Features",
+    "tabAllies": "Allies",
+    "actionsHeading": "Actions",
+    "featuresHeading": "Features"
   },
   "characterSheet": {
     "current": "Current",
@@ -225,6 +233,7 @@
     "back": "Back",
     "moreOptions": "More options",
     "close": "Close",
-    "clear": "Clear"
+    "clear": "Clear",
+    "cancel": "Cancel"
   }
 }
