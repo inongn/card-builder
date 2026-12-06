@@ -21,6 +21,7 @@
   --print-rule-strong: #999;
 
   /* Typography */
+  --print-body-font: 'Google Sans', sans-serif;
   --print-font: 'Google Sans Flex', sans-serif;
   --print-font-width: "wdth" 60;
   --print-fs-label: 0.58rem;

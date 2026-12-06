@@ -595,6 +595,11 @@
   }
 }
 
+/* The print route keeps the typeface the app had before the M3 redesign (the rest of the app is Roboto Flex). */
+.print-screen {
+  font-family: var(--print-body-font);
+}
+
 @media print {
   @page {
     size: letter landscape;

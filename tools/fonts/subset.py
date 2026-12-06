@@ -5,14 +5,14 @@ Run manually when the set of used icons or characters changes (needs `pip instal
 
     python3 tools/fonts/subset.py
 
-* Roboto Flex (the M3 Expressive typeface) and Google Sans Flex (print only): reduced to the characters the app can render (printable ASCII,
+* Roboto Flex (the app typeface, M3 Expressive) and Google Sans (normal + italic) and Google Sans Flex (both print-route only): reduced to the characters the app can render (printable ASCII,
   Latin-1, plus every other Latin-range character present in data/, locales/ and src/). Google Sans Flex is narrowed to wdth 60-100
   (the print layout asks for wdth 60; the default is 100). Roboto Flex keeps only the wght (300-800) and slnt (-10-0)
   axes; every other axis is pinned to its default.
 * Material Icons: ligature rules for icon names that do not occur in the code or data are removed, then the font is
   reduced to the glyphs that remain. The characters of the names (a-z, 0-9, _) stay mapped so text is unaffected.
 
-Google Sans (non-Flex) is no longer shipped.
+Roboto and Roboto Condensed are not used by any style and are not shipped.
 """
 import io
 import json
@@ -28,6 +28,8 @@ from fontTools.varLib import instancer
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'src' / 'fonts'
 SRC = {
+    'google-sans-normal': 'https://fonts.gstatic.com/s/googlesans/v76/4UaRrENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iq2vgCI.woff2',
+    'google-sans-italic': 'https://fonts.gstatic.com/s/googlesans/v76/4UaXrENHsxJlGDuGo1OIlL3L2JB874GPhFI9_IqmuTCKjsg.woff2',
     'roboto-flex': 'https://fonts.gstatic.com/s/robotoflex/v31/NaNTepOXO_NexZs0b5QrzlOHb8wCikXpYqmZsWI-__OGbt8jZktqc2V3Zs0KvDLdBP8SBZtOs2IifRuUZQMsPJtUsR4DEK6cULNeUx9XgTnH37Ha_FIAp4Fm0PP1hw45DntW2x0wZGzhPmr1YNMYKYn9_1IQXGwJAiUJVUMdN5YUW4O8HtSCUhhK.woff2',
     'google-sans-flex': 'https://fonts.gstatic.com/s/googlesansflex/v28/t5tQIQcYNIWbFgDgAAzZ34auoVyXkJCOvoOmPWNbN5hF8Ju1x5tKByN2l9sI40swNJwGqXtYAZzz0jbmDYatsQ.woff2',
     'material-icons': 'https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2',
@@ -121,6 +123,8 @@ def material_icons(used):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     chars = used_chars()
+    for name in ('google-sans-normal', 'google-sans-italic'):
+        save(subset_text(download(name), chars), name)
     roboto = subset_text(download('roboto-flex'), chars)
     limits = {a.axisTag: a.defaultValue for a in roboto['fvar'].axes}
     limits.update({'wght': (300, 800), 'slnt': (-10, 0)})

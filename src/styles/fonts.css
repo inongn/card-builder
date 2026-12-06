@@ -8,7 +8,23 @@
   src: url('../fonts/roboto-flex.woff2') format('woff2');
 }
 
-/* Google Sans Flex is the print typeface only. */
+/* Google Sans and Google Sans Flex: the print route only (src/features/print/print.css), which must stay as it was. */
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/google-sans-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/google-sans-italic.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'Google Sans Flex';
   font-style: normal;
