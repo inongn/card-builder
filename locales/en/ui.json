@@ -9,7 +9,11 @@
     "createFirst": "Create your first character",
     "loadSamples": "Load sample characters",
     "hideSampleCharacters": "Hide sample characters",
-    "showSampleCharacters": "Show sample characters"
+    "showSampleCharacters": "Show sample characters",
+    "characters": "Characters",
+    "characterCount": "{n} characters",
+    "characterCountOne": "1 character",
+    "continue": "Continue"
   },
   "play": {
     "editCharacter": "Edit Character",
@@ -213,5 +217,11 @@
     "int": "Intelligence",
     "wis": "Wisdom",
     "cha": "Charisma"
+  },
+  "common": {
+    "settings": "Settings",
+    "back": "Back",
+    "moreOptions": "More options",
+    "close": "Close"
   }
 }

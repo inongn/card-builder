@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { prepare, gotoApp, openCharacter, editFromPlay, printFromPlay, WIZARD } from './helpers.js';
+import { fabMenu, prepare, gotoApp, openCharacter, editFromPlay, printFromPlay, WIZARD } from './helpers.js';
 
 // Hash routing: URL, refresh and back/forward. Plain assertions, no screenshots.
 const hashOf = (page) => page.evaluate(() => location.hash);
 const entryCount = (page) => page.evaluate(() => window.history.length);
-const dashboard = (page) => page.locator('.dashboard-hero-card:visible').first();
+const dashboard = (page) => page.locator('.character-card').first();
 
 test.describe('hash routing', () => {
   test.beforeEach(async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('hash routing', () => {
 
   test('a new character survives a refresh in the builder', async ({ page }) => {
     await gotoApp(page);
-    await page.locator('mdui-button[icon="add"]').first().click();
+    await fabMenu(page, 'person_add');
     await page.locator('.builder-screen').waitFor();
     await expect.poll(() => hashOf(page)).toMatch(/^#\/builder\//);
     await page.reload();

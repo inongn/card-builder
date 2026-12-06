@@ -101,7 +101,7 @@ export async function waitDomStable(page, selector, { quietMs = 700, timeout = 1
 
 export async function gotoApp(page, opts) {
   await page.goto('./');
-  await page.locator('.container').first().waitFor();
+  await page.locator('.screen, .container').first().waitFor();
   await settle(page, opts);
 }
 
@@ -121,9 +121,15 @@ export async function fullShot(page, name) {
   await settle(page);
 }
 
+/** Dashboard FAB menu: "New character" (icon person_add) or "Import recipe" (icon file_download). */
+export async function fabMenu(page, icon) {
+  await page.locator('.dashboard__fab mdui-fab').click();
+  await page.locator(`.dashboard__fab mdui-menu-item[icon="${icon}"]`).click();
+}
+
 /** Dashboard -> play (click the card) */
 export async function openCharacter(page, ch) {
-  await page.locator('.dashboard-hero-card:visible', { hasText: ch.name }).first().click();
+  await page.locator('.character-card', { hasText: ch.name }).first().click();
   await page.locator('.play-screen').waitFor();
   await settle(page, { theme: true });
 }

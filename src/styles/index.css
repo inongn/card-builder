@@ -5,6 +5,7 @@
 
 @import './tokens.css';
 @import './base.css' layer(app);
+@import '../ui/ui.css' layer(app);
 @import '../features/sheet/sheet.css' layer(app);
 @import '../features/play/play.css' layer(app);
 @import '../features/builder/builder.css' layer(app);

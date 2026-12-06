@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, walkBuilder, openDebug, settle, trackExternal, WIZARD, FIGHTER } from './helpers.js';
+import { fabMenu, prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, walkBuilder, openDebug, settle, trackExternal, WIZARD, FIGHTER } from './helpers.js';
 
 test.describe('desktop light en', () => {
   test('dashboard', async ({ page }) => {
@@ -14,7 +14,7 @@ test.describe('desktop light en', () => {
   test('new character flow', async ({ page }) => {
     await prepare(page);
     await gotoApp(page);
-    await page.locator('mdui-button[icon="add"]').first().click();
+    await fabMenu(page, 'person_add');
     await page.locator('.builder-screen').waitFor();
     await settle(page);
     await shot(page, 'new-character-first');
@@ -23,8 +23,7 @@ test.describe('desktop light en', () => {
   test('import dialog', async ({ page }) => {
     await prepare(page);
     await gotoApp(page, { theme: true });
-    await page.locator('mdui-button-icon[icon="more_vert"]').click();
-    await page.locator('mdui-menu-item[icon="file_download"]').click();
+    await fabMenu(page, 'file_download');
     await page.locator('.import-recipe-dialog').waitFor();
     await page.waitForTimeout(400);
     await settle(page);
@@ -49,13 +48,12 @@ test.describe('desktop light en', () => {
     await page.waitForTimeout(300);
     // Go back to the dashboard and import the code to show the decoded preview
     await page.locator('.play-screen mdui-top-app-bar mdui-button-icon[icon="arrow_back"]').click();
-    await page.locator('.dashboard-hero-card:visible').first().waitFor();
+    await page.locator('.character-card').first().waitFor();
     await settle(page, { theme: true });
     // Dashboard restores its saved scroll position with a 50ms timer; force a deterministic position.
     await page.waitForTimeout(300);
     await page.evaluate(() => { sessionStorage.removeItem('dashboard_scroll_position'); window.scrollTo(0, 0); });
-    await page.locator('mdui-button-icon[icon="more_vert"]').click();
-    await page.locator('mdui-menu-item[icon="file_download"]').click();
+    await fabMenu(page, 'file_download');
     await page.locator('.import-recipe-dialog').waitFor();
     await page.locator('.import-recipe-dialog textarea').fill(code);
     await page.locator('.import-recipe-dialog', { hasText: WIZARD.name }).waitFor();

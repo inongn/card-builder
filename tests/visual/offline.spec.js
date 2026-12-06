@@ -8,7 +8,7 @@ test.use({ serviceWorkers: 'allow' });
 test('loads and opens a character offline after one online visit', async ({ page, context }) => {
   await page.addInitScript(() => localStorage.setItem('sample_characters_enabled', 'true'));
   await page.goto('./');
-  await page.locator('.container').first().waitFor();
+  await page.locator('.screen, .container').first().waitFor();
 
   // Wait for the service worker to take control and finish precaching.
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -19,8 +19,8 @@ test('loads and opens a character offline after one online visit', async ({ page
 
   await context.setOffline(true);
   await page.reload();
-  await page.locator('.dashboard-hero-card:visible', { hasText: WIZARD.name }).first().waitFor();
-  await page.locator('.dashboard-hero-card:visible', { hasText: WIZARD.name }).first().click();
+  await page.locator('.character-card', { hasText: WIZARD.name }).first().waitFor();
+  await page.locator('.character-card', { hasText: WIZARD.name }).first().click();
   await page.locator('.play-screen').waitFor();
   await expect(page.locator('.play-screen')).toContainText(/Bonus Actions|Actions/);
 

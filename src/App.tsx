@@ -14,7 +14,7 @@ function Shell() {
     useHeroTint(view, featuredImage, playedImage);
 
     return (
-        <mdui-layout className="app-container">
+        <mdui-layout className={`app-container ${view === 'print' ? '' : 'app-container--surface'}`} data-view={view}>
             <Overlays />
             <mdui-layout-main className="app-main-layout">
                 <CurrentView />

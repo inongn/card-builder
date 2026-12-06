@@ -9,7 +9,11 @@
     "createFirst": "Crea tu primer personaje",
     "loadSamples": "Cargar personajes de ejemplo",
     "hideSampleCharacters": "Ocultar personajes de ejemplo",
-    "showSampleCharacters": "Mostrar personajes de ejemplo"
+    "showSampleCharacters": "Mostrar personajes de ejemplo",
+    "characters": "Personajes",
+    "characterCount": "{n} personajes",
+    "characterCountOne": "1 personaje",
+    "continue": "Continuar"
   },
   "play": {
     "editCharacter": "Editar Personaje",
@@ -213,5 +217,11 @@
     "int": "Inteligencia",
     "wis": "Sabiduría",
     "cha": "Carisma"
+  },
+  "common": {
+    "settings": "Ajustes",
+    "back": "Atrás",
+    "moreOptions": "Más opciones",
+    "close": "Cerrar"
   }
 }

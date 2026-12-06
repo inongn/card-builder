@@ -1,0 +1,64 @@
+/* Shared M3 building blocks (src/ui/*): the app shell surface, the small top app bar, bottom toolbar and tonal containers.
+   Print is not touched: the print route renders none of these (it keeps its own bar, see features/print/print.css).
+   Custom properties: --app-bar-pad, --toolbar-pad (component-local). */
+
+/* ── App shell ─────────────────────────────────────────────────────── */
+
+/* Every view except print sits on the M3 surface colour (print keeps the page it always had). */
+.app-container--surface {
+  background-color: rgb(var(--mdui-color-surface));
+  color: rgb(var(--mdui-color-on-surface));
+  min-height: 100vh;
+}
+
+/* ── Top app bar ───────────────────────────────────────────────────── */
+
+.app-bar {
+  --app-bar-pad: var(--space-2);
+
+  height: var(--top-bar-height);
+  padding: var(--app-bar-pad);
+  align-items: center;
+  background-color: rgb(var(--mdui-color-surface));
+}
+
+.app-bar__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: var(--space-1);
+}
+
+.app-bar__title {
+  font: var(--type-title-large);
+  letter-spacing: var(--tracking-title-large);
+  color: rgb(var(--mdui-color-on-surface));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-bar__subtitle {
+  font: var(--type-label-large);
+  letter-spacing: var(--tracking-label-large);
+  color: rgb(var(--mdui-color-on-surface-variant));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-bar__action {
+  width: var(--target-size);
+  height: var(--target-size);
+}
+
+/* The page under a fixed bar reaches the screen edges at the M3 margin of the window class. */
+.screen {
+  padding: 0 var(--page-margin);
+}
+
+.screen--bare {
+  padding: 0;
+}
