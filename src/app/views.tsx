@@ -8,7 +8,7 @@ import type { View } from './navigation';
 
 const BuilderScreen = lazy(() => import('../features/builder').then(m => ({ default: m.BuilderScreen })));
 const PrintScreen = lazy(() => import('../features/print/PrintScreen').then(m => ({ default: m.PrintScreen })));
-const DebugDrawer = lazy(() => import('../features/debug/DebugDrawer'));
+const DebugSideSheet = lazy(() => import('../features/debug/DebugSideSheet'));
 const ExportRecipeDialog = lazy(() => import('../features/share/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
 const ImportRecipeDialog = lazy(() => import('../features/share/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
 
@@ -32,12 +32,12 @@ export function CurrentView() {
     return <View />;
 }
 
-/** Debug drawer and the export / import dialogs, mounted on demand. */
+/** Debug side sheet and the export / import dialogs, mounted on demand. */
 export function Overlays() {
     const { debugEverOpened, exportDialog, importDialog } = useDialogs(s => s);
     return (
         <Suspense fallback={null}>
-            {debugEverOpened && <DebugDrawer />}
+            {debugEverOpened && <DebugSideSheet />}
             {exportDialog.open && (
                 <ExportRecipeDialog open onClose={closeExport} character={exportDialog.character} recipe={exportDialog.recipe} />
             )}

@@ -156,7 +156,7 @@ export async function printFromPlay(page) {
 
 export async function openDebug(page) {
   await playMenu(page, 'bug_report');
-  await page.locator('.debug-drawer-panel').waitFor();
+  await page.locator('.debug-sheet').waitFor();
   await page.waitForTimeout(300);
   await settle(page);
 }

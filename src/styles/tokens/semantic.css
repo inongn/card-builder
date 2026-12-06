@@ -9,7 +9,6 @@
   --border-accent: var(--border-width-hairline) solid rgb(var(--mdui-color-primary));
 
   /* Layout */
-  --app-bar-height: 64px;
   --container-max-width: 1200px;
 
   /* Hero colour: --hero-primary-rgb is set at runtime on <html> by app/theme.ts; this is the pre-extraction fallback */

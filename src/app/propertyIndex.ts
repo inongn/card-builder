@@ -3,12 +3,12 @@ import type { Library } from '../engine/library';
 type Obj = Record<string, unknown>;
 
 /**
- * Id-keyed view of the library for the UI (option lookups, the property explorer, the debug drawer): the source
+ * Id-keyed view of the library for the UI (option lookups, the property explorer, the debug side sheet): the source
  * nodes with `name` and `description` defaulted at the top level; children are left as authored.
  */
 export class PropertyIndex {
     private props?: Map<string, Obj>;
-    /** Listing for the debug drawer; always empty since the data is precompiled. */
+    /** Listing for the debug side sheet; always empty since the data is precompiled. */
     readonly rawStore = new Map<string, string>();
     constructor(readonly library: Library) {}
 

@@ -90,11 +90,11 @@ test.describe('desktop light en', () => {
     await shot(page, 'play-fighter');
   });
 
-  test('debug drawer and dialogs', async ({ page }) => {
+  test('debug side sheet', async ({ page }) => {
     await prepare(page);
     await gotoApp(page, { theme: true });
     await openCharacter(page, FIGHTER);
     await openDebug(page);
-    await shot(page, 'debug-drawer');
+    await shot(page, 'debug-side-sheet');
   });
 });
