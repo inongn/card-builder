@@ -27,7 +27,7 @@ test.describe('phone light en (Pixel 7)', () => {
     await openCharacter(page, WIZARD);
     await shot(page, 'play-wizard-viewport');
     await fullShot(page, 'play-wizard-full');
-    for (const tab of ['actions', 'features']) {
+    for (const tab of ['actions']) {
       await page.locator(`mdui-tab[value="${tab}"]`).click();
       await settle(page);
       await fullShot(page, `play-wizard-${tab}-full`);

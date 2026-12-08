@@ -7,7 +7,6 @@ import { navigate, navigateBack, useNavigation } from '../../app/navigation';
 import { toggleTheme, useIsDarkMode } from '../../app/theme';
 import { isAtLeast, useWindowClass } from '../../app/windowClass';
 import { groupActivities, groupStatblocks } from '../../engine/sheet';
-import type { GroupedActivities } from '../../engine/sheet';
 import { getAssetUrl } from '../../ui/artwork';
 import { AppBar, AppBarAction } from '../../ui/AppBar';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
@@ -24,9 +23,7 @@ import 'mdui/components/menu-item.js';
 import 'mdui/components/tab.js';
 import 'mdui/components/tabs.js';
 
-type PlayTab = 'sheet' | 'actions' | 'features' | 'allies';
-
-const EMPTY: GroupedActivities = { 'core': [], 'action': [], 'bonus action': [], 'reaction': [], 'free action': [], 'other': [] };
+type PlayTab = 'sheet' | 'actions' | 'allies';
 
 export const PlayScreen = () => {
     const characterData = useCharacter();
@@ -44,10 +41,6 @@ export const PlayScreen = () => {
     const charImage = characterData?.meta?.image ? getAssetUrl(characterData.meta.image as string) : undefined;
 
     const grouped = useMemo(() => groupActivities(characterData.activities, true), [characterData.activities]);
-    // Compact and medium split the activities over two tabs, by how often they come up in a turn.
-    const turnGroups = useMemo<GroupedActivities>(() => ({ ...EMPTY, 'core': grouped.core, 'action': grouped.action, 'bonus action': grouped['bonus action'], 'reaction': grouped.reaction }), [grouped]);
-    const featureGroups = useMemo<GroupedActivities>(() => ({ ...EMPTY, 'free action': grouped['free action'], 'other': grouped.other }), [grouped]);
-    const hasFeatures = grouped['free action'].length + grouped.other.length > 0;
     const groupedAllies = useMemo(() => groupStatblocks(characterData.statblocks), [characterData.statblocks]);
     const hasStatblocks = (characterData.statblocks || []).length > 0;
 
@@ -77,7 +70,7 @@ export const PlayScreen = () => {
     );
 
     // A tab that stops existing (the character lost its last ally) falls back to the sheet.
-    const shown: PlayTab = (tab === 'features' && !hasFeatures) || (tab === 'allies' && !hasStatblocks) ? 'sheet' : tab;
+    const shown: PlayTab = tab === 'allies' && !hasStatblocks ? 'sheet' : tab;
 
     const remove = () => { deleteSaved(loadedCharacterId); navigateBack('dashboard'); };
 
@@ -126,13 +119,11 @@ export const PlayScreen = () => {
                     <mdui-tabs ref={tabsRef} value={shown} full-width className="play-tabs">
                         <mdui-tab value="sheet" icon="badge">{t('play.tabSheet')}</mdui-tab>
                         <mdui-tab value="actions" icon="bolt">{t('play.tabActions')}</mdui-tab>
-                        {hasFeatures && <mdui-tab value="features" icon="auto_stories">{t('play.tabFeatures')}</mdui-tab>}
                         {hasStatblocks && <mdui-tab value="allies" icon="pets">{t('play.tabAllies')}</mdui-tab>}
                     </mdui-tabs>
                     <div className="play-content__panel">
                         {shown === 'sheet' && <CharacterSheet char={characterData} className="main-card" />}
-                        {shown === 'actions' && <ActivitySheet groupedActivities={turnGroups} characterData={characterData} />}
-                        {shown === 'features' && <ActivitySheet groupedActivities={featureGroups} characterData={characterData} />}
+                        {shown === 'actions' && <ActivitySheet groupedActivities={grouped} characterData={characterData} />}
                         {shown === 'allies' && allies}
                     </div>
                 </div>
