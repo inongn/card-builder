@@ -497,14 +497,11 @@
   margin-left: var(--space-3);
 }
 
-/* Plain attacks and saves: one segmented group whose rows share columns (name, roll or DC, damage, meta), so the numbers line up.
-   Custom properties: --play-attacks-name-max (the name column's widest; longer names wrap). */
+/* Plain attacks and saves: one segmented group of one-line rows (name, roll or DC, damage, meta), the rider under them */
 .play-attacks {
-  --play-attacks-name-max: 9rem;
-
-  display: grid;
-  grid-template-columns: fit-content(var(--play-attacks-name-max)) auto auto minmax(0, 1fr);
-  row-gap: var(--space-0-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
 
   & + .play-actions__list {
     margin-top: var(--space-2);
@@ -513,9 +510,8 @@
 
 /* A segment of the group, like .play-action: items 2dp apart, outer corners large */
 .play-attack {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-0-5) var(--space-1-5);
   padding: var(--space-2) var(--space-3);
@@ -533,14 +529,8 @@
   }
 }
 
-/* Roll and damage chips sit centred in their columns */
-.play-attack__cell {
-  display: flex;
-  justify-content: center;
-}
-
 .play-attack__rider {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   font: var(--type-body-small);
   font-size: var(--font-size-md);
   color: rgb(var(--mdui-color-on-surface-variant));

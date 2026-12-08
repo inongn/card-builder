@@ -33,6 +33,20 @@ describe('formatMechanicParts (play screen)', () => {
         expect(parts(whip, 'es').head?.rider).toBe('El objetivo es atraído hasta 10 pies más cerca.');
         const twoRolls = { ...f.attack, mechanic: { ...f.attack.mechanic, hit: [f.attack.mechanic.hit, { type: 'damage', dice: { count: 1, sides: 8 }, damageType: 'fire' }] } };
         expect(parts(twoRolls).head?.rider).toBe('Plus 1d8 Fire.');
+        const halfOnMiss = { ...f.attack, mechanic: { ...f.attack.mechanic, miss: { halfDamage: true } } };
+        expect(parts(halfOnMiss).head?.rider).toBe('_Miss_ Half damage.');
+    });
+
+    it('an emanation drops "centered on you"', () => {
+        const clap = {
+            id: 'clap', name: 'Clap', time: 'action', range: 'self',
+            mechanic: {
+                pattern: 'save', save: { ability: 'con', dc: 15 }, target: { aoe: { shape: 'emanation', size: 5 }, range: 'self' },
+                failure: { type: 'damage', dice: { count: 1, sides: 6 }, damageType: 'thunder' },
+            },
+        };
+        expect(parts(clap).head?.target).toBe('5-ft Emanation');
+        expect(parts(clap, 'es').head?.target).toBe('emanación de 5 pies');
     });
 
     it('a save becomes a head with the abbreviated ability and DC, its area, and the rest as a rider', () => {
@@ -40,7 +54,7 @@ describe('formatMechanicParts (play screen)', () => {
         expect(p.text).toBe('');
         expect(p.head).toEqual({
             bonus: null, save: { ability: 'DEX', dc: '15' }, dice: '8d6', damageTypes: ['fire'],
-            target: '20-ft-radius Sphere centered on a point within 60 ft',
+            target: '20-ft-radius Sphere within 60 ft',
             rider: 'Each target is Prone. _Success_ Half.',
         });
         expect(parts(f.saveHalf, 'es').head?.save).toEqual({ ability: 'DES', dc: '15' });
