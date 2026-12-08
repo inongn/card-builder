@@ -53,11 +53,6 @@ const ES: readonly Rule[] = [
 
 const RULES: Record<string, readonly Rule[]> = { en: EN, es: ES };
 
-/** An ability name as the short labels abbreviate it ("Wisdom" -> "WIS", "Sabiduría" -> "SAB"). */
-export function shortAbility(name: string, lang: string): string {
-    return (lang === 'es' ? ES_ABILITIES : EN_ABILITIES)[name] ?? name;
-}
-
 /** `text` (a rendered mechanic, Markdown) with the print sheet's short labels for `lang`; unchanged for other languages. */
 export function shortenMechanic(text: string, lang: string): string {
     const rules = RULES[lang];

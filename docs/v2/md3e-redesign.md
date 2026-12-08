@@ -87,12 +87,3 @@ The owner lifted the information-architecture freeze for these two views and ask
 
 Normalization candidates (component-local values, not on the token scale): `--play-sheet-hp-size` 2.25rem, `--play-sheet-row` 1.75rem,
 `--play-sheet-prof-size` 0.625rem, `--play-sheet-recovery-width` 2.5rem, `--play-actions-chip-height` 2rem.
-
-### Compact attacks and saves (approved 2026-12-08)
-
-- `formatMechanicParts` returns a `head` for any single attack or save whose first hit or failure effect is one plain damage roll, or a save with no damage at all. The head holds the roll or DC, the damage roll, the short reach, range or area, and every other effect as one short-label sentence: the rider.
-- In each group, heads with no cost, duration or upcast share one card. Its rows use a subgrid, so the name, roll or DC, damage and meta columns line up. Everything else stays a segmented item. A head there opens its text, and a save's DC sits on the name row.
-- The DC chip is outlined (`.play-action__dc`), because it is a number to beat, not a roll.
-- The upcast is split from the text. It gets roll chips only when it adds dice, so "+1 Humanoid target" stays plain text. Print still uses `formatMechanic`, which is unchanged.
-- Not included yet: weapon mastery and versatile damage.
-- Normalization candidate: `--play-attacks-name-max` (9rem), the widest the name column gets before names wrap.
