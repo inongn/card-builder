@@ -497,59 +497,6 @@
   margin-left: var(--space-3);
 }
 
-/* Plain attacks and saves: one segmented group of one-line rows (name, roll or DC, damage, meta), the rider under them */
-.play-attacks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-0-5);
-
-  & + .play-actions__list {
-    margin-top: var(--space-2);
-  }
-}
-
-/* A segment of the group, like .play-action: items 2dp apart, outer corners large */
-.play-attack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-0-5) var(--space-1-5);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--mdui-shape-corner-extra-small);
-  background-color: rgb(var(--play-actions-surface));
-
-  &:first-child {
-    border-top-left-radius: var(--shape-corner-large-increased);
-    border-top-right-radius: var(--shape-corner-large-increased);
-  }
-
-  &:last-child {
-    border-bottom-left-radius: var(--shape-corner-large-increased);
-    border-bottom-right-radius: var(--shape-corner-large-increased);
-  }
-}
-
-.play-attack__rider {
-  flex-basis: 100%;
-  font: var(--type-body-small);
-  font-size: var(--font-size-md);
-  color: rgb(var(--mdui-color-on-surface-variant));
-}
-
-/* A save's ability and DC: outlined, a number to beat rather than a roll */
-.play-action__dc {
-  padding: 0 var(--space-1);
-  border: var(--border-strong);
-  border-radius: var(--mdui-shape-corner-extra-small);
-  font: var(--type-label-medium);
-  white-space: nowrap;
-  color: rgb(var(--mdui-color-on-surface));
-}
-
-.play-action__inline {
-  display: inline;
-}
-
 /* ── Allies (AllyCard) ─────────────────────────────────────────────── */
 
 /* A companion, wild shape or summon: a tonal card with the essentials (AC, HP, Speed chips) that opens to its statblock.
