@@ -61,6 +61,9 @@
     "otherActions": "Other Actions"
   },
   "statblock": {
+    "acShort": "AC",
+    "hpShort": "HP",
+    "save": "save",
     "speed": "Speed",
     "armorClass": "Armor Class",
     "hitPoints": "Hit Points",

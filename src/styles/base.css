@@ -217,12 +217,6 @@ mdui-chip {
   text-align: center;
 }
 
-mdui-collapse {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 mdui-list-item::part(description) {
   font-size: var(--mdui-typescale-body-small-size);
   color: rgb(var(--mdui-color-on-surface-variant));

@@ -56,7 +56,7 @@ export const PortraitStatblockPage = memo(({ statblocks, style, char }: { statbl
         <div className="print-grid print-grid--portrait">
             {statblocks.map((card, i) => (
                 <div key={i} className="print-statblock-slot">
-                    <StatblockCard statblock={card} variant="static" char={char} />
+                    <StatblockCard statblock={card} char={char} />
                 </div>
             ))}
         </div>

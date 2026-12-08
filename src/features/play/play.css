@@ -1,5 +1,5 @@
 /* Play screen (src/features/play/PlayScreen.tsx).
-   Compact and medium: tabs (Sheet, Actions, Features, Allies) over one panel.
+   Compact and medium: tabs (Sheet, Actions, Allies) over one panel.
    Expanded and up: the sheet beside a supporting pane of activities and allies, each scrolling on its own. */
 
 .play-content {
@@ -70,4 +70,264 @@
 
 .play-screen .play-content__aside .activity-sheet-item {
   background-color: rgb(var(--mdui-color-surface-container-lowest));
+}
+
+/* ── Allies (AllyCard) ─────────────────────────────────────────────── */
+
+/* A companion, wild shape or summon: a tonal card with the essentials (AC, HP, Speed chips) that opens to its statblock.
+   Custom properties: --ally-card-avatar-size; --ally-card-surface and --ally-card-tile (the card and its inner tiles; the supporting
+   pane, itself tonal, lifts both one step). */
+.ally-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ally-card {
+  --ally-card-avatar-size: 2.5rem;
+  --ally-card-surface: var(--mdui-color-surface-container);
+  --ally-card-tile: var(--mdui-color-surface-container-high);
+
+  overflow: hidden;
+  border-radius: var(--mdui-shape-corner-large);
+  background-color: rgb(var(--ally-card-surface));
+  transition: border-radius var(--motion-spatial-fast-duration) var(--motion-spatial-fast);
+}
+
+.play-content__aside .ally-card {
+  --ally-card-surface: var(--mdui-color-surface-container-lowest);
+  --ally-card-tile: var(--mdui-color-surface-container);
+}
+
+.ally-card.is-open {
+  border-radius: var(--shape-corner-extra-large-increased);
+}
+
+.ally-card__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-size);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* State layer */
+.ally-card__head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgb(var(--mdui-color-on-surface));
+  opacity: 0;
+  transition: opacity var(--motion-effects-fast-duration) var(--motion-effects-fast);
+  pointer-events: none;
+}
+
+/* Hover only where a pointer hovers: on touch screens it would stick after a tap */
+@media (hover: hover) {
+  .ally-card__head:hover::before {
+    opacity: var(--mdui-state-layer-hover);
+  }
+}
+
+.ally-card__head:active::before {
+  opacity: var(--mdui-state-layer-pressed);
+}
+
+.ally-card__head:focus-visible {
+  outline: var(--border-width-thick) solid rgb(var(--mdui-color-primary));
+  outline-offset: calc(-1 * var(--border-width-thick));
+  border-radius: inherit;
+}
+
+.ally-card__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--ally-card-avatar-size);
+  height: var(--ally-card-avatar-size);
+  border-radius: var(--mdui-shape-corner-medium);
+  background-color: rgb(var(--mdui-color-secondary-container));
+  color: rgb(var(--mdui-color-on-secondary-container));
+}
+
+.ally-card__avatar--form {
+  background-color: rgb(var(--mdui-color-tertiary-container));
+  color: rgb(var(--mdui-color-on-tertiary-container));
+}
+
+.ally-card__id {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ally-card__name {
+  font: var(--type-emphasized-title-small);
+  letter-spacing: var(--tracking-title-small);
+}
+
+.ally-card__type {
+  font: var(--type-body-small);
+  letter-spacing: var(--tracking-body-small);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.ally-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.ally-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-1-5);
+  border-radius: var(--mdui-shape-corner-small);
+  background-color: rgb(var(--ally-card-tile));
+  font: var(--type-emphasized-body-small);
+  letter-spacing: var(--tracking-body-small);
+  white-space: nowrap;
+}
+
+.ally-card__chip mdui-icon {
+  font-size: var(--font-size-md);
+  color: rgb(var(--mdui-color-primary));
+}
+
+/* Chevron drawn from two borders, turned with the card's spring */
+.ally-card__chevron {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  margin: 0 var(--space-3);
+  border-right: var(--border-width-thick) solid rgb(var(--mdui-color-on-surface-variant));
+  border-bottom: var(--border-width-thick) solid rgb(var(--mdui-color-on-surface-variant));
+  transform: translateY(calc(-1 * var(--space-0-5))) rotate(45deg);
+  transition: transform var(--motion-spatial-fast-duration) var(--motion-spatial-fast);
+}
+
+.ally-card.is-open .ally-card__chevron {
+  transform: translateY(var(--space-0-5)) rotate(-135deg);
+}
+
+/* Opens by growing its grid row from 0fr to 1fr */
+.ally-card__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-spatial-default-duration) var(--motion-spatial-default);
+}
+
+.ally-card.is-open .ally-card__body {
+  grid-template-rows: 1fr;
+}
+
+.ally-card__clip {
+  overflow: hidden;
+}
+
+.ally-card__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+  font: var(--type-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+}
+
+.ally-card__facts {
+  padding: 0 var(--space-1);
+}
+
+/* Ability scores: 3 x 2 in a narrow window, 6 across in the supporting pane and wider tabs */
+.ally-card__abilities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+@media (--sm-up) {
+  .ally-card__abilities {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.ally-card__ability {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding: var(--space-1-5) 0 var(--space-2);
+  border-radius: var(--mdui-shape-corner-medium);
+  background-color: rgb(var(--ally-card-tile));
+}
+
+.ally-card__ability-label {
+  font: var(--type-emphasized-body-small);
+  letter-spacing: var(--tracking-wide);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.ally-card__ability-score {
+  font: var(--type-body-small);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+/* A save line only where the save differs from the modifier (kept invisible elsewhere so the tiles line up) */
+.ally-card__ability-save {
+  font-size: var(--font-size-2xs);
+  color: rgb(var(--mdui-color-on-surface-variant));
+  white-space: nowrap;
+}
+
+.ally-card__ability-save.is-same {
+  visibility: hidden;
+}
+
+.ally-card__section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) var(--space-1) 0;
+  font: var(--type-emphasized-body-small);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.ally-card__section-title::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border-width-hairline) solid rgb(var(--mdui-color-outline-variant));
+}
+
+.ally-card__traits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+
+.ally-card__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Actions read like the character's own activity cards */
+.ally-card__entry {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--mdui-shape-corner-medium);
+  background-color: rgb(var(--ally-card-tile));
 }

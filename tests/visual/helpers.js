@@ -6,6 +6,7 @@ export const FIXED_TIME = new Date('2025-01-15T12:00:00.000Z');
 // Sample characters used for the builder walk-through (level 8).
 export const WIZARD = { name: 'Blair Spark', id: 'sample_wizard_evoker' };
 export const FIGHTER = { name: 'Bryn Vanguard', id: 'sample_fighter_champion' };
+export const MOON_DRUID = { name: 'Arden Wilds', id: 'sample_druid_moon' };
 
 const FREEZE_CSS = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}';
 

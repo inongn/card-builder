@@ -109,7 +109,7 @@ export const LandscapeStatblockPage = memo(({ statblocks, style, char }: { statb
         <div className="print-grid">
             {statblocks.map((card, i) => (
                 <div key={i} className="print-statblock-slot">
-                    <StatblockCard statblock={card} variant="static" char={char} />
+                    <StatblockCard statblock={card} char={char} />
                 </div>
             ))}
         </div>

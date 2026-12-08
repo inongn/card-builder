@@ -14,9 +14,8 @@ import { useElementEvent } from '../../ui/useElementEvent';
 import { useLocale } from '../../i18n';
 import { ActivitySheet } from '../sheet/ActivitySheet';
 import { CharacterSheet } from '../sheet/CharacterSheet';
-import { StatblockCard } from '../sheet/StatblockCard';
+import { AllyCard } from './AllyCard';
 import 'mdui/components/avatar.js';
-import 'mdui/components/collapse.js';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu.js';
 import 'mdui/components/menu-item.js';
@@ -58,11 +57,11 @@ export const PlayScreen = () => {
                 return (
                     <div key={key} className="aside-card-group">
                         <div className="title-primary">{label}</div>
-                        <mdui-collapse accordion>
+                        <div className="ally-list">
                             {items.map((item, i) => (
-                                <StatblockCard key={`${String(item.id || 'statblock')}-${i}`} statblock={item} char={characterData} />
+                                <AllyCard key={`${String(item.id || 'statblock')}-${i}`} statblock={item} char={characterData} />
                             ))}
-                        </mdui-collapse>
+                        </div>
                     </div>
                 );
             })}

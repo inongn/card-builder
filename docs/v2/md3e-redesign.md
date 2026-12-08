@@ -57,3 +57,13 @@ Two behaviours changed to make the layouts work: play and the builder open scrol
 ## Verification
 
 Gates: lint, lint:css, typecheck, test, data:check, i18n:check, samples:check, golden:check (375/375), build, budget (initial JS 219.3 kB gzip of 250), and the visual suite in the pinned container. New UI strings exist in EN and ES. Non-print baselines were regenerated and each was reviewed; `print-*` baselines were not touched.
+
+## Allies cards (play)
+
+Companions, wild shapes and summons in play are `AllyCard` (`src/features/play/AllyCard.tsx`, styles in `play.css`): a tonal card,
+collapsed by default, with AC / HP / Speed chips (no HP chip on a wild shape: the character keeps its own Hit Points). Open, it shows
+speeds, senses and languages, the ability scores as a grid (3 x 2 below 600dp, 6 across above) with a save line only where a save
+differs from the modifier, traits as compact text, and actions as tonal entries with dice chips under Actions / Bonus Actions /
+Reactions. The detail is built on first open and kept, so closing animates. Printed sheets keep `StatblockCard`, which is now
+print-only (the play `collapsible` variant and the `mdui-collapse` components are gone). Print output was compared byte for byte
+before and after for the Moon Druid, Beast Master and Celestial Warlock samples in both orientations.

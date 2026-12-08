@@ -40,7 +40,7 @@
   gap: var(--space-1);
 }
 
-/* ── Statblock card: collapsible in play, fixed-size `--static` on paper ── */
+/* ── Statblock card: the printed statblock (play shows AllyCard, play.css) ── */
 
 .statblock-card {
   --statblock-card-marker-size: 0.7em;
@@ -49,56 +49,6 @@
   flex-direction: column;
   padding: var(--space-3);
   overflow: visible;
-}
-
-/* A collapse item that looks like a card, with mdui-list-item hover/pressed state layers */
-.statblock-card--collapsible {
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  background-color: rgb(var(--mdui-color-surface-container-lowest));
-  border: var(--border-subtle);
-  border-radius: var(--mdui-shape-corner-large);
-  transition:
-    background-color var(--mdui-motion-duration-short1) var(--mdui-motion-easing-standard),
-    border-color var(--mdui-motion-duration-short1) var(--mdui-motion-easing-standard),
-    box-shadow var(--mdui-motion-duration-short4) var(--mdui-motion-easing-linear);
-
-  &[active] {
-    background-color: rgb(var(--mdui-color-secondary-container));
-    border-color: rgb(var(--mdui-color-primary));
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-raised);
-    border-radius: inherit;
-    background-color: rgb(var(--mdui-color-surface-container-lowest));
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--mdui-motion-duration-short1) var(--mdui-motion-easing-standard);
-  }
-
-  &:hover::before {
-    opacity: var(--mdui-state-layer-hover);
-  }
-
-  &:active::before {
-    opacity: var(--mdui-state-layer-pressed);
-  }
-
-  &[active]::before {
-    background-color: rgb(var(--mdui-color-on-secondary-container));
-  }
-}
-
-.statblock-card--collapsible > * {
-  position: relative;
-  z-index: var(--z-above-overlay);
 }
 
 /* Name left, size and type right */

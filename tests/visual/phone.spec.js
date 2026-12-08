@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, settle, WIZARD } from './helpers.js';
+import { prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, settle, WIZARD, MOON_DRUID } from './helpers.js';
 
 test.describe('phone light en (Pixel 7)', () => {
   test.beforeEach(async ({ page }) => {
@@ -32,5 +32,18 @@ test.describe('phone light en (Pixel 7)', () => {
       await settle(page);
       await fullShot(page, `play-wizard-${tab}-full`);
     }
+  });
+
+  test('allies', async ({ page }) => {
+    await gotoApp(page, { theme: true });
+    await openCharacter(page, MOON_DRUID);
+    await page.locator('mdui-tab[value="allies"]').click();
+    await settle(page);
+    await shot(page, 'play-druid-allies-viewport');
+    // A companion and a wild shape open: the save line shows only on the form
+    await page.locator('.ally-card__head').nth(0).click();
+    await page.locator('.ally-card__head').nth(1).click();
+    await settle(page);
+    await fullShot(page, 'play-druid-allies-open-full');
   });
 });
