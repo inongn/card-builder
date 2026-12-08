@@ -497,41 +497,40 @@
   margin-left: var(--space-3);
 }
 
-/* Plain attacks and saves: one card whose rows share columns (name, roll or DC, damage, meta), so the numbers line up.
-   Custom properties: --play-attacks-name-max (the name column's widest; longer names wrap). */
+/* Plain attacks and saves: one segmented group of one-line rows (name, roll or DC, damage, meta), the rider under them */
 .play-attacks {
-  --play-attacks-name-max: 9rem;
-
-  display: grid;
-  grid-template-columns: fit-content(var(--play-attacks-name-max)) auto auto minmax(0, 1fr);
-  overflow: hidden;
-  border-radius: var(--shape-corner-large-increased);
-  background-color: rgb(var(--play-actions-surface));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
 
   & + .play-actions__list {
     margin-top: var(--space-2);
   }
 }
 
+/* A segment of the group, like .play-action: items 2dp apart, outer corners large */
 .play-attack {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-0-5) var(--space-1-5);
   padding: var(--space-2) var(--space-3);
+  border-radius: var(--mdui-shape-corner-extra-small);
+  background-color: rgb(var(--play-actions-surface));
 
-  & + & {
-    border-top: var(--border-subtle);
+  &:first-child {
+    border-top-left-radius: var(--shape-corner-large-increased);
+    border-top-right-radius: var(--shape-corner-large-increased);
+  }
+
+  &:last-child {
+    border-bottom-left-radius: var(--shape-corner-large-increased);
+    border-bottom-right-radius: var(--shape-corner-large-increased);
   }
 }
 
-.play-attack__cell {
-  display: flex;
-}
-
 .play-attack__rider {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   font: var(--type-body-small);
   font-size: var(--font-size-md);
   color: rgb(var(--mdui-color-on-surface-variant));
