@@ -67,3 +67,23 @@ differs from the modifier, traits as compact text, and actions as tonal entries 
 Reactions. The detail is built on first open and kept, so closing animates. Printed sheets keep `StatblockCard`, which is now
 print-only (the play `collapsible` variant and the `mdui-collapse` components are gone). Print output was compared byte for byte
 before and after for the Moon Druid, Beast Master and Celestial Warlock samples in both orientations.
+
+## Compact Sheet and Actions (play, approved 2026-12-08)
+
+The owner lifted the information-architecture freeze for these two views and asked for "as at a glance as possible".
+
+- **Sheet** (`src/features/play/PlaySheet.tsx`, replaces `CharacterSheet`): a one-line identity; one vitals card with HP / max (and the
+  hit-die roll) and Temp over a strip of AC, Initiative, Speed, Proficiency Bonus and Passive Perception; one row per resource; six ability
+  tiles with each save under its check (the saves card is gone); skills in two columns without the ability column; features, then the
+  passive info rows on one line. From expanded up it lays out in two columns.
+- **Actions** (`src/features/play/PlayActions.tsx`, play no longer uses `ActivitySheet`): one segmented tonal group per action time, core
+  actions last and collapsed. Each item is a name row over its text. The resource icon moved to the end of the name row with the uses
+  left ("3/4", read from the sheet's tracker, which `PlayScreen` now owns), so every name starts at the same edge (option A of the
+  proposal). Plain weapon attacks are one line (to-hit, damage, type, reach); duration and concentration are tags on the name row. Both
+  come from `formatMechanicParts` (i18n/mechanic), which reuses the renderers: `formatMechanic` output is unchanged (golden check).
+- Roll chips are solid tonal without the dice icon in play; print keeps the dashed ones.
+- Print is untouched: print-screen and print-media screenshots were compared pixel for pixel before and after (wizard and fighter, both
+  layouts).
+
+Normalization candidates (component-local values, not on the token scale): `--play-sheet-hp-size` 2.25rem, `--play-sheet-row` 1.75rem,
+`--play-sheet-prof-size` 0.625rem, `--play-sheet-recovery-width` 2.5rem, `--play-actions-chip-height` 2rem.

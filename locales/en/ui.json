@@ -32,6 +32,14 @@
     "actionsHeading": "Actions",
     "featuresHeading": "Features"
   },
+  "playSheet": {
+    "ac": "AC",
+    "proficiencyBonus": "Prof. Bonus",
+    "passivePerception": "Passive Perception"
+  },
+  "playActions": {
+    "concentration": "Conc."
+  },
   "characterSheet": {
     "current": "Current",
     "max": "Max",

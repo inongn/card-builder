@@ -92,3 +92,20 @@ export function groupStatblocks<S extends Obj>(statblocks: readonly S[] | null |
     }
     return groups;
 }
+
+/** The play screen's order: the character's own groups first, the core actions anyone can take last. */
+export const PLAY_CATEGORY_ORDER: readonly ActivityCategory[] = ['action', 'bonus action', 'reaction', 'free action', 'other', 'core'];
+
+/** What an activity spends: its first available resource term, the uses it costs ("2 sorceryPoints" costs 2), and the
+ *  character resource that tracks it (`null` when none does, as for `limited` uses or Pact Magic). */
+export interface ActivityCost { term: string; cost: number; resource: Obj | null }
+
+export function activityCost(activity: Obj, character: Obj | null | undefined): ActivityCost | null {
+    const first = availableResourceIds(activity, character)[0];
+    if (!first) return null;
+    const m = first.trim().match(/^(\d+)\s+(\S+)$/);
+    const id = (m ? m[2] : first.trim()).toLowerCase();
+    const resources = (character?.resources as Obj[] | undefined) ?? [];
+    const resource = resources.find(r => String(r.id || '').toLowerCase() === id || String(r.name || '').toLowerCase() === id) ?? null;
+    return { term: first, cost: m ? Number(m[1]) : 1, resource };
+}

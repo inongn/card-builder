@@ -78,3 +78,4 @@ jobs:
           name: visual-results
           path: tests/visual/.results
           if-no-files-found: ignore
+          include-hidden-files: true

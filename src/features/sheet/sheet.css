@@ -1,8 +1,8 @@
-/* Character sheet pieces shared by play and print (src/features/sheet/*): advantage badge, statblock card, play main card, dice roller, HP field,
-   resource dots, activity sheet, auto-fit text. Paper overrides are in features/print/print.css (layer `print`), keyed on the `--print` modifiers.
-   Custom properties: --adv-dis-indicator-weight; --statblock-card-marker-size; --main-card-skill-columns, --main-card-saves-columns,
-   --main-card-qty-min-width, --main-card-recovery-min-width (on .main-card); --dice-roller-gap, --dice-roller-shadow, --dice-roller-icon-size, --dice-roller-hover-alpha
-   (on .dice-roller); --hp-input-max-width, --hp-input-size; --resource-dot-transform-duration; --activity-sheet-line-height (on .activity-sheet-container). Set at runtime: --resource-dots-per-row (CharacterSheet), --auto-fit-size (AutoFitContent). */
+/* Character sheet pieces shared by play and print (src/features/sheet/*): advantage badge, statblock card, resource dots, dice roller,
+   activity sheet, auto-fit text. Paper overrides are in features/print/print.css (layer `print`), keyed on the `--print` modifiers.
+   Custom properties: --adv-dis-indicator-weight; --statblock-card-marker-size; --dice-roller-gap, --dice-roller-shadow, --dice-roller-icon-size,
+   --dice-roller-hover-alpha (on .dice-roller); --resource-dot-transform-duration; --activity-sheet-line-height (on .activity-sheet-container).
+   Set at runtime: --resource-dots-per-row (PlaySheet), --auto-fit-size (AutoFitContent). */
 
 /* ── Advantage / disadvantage badge ────────────────────────────────── */
 
@@ -115,175 +115,7 @@
   flex: 1;
 }
 
-/* ── Play main card ────────────────────────────────────────────────── */
-
-.main-card {
-  --main-card-skill-columns: 30px 18px 20px auto;
-  --main-card-saves-columns: 20px 20px auto;
-  --main-card-qty-min-width: 18px;
-  --main-card-recovery-min-width: 30px;
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.main-card-row {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--space-2);
-}
-
-.main-card-column {
-  grid-column: span 3;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-@media (--narrow) {
-  .main-card-column {
-    grid-column: span 6;
-  }
-}
-
-.main-card-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.main-card-box-hp-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-  text-align: center;
-}
-
-.main-card-combat-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-2);
-}
-
-.main-card-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.inner-card {
-  padding: var(--space-1);
-  min-height: min-content;
-  background-color: rgb(var(--mdui-color-surface-container));
-  border-radius: var(--mdui-shape-corner-large);
-}
-
-.info-card {
-  flex: 1;
-}
-
-.card-subtitle-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.card-subtitle {
-  font-size: var(--mdui-typescale-body-small-size);
-  font-weight: var(--font-weight-medium);
-  font-style: italic;
-  opacity: var(--alpha-85);
-}
-
-/* Rows of the main card */
-
-.list-item {
-  display: grid;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--mdui-typescale-body-medium-size);
-}
-
-.saves-list {
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-  grid-auto-flow: column;
-}
-
-.skill-list-item {
-  grid-template-columns: var(--main-card-skill-columns);
-}
-
-.saves-list-item {
-  grid-template-columns: var(--main-card-saves-columns);
-  gap: var(--space-1);
-}
-
-.resource-list-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.info-list-item {
-  grid-template-columns: auto 1fr;
-  justify-items: end;
-  gap: var(--space-3);
-}
-
-.trait-list-item {
-  display: block;
-  line-height: var(--line-height-tight);
-}
-
-.trait-list-item__name,
-.trait-list-item__description {
-  display: inline;
-}
-
-.trait-list-item__name {
-  font-weight: var(--font-weight-semibold);
-}
-
-.trait-list-item__name::after {
-  content: '. ';
-}
-
-.resource-name {
-  font-weight: var(--font-weight-medium);
-}
-
-/* Shown on paper only (print.css) */
-.resource-qty {
-  display: none;
-  flex-shrink: 0;
-  min-width: var(--main-card-qty-min-width);
-  font-weight: var(--font-weight-bold);
-  text-align: center;
-  color: rgb(var(--mdui-color-on-surface-variant));
-}
-
-.resource-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.resource-recovery {
-  display: inline-block;
-  flex-shrink: 0;
-  min-width: var(--main-card-recovery-min-width);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  text-align: center;
-  white-space: nowrap;
-  color: rgb(var(--mdui-color-on-surface-variant));
-}
+/* ── Resource use tracker (PlaySheet) ─────────────────────────────── */
 
 .resource-dots {
   display: grid;
@@ -359,39 +191,6 @@
   margin-left: var(--space-0-5);
   font-size: var(--dice-roller-icon-size);
   opacity: var(--alpha-80);
-}
-
-/* ── HP field ──────────────────────────────────────────────────────── */
-
-.hp-input {
-  --hp-input-max-width: 70px;
-  --hp-input-size: 1.4rem;
-
-  width: 100%;
-  max-width: var(--hp-input-max-width);
-  padding: var(--space-0-5) 0;
-  border: none;
-  border-bottom: var(--border-width-thick) dashed rgb(var(--mdui-color-outline));
-  outline: none;
-  background: transparent;
-  color: rgb(var(--mdui-color-on-surface));
-  font-family: inherit;
-  font-size: var(--hp-input-size);
-  font-weight: var(--font-weight-bold);
-  text-align: center;
-  transition:
-    border-color var(--mdui-motion-duration-short3) ease,
-    background-color var(--mdui-motion-duration-short3) ease;
-
-  &:hover {
-    border-bottom-color: rgb(var(--mdui-color-primary));
-  }
-
-  &:focus {
-    border-bottom-style: solid;
-    border-bottom-color: rgb(var(--mdui-color-primary));
-    background-color: rgba(var(--mdui-color-primary), var(--alpha-8));
-  }
 }
 
 /* ── Activity sheet: one line per activity under its category heading ── */
