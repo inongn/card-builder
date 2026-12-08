@@ -95,6 +95,7 @@
     "switchTo": "English"
   },
   "builder": {
+    "portraitChosen": "Elegido",
     "autopick": "Auto",
     "origin": "Origen",
     "class": "Clase",

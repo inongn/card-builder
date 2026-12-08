@@ -95,6 +95,7 @@
     "switchTo": "Español"
   },
   "builder": {
+    "portraitChosen": "Chosen",
     "autopick": "Auto-Pick",
     "origin": "Origin",
     "class": "Class",

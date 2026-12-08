@@ -1,12 +1,14 @@
 import React from 'react';
 import type { Character, TreeNode } from '../../engine/build';
 import { useLocale } from '../../i18n';
+import { getAssetUrl } from '../../ui/artwork';
 import { abilityInputLabel } from './abilityLabels';
 import { builderActions } from './builderActions';
 import { collectRenderableNodes, getItemUniqueId } from './nodes';
 import type { RenderableItem, StepItem } from './nodes';
 import { STEP_DEFINITIONS, MERGED_CATEGORIES, categorizeNode } from './steps';
 import type { StepKey } from './steps';
+import 'mdui/components/avatar.js';
 import 'mdui/components/button-icon.js';
 import 'mdui/components/icon.js';
 
@@ -60,6 +62,8 @@ export function StepTree({
         const label = isAbilityInput ? abilityInputLabel(node.name, t) : localize(node.id, 'name', defaultLabel);
 
         const value = (node.value ?? node.default ?? '') as string | number;
+        // The portrait's value is a file path: show the picture, not the path
+        const isPortrait = node.id === 'image' && value !== '';
 
         const handleCardClick = () => {
             if (onSelectSlot) {
@@ -75,9 +79,10 @@ export function StepTree({
                 icon={rowStatus(value !== '').icon}
                 className={rowStatus(value !== '').className}
             >
+                {isPortrait && <mdui-avatar slot="end-icon" src={getAssetUrl(String(value))}></mdui-avatar>}
                 {label}
                 <span slot="description">
-                    {value !== '' ? value : t('builder.notConfigured', 'Not configured')}
+                    {isPortrait ? t('builder.portraitChosen', 'Chosen') : value !== '' ? value : t('builder.notConfigured', 'Not configured')}
                 </span>
             </mdui-list-item>
         );

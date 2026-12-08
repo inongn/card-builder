@@ -2770,13 +2770,13 @@
     "name": "Nivel"
   },
   "level1SpellSlot": {
-    "name": "Espacio Conjuro"
+    "name": "Espacio de conjuro Nv. 1"
   },
   "level2SpellSlot": {
-    "name": "Espacio Conjuro"
+    "name": "Espacio de conjuro Nv. 2"
   },
   "level3SpellSlot": {
-    "name": "Espacio Conjuro"
+    "name": "Espacio de conjuro Nv. 3"
   },
   "level4feat": {
     "name": "Dote Nivel 4"
@@ -2785,7 +2785,7 @@
     "name": "Dote Nivel 4"
   },
   "level4SpellSlot": {
-    "name": "Espacio Conjuro"
+    "name": "Espacio de conjuro Nv. 4"
   },
   "level6feat": {
     "name": "Dote Nivel 6"
@@ -3424,7 +3424,7 @@
     "summary": "Obtén un movimiento rápido y agilidad aérea inspirados en el espíritu del búho."
   },
   "pactMagicSpellSlot": {
-    "name": "Espacio Conjuro"
+    "name": "Espacio de Magia de Pacto"
   },
   "pactOfTheBladeFolder": {
     "name": "Pacto del filo",

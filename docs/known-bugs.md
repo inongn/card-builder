@@ -6,8 +6,6 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 
 | # | Bug | Where it shows | Notes |
 |---|---|---|---|
-| 1 | Spanish spell-slot resources all read "Espacio Conjuro" with no level (EN reads "Lv. 1 Spell Slot" ...). | Play sheet, resource card (ES). | Translation of the slot resource names loses the level. |
-| 2 | Arcane Recovery has no resource icon: the sheet shows a plain dot, and Special Actions prints the raw id `arcaneRecovery` where the icon goes. | Wizard play sheet (resource card, Special Actions). | The resource has no icon mapping. |
 | 3 | Champion Improved Critical is text only. | Champion Fighter. | The engine has no critical-range field; needs an engine field plus renderer wording. |
 | 4 | Features that regain uses by spending something else are text only (Arcane Recovery, Font of Inspiration, Sorcerous Restoration, Natural Recovery and similar). | Play sheet resource tracking. | No restore-resource payload exists. |
 | 5 | Languages are not modelled: Thieves' Cant and Telepathic Utterance are traits only. | Rogue, Psion. | |
@@ -17,7 +15,6 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 
 | # | Bug | Where it shows | Notes |
 |---|---|---|---|
-| 7 | The Character Image step shows the image file path (`subclass_headshot/evoker.webp`) as its value. | Builder step list. | Should show a readable label or a thumbnail. |
 | 8 | Unavailable feats are rendered so faint they are hard to read. | Builder, Feats step. | Disabled option cards; contrast below what M3 allows for informative text. |
 
 ## Saved characters
