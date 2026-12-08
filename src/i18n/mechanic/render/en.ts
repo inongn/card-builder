@@ -1032,10 +1032,7 @@ export function headRider(list: PayloadList, b: Block): string {
     // A second damage roll follows the first: "plus 1d8 Necrotic damage".
     const f = list.length === 0 ? '' : `${list[0].kind === 'damage' ? 'plus ' : ''}${formatPayloadList(list, b.ctx)}`;
     const success = b.save ? outcomeText(b.save.success, b.ctx, 'Success') : '';
-    const a = b.attack;
-    const always = a?.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
-    const missed = a ? outcomeText(a.miss, b.ctx, 'Miss') : '';
-    return `${f ? `${capitalize(f)}.` : ''}${always ? ` _Hit or Miss:_ ${capitalize(always)}.` : ''}${missed}${success}`.trim();
+    return `${f ? `${capitalize(f)}.` : ''}${success}`.trim();
 }
 
 /** A save's ability as the text names it ("Wisdom"). */

@@ -1109,10 +1109,7 @@ export function headRider(list: PayloadList, b: Block): string {
     // A second damage roll follows the first: "más 1d8 Necrotic damage".
     const f = list.length === 0 ? '' : `${list[0].kind === 'damage' ? 'más ' : ''}${formatPayloadList(list, b.ctx)}`;
     const success = b.save ? outcomeText(b.save.success, b.ctx, 'Éxito') : '';
-    const a = b.attack;
-    const always = a?.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
-    const missed = a ? outcomeText(a.miss, b.ctx, 'Fallo') : '';
-    return `${f ? `${capitalize(f)}.` : ''}${always ? ` _Impacto o Fallo:_ ${capitalize(always)}.` : ''}${missed}${success}`.trim();
+    return `${f ? `${capitalize(f)}.` : ''}${success}`.trim();
 }
 
 /** La característica de una salvación como la nombra el texto ("Sabiduría"). */

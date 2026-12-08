@@ -47,15 +47,19 @@ function useHeadMeta(head: MechanicHead): string {
     return [types, head.target].filter(Boolean).join(' · ');
 }
 
-/** One row of the attacks group: name, roll or DC, damage and meta on one line; the rider under them. */
+/** One row of the attacks card: name, roll or DC, damage and meta in columns shared with the other rows; the rider under them. */
 function AttackRow({ name, head }: { name: string; head: MechanicHead }) {
     const meta = useHeadMeta(head);
     return (
         <div className="play-attack">
             <span className="play-action__name">{name}</span>
-            {head.save ? <SaveChip save={head.save} />
-                : head.bonus && <DiceRoller formula={head.bonus} label={`${name} attack`} showIcon={false}>{head.bonus}</DiceRoller>}
-            {head.dice && <DiceRoller formula={head.dice} label={`${name} damage`} showIcon={false}>{head.dice}</DiceRoller>}
+            <span className="play-attack__cell">
+                {head.save ? <SaveChip save={head.save} />
+                    : head.bonus && <DiceRoller formula={head.bonus} label={`${name} attack`} showIcon={false}>{head.bonus}</DiceRoller>}
+            </span>
+            <span className="play-attack__cell">
+                {head.dice && <DiceRoller formula={head.dice} label={`${name} damage`} showIcon={false}>{head.dice}</DiceRoller>}
+            </span>
             <span className="play-action__meta">{meta}</span>
             {head.rider && (
                 <div className="play-attack__rider">

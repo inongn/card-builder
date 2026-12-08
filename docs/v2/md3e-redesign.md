@@ -91,8 +91,8 @@ Normalization candidates (component-local values, not on the token scale): `--pl
 ### Compact attacks and saves (approved 2026-12-08)
 
 - `formatMechanicParts` returns a `head` for any single attack or save whose first hit or failure effect is one plain damage roll, or a save with no damage at all. The head holds the roll or DC, the damage roll, the short reach, range or area, and every other effect as one short-label sentence: the rider.
-- In each group, heads with no cost, duration or upcast come first. Each is a one-line segmented row with the name, roll or DC, damage and meta inline. (Owner, 2026-12-08: inline, not columns; segment gaps, not divider lines.) Everything else stays a segmented item. A head there opens its text, and a save's DC sits on the name row.
+- In each group, heads with no cost, duration or upcast share one card. Its rows use a subgrid, so the name, roll or DC, damage and meta columns line up. Everything else stays a segmented item. A head there opens its text, and a save's DC sits on the name row.
 - The DC chip is outlined (`.play-action__dc`), because it is a number to beat, not a roll.
 - The upcast is split from the text. It gets roll chips only when it adds dice, so "+1 Humanoid target" stays plain text. Print still uses `formatMechanic`, which is unchanged.
 - Not included yet: weapon mastery and versatile damage.
-- An area drops "each creature in" and "centered on you" ("5-ft Emanation"). A thrown weapon reads "5 ft or 20/60 ft". _Hit or Miss_ and _Miss_ outcomes go in the rider. The rider and target take only the unit short forms (ft, min, HP), not the print label short forms: labels keep their colon, and "Half damage" stays whole.
+- Normalization candidate: `--play-attacks-name-max` (9rem), the widest the name column gets before names wrap.
