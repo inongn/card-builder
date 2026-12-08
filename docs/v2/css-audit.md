@@ -491,7 +491,7 @@ Sheet, print and debug rows are listed below. The remaining C2 file (builder) an
 | `0.7em` | sheet `--statblock-card-marker-size` (list marker) | none (em) | marker size |
 | `30px 18px 20px auto`, `20px 20px auto` | sheet `--main-card-skill-columns`, `--main-card-saves-columns` | `--space-*` has 20 (`--space-4-5`) but not 18/30 | column widths of the play rows |
 | `18px`, `30px` | sheet `--main-card-qty-min-width`, `--main-card-recovery-min-width` | `--space-4-5` 20 / `--space-6` 32 | 2px |
-| `3px` | sheet `--dice-roller-gap`; print `--print-activity-slot-offset`, `--print-stat-hp-pad`, `--print-statblock-section-gap` | `--space-0-5` 2 / `--space-1` 4 | 1px |
+| `3px` | sheet `--dice-roller-gap`; print `--print-statblock-section-gap` | `--space-0-5` 2 / `--space-1` 4 | 1px |
 | `0.22` alpha | sheet `--dice-roller-hover-alpha` | `--alpha-20` / `--alpha-25` | tint of the hovered formula |
 | `0 2px 6px .15` shadow | sheet `--dice-roller-shadow` | `--mdui-elevation-level1` | hover shadow |
 | `0.9em` | sheet `--dice-roller-icon-size` | `--font-size-lg` 0.9rem (em follows the text) | icon size |
@@ -500,14 +500,11 @@ Sheet, print and debug rows are listed below. The remaining C2 file (builder) an
 | `1.45` line-height | sheet `--activity-sheet-line-height` | `--line-height-snug` 1.4 | up to 1px per line (every activity line) |
 | `150ms ease` transitions | sheet dice roller, HP field, activity item, dots | `--mdui-motion-duration-short3` (equal, used) | none; easing stays `ease` |
 | `var(--mdui-motion-duration-short1, 150ms)` | sheet statblock card | the token (50 ms) is what rendered; kept | 100 ms |
-| `0.1in` | print `--print-panel-gap` (panel gap and padding; the `0.15in`/`0.2in` variants were overridden or unused) | none (physical unit) | column gutter |
-| `5px` | print `--print-item-gap` | `--space-1` 4 / `--space-1-5` 6 | 1px |
-| `20px` | print `--print-stat-blank-height` (write-in line) | `--space-4-5` (already 20) | none, could use the token |
-| `1.1`, `0.9` line-height | print `--print-stat-label-line-height`, `--print-icon-line-height` | `--line-height-none` 1 / `--line-height-tight` 1.2 | sub-pixel |
-| `18px 8px 14px 1fr`, `10px 15px 1fr` | print `--print-row-skill-columns`, `--print-row-save-columns` | partly `--space-2`, `--space-3-5` | column widths |
-| `12px`, `18px` | print `--print-qty-min-width`, `--print-recovery-min-width` | `--space-3`, `--space-4-5` 20 | up to 2px |
-| `11 / 8.5`, `8.5 / 11` | print `--print-page-ratio` | none (page ratio) | none |
-| `color: black` | print `.print-half`, `.statblock-card--static` | `rgb(var(--black))` (equal, used) | none |
+| `0.69rem`, `0.72rem`, `1.25rem` | print `--print-fs-small` (header rows), `--print-fs-flow` (activity text, 8.6pt), `--print-fs-name` | `--font-size-2xs` 0.7 / `-2xs` 0.7 or `-xs` 0.75 / `-2xl` 1.1 or `-3xl` 1.5 | under 0.5px for the small sizes; the flow size is what fits a typical character on one sheet |
+| `1.22` line-height | print `--print-lh-flow` | `--line-height-tight` 1.2 | 0.2px per line, about 1.5 lines per column |
+| `8px` | print `--print-tick-size` (resource tick box) | `--space-2` (equal) | none, could use the token |
+| `58px`, `42px`, `58px`, `24px` | print `--print-header-ability-width`, `--print-header-stat-min`, `--print-header-blank-min`, `--print-header-resource-recovery` | `--space-*` has none of 58/42; 24 is `--space-5` | box widths of the header band |
+| `8.5 / 11` | print page `aspect-ratio` | none (page ratio) | none |
 | `ui-monospace, monospace` | debug `--debug-json-font` | `--font-mono` (a longer fallback list) | font fallback on some systems |
 | `50vh` | debug `--debug-json-max-height` (the sheet width is `--pane-fixed-width`) | none | layout |
 

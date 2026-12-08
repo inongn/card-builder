@@ -17,6 +17,12 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 |---|---|---|---|
 | 8 | Unavailable feats are rendered so faint they are hard to read. | Builder, Feats step. | Disabled option cards; contrast below what M3 allows for informative text. |
 
+## Tests
+
+| # | Bug | Notes |
+|---|---|---|
+| 15 | The phone `allies` visual test (`play-druid-allies-viewport`) can fail in a full `visual:check` run: about 1,000 pixels differ in the tinted stat and tab icons. It passes when run alone. Seen 2026-12-08 in the pinned image. | Likely the hero colour settling late under four workers. `desktop-dark-es` `builder-species-options` also rewrites its baseline with `--update-snapshots=all` without a visible change. |
+
 ## Saved characters
 
 | # | Bug | Notes |

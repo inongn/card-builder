@@ -84,18 +84,20 @@
     "reactions": "Reacciones"
   },
   "compactPrint": {
-    "hp": "PG",
     "current": "Actual",
     "temp": "Temp",
     "resources": "Recursos",
     "skills": "Habilidades",
-    "savingThrows": "Tiradas de Salvación",
-    "info": "Info",
     "traits": "Rasgos",
     "initiative": "INI",
-    "armor": "AC",
     "speed": "VEL",
-    "lv": "Nv."
+    "lv": "Nv.",
+    "hpMax": "PG máx",
+    "ac": "CA",
+    "prof": "Comp.",
+    "passivePerception": "Perc. pasiva",
+    "save": "salv.",
+    "cont": "cont."
   },
   "categories": {
     "companions": "Compañeros",
