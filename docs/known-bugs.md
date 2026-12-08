@@ -12,7 +12,6 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 | 6 | Wizard spellbook features are text only: Ritual Adept, Memorize Spell, the school Savants. | Wizard. | No spellbook model. |
 | 16 | Whip shows reach 5 ft; the 2024 Whip has the Reach property (10 ft). | Play Actions, print. | `data/equipment/weapons/whip.yml`: `range`/`target.range` are 5 feet and there is no `reach` tag. |
 | 17 | Ice Knife's burst reads "centered on a point within inherit". | Ice Knife, any caster. | The second part's range is `inherit` and the renderer prints it literally. |
-| 18 | Upcast text that isn't a roll gets a roll chip: Charm Person and Hold Person show "+1" as a tappable chip before "Humanoid target". | Play Actions. | Upcast target counts should render as plain text. |
 
 ## Builder
 
