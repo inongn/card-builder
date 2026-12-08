@@ -73,6 +73,7 @@ export function StepTree({
 
         return (
             <mdui-list-item
+                rounded
                 key={`input-card-${getItemUniqueId(item)}`}
                 onClick={handleCardClick}
                 active={isActive}
@@ -107,6 +108,7 @@ export function StepTree({
 
         return (
             <mdui-list-item
+                rounded
                 key={`slot-${getItemUniqueId(item)}`}
                 onClick={handleCardClick}
                 active={isActive}
@@ -161,6 +163,7 @@ export function StepTree({
 
         return (
             <mdui-list-item
+                rounded
                 key={pathStr}
                 onClick={handleCardClick}
                 active={isActive}
@@ -210,6 +213,7 @@ export function StepTree({
 
         return (
             <mdui-list-item
+                rounded
                 key={cardId}
                 onClick={handleCardClick}
                 active={isActive}
@@ -278,6 +282,7 @@ export function StepTree({
 
         return (
             <mdui-list-item
+                rounded
                 key={allyItem.id}
                 onClick={handleCardClick}
                 active={isActive}
@@ -321,6 +326,7 @@ export function StepTree({
         const isActive = selectedSlotPath === getItemUniqueId(abilitiesItem);
         return (
             <mdui-list-item
+                rounded
                 key="ability-scores-card"
                 onClick={() => onSelectSlot && onSelectSlot(abilitiesItem)}
                 active={isActive}

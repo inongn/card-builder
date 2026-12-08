@@ -158,6 +158,7 @@ export const OptionCard = React.memo(function OptionCard({ option, isSelected, d
 
     return (
         <mdui-list-item
+            rounded
             active={isSelected}
             disabled={disabled}
             onClick={handleCardClick}

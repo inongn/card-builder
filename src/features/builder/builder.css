@@ -93,6 +93,7 @@
 /* Rows: tonal tiles, the open step in the secondary container (single-pane windows show no selection, there is only one pane) */
 .step-list mdui-list-item {
   --shape-corner: var(--mdui-shape-corner-large);
+  --shape-corner-rounded: var(--mdui-shape-corner-large);
 
   min-height: var(--target-size);
   border: none;
@@ -505,9 +506,7 @@
   height: 100%;
   border-radius: var(--card-vertical-radius);
   overflow: hidden;
-  transition:
-    background-color var(--motion-effects-default-duration) var(--motion-effects-default),
-    border-radius var(--motion-spatial-fast-duration) var(--motion-spatial-fast);
+  transition: background-color var(--motion-effects-default-duration) var(--motion-effects-default);
   background-color: rgb(var(--mdui-color-surface-container-high));
   cursor: pointer;
 }
@@ -624,6 +623,7 @@
 .card-vertical-item:focus,
 .card-vertical-item:active {
   --shape-corner: var(--card-vertical-radius);
+  --shape-corner-rounded: var(--card-vertical-radius);
 
   display: flex;
   flex-direction: column;
@@ -637,9 +637,18 @@
   background-color: transparent;
 }
 
-/* The card's corner, set on the list item so its state layer matches; selected cards take the larger corner */
+/* The card's corner, set on the list item so its ripple matches; selected cards take the larger corner. The property is registered
+   so the corner itself animates: card, outline and ripple read the same value on every frame, none of them jumps ahead. */
+@property --card-vertical-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .card-vertical-item {
   --card-vertical-radius: var(--shape-corner-large-increased);
+
+  transition: --card-vertical-radius var(--motion-spatial-fast-duration) var(--motion-spatial-fast);
 }
 
 .card-vertical-item[active] {

@@ -147,7 +147,7 @@ export const InputPane = ({ selectedSlotItem, characterData, handleUpdateInput, 
                 ) : (
                     <mdui-text-field
                         variant="outlined"
-                        label={label}
+                        aria-label={label}
                         type={(node.subtype || 'text') as 'text'}
                         value={String(localValue)}
                         disabled={isDisabled || undefined}
