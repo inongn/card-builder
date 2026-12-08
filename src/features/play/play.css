@@ -497,22 +497,21 @@
   margin-left: var(--space-3);
 }
 
-/* Plain attacks and saves: one card whose rows share columns (name, roll or DC, damage, meta), so the numbers line up.
+/* Plain attacks and saves: one segmented group whose rows share columns (name, roll or DC, damage, meta), so the numbers line up.
    Custom properties: --play-attacks-name-max (the name column's widest; longer names wrap). */
 .play-attacks {
   --play-attacks-name-max: 9rem;
 
   display: grid;
   grid-template-columns: fit-content(var(--play-attacks-name-max)) auto auto minmax(0, 1fr);
-  overflow: hidden;
-  border-radius: var(--shape-corner-large-increased);
-  background-color: rgb(var(--play-actions-surface));
+  row-gap: var(--space-0-5);
 
   & + .play-actions__list {
     margin-top: var(--space-2);
   }
 }
 
+/* A segment of the group, like .play-action: items 2dp apart, outer corners large */
 .play-attack {
   display: grid;
   grid-column: 1 / -1;
@@ -520,14 +519,24 @@
   align-items: center;
   gap: var(--space-0-5) var(--space-1-5);
   padding: var(--space-2) var(--space-3);
+  border-radius: var(--mdui-shape-corner-extra-small);
+  background-color: rgb(var(--play-actions-surface));
 
-  & + & {
-    border-top: var(--border-subtle);
+  &:first-child {
+    border-top-left-radius: var(--shape-corner-large-increased);
+    border-top-right-radius: var(--shape-corner-large-increased);
+  }
+
+  &:last-child {
+    border-bottom-left-radius: var(--shape-corner-large-increased);
+    border-bottom-right-radius: var(--shape-corner-large-increased);
   }
 }
 
+/* Roll and damage chips sit centred in their columns */
 .play-attack__cell {
   display: flex;
+  justify-content: center;
 }
 
 .play-attack__rider {
