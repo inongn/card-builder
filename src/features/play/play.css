@@ -62,14 +62,439 @@
   flex: none;
 }
 
-/* Activity lines are filled tonal cards in the play screen (print keeps its own bordered look). */
-.play-screen .activity-sheet-item {
-  background-color: rgb(var(--mdui-color-surface-container));
+/* Roll chips are solid tonal in play (print keeps its dashed ones) and carry no dice icon. */
+.play-screen .dice-roller {
   border-color: transparent;
+  border-radius: var(--mdui-shape-corner-small);
 }
 
-.play-screen .play-content__aside .activity-sheet-item {
-  background-color: rgb(var(--mdui-color-surface-container-lowest));
+.play-screen .dice-roller__icon {
+  display: none;
+}
+
+/* ── Sheet (PlaySheet) ─────────────────────────────────────────────── */
+
+/* Compact and at a glance: vitals, resources, abilities with saves, skills, features. Two columns from expanded up.
+   Custom properties: --play-sheet-surface and --play-sheet-divider (cards and their inner rules); --play-sheet-hp-size, --play-sheet-hp-width,
+   --play-sheet-temp-width, --play-sheet-row (a skill or resource row), --play-sheet-prof-size, --play-sheet-recovery-width. */
+.play-sheet {
+  --play-sheet-surface: var(--mdui-color-surface-container);
+  --play-sheet-divider: var(--border-width-hairline) solid rgb(var(--mdui-color-outline-variant));
+  --play-sheet-hp-size: 2.25rem;
+  --play-sheet-hp-width: 3.5em;
+  --play-sheet-temp-width: 2.5em;
+  --play-sheet-row: 1.75rem;
+  --play-sheet-prof-size: 0.625rem;
+  --play-sheet-recovery-width: 2.5rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  font: var(--type-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  color: rgb(var(--mdui-color-on-surface));
+}
+
+@media (--expanded-up) {
+  .play-sheet {
+    grid-template-areas:
+      "identity identity"
+      "vitals abilities"
+      "vitals skills"
+      "resources skills"
+      "features skills";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    column-gap: var(--space-4);
+  }
+
+  .play-sheet__identity { grid-area: identity; }
+  .play-sheet__vitals { grid-area: vitals; }
+  .play-sheet__resources { grid-area: resources; }
+  .play-sheet__abilities { grid-area: abilities; }
+  .play-sheet__skills { grid-area: skills; }
+  .play-sheet__features { grid-area: features; }
+}
+
+.play-sheet__identity {
+  padding: 0 var(--space-1);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-sheet__class {
+  font-weight: var(--font-weight-medium);
+  color: rgb(var(--mdui-color-on-surface));
+}
+
+.play-sheet__card {
+  border-radius: var(--shape-corner-large-increased);
+  background-color: rgb(var(--play-sheet-surface));
+}
+
+.play-sheet__label {
+  font: var(--type-label-small);
+  letter-spacing: var(--tracking-label-small);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+/* Vitals: HP and Temp over a strip of AC, Initiative, Speed, Proficiency bonus and Passive Perception */
+.play-sheet__vitals {
+  padding: var(--space-2-5) var(--space-3-5) var(--space-1-5);
+}
+
+.play-sheet__hp {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.play-sheet__hp-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.play-sheet__hp-field--temp {
+  flex: none;
+}
+
+.play-sheet__hp-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1-5);
+}
+
+.play-sheet__hp-input {
+  width: var(--play-sheet-hp-width);
+  padding: 0;
+  border: none;
+  border-bottom: var(--border-width-thick) solid rgb(var(--mdui-color-primary));
+  outline: none;
+  background: transparent;
+  color: rgb(var(--mdui-color-on-surface));
+  font: var(--type-display-small);
+  font-size: var(--play-sheet-hp-size);
+
+  &:focus {
+    background-color: rgba(var(--mdui-color-primary), var(--alpha-8));
+  }
+}
+
+.play-sheet__hp-field--temp .play-sheet__hp-input {
+  width: var(--play-sheet-temp-width);
+  border-bottom: var(--border-subtle);
+  font: var(--type-headline-small);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-sheet__hp-max {
+  font: var(--type-title-medium);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-sheet__stats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: var(--space-2);
+  border-top: var(--play-sheet-divider);
+}
+
+.play-sheet__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-1-5) var(--space-0-5) 0;
+  text-align: center;
+}
+
+.play-sheet__stat-value {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-6);
+  font: var(--type-title-large);
+}
+
+/* Resources: icon, name, markers, recovery on one row */
+.play-sheet__resources {
+  padding: var(--space-1) var(--space-2-5) var(--space-1) var(--space-3);
+}
+
+.play-sheet__resource {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-7);
+}
+
+.play-sheet__resource-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.play-sheet__recovery {
+  min-width: var(--play-sheet-recovery-width);
+  font: var(--type-label-medium);
+  text-align: right;
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+/* Abilities: six tiles, each check over its save */
+.play-sheet__abilities {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.play-sheet__ability {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-1-5) 0 var(--space-1);
+  border-radius: var(--mdui-shape-corner-large);
+}
+
+.play-sheet__ability-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.play-sheet__ability-mod {
+  font: var(--type-title-medium);
+}
+
+.play-sheet__save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-0-5);
+  width: 80%;
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: var(--play-sheet-divider);
+  font: var(--type-label-medium);
+}
+
+.play-sheet__prof {
+  flex: none;
+  font-size: var(--play-sheet-prof-size);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+/* Skills: two columns, top to bottom */
+.play-sheet__skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(9, auto);
+  grid-auto-flow: column;
+  column-gap: var(--space-2-5);
+  padding: var(--space-1-5) var(--space-2);
+}
+
+.play-sheet__skill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: var(--play-sheet-row);
+  padding: 0 var(--space-0-5);
+}
+
+.play-sheet__skill-name {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+}
+
+.play-sheet__skill-name--proficient {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Features, then passive info on one line */
+.play-sheet__features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2-5) var(--space-3-5);
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+}
+
+.play-sheet__trait,
+.play-sheet__info {
+  margin: 0;
+}
+
+.play-sheet__info {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1-5);
+  border-top: var(--play-sheet-divider);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-sheet__trait strong,
+.play-sheet__info strong {
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--mdui-color-on-surface));
+}
+
+/* ── Actions (PlayActions) ─────────────────────────────────────────── */
+
+/* One tonal group per activity time (M3 Expressive segmented list): items 2dp apart, outer corners large.
+   Custom properties: --play-actions-surface (items; the supporting pane lifts it a step); --play-actions-chip-height. */
+.play-actions {
+  --play-actions-surface: var(--mdui-color-surface-container);
+  --play-actions-chip-height: 2rem;
+
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-4);
+}
+
+.play-content__aside .play-actions {
+  --play-actions-surface: var(--mdui-color-surface-container-lowest);
+}
+
+.play-actions__chips {
+  display: flex;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.play-actions__chip {
+  flex: none;
+  height: var(--play-actions-chip-height);
+  padding: 0 var(--space-3);
+  border: var(--border-strong);
+  border-radius: var(--mdui-shape-corner-small);
+  background: none;
+  color: rgb(var(--mdui-color-on-surface-variant));
+  font: var(--type-label-large);
+  cursor: pointer;
+}
+
+.play-actions__heading {
+  margin: var(--space-3) var(--space-1) var(--space-1-5);
+  font: var(--type-label-medium);
+  letter-spacing: var(--tracking-label-medium);
+  text-transform: uppercase;
+  color: rgb(var(--mdui-color-on-surface-variant));
+  scroll-margin-top: calc(var(--top-bar-height) + var(--space-9) + var(--space-2));
+}
+
+/* The supporting pane scrolls on its own: its headings stay on top */
+.play-content__aside .play-actions__heading {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  margin: 0;
+  padding: var(--space-3) var(--space-1) var(--space-1-5);
+  background-color: rgb(var(--mdui-color-surface-container-low));
+}
+
+.play-actions__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.play-action {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--mdui-shape-corner-extra-small);
+  background-color: rgb(var(--play-actions-surface));
+
+  &:first-child {
+    border-top-left-radius: var(--shape-corner-large-increased);
+    border-top-right-radius: var(--shape-corner-large-increased);
+  }
+
+  &:last-child {
+    border-bottom-left-radius: var(--shape-corner-large-increased);
+    border-bottom-right-radius: var(--shape-corner-large-increased);
+  }
+}
+
+.play-action--toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  border: none;
+  color: rgb(var(--mdui-color-on-surface-variant));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.play-action__names {
+  flex: 1;
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+}
+
+.play-action__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-1-5);
+  min-height: var(--space-5);
+}
+
+.play-action__name {
+  font: var(--type-emphasized-title-small);
+  font-size: var(--font-size-xl);
+}
+
+.play-action__meta {
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-action__tag {
+  padding: 0 var(--space-1);
+  border: var(--border-strong);
+  border-radius: var(--mdui-shape-corner-extra-small);
+  font: var(--type-label-small);
+  white-space: nowrap;
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+/* What the activity costs, with the uses left, at the end of the name row */
+.play-action__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin-left: auto;
+  font: var(--type-label-medium);
+  white-space: nowrap;
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-action__text {
+  margin-top: var(--space-0-5);
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.play-action__line em {
+  font-style: italic;
+}
+
+.play-action__line strong {
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--mdui-color-on-surface));
+}
+
+.play-action__extra {
+  margin-top: var(--space-1);
+  margin-left: var(--space-3);
 }
 
 /* ── Allies (AllyCard) ─────────────────────────────────────────────── */

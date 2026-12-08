@@ -1055,6 +1055,28 @@ function outcomeText(o: Outcome | null, ctx: ClauseCtx, label: string): string {
 /** Block text: translation if any, else the regex translation of the trimmed English. */
 const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : b.text ? (b.text.tr !== null ? b.text.tr.trim() : clean(b.text.text.trim())) : '');
 
+/** The reach or range of an attack roll: "alcance de 5 pies", "Toque", with the thrown range. */
+export function attackReach(b: Block): string {
+    const a = b.attack!;
+    const formattedRange = formatDistanceEs(b.range);
+    let rangeOutput = /^alcance de toque$/i.test(formattedRange) ? 'Toque'
+        : formattedRange.startsWith('alcance') ? formattedRange : `alcance de ${formattedRange}`;
+    if (a.thrown) rangeOutput = `${rangeOutput} (arrojadiza, alcance ${a.thrown.normal}/${a.thrown.long} pies)`;
+    return rangeOutput;
+}
+
+/** A dice expression as the text shows it (`1d12+5`, with its minimum suffix). */
+export const diceLabel = (d: Parameters<typeof diceText>[0]): string => dice(d);
+
+const durationUnits = (s: string) => s.replace(/\bup to\s+/gi, 'hasta ').replace(/\bminute(s)?\b/gi, 'minuto$1')
+    .replace(/\bhour(s)?\b/gi, 'hora$1').replace(/\bround(s)?\b/gi, 'asalto$1');
+
+/** How long an activity lasts, without its label: "1 hora" (concentration, "hasta" dropped), "10 minutos". */
+export function durationSpan(d: NonNullable<MechanicIR['duration']>): string {
+    if (d.kind === 'concentration') return durationUnits(d.text).replace(/^hasta\s+/i, '');
+    return capitalize(durationUnits(d.text).replace(/\buntil dispelled\b/gi, 'hasta que se disipe').replace(/\bspecial\b/gi, 'especial'));
+}
+
 function renderAttack(b: Block, text: string): string {
     const a = b.attack!;
     const raw = a.classification.toLowerCase();
@@ -1062,9 +1084,7 @@ function renderAttack(b: Block, text: string): string {
         : (raw === 'ranged' ? 'A Distancia' : 'Cuerpo a Cuerpo');
     const formattedRange = formatDistanceEs(b.range);
     const targetDesc = formatTargetText(b.target, formattedRange, true, b.subject.es);
-    let rangeOutput = /^alcance de toque$/i.test(formattedRange) ? 'Toque'
-        : formattedRange.startsWith('alcance') ? formattedRange : `alcance de ${formattedRange}`;
-    if (a.thrown) rangeOutput = `${rangeOutput} (arrojadiza, alcance ${a.thrown.normal}/${a.thrown.long} pies)`;
+    const rangeOutput = attackReach(b);
     const hit = a.hit ? formatPayloadList(a.hit, b.ctx) : '';
     const hitOrMiss = a.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
     const crit = a.crit ? formatPayloadList(a.crit, b.ctx) : '';
@@ -1259,11 +1279,7 @@ function upcastLabel(u: UpcastLabel): string {
 }
 
 function durationText(d: NonNullable<MechanicIR['duration']>): string {
-    const units = (s: string) => s.replace(/\bup to\s+/gi, 'hasta ').replace(/\bminute(s)?\b/gi, 'minuto$1')
-        .replace(/\bhour(s)?\b/gi, 'hora$1').replace(/\bround(s)?\b/gi, 'asalto$1');
-    if (d.kind === 'concentration') return ` _Concentración:_ Hasta ${units(d.text).replace(/^hasta\s+/i, '')}.`;
-    const text = units(d.text).replace(/\buntil dispelled\b/gi, 'hasta que se disipe').replace(/\bspecial\b/gi, 'especial');
-    return ` _Duración:_ ${capitalize(text)}.`;
+    return d.kind === 'concentration' ? ` _Concentración:_ Hasta ${durationSpan(d)}.` : ` _Duración:_ ${durationSpan(d)}.`;
 }
 
 const titleOf = (b: Block): string => (b.name ? (b.name.tr || clean(b.name.raw)) : '');

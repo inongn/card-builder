@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { ActivityInput, CharacterInput, Translations } from './mechanic';
+import type { ActivityInput, CharacterInput, MechanicParts, Translations } from './mechanic';
 import type { Lang } from './terms';
 
 export interface LocaleValue {
@@ -12,6 +12,8 @@ export interface LocaleValue {
   localize: <T = unknown>(id: string | null | undefined, field: string, defaultVal?: T) => string | T | undefined;
   translations: Translations;
   formatMechanic: (activity: ActivityInput | null | undefined, characterData?: CharacterInput | null) => string;
+  /** The play screen's split of `formatMechanic`: text without the duration, the duration, and a plain attack. */
+  formatMechanicParts: (activity: ActivityInput | null | undefined, characterData?: CharacterInput | null) => MechanicParts;
   formatRecovery: (code: string | null | undefined) => string;
   /** Closed-vocabulary lookup (`locales/<lang>/terms.json`). */
   term: <T = string>(kind: string, key: string | null | undefined, fallback?: T) => T | undefined;
@@ -25,6 +27,7 @@ export const LocaleContext = createContext<LocaleValue>({
   localize: (_id, _field, defaultVal) => defaultVal,
   translations: {},
   formatMechanic: () => '',
+  formatMechanicParts: () => ({ text: '', duration: null, attack: null }),
   formatRecovery: (type) => type ?? '',
   term: (_kind, _key, fallback) => fallback,
 });

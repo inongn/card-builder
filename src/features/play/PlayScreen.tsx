@@ -12,9 +12,10 @@ import { AppBar, AppBarAction } from '../../ui/AppBar';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { useElementEvent } from '../../ui/useElementEvent';
 import { useLocale } from '../../i18n';
-import { ActivitySheet } from '../sheet/ActivitySheet';
-import { CharacterSheet } from '../sheet/CharacterSheet';
+import { usePlayState } from '../sheet/playState';
 import { AllyCard } from './AllyCard';
+import { PlayActions } from './PlayActions';
+import { PlaySheet } from './PlaySheet';
 import 'mdui/components/avatar.js';
 import 'mdui/components/dropdown.js';
 import 'mdui/components/menu.js';
@@ -34,6 +35,8 @@ export const PlayScreen = () => {
     const [tab, setTab] = useState<PlayTab>('sheet');
     const [confirmDelete, setConfirmDelete] = useState(false);
     const tabsRef = useRef<Tabs>(null);
+    // One tracker for both views: the actions show the uses left that the sheet marks.
+    const { playState, updatePlayState, toggleResourceDot } = usePlayState(characterData);
     useElementEvent(tabsRef, 'change', () => { if (tabsRef.current) setTab(tabsRef.current.value as PlayTab); });
 
     const charName = characterData?.meta?.name as string | undefined;
@@ -71,6 +74,8 @@ export const PlayScreen = () => {
     // A tab that stops existing (the character lost its last ally) falls back to the sheet.
     const shown: PlayTab = tab === 'allies' && !hasStatblocks ? 'sheet' : tab;
 
+    const sheet = <PlaySheet char={characterData} playState={playState} updatePlayState={updatePlayState} toggleResourceDot={toggleResourceDot} />;
+
     const remove = () => { deleteSaved(loadedCharacterId); navigateBack('dashboard'); };
 
     return (
@@ -101,10 +106,10 @@ export const PlayScreen = () => {
             {hasPane ? (
                 <div className="play-content">
                     <div className="play-content__main">
-                        <CharacterSheet char={characterData} className="main-card" />
+                        {sheet}
                     </div>
                     <div className="play-content__aside">
-                        <ActivitySheet groupedActivities={grouped} characterData={characterData} />
+                        <PlayActions grouped={grouped} char={characterData} playState={playState} />
                         {hasStatblocks && (
                             <>
                                 <div className="section-title">{t('play.alliesAndForms')}</div>
@@ -121,8 +126,8 @@ export const PlayScreen = () => {
                         {hasStatblocks && <mdui-tab value="allies" icon="pets">{t('play.tabAllies')}</mdui-tab>}
                     </mdui-tabs>
                     <div className="play-content__panel">
-                        {shown === 'sheet' && <CharacterSheet char={characterData} className="main-card" />}
-                        {shown === 'actions' && <ActivitySheet groupedActivities={grouped} characterData={characterData} />}
+                        {shown === 'sheet' && sheet}
+                        {shown === 'actions' && <PlayActions grouped={grouped} char={characterData} playState={playState} jumpChips />}
                         {shown === 'allies' && allies}
                     </div>
                 </div>

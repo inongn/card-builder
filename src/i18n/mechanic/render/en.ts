@@ -1,6 +1,6 @@
 /** English renderer: grammar and word order only. Everything it needs is in the IR. */
 import type {
-    ActionSpec, Block, ChoicePromptIR, ClauseCtx, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
+    ActionSpec, Block, ChoicePromptIR, ClauseCtx, Duration, DurationIR, EndRule, MechanicIR, Outcome, Payload, PayloadList, ReductionSpec, RollModSpec, RollSel,
     Subject, Target, Trigger, UpcastLabel,
 } from '../ir';
 import { termMap } from '../../terms';
@@ -1001,6 +1001,22 @@ function outcomeText(o: Outcome | null, ctx: ClauseCtx, label: string): string {
     return parts.length > 0 ? ` _${label}:_ ${capitalize(parts.join(', '))}.` : '';
 }
 
+/** The reach or range of an attack roll: "reach 5 feet", "range 120 feet (thrown, range 20/60 feet)", "Touch". */
+export function attackReach(b: Block): string {
+    const a = b.attack!;
+    const formattedRange = formatDistance(b.range);
+    let rangeOutput = /^reach touch$/i.test(formattedRange) ? 'Touch'
+        : formattedRange.startsWith('reach') || formattedRange.startsWith('range') ? formattedRange : `range ${formattedRange}`;
+    if (a.thrown) rangeOutput = `${rangeOutput} (thrown, range ${a.thrown.normal}/${a.thrown.long} feet)`;
+    return rangeOutput;
+}
+
+/** A dice expression as the text shows it (`1d12+5`, with its minimum suffix). */
+export const diceLabel = (d: Parameters<typeof diceText>[0]): string => dice(d);
+
+/** How long an activity lasts, without its label: "1 hour" (concentration, "up to" dropped), "10 minutes". */
+export const durationSpan = (d: Duration): string => (d.kind === 'concentration' ? d.text : capitalize(d.text));
+
 function renderAttack(b: Block): string {
     const a = b.attack!;
     const rawClassif = a.classification;
@@ -1008,9 +1024,7 @@ function renderAttack(b: Block): string {
         : (rawClassif === 'finesse' ? 'Melee' : capitalize(rawClassif)); // a finesse attack is a Melee Attack Roll
     const formattedRange = formatDistance(b.range);
     const targetDesc = formatTargetText(b.target, formattedRange, true, b.subject);
-    let rangeOutput = /^reach touch$/i.test(formattedRange) ? 'Touch'
-        : formattedRange.startsWith('reach') || formattedRange.startsWith('range') ? formattedRange : `range ${formattedRange}`;
-    if (a.thrown) rangeOutput = `${rangeOutput} (thrown, range ${a.thrown.normal}/${a.thrown.long} feet)`;
+    const rangeOutput = attackReach(b);
     const hit = a.hit ? formatPayloadList(a.hit, b.ctx) : '';
     const hitOrMiss = a.hitOrMiss ? formatPayloadList(a.hitOrMiss, b.ctx) : '';
     const crit = a.crit ? formatPayloadList(a.crit, b.ctx) : '';

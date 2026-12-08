@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-    availableResourceIds, categoryOf, groupActivities, groupStatblocks,
-    proficiencyIcon, resolveIdentity, resolveInfoRows, resolveResources, resolveSaves, resolveSkills,
+    activityCost, availableResourceIds, categoryOf, groupActivities, groupStatblocks,
+    passivePerception, proficiencyIcon, resolveIdentity, resolveInfoRows, resolveResources, resolveSaves, resolveSkills,
     resourceDotsPerRow, resourceRecovery, sortActivitiesByCategory, sortByResource, sortResources,
     statblockLanguages, statblockSenses, statblockSpeeds, statblockStatRows, statblockVulnerabilities,
 } from '../../../../src/engine/sheet';
@@ -181,5 +181,22 @@ describe('hit point fields', () => {
         expect(evaluateHpFormula('abc12x')).toBe('12');
         expect(evaluateHpFormula('')).toBe('');
         expect(evaluateHpFormula(null)).toBe('');
+    });
+});
+
+describe('play sheet helpers', () => {
+    it('passive Perception adds 10 and 5 for Advantage', () => {
+        expect(passivePerception({ skills: { perception: { bonus: 3 } } })).toBe(13);
+        expect(passivePerception({ skills: { perception: { bonus: 3, adv: true } } })).toBe(18);
+        expect(passivePerception({ skills: { perception: { bonus: 3, adv: true, dis: true } } })).toBe(13);
+        expect(passivePerception({ skills: {} })).toBeNull();
+    });
+
+    it('an activity costs its first resource the character can spend', () => {
+        const char = { resources: [{ id: 'rage', quantity: 4 }, { id: 'sorceryPoints', quantity: 6 }] };
+        expect(activityCost({ resource: 'rage' }, char)).toEqual({ term: 'rage', cost: 1, resource: char.resources[0] });
+        expect(activityCost({ resource: '2 sorceryPoints' }, char)).toEqual({ term: '2 sorceryPoints', cost: 2, resource: char.resources[1] });
+        expect(activityCost({ resource: 'limited' }, char)).toEqual({ term: 'limited', cost: 1, resource: null });
+        expect(activityCost({}, char)).toBeNull();
     });
 });

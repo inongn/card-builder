@@ -220,3 +220,12 @@ export function resolveSaves(char: Obj, { localize }: SheetLocale): ProficiencyR
         };
     });
 }
+
+/** Passive Perception: 10 + the Perception bonus, +5 with Advantage, -5 with Disadvantage. `null` without the skill. */
+export function passivePerception(char: Obj): number | null {
+    const skill = ((char.skills ?? {}) as Record<string, Obj>).perception;
+    if (!skill || typeof skill.bonus !== 'number') return null;
+    const adv = !!skill.adv && !skill.dis;
+    const dis = !!skill.dis && !skill.adv;
+    return 10 + skill.bonus + (adv ? 5 : 0) - (dis ? 5 : 0);
+}

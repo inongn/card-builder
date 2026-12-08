@@ -32,6 +32,14 @@
     "actionsHeading": "Acciones",
     "featuresHeading": "Rasgos"
   },
+  "playSheet": {
+    "ac": "CA",
+    "proficiencyBonus": "Bon. Comp.",
+    "passivePerception": "Percepción Pasiva"
+  },
+  "playActions": {
+    "concentration": "Conc."
+  },
   "characterSheet": {
     "current": "Actual",
     "max": "Máx",
