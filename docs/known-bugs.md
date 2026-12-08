@@ -12,7 +12,6 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 | 4 | Features that regain uses by spending something else are text only (Arcane Recovery, Font of Inspiration, Sorcerous Restoration, Natural Recovery and similar). | Play sheet resource tracking. | No restore-resource payload exists. |
 | 5 | Languages are not modelled: Thieves' Cant and Telepathic Utterance are traits only. | Rogue, Psion. | |
 | 6 | Wizard spellbook features are text only: Ritual Adept, Memorize Spell, the school Savants. | Wizard. | No spellbook model. |
-
 | 6a | On compact/medium widths the redesign moved the Free Action and Other Actions groups (for example Mending, cast time 1 minute) into a "Features" tab, away from the other activity groups. On expanded widths they are still in the Actions pane. The tab holds no features, only those groups. | Play, phone and tablet. | Changes the information architecture (grouping by activity time on one surface). Fix: keep every activity group in the Actions tab; decide what, if anything, the third tab holds. |
 
 ## Builder
