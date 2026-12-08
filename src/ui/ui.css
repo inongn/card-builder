@@ -4,11 +4,12 @@
 
 /* ── App shell ─────────────────────────────────────────────────────── */
 
-/* Every view except print sits on the M3 surface colour (print keeps the page it always had). */
+/* Every view except print sits on the M3 surface colour (print keeps the page it always had). mdui's top app bar pads the body by
+   its own height, so the shell fills what is left of the viewport: a full 100vh here would make every page scroll by the bar's height. */
 .app-container--surface {
   background-color: rgb(var(--mdui-color-surface));
   color: rgb(var(--mdui-color-on-surface));
-  min-height: 100vh;
+  min-height: calc(100vh - var(--top-bar-height));
 }
 
 /* ── Top app bar ───────────────────────────────────────────────────── */

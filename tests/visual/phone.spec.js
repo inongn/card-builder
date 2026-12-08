@@ -38,11 +38,16 @@ test.describe('phone light en (Pixel 7)', () => {
     await gotoApp(page, { theme: true });
     await openCharacter(page, MOON_DRUID);
     await page.locator('mdui-tab[value="allies"]').click();
+    // Park the pointer off the tabs and cards so no hover state layer ends up in the shots
+    await page.mouse.move(0, 0);
+    await page.locator('mdui-tab[value="allies"]').evaluate(el => el.blur());
     await settle(page);
     await shot(page, 'play-druid-allies-viewport');
     // A companion and a wild shape open: the save line shows only on the form
     await page.locator('.ally-card__head').nth(0).click();
     await page.locator('.ally-card__head').nth(1).click();
+    await page.mouse.move(0, 0);
+    await page.locator('.ally-card__head').nth(1).evaluate(el => el.blur());
     await settle(page);
     await fullShot(page, 'play-druid-allies-open-full');
   });
