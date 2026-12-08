@@ -4,18 +4,12 @@ import { createStore, useStoreSelector } from './store';
 
 export const KEYS = {
     sampleCharactersEnabled: 'sample_characters_enabled',
-    printOrientation: 'print_orientation',
-    /** Pre-orientation key: 'compact' (landscape) or 'ultra-compact' (portrait). Read as a fallback, never written. */
-    legacyPrintLayoutMode: 'print_layout_mode',
     sampleState: 'sample_state',
     extractedColorPrefix: 'extracted_color_',
 } as const;
 
-export type PrintOrientation = 'landscape' | 'portrait';
-
 export interface Preferences {
     sampleCharactersEnabled: boolean;
-    printOrientation: PrintOrientation;
 }
 
 /** Per-sample state that used to be written into the persisted sample copies. Samples themselves are not stored. */
@@ -31,7 +25,6 @@ export interface PreferencesStore {
     get(): Preferences;
     subscribe(listener: () => void): () => void;
     setSampleCharactersEnabled(value: boolean): void;
-    setPrintOrientation(value: PrintOrientation): void;
     getSampleState(): SampleState | null;
     setSampleState(state: SampleState): void;
     getExtractedColor(url: string): string | null;
@@ -54,16 +47,9 @@ function readSampleState(raw: string | null): SampleState | null {
     }
 }
 
-function readOrientation(storage: SafeStorage): PrintOrientation {
-    const stored = storage.get(KEYS.printOrientation);
-    if (stored === 'landscape' || stored === 'portrait') return stored;
-    return storage.get(KEYS.legacyPrintLayoutMode) === 'ultra-compact' ? 'portrait' : 'landscape';
-}
-
 export function createPreferences(storage: SafeStorage): PreferencesStore {
     const read = (): Preferences => ({
         sampleCharactersEnabled: storage.get(KEYS.sampleCharactersEnabled) === 'true',
-        printOrientation: readOrientation(storage),
     });
     const store = createStore<Preferences>(read());
     const colors = new Map<string, string>();
@@ -77,7 +63,6 @@ export function createPreferences(storage: SafeStorage): PreferencesStore {
         get: store.getState,
         subscribe: store.subscribe,
         setSampleCharactersEnabled: v => patch(KEYS.sampleCharactersEnabled, String(v), { sampleCharactersEnabled: v }),
-        setPrintOrientation: v => patch(KEYS.printOrientation, v, { printOrientation: v }),
         getSampleState: () => readSampleState(storage.get(KEYS.sampleState)),
         setSampleState: state => { storage.set(KEYS.sampleState, JSON.stringify(state)); },
         getExtractedColor(url) {

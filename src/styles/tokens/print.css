@@ -3,8 +3,6 @@
 :root {
   /* Page geometry (US Letter) */
   --print-page-margin: 0.25in;
-  --print-landscape-w: 11in;
-  --print-landscape-h: 8.5in;
   --print-portrait-w: 8.5in;
   --print-portrait-h: 11in;
 
@@ -29,8 +27,12 @@
   --print-fs-heading: 0.7rem;
   --print-fs-stat: 0.95rem;
   --print-fs-title: 1.05rem;
-  --print-fs-card: 0.8rem;
-  --print-fs-card-lg: 0.9rem;
+  /* The sheet: header band and the activity flow */
+  --print-fs-name: 1.25rem;
+  --print-fs-ability: 1rem;
+  --print-fs-small: 0.69rem;
+  --print-fs-flow: 0.72rem;
+  --print-lh-flow: 1.22;
   --print-lh-tight: 1.25;
   --print-lh-body: 1.3;
   --print-tracking-label: 0.04em;
@@ -41,12 +43,12 @@
   --print-gap-2: var(--space-1);
   --print-gap-3: var(--space-1-5);
   --print-row-pad: 1px 4px;
-  --print-slot-pad: 8px 10px;
+  --print-flow-gap: var(--space-3);
 
   /* Shape & icons */
   --print-radius: var(--space-1-5);
-  --print-radius-card: 12px;
   --print-icon-size: 12px;
   --print-icon-size-sm: 10px;
+  --print-tick-size: 8px;
   --print-preview-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }

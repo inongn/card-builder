@@ -18,21 +18,16 @@ const make = (seed: Record<string, string> = {}) => {
 
 describe('preferences', () => {
   it('has the defaults', () => {
-    expect(make().prefs.get()).toEqual({ sampleCharactersEnabled: false, printOrientation: 'landscape' });
+    expect(make().prefs.get()).toEqual({ sampleCharactersEnabled: false });
   });
 
-  it('reads the persisted values and maps the pre-orientation print layout key', () => {
-    expect(make({ sample_characters_enabled: 'true', print_orientation: 'portrait' }).prefs.get())
-      .toEqual({ sampleCharactersEnabled: true, printOrientation: 'portrait' });
-    expect(make({ print_layout_mode: 'ultra-compact' }).prefs.get().printOrientation).toBe('portrait');
-    expect(make({ print_layout_mode: 'compact' }).prefs.get().printOrientation).toBe('landscape');
-    // The new key wins over the old one.
-    expect(make({ print_layout_mode: 'ultra-compact', print_orientation: 'landscape' }).prefs.get().printOrientation).toBe('landscape');
+  it('reads the persisted values', () => {
+    expect(make({ sample_characters_enabled: 'true' }).prefs.get()).toEqual({ sampleCharactersEnabled: true });
   });
 
   it('ignores unknown values', () => {
-    const { prefs } = make({ print_orientation: 'huge', print_layout_mode: 'huge', sample_characters_enabled: 'yes' });
-    expect(prefs.get()).toEqual({ sampleCharactersEnabled: false, printOrientation: 'landscape' });
+    const { prefs } = make({ sample_characters_enabled: 'yes' });
+    expect(prefs.get()).toEqual({ sampleCharactersEnabled: false });
   });
 
   it('writes the same string formats, updates state and notifies', () => {
@@ -40,12 +35,9 @@ describe('preferences', () => {
     const fn = vi.fn();
     prefs.subscribe(fn);
     prefs.setSampleCharactersEnabled(true);
-    prefs.setPrintOrientation('portrait');
     expect(mem.getItem(KEYS.sampleCharactersEnabled)).toBe('true');
-    expect(mem.getItem(KEYS.printOrientation)).toBe('portrait');
-    expect(mem.getItem(KEYS.legacyPrintLayoutMode)).toBeNull();
-    expect(prefs.get()).toEqual({ sampleCharactersEnabled: true, printOrientation: 'portrait' });
-    expect(fn).toHaveBeenCalledTimes(2);
+    expect(prefs.get()).toEqual({ sampleCharactersEnabled: true });
+    expect(fn).toHaveBeenCalledTimes(1);
   });
 
   it('stores extracted colours under the legacy key', () => {
@@ -59,9 +51,9 @@ describe('preferences', () => {
   it('degrades to memory when storage throws', () => {
     const bad: KeyValueStorage = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); }, removeItem() { throw new Error('x'); } };
     const prefs = createPreferences(createSafeStorage(bad));
-    expect(prefs.get().printOrientation).toBe('landscape');
-    prefs.setPrintOrientation('portrait');
-    expect(prefs.get().printOrientation).toBe('portrait');
+    expect(prefs.get().sampleCharactersEnabled).toBe(false);
+    prefs.setSampleCharactersEnabled(true);
+    expect(prefs.get().sampleCharactersEnabled).toBe(true);
     prefs.setExtractedColor('u', '#fff');
     expect(prefs.getExtractedColor('u')).toBe('#fff');
     prefs.setSampleState({ since: 's', lastPlayed: {}, removed: [] });

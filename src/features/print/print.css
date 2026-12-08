@@ -1,11 +1,9 @@
 /* Print screen and printed output (src/features/print/*). Everything here is in the `print` layer, so it wins over the app styles without !important.
    Tokens: styles/tokens/print.css. Physical units (in) live in --print-* properties only.
-   Page tree: .print-page-wrapper > .print-page (> .print-grid | .print-columns), each with a `--portrait` modifier for portrait.
-   Custom properties: --print-page-width/-height/-ratio (on the wrapper), --print-page-transform (set by PrintScreen, the preview scale),
-   --print-panel-gap (on .print-panel), --print-activity-slot-offset, --print-icon-line-height, --print-stat-hp-pad, --print-stat-label-line-height,
-   --print-stat-blank-height (on .print-sidebar), --print-row-skill-columns, --print-row-save-columns (on .print-list), --print-item-gap,
-   --print-qty-min-width, --print-recovery-min-width (on .print-item), --print-statblock-section-gap (on .statblock-card__fit).
-   Sections: visibility, pages, statblock pages, shared print primitives, activity sheet on paper, sidebar, portrait columns, global @media print. */
+   Page tree: .print-page-wrapper > .print-page > (.print-header | .print-continued) + .print-flow > .print-flow__column, or > .print-grid of statblocks.
+   Custom properties: --print-page-transform (set by PrintScreen, the preview scale), --print-ticks-per-row (set per resource),
+   --print-header-* (on .print-header), --print-statblock-section-gap (on .statblock-card__fit).
+   Sections: visibility, pages, statblock pages, shared print primitives, header band, activity flow, measuring page, global @media print. */
 
 /* ── Visibility ────────────────────────────────────────────────────── */
 
@@ -18,49 +16,39 @@
       and scaled through --print-page-transform. In print both collapse to exact page dimensions. ── */
 
 .print-page-wrapper {
-  --print-page-width: var(--print-landscape-w);
-  --print-page-height: var(--print-landscape-h);
-  --print-page-ratio: 11 / 8.5;
-
   position: relative;
   width: 100%;
-  max-width: var(--print-page-width);
+  max-width: var(--print-portrait-w);
   margin: 0 auto var(--space-5) auto;
-  aspect-ratio: var(--print-page-ratio);
-}
-
-.print-page-wrapper--portrait {
-  --print-page-width: var(--print-portrait-w);
-  --print-page-height: var(--print-portrait-h);
-  --print-page-ratio: 8.5 / 11;
+  aspect-ratio: 8.5 / 11;
 }
 
 .print-page {
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--print-page-width);
-  height: var(--print-page-height);
+  display: flex;
+  flex-direction: column;
+  gap: var(--print-gap-3);
+  width: var(--print-portrait-w);
+  height: var(--print-portrait-h);
   box-sizing: border-box;
   padding: var(--print-page-margin);
   overflow: hidden;
   transform-origin: top left;
   transform: var(--print-page-transform, none);
   background: var(--print-paper);
-  box-shadow: var(--print-preview-shadow);
-}
-
-.print-page--portrait {
-  display: flex;
-  flex-direction: column;
   color: var(--print-ink);
+  font-family: var(--print-font);
+  font-variation-settings: var(--print-font-width);
   line-height: var(--line-height-tight);
+  box-shadow: var(--print-preview-shadow);
 }
 
 @media print {
   .print-page-wrapper {
-    width: var(--print-page-width);
-    height: var(--print-page-height);
+    width: var(--print-portrait-w);
+    height: var(--print-portrait-h);
     max-width: none;
     margin: 0;
     aspect-ratio: auto;
@@ -82,85 +70,16 @@
   }
 }
 
-/* ── Grids of a page: statblocks (3 x 2), activity halves (2 x 1), portrait statblocks (2 x 3) ── */
+/* ── Statblock pages: up to six cards (2 x 3) ── */
 
 .print-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.print-grid--halves {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: 1fr;
-  gap: 0;
-}
-
-.print-grid--portrait {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
   flex: 1;
   min-height: 0;
-  height: auto;
-}
-
-/* Half-page frame: the sidebar panel on the left, activity sheets on the right and on overflow pages. Never scrolls, clips at the page edge. */
-.print-half {
-  grid-row: 1 / span 1;
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--print-slot-pad);
-  overflow: hidden;
-  border: var(--border-width-hairline) solid var(--print-rule);
-  border-radius: 0;
-  background: var(--print-paper);
-  color: rgb(var(--black));
-}
-
-.print-half--sidebar {
-  grid-column: 1;
-}
-
-/* Portrait page: sidebar + two activity columns (or two columns on an overflow page) */
-.print-columns {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1.5fr;
-  gap: var(--space-2);
-  flex: 1;
-  min-height: 0;
   overflow: hidden;
 }
-
-.print-columns--overflow {
-  grid-template-columns: 1fr 1fr;
-}
-
-.print-column {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.print-column--stack {
-  display: flex;
-  flex-direction: column;
-}
-
-/* A column that holds an activity sheet; PrintScreen measures its overflow */
-.print-activity-slot {
-  --print-activity-slot-offset: 3px;
-
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  margin-top: var(--print-activity-slot-offset);
-  overflow: hidden;
-}
-
-/* ── Statblock cards flattened to bordered boxes on paper ──────────── */
 
 .print-statblock-slot {
   display: flex;
@@ -234,9 +153,8 @@
   color: var(--print-ink-subtle);
 }
 
-/* ── Shared primitives: a section heading, rows separated by a hairline, body text ── */
+/* ── Shared primitive: a section heading, small caps with a hairline underneath ── */
 
-/* Section heading: small caps label with a hairline underneath */
 .print-heading {
   margin-bottom: var(--space-px);
   padding: 0 0 var(--space-px);
@@ -244,329 +162,320 @@
   font-size: var(--print-fs-heading);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--print-tracking-heading);
+  line-height: var(--print-lh-tight);
   text-transform: uppercase;
   color: var(--print-ink-muted);
 }
 
-.print-heading--section {
-  margin-top: var(--print-gap-2);
-}
+/* ── Header band (first page): identity + combat strip, abilities + resources, skills, info ── */
 
-/* Row: a plain line separated by a hairline, no card chrome */
-.print-item,
-.print-row,
-.activity-sheet-item--print {
-  border-bottom: var(--border-width-hairline) solid var(--print-rule-soft);
-}
+.print-header {
+  --print-header-ability-width: 58px;
+  --print-header-stat-min: 42px;
+  --print-header-blank-min: 58px;
+  --print-header-resource-recovery: 24px;
 
-.print-item:last-child,
-.print-row:last-child,
-.activity-sheet-item--print:last-child {
-  border-bottom: none;
-}
-
-/* Body text */
-.print-item__content,
-.print-row,
-.activity-sheet-content--print {
-  font-family: var(--print-font);
-  font-size: var(--print-fs-body);
-  font-variation-settings: var(--print-font-width);
-  line-height: var(--print-lh-body);
-  color: var(--print-ink);
-}
-
-/* Resource and activity icons: small, keep their colour */
-.print-item__icon mdui-icon,
-.activity-sheet-icon--print mdui-icon {
-  font-size: var(--print-icon-size);
-}
-
-/* ── Activity sheet on paper (ActivitySheet printMode) ─────────────── */
-
-.activity-sheet-container--print {
-  gap: var(--print-gap-3);
-}
-
-.activity-sheet-list--print {
-  gap: 0;
-}
-
-.activity-sheet-item--print {
-  display: block;
-  padding: var(--print-row-pad);
-  border-top: none;
-  border-right: none;
-  border-left: none;
-  border-radius: 0;
-  background: transparent;
-  /* no web hover transition */
-  transition: none;
-}
-
-/* No hover highlight on paper */
-.activity-sheet-item--print:hover {
-  border-color: transparent;
-  border-bottom-color: var(--print-rule-soft);
-}
-
-.activity-sheet-icon--print {
-  --print-icon-line-height: 0.9;
-
-  margin-top: 0;
-  margin-right: var(--print-gap-3);
-  line-height: var(--print-icon-line-height);
-}
-
-.activity-sheet-line--print em {
-  color: var(--print-ink-emphasis);
-}
-
-/* ── Sidebar: identity, combat and HP boxes, skills, saves, info, traits ── */
-
-.print-sidebar,
-.print-panel__main {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  height: 100%;
-  overflow: hidden;
+  gap: var(--print-gap-3);
+  flex-shrink: 0;
 }
 
-/* Panel on the first landscape page: sidebar 1fr | activities 2fr */
-.print-panel {
-  --print-panel-gap: 0.1in;
-
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: var(--print-panel-gap);
-  align-items: start;
-  height: 100%;
-  overflow: hidden;
+.print-header__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--print-gap-3);
+  border-bottom: var(--border-width-thick) solid var(--print-ink);
 }
 
-.print-panel__main {
-  padding-left: var(--print-panel-gap);
-  border-left: var(--border-width-hairline) solid var(--print-rule-soft);
+.print-header__identity {
+  min-width: 0;
 }
 
-.print-sidebar {
-  --print-stat-hp-pad: 3px;
-  --print-stat-label-line-height: 1.1;
-  --print-stat-blank-height: 20px;
-}
-
-.print-sidebar__identity {
-  margin-bottom: var(--print-gap-2);
-}
-
-.print-sidebar__name {
-  font-size: var(--print-fs-title);
+.print-header__name {
+  font-size: var(--print-fs-name);
   font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
-  color: var(--print-ink);
+  line-height: var(--line-height-none);
 }
 
-.print-sidebar__subtitle {
-  margin-top: var(--space-px);
-  font-size: var(--print-fs-body);
+.print-header__subtitle {
+  margin-top: var(--print-gap-1);
+  font-size: var(--print-fs-small);
   font-style: italic;
   color: var(--print-ink-muted);
 }
 
-.print-sidebar__subtitle-extra {
-  color: var(--print-ink-subtle);
+.print-header__strip,
+.print-header__hp,
+.print-header__abilities {
+  display: flex;
+  gap: var(--print-gap-3);
 }
 
-/* Combat and HP boxes */
-.print-sidebar__combat,
-.print-sidebar__hp {
-  display: grid;
-  gap: var(--print-gap-2);
-  margin-bottom: var(--print-gap-1);
-}
-
-.print-sidebar__combat {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.print-sidebar__hp {
-  grid-template-columns: auto 1fr 1fr;
-}
-
-.print-stat {
+.print-header__stat,
+.print-header__ability {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: var(--border-width-hairline) solid var(--print-rule);
-  border-radius: var(--print-radius);
-  background: var(--print-paper);
-}
-
-.print-stat--combat {
   justify-content: center;
-  padding: var(--space-px) var(--print-gap-1);
-}
-
-.print-stat--hp {
-  justify-content: center;
-  padding: var(--print-stat-hp-pad) var(--print-gap-3);
-}
-
-.print-stat--input {
-  justify-content: flex-start;
+  min-width: var(--print-header-stat-min);
   padding: var(--print-gap-1) var(--print-gap-2);
+  border: var(--border-width-hairline) solid var(--print-rule-strong);
+  border-radius: var(--print-radius);
+  text-align: center;
 }
 
-.print-stat__label {
+/* HP: max, then write-in Current and Temp, as one box */
+.print-header__hp {
+  gap: 0;
+  border: var(--border-width-hairline) solid var(--print-rule-strong);
+  border-radius: var(--print-radius);
+}
+
+.print-header__hp .print-header__stat {
+  border: none;
+  border-radius: 0;
+}
+
+.print-header__stat--wide {
+  min-width: var(--print-header-blank-min);
+  border-left: var(--border-width-hairline) solid var(--print-rule-soft);
+}
+
+.print-header__label {
   font-size: var(--print-fs-label);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
   letter-spacing: var(--print-tracking-label);
-  line-height: var(--print-stat-label-line-height);
+  line-height: var(--print-lh-tight);
   text-transform: uppercase;
-  color: var(--print-ink-subtle);
+  white-space: nowrap;
+  color: var(--print-ink-muted);
 }
 
-.print-stat__value {
+.print-header__value {
   display: flex;
   align-items: center;
   gap: var(--print-gap-1);
-  font-size: var(--print-fs-stat);
+  font-size: var(--print-fs-ability);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
-  color: var(--print-ink);
 }
 
-.print-stat__blank {
-  width: 100%;
-  height: var(--print-stat-blank-height);
-  margin-bottom: var(--print-gap-1);
-  border-bottom: var(--border-width-hairline) solid var(--print-rule-strong);
-}
-
-/* Skill and save lists */
-.print-list {
-  --print-row-skill-columns: 18px 8px 14px 1fr;
-  --print-row-save-columns: 10px 15px 1fr;
-
+.print-header__middle {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin-bottom: var(--print-gap-1);
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-.print-row {
-  display: grid;
-  align-items: center;
-  gap: var(--print-gap-2);
-  padding: var(--space-px) var(--print-gap-1);
-  line-height: var(--print-lh-tight);
+.print-header__ability {
+  width: var(--print-header-ability-width);
+  min-width: 0;
+  padding: var(--print-gap-1) 0 0;
 }
 
-.print-row--skill {
-  grid-template-columns: var(--print-row-skill-columns);
-}
-
-.print-row--save {
-  grid-template-columns: var(--print-row-save-columns);
-}
-
-.print-row__stat {
+.print-header__score {
   font-size: var(--print-fs-label);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--print-tracking-label);
-  color: var(--print-ink-subtle);
+  color: var(--print-ink-muted);
 }
 
-.print-row__bonus {
-  font-weight: var(--font-weight-bold);
-  text-align: right;
-  color: var(--print-ink);
-}
-
-.print-row__name {
+.print-header__save {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--print-gap-1);
+  align-self: stretch;
+  margin-top: var(--print-gap-1);
+  padding: var(--space-px) 0;
+  border-top: var(--border-width-hairline) solid var(--print-rule-soft);
+  font-size: var(--print-fs-small);
 }
 
-.print-row__name .adv-dis-indicator {
-  height: var(--space-3);
-}
-
-.print-row__icon {
+.print-header__prof {
+  flex-shrink: 0;
   font-size: var(--print-icon-size-sm);
   color: var(--print-ink-muted);
 }
 
-/* Item rows (resources, traits, info) */
-.print-item {
-  --print-item-gap: 5px;
-  --print-qty-min-width: 12px;
-  --print-recovery-min-width: 18px;
-
-  display: flex;
-  align-items: flex-start;
-  gap: var(--print-item-gap);
-  padding: var(--print-row-pad);
-  background: transparent;
-  transition: none;
+.print-header__resources {
+  flex: 1;
+  min-width: 0;
 }
 
-.print-item__icon {
+.print-header__resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-2-5);
+}
+
+.print-header__resource,
+.print-header__skill {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: var(--space-px);
-}
-
-.print-item__content {
-  flex: 1;
-}
-
-.print-item__line {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
   gap: var(--print-gap-2);
-}
-
-/* Resource: name left, quantity and recovery right */
-.print-item--resource .print-item__content {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--print-gap-3);
-  width: 100%;
-}
-
-.print-item__figures {
-  display: flex;
-  align-items: baseline;
-  gap: var(--print-gap-1);
-  flex-shrink: 0;
-  margin-left: auto;
-}
-
-.print-item__qty,
-.print-item__recovery {
-  display: inline-block;
-  flex-shrink: 0;
-  font-size: var(--print-fs-body);
-  font-weight: var(--font-weight-bold);
-  text-align: center;
+  min-width: 0;
+  padding: var(--space-px) 0;
+  border-bottom: var(--border-width-hairline) solid var(--print-rule-soft);
+  font-size: var(--print-fs-small);
+  line-height: var(--print-lh-tight);
   white-space: nowrap;
 }
 
-.print-item__qty {
-  min-width: var(--print-qty-min-width);
-  color: var(--print-ink);
+.print-header__resource-icon {
+  flex-shrink: 0;
+  font-size: var(--print-icon-size);
 }
 
-.print-item__recovery {
-  min-width: var(--print-recovery-min-width);
-  color: var(--print-ink-muted);
+.print-header__resource-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+  white-space: normal;
+}
+
+/* One tick box per use; past ten uses they wrap like the play dots */
+.print-header__ticks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-0-5);
+  max-width: calc(var(--print-ticks-per-row) * (var(--print-tick-size) + var(--space-0-5)));
+}
+
+.print-header__tick {
+  width: var(--print-tick-size);
+  height: var(--print-tick-size);
+  box-sizing: border-box;
+  border: var(--border-width-hairline) solid var(--print-rule-strong);
+  border-radius: var(--space-0-5);
+}
+
+.print-header__recovery {
+  width: var(--print-header-resource-recovery);
+  font-size: var(--print-fs-label);
+  text-align: right;
+  color: var(--print-ink-subtle);
+}
+
+/* Six columns of three, read down each column */
+.print-header__skills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  column-gap: var(--space-2);
+}
+
+.print-header__bonus {
+  min-width: var(--space-4);
+  text-align: right;
+}
+
+.print-header__skill-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.print-header__skill .adv-dis-indicator,
+.print-header__save .adv-dis-indicator,
+.print-header__value .adv-dis-indicator {
+  height: var(--space-3);
+}
+
+.print-header__info {
+  font-size: var(--print-fs-small);
+  line-height: var(--print-lh-tight);
+}
+
+.print-header__info-item + .print-header__info-item::before {
+  content: " · ";
+  color: var(--print-ink-subtle);
+}
+
+/* Continuation pages: the character's name over the flow */
+.print-continued {
+  flex-shrink: 0;
+  padding-bottom: var(--print-gap-1);
+  border-bottom: var(--border-width-thick) solid var(--print-ink);
+  font-size: var(--print-fs-stat);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ── Activity flow: three columns, filled item by item (PrintScreen measures and packs them) ── */
+
+.print-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--print-flow-gap);
+  flex: 1;
+  min-height: 0;
+}
+
+.print-flow__column {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--print-fs-flow);
+  line-height: var(--print-lh-flow);
+}
+
+/* Padding, not margin, so measured heights add up exactly */
+.print-flow__heading {
+  margin-bottom: 0;
+  padding-top: var(--print-gap-3);
+}
+
+.print-flow__heading--first {
+  padding-top: 0;
+}
+
+.print-flow__cont {
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--print-ink-subtle);
+}
+
+.print-flow__item {
+  display: flow-root;
+  padding: var(--print-row-pad);
+  border-bottom: var(--border-width-hairline) solid var(--print-rule-soft);
+}
+
+.print-flow__item em {
+  color: var(--print-ink-emphasis);
+}
+
+/* What the activity costs, at the end of the name line */
+.print-flow__cost {
+  float: right;
+  margin-left: var(--print-gap-2);
+  font-size: var(--print-icon-size);
+  line-height: var(--print-lh-flow);
+}
+
+.print-flow__cost mdui-icon {
+  font-size: var(--print-icon-size);
+}
+
+.print-flow__extra {
+  padding-left: var(--space-2);
+}
+
+/* ── Measuring page: an unscaled continuation page PrintScreen measures blocks in. Never seen; it stays laid out in print
+      (hidden, zero height, so it adds no page) so a re-render while printing still packs the same way. ── */
+
+.print-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* ── Global @media print: printing the play screen or the print screen ── */
@@ -602,7 +511,7 @@
 
 @media print {
   @page {
-    size: letter landscape;
+    size: letter portrait;
     margin: 0;
   }
 
@@ -619,7 +528,9 @@
     background: var(--print-paper);
   }
 
-  /* mdui sets inline padding on the layout's main area (for the rail and drawers); only !important beats an inline style */
+  /* mdui sets inline padding on the layout's main area (for the rail and drawers) and on body (the top app bar's height,
+     which pushed the last sheet onto a blank extra page); only !important beats an inline style */
+  body,
   .app-main-layout {
     /* stylelint-disable-next-line declaration-no-important */
     padding: 0 !important;

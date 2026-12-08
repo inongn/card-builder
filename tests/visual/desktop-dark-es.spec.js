@@ -3,7 +3,7 @@ import { prepare, gotoApp, shot, fullShot, openCharacter, editFromPlay, openStep
 
 test.describe('desktop dark es', () => {
   test.beforeEach(async ({ page }) => {
-    await prepare(page, { locale: 'es', printLayoutMode: 'compact' });
+    await prepare(page, { locale: 'es' });
   });
 
   test('dashboard', async ({ page }) => {
@@ -30,6 +30,6 @@ test.describe('desktop dark es', () => {
     await gotoApp(page, { theme: true });
     await openCharacter(page, WIZARD);
     await printFromPlay(page);
-    await fullShot(page, 'print-screen-compact-wizard');
+    await fullShot(page, 'print-screen-wizard');
   });
 });

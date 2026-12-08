@@ -1,44 +1,43 @@
-import { useLayoutEffect, useReducer, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
-import { groupActivities, sortActivitiesByCategory } from '../../engine/sheet';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode, RefObject } from 'react';
+import { CATEGORY_LABEL_KEYS, CATEGORY_ORDER, groupActivities } from '../../engine/sheet';
+import type { TraitView } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { useCharacter } from '../../app/characterSession';
 import { navigateBack } from '../../app/navigation';
-import { preferences } from '../../app/preferences';
-import type { PrintOrientation } from '../../app/preferences';
 import type { Character } from '../../engine/build';
-import { LandscapeFirstPage, LandscapeOverflowPage, LandscapeStatblockPage } from './LandscapePages';
-import { initialPackState, packStep } from './packing';
-import type { PackState, Probe } from './packing';
+import { StatblockCard } from '../sheet/StatblockCard';
+import { useSheetView } from '../sheet/useSheetView';
+import { packFlow, pagesOf } from './flowPacking';
+import type { ColumnEntry, FlowBlock } from './flowPacking';
+import { PrintActivity, PrintTrait } from './PrintActivity';
+import { PrintHeader } from './PrintHeader';
 import { useDocumentTitle, useFontsReady } from './printHooks';
-import { PortraitFirstPage, PortraitOverflowPage, PortraitStatblockPage } from './PortraitPages';
 import 'mdui/components/button.js';
-import 'mdui/components/tooltip.js';
 import 'mdui/components/button-icon.js';
 
 type Obj = Record<string, unknown>;
 
-/** The page components that differ by orientation; the first page is chosen where it is rendered (its props differ). */
-const PAGES = {
-    landscape: { wrapperClass: 'print-page-wrapper', OverflowPage: LandscapeOverflowPage, StatblockPage: LandscapeStatblockPage },
-    portrait: { wrapperClass: 'print-page-wrapper print-page-wrapper--portrait', OverflowPage: PortraitOverflowPage, StatblockPage: PortraitStatblockPage },
-} as const;
-
-/** Page width in the screen preview: 11in @ 96 dpi. */
-const PREVIEW_PAGE_WIDTH = 1056;
-/** Portrait page width: 8.5in @ 96 dpi. */
-const PORTRAIT_PAGE_WIDTH = 816;
-/** Overflow below this many unscaled pixels is rounding noise. */
-const OVERFLOW_TOLERANCE = 2;
+/** Page width in the screen preview: 8.5in @ 96 dpi. */
+const PREVIEW_PAGE_WIDTH = 816;
+/** Activity columns per page. */
+const COLUMNS = 3;
+/** Statblock cards per page (2 x 3). */
+const STATBLOCKS_PER_PAGE = 6;
+/** Room left at the foot of every column, in page pixels, for rounding in the measurements. */
+const SLACK = 2;
 
 /** The page's preview scale, as the custom property the print stylesheet turns into a `transform` (print resets it). */
 const pageStyle = (scale: number): CSSProperties | undefined =>
     scale < 1 ? ({ '--print-page-transform': `scale(${scale})` } as CSSProperties) : undefined;
 
+/** One block of the activity flow: a group heading or an item, with what it renders. */
+interface Block { kind: 'heading' | 'item'; group: string; node: ReactNode }
+
 /**
- * Print view. This outer part owns what must survive a re-pack (orientation, fonts); `PrintPages` holds the packing
- * state and is keyed by everything that invalidates it (character, language, orientation, font metrics), so
- * a change starts packing afresh instead of resetting state during render.
+ * Print view: one portrait Letter sheet per character where it fits. The header band tops the first page; the
+ * activities (then the traits) flow through three columns, item by item, onto continuation pages when they must;
+ * allies' statblocks follow on pages of their own.
  */
 export const PrintScreen = () => {
     const char = useCharacter();
@@ -46,55 +45,82 @@ export const PrintScreen = () => {
     const { fontsReady, fontVersion } = useFontsReady();
     useDocumentTitle((char?.meta?.name as string | undefined)?.trim() || (char?.name as string | undefined)?.trim());
 
-    const [orientation, setOrientation] = useState<PrintOrientation>(() => preferences.get().printOrientation);
-    const portrait = orientation === 'portrait';
-    const handleToggleOrientation = () => {
-        const next = portrait ? 'landscape' : 'portrait';
-        setOrientation(next);
-        preferences.setPrintOrientation(next);
-    };
-
     const topBar = (
         <mdui-top-app-bar scroll-behavior="hide" variant="small">
             <mdui-button-icon icon="arrow_back" onClick={() => navigateBack('play')}></mdui-button-icon>
             <mdui-top-app-bar-title>Aspida</mdui-top-app-bar-title>
-            <mdui-tooltip content={portrait ? 'Switch to landscape layout' : 'Switch to portrait layout'}>
-                <mdui-button-icon
-                    icon={portrait ? 'crop_landscape' : 'crop_portrait'}
-                    onClick={handleToggleOrientation}
-                ></mdui-button-icon>
-            </mdui-tooltip>
             <mdui-button variant="filled" icon="print" onClick={() => window.print()}>Print</mdui-button>
         </mdui-top-app-bar>
     );
 
     const charId = String(char.id || char.meta?.name || 'char');
+    return <PrintPages key={`${charId}-${lang}-${fontVersion}`} char={char} topBar={topBar} fontsReady={fontsReady} />;
+};
+
+/** The flow's blocks: each category's heading and activities in sheet order, then the traits. */
+function useFlowBlocks(char: Character, traits: TraitView[]): Block[] {
+    const { t } = useLocale();
+    return useMemo(() => {
+        const groups = groupActivities((char.activities || []) as Obj[]);
+        const blocks: Block[] = [];
+        for (const key of CATEGORY_ORDER) {
+            if (groups[key].length === 0) continue;
+            const label = t(CATEGORY_LABEL_KEYS[key]);
+            blocks.push({ kind: 'heading', group: label, node: label });
+            groups[key].forEach((activity, i) => blocks.push({ kind: 'item', group: label, node: <PrintActivity key={`${String(activity.id || 'act')}-${i}`} activity={activity} char={char} /> }));
+        }
+        if (traits.length > 0) {
+            const label = t('compactPrint.traits');
+            blocks.push({ kind: 'heading', group: label, node: label });
+            traits.forEach((trait, i) => blocks.push({ kind: 'item', group: label, node: <PrintTrait key={trait.id || i} trait={trait} /> }));
+        }
+        return blocks;
+    }, [char, traits, t]);
+}
+
+const Heading = ({ label, first, cont }: { label: ReactNode; first: boolean; cont?: boolean }) => {
+    const { t } = useLocale();
     return (
-        <PrintPages
-            key={`${charId}-${lang}-${orientation}-${fontVersion}`}
-            char={char}
-            topBar={topBar}
-            orientation={orientation}
-            fontsReady={fontsReady}
-        />
+        <div className={first ? 'print-heading print-flow__heading print-flow__heading--first' : 'print-heading print-flow__heading'}>
+            {label}
+            {cont && <span className="print-flow__cont">{' '}{t('compactPrint.cont')}</span>}
+        </div>
     );
 };
 
-interface PrintPagesProps {
-    char: Character;
-    topBar: ReactNode;
-    orientation: PrintOrientation;
-    fontsReady: boolean;
-}
+/** A column of placed entries. */
+const Column = ({ entries, blocks, colRef }: { entries: ColumnEntry[] | undefined; blocks: Block[]; colRef?: RefObject<HTMLDivElement | null> }) => (
+    <div className="print-flow__column" ref={colRef}>
+        {(entries ?? []).map((entry, i) => {
+            if (entry.kind === 'cont') return <Heading key={`c${i}`} label={entry.group} first cont />;
+            const block = blocks[entry.index];
+            if (entry.kind === 'heading') return <Heading key={`h${entry.index}`} label={block.node} first={entry.first} />;
+            return <Fragment key={`i${entry.index}`}>{block.node}</Fragment>;
+        })}
+    </div>
+);
 
-const PrintPages = ({ char, topBar, orientation, fontsReady }: PrintPagesProps) => {
+/** The page box: a wrapper that reserves the page's place in the preview, and the page scaled inside it. */
+const Page = ({ style, children }: { style?: CSSProperties; children: ReactNode }) => (
+    <div className="print-page-wrapper">
+        <div className="print-page" style={style}>{children}</div>
+    </div>
+);
+
+const ContinuationHeader = ({ name }: { name: string }) => <div className="print-continued">{name}</div>;
+
+interface PrintPagesProps { char: Character; topBar: ReactNode; fontsReady: boolean }
+
+const PrintPages = ({ char, topBar, fontsReady }: PrintPagesProps) => {
+    const view = useSheetView(char);
+    const blocks = useFlowBlocks(char, view.traits);
     const containerRef = useRef<HTMLDivElement>(null);
-    const activitySlotRef = useRef<HTMLDivElement | null>(null);
-    const overflowSlotRefs = useRef<Array<HTMLDivElement | null>>([]);
-    const leftColRef = useRef<HTMLDivElement | null>(null);
+    const firstColRef = useRef<HTMLDivElement>(null);
+    const measureRef = useRef<HTMLDivElement>(null);
+    const measureColRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
-
-    const portrait = orientation === 'portrait';
+    const [columns, setColumns] = useState<ColumnEntry[][] | null>(null);
+    const name = String((char.meta as Obj | undefined)?.name ?? '');
 
     // Scale the print preview to fit the screen width synchronously before paint
     useLayoutEffect(() => {
@@ -110,116 +136,81 @@ const PrintPages = ({ char, topBar, orientation, fontsReady }: PrintPagesProps) 
         return () => observer.disconnect();
     }, []);
 
-    // Iterative bin packing: render, measure the slots, let `packStep` move overflowing activities on, repeat.
-    const [pack, measured] = useReducer(
-        (state: PackState, next: { probe: Probe; activities: Obj[] }) =>
-            packStep(state, next.activities, next.probe, orientation),
-        initialPackState,
-    );
-    const { slots: activitySlots, placement: col1Placement } = pack;
-
+    // Measure every block once in the hidden, unscaled continuation page, then pack the columns.
     useLayoutEffect(() => {
-        if (!fontsReady) return;
-
-        // Overflow past the slot's bottom edge, in unscaled page pixels. The portrait page is shown at a different scale.
-        const effectiveScale = (portrait && scale < 1 ? Math.min(1, scale * PREVIEW_PAGE_WIDTH / PORTRAIT_PAGE_WIDTH) : scale) || 1;
-        const itemsOf = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>('.activity-sheet-item'));
-        const firstOverflow = (el: HTMLElement, items: HTMLElement[]) => {
-            const bottom = el.getBoundingClientRect().bottom;
-            return items.findIndex(item => (item.getBoundingClientRect().bottom - bottom) / effectiveScale > OVERFLOW_TOLERANCE);
-        };
-
-        const leftCol = leftColRef.current;
-        const col2 = activitySlotRef.current;
-        const col3 = overflowSlotRefs.current[0];
-        const lastSlot = pack.slots ? pack.slots.length - 1 : 0;
-        const slotEl = lastSlot === 0 ? col2 : overflowSlotRefs.current[lastSlot - 1];
-
-        let slot: Probe['slot'] = null;
-        if (slotEl) {
-            const items = itemsOf(slotEl);
-            const overflowIdx = firstOverflow(slotEl, items);
-            const group = overflowIdx === -1 ? null : items[overflowIdx].closest<HTMLElement>('.aside-card-group');
-            let range: { start: number; end: number } | null = null;
-            if (group) {
-                const groupItems = itemsOf(group);
-                const start = items.indexOf(groupItems[0]);
-                range = { start, end: start + groupItems.length - 1 };
+        const measure = measureRef.current;
+        const measureCol = measureColRef.current;
+        const firstCol = firstColRef.current;
+        if (!fontsReady || !measure || !measureCol || !firstCol) return;
+        const height = (el: Element | null | undefined) => (el ? el.getBoundingClientRect().height : 0);
+        const children = Array.from(measureCol.children);
+        const flow: FlowBlock[] = [];
+        let c = 0;
+        for (const block of blocks) {
+            if (block.kind === 'heading') {
+                flow.push({ kind: 'heading', group: block.group, height: height(children[c]), firstHeight: height(children[c + 1]) });
+                c += 2;
+            } else {
+                flow.push({ kind: 'item', group: block.group, height: height(children[c]) });
+                c += 1;
             }
-            slot = { itemCount: items.length, overflowIdx, group: range };
         }
+        const contHeight = height(measure.querySelector('.print-flow__probe-cont'));
+        // Column heights are layout sizes, unaffected by the preview's scale transform
+        const otherPages = measureCol.clientHeight - SLACK;
+        const firstPage = firstCol.clientHeight - SLACK;
+        setColumns(packFlow(flow, { firstPage, otherPages, columns: COLUMNS, contHeight }));
+    }, [blocks, fontsReady]);
 
-        measured({
-            activities: char.activities || [],
-            probe: {
-                col1Overflows: !!leftCol && leftCol.scrollHeight > leftCol.clientHeight + OVERFLOW_TOLERANCE,
-                ideal: col2 && col3 ? { col2Over: firstOverflow(col2, itemsOf(col2)) !== -1, col3Over: firstOverflow(col3, itemsOf(col3)) !== -1 } : null,
-                slot,
-            },
-        });
-    }, [char, pack, portrait, fontsReady, scale]);
-
-    // Slot 0 and 1 sit on the first page (columns 2 and 3 in portrait, the right half of the page in landscape);
-    // every later slot goes to continuation pages, two per page.
-    const slots = activitySlots ?? [sortActivitiesByCategory(char.activities || [])];
-    const overflowPages: Array<[Obj[] | undefined, Obj[] | undefined]> = [];
-    for (let i = 2; i < slots.length; i += 2) overflowPages.push([slots[i], slots[i + 1]]);
+    const pages = pagesOf(columns ?? [], COLUMNS);
     const statblocks = (char.statblocks || []).map(sb => ({ ...sb, _isStatblock: true }));
-    const statblockChunks: Obj[][] = [];
-    for (let i = 0; i < statblocks.length; i += 6) statblockChunks.push(statblocks.slice(i, i + 6));
-
-    // The portrait page is narrower, so the same preview width scales it less.
-    const pageCss = pageStyle(portrait && scale < 1 ? Math.min(1, scale * PREVIEW_PAGE_WIDTH / PORTRAIT_PAGE_WIDTH) : scale);
-    const grouped = (list: Obj[] | undefined) => (list ? groupActivities(list) : null);
-    const { wrapperClass, OverflowPage, StatblockPage } = PAGES[orientation];
+    const statblockPages = pagesOf(statblocks, STATBLOCKS_PER_PAGE).filter(p => p.length > 0);
+    const css = pageStyle(scale);
 
     return (
         <div className="container print-screen">
-            {portrait && <style>{'@media print { @page { size: letter portrait; margin: 0; } }'}</style>}
             {topBar}
             <div className="content print-content print-mode" ref={containerRef}>
-                <div className={wrapperClass}>
-                    {portrait ? (
-                        <PortraitFirstPage
-                            char={char}
-                            style={pageCss}
-                            col2Ref={activitySlotRef}
-                            col3Ref={el => { overflowSlotRefs.current[0] = el; }}
-                            col2Activities={groupActivities(slots[0] || [])}
-                            col3Activities={grouped(slots[1])}
-                        />
-                    ) : (
-                        <LandscapeFirstPage
-                            char={char}
-                            style={pageCss}
-                            leftColRef={leftColRef}
-                            activitySlotRef={activitySlotRef}
-                            page1OverflowRef={el => { overflowSlotRefs.current[0] = el; }}
-                            groupedActivities={groupActivities(slots[0] || [])}
-                            page1OverflowActivities={grouped(slots[1])}
-                            showResourcesInCol1={col1Placement.resources}
-                            showTraitsInCol1={col1Placement.traits}
-                        />
-                    )}
+                {/* Measuring page, first so the last page wrapper stays the last child: a continuation page whose first column holds every block, each heading twice
+                    (after content, and at the top of a column), plus a "continued" heading. Never printed. */}
+                <div className="print-measure" aria-hidden="true" ref={measureRef}>
+                    <div className="print-page">
+                        <ContinuationHeader name={name} />
+                        <div className="print-flow">
+                            <div className="print-flow__column" ref={measureColRef}>
+                                {blocks.map((block, i) => (block.kind === 'heading'
+                                    ? [<Heading key={`h${i}`} label={block.node} first={false} />, <Heading key={`f${i}`} label={block.node} first />]
+                                    : <Fragment key={`i${i}`}>{block.node}</Fragment>))}
+                            </div>
+                            <div className="print-flow__column">
+                                <div className="print-flow__probe-cont"><Heading label={blocks[0]?.group ?? ''} first cont /></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                {overflowPages.map(([left, right], pageIdx) => (
-                    <div key={pageIdx} className={wrapperClass}>
-                        <OverflowPage
-                            char={char}
-                            style={pageCss}
-                            leftRef={el => { overflowSlotRefs.current[1 + pageIdx * 2] = el; }}
-                            rightRef={el => { overflowSlotRefs.current[2 + pageIdx * 2] = el; }}
-                            leftActivities={grouped(left)}
-                            rightActivities={grouped(right)}
-                        />
-                    </div>
+                {pages.map((cols, p) => (
+                    <Page key={p} style={css}>
+                        {p === 0 ? <PrintHeader char={char} view={view} /> : <ContinuationHeader name={name} />}
+                        <div className="print-flow">
+                            {Array.from({ length: COLUMNS }, (_, i) => (
+                                <Column key={i} entries={cols[i]} blocks={blocks} colRef={p === 0 && i === 0 ? firstColRef : undefined} />
+                            ))}
+                        </div>
+                    </Page>
                 ))}
-                {statblockChunks.map((chunk, idx) => (
-                    <div key={`sb-${idx}`} className={wrapperClass}>
-                        <StatblockPage statblocks={chunk} style={pageCss} char={char} />
-                    </div>
+                {statblockPages.map((chunk, idx) => (
+                    <Page key={`sb-${idx}`} style={css}>
+                        <div className="print-grid">
+                            {chunk.map((card, i) => (
+                                <div key={i} className="print-statblock-slot">
+                                    <StatblockCard statblock={card} char={char} />
+                                </div>
+                            ))}
+                        </div>
+                    </Page>
                 ))}
             </div>
         </div>
     );
 };
+

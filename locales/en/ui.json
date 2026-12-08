@@ -76,18 +76,20 @@
     "reactions": "Reactions"
   },
   "compactPrint": {
-    "hp": "HP",
     "current": "Current",
     "temp": "Temp",
     "resources": "Resources",
     "skills": "Skills",
-    "savingThrows": "Saving Throws",
-    "info": "Info",
     "traits": "Traits",
     "initiative": "Initiative",
-    "armor": "Armor",
     "speed": "Speed",
-    "lv": "Lv."
+    "lv": "Lv.",
+    "hpMax": "HP max",
+    "ac": "AC",
+    "prof": "Prof.",
+    "passivePerception": "Passive Perc.",
+    "save": "save",
+    "cont": "cont."
   },
   "categories": {
     "companions": "Companions",
