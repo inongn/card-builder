@@ -95,4 +95,4 @@ Normalization candidates (component-local values, not on the token scale): `--pl
 - The DC chip is outlined (`.play-action__dc`), because it is a number to beat, not a roll.
 - The upcast is split from the text. It gets roll chips only when it adds dice, so "+1 Humanoid target" stays plain text. Print still uses `formatMechanic`, which is unchanged.
 - Not included yet: weapon mastery and versatile damage.
-- An area drops "each creature in" and "centered on you" ("5-ft Emanation"). A thrown weapon reads "5 ft or 20/60 ft". _Hit or Miss_ and _Miss_ outcomes go in the rider.
+- An area drops "each creature in" and "centered on you" ("5-ft Emanation"). A thrown weapon reads "5 ft or 20/60 ft". _Hit or Miss_ and _Miss_ outcomes go in the rider. The rider and target take only the unit short forms (ft, min, HP), not the print label short forms: labels keep their colon, and "Half damage" stays whole.

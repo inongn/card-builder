@@ -34,7 +34,7 @@ describe('formatMechanicParts (play screen)', () => {
         const twoRolls = { ...f.attack, mechanic: { ...f.attack.mechanic, hit: [f.attack.mechanic.hit, { type: 'damage', dice: { count: 1, sides: 8 }, damageType: 'fire' }] } };
         expect(parts(twoRolls).head?.rider).toBe('Plus 1d8 Fire.');
         const halfOnMiss = { ...f.attack, mechanic: { ...f.attack.mechanic, miss: { halfDamage: true } } };
-        expect(parts(halfOnMiss).head?.rider).toBe('_Miss_ Half damage.');
+        expect(parts(halfOnMiss).head?.rider).toBe('_Miss:_ Half damage.');
     });
 
     it('an emanation drops "centered on you"', () => {
@@ -55,7 +55,7 @@ describe('formatMechanicParts (play screen)', () => {
         expect(p.head).toEqual({
             bonus: null, save: { ability: 'DEX', dc: '15' }, dice: '8d6', damageTypes: ['fire'],
             target: '20-ft-radius Sphere within 60 ft',
-            rider: 'Each target is Prone. _Success_ Half.',
+            rider: 'Each target is Prone. _Success:_ Half damage.',
         });
         expect(parts(f.saveHalf, 'es').head?.save).toEqual({ ability: 'DES', dc: '15' });
     });

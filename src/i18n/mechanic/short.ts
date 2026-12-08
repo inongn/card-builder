@@ -53,6 +53,12 @@ const ES: readonly Rule[] = [
 
 const RULES: Record<string, readonly Rule[]> = { en: EN, es: ES };
 
+/** The unit rules alone ("feet" -> "ft", "Hit Points" -> "HP"): labels keep their colon and wording. For the play screen. */
+export function shortenUnits(text: string, lang: string): string {
+    const rules = (RULES[lang] ?? []).filter(([re]) => !re.source.includes('_'));
+    return rules.reduce<string>((out, [re, by]) => out.replace(re, by as never), text);
+}
+
 /** An ability name as the short labels abbreviate it ("Wisdom" -> "WIS", "Sabiduría" -> "SAB"). */
 export function shortAbility(name: string, lang: string): string {
     return (lang === 'es' ? ES_ABILITIES : EN_ABILITIES)[name] ?? name;

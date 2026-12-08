@@ -3,7 +3,7 @@ import type { ActivityInput, CharacterInput } from './describe';
 import type { MechanicIR, Payload, Translations } from './ir';
 import * as En from './render/en';
 import * as Es from './render/es';
-import { shortAbility, shortenMechanic } from './short';
+import { shortAbility, shortenUnits } from './short';
 
 const renderEn = En.renderMechanic;
 const renderEs = Es.renderMechanic;
@@ -84,7 +84,7 @@ function mechanicHead(ir: MechanicIR, r: Renderer, lang: string): MechanicHead |
     if (b.text || b.narrative || b.trigger || b.repeat || b.reliable) return null;
     const t = b.target;
     if (t && (t.text || t.inherit)) return null;
-    const short = (s: string) => shortenMechanic(s, lang);
+    const short = (s: string) => shortenUnits(s, lang);
     // "each creature in a 15-ft Emanation centered on you": the area alone says who is in it.
     // Reach, range or area, as short as the row allows: "5-ft Emanation" (centred on you goes without saying),
     // "20-ft-radius Sphere within 150 ft", "5 ft or 20/60 ft" for a thrown weapon.
