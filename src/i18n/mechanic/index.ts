@@ -1,8 +1,12 @@
 import { describeMechanic } from './describe';
 import type { ActivityInput, CharacterInput } from './describe';
-import type { MechanicIR, Translations } from './ir';
-import { attackReach as attackReachEn, diceLabel as diceLabelEn, durationSpan as durationSpanEn, renderMechanic as renderEn } from './render/en';
-import { attackReach as attackReachEs, diceLabel as diceLabelEs, durationSpan as durationSpanEs, renderMechanic as renderEs } from './render/es';
+import type { MechanicIR, Payload, Translations } from './ir';
+import * as En from './render/en';
+import * as Es from './render/es';
+import { shortAbility, shortenMechanic } from './short';
+
+const renderEn = En.renderMechanic;
+const renderEs = Es.renderMechanic;
 
 export { describeMechanic } from './describe';
 export type { ActivityInput, CharacterInput, DescribeOptions } from './describe';
@@ -40,33 +44,77 @@ export function formatMechanic(
     return locale === 'es' ? formatActivityMechanicEs(activity, characterData, translations) : formatActivityMechanic(activity, characterData, translations);
 }
 
-/** An attack with nothing but a to-hit bonus, one damage roll and a reach: the play screen shows it as one line. */
-export interface PlainAttack { bonus: string; dice: string; damageTypes: string[]; reach: string }
-
-/** An activity's mechanic split for the play screen: the text without its duration, the duration, and a plain attack. */
-export interface MechanicParts {
-    /** Markdown text (name in bold, as `formatMechanic`) without the duration; `''` when `attack` stands for it. */
-    text: string;
-    duration: { concentration: boolean; span: string } | null;
-    attack: PlainAttack | null;
+/**
+ * An attack or save reduced to what the play screen shows at a glance: the roll or the DC, one damage roll, its
+ * reach, range or target in short units, and any other effect as one short sentence.
+ */
+export interface MechanicHead {
+    /** Attack bonus (`+5`); null for a save. */
+    bonus: string | null;
+    /** Save: the ability abbreviated as the print sheet does (`WIS`, `SAB`) and the DC. */
+    save: { ability: string; dc: string } | null;
+    /** The damage roll (`1d8+3`); null when there is none (a save that only imposes a condition). */
+    dice: string | null;
+    damageTypes: string[];
+    /** Reach or range (`5 ft`, `150 ft`, `Touch`), or the target when it is more than one plain creature. */
+    target: string;
+    /** The other effects of a hit or a failed save, and a save's success outcome (Markdown); `''` when none. */
+    rider: string;
 }
 
-const RENDERERS = {
-    en: { renderMechanic: renderEn, attackReach: attackReachEn, diceLabel: diceLabelEn, durationSpan: durationSpanEn },
-    es: { renderMechanic: renderEs, attackReach: attackReachEs, diceLabel: diceLabelEs, durationSpan: durationSpanEs },
-};
+/** An activity's mechanic split for the play screen. */
+export interface MechanicParts {
+    /** Markdown text (name in bold, as `formatMechanic`) without the duration or the upcast; `''` when `head` stands for it. */
+    text: string;
+    duration: { concentration: boolean; span: string } | null;
+    head: MechanicHead | null;
+    /** The upcast clause (Markdown, with its label), and whether it holds a roll (extra dice) or only counts and sizes. */
+    upcast: { text: string; rollable: boolean } | null;
+}
 
-function plainAttack(ir: MechanicIR, r: (typeof RENDERERS)['en']): PlainAttack | null {
-    if (ir.body.kind !== 'single' || ir.extras.length > 0 || ir.upcast || ir.ritual) return null;
+const RENDERERS = { en: En, es: Es };
+type Renderer = typeof En | typeof Es;
+
+const simpleDamage = (p: Payload | undefined): p is Extract<Payload, { kind: 'damage' }> =>
+    !!p && p.kind === 'damage' && !!p.dice && !p.text && !p.timing && !p.extra;
+
+function mechanicHead(ir: MechanicIR, r: Renderer, lang: string): MechanicHead | null {
+    if (ir.body.kind !== 'single' || ir.extras.length > 0 || ir.ritual) return null;
     const b = ir.body.block;
-    const a = b.attack;
-    if (b.pattern !== 'attack' || !a || b.text || b.narrative || b.trigger || b.repeat || b.reliable) return null;
-    if (a.hitOrMiss || a.miss || a.crit || !a.hit || a.hit.length !== 1) return null;
+    if (b.text || b.narrative || b.trigger || b.repeat || b.reliable) return null;
     const t = b.target;
-    if (t && (t.text || t.filter || t.aoe || t.inherit || (t.count && t.count !== '1'))) return null;
-    const hit = a.hit[0];
-    if (hit.kind !== 'damage' || !hit.dice || hit.text || hit.timing || hit.extra || hit.duration) return null;
-    return { bonus: a.bonus, dice: r.diceLabel(hit.dice), damageTypes: hit.types, reach: r.attackReach(b) };
+    if (t && (t.text || t.inherit)) return null;
+    const short = (s: string) => shortenMechanic(s, lang);
+    // "each creature in a 15-ft Emanation centered on you": the area alone says who is in it.
+    const area = (s: string) => short(s).replace(lang === 'es' ? /^cada criatura en (una?|el|la) / : /^each creature in an? /, '');
+
+    if (b.pattern === 'attack' && b.attack) {
+        const a = b.attack;
+        if (a.hitOrMiss || a.miss || a.crit || !a.hit || (t && (t.filter || t.aoe || (t.count && t.count !== '1')))) return null;
+        const hit = a.hit[0];
+        if (!simpleDamage(hit)) return null;
+        return {
+            bonus: a.bonus, save: null, dice: r.diceLabel(hit.dice!), damageTypes: hit.types,
+            target: short(r.headTarget(b)), rider: short(r.headRider(a.hit.slice(1), b)),
+        };
+    }
+    if (b.pattern === 'save' && b.save) {
+        const s = b.save;
+        if (s.failureOrSuccess || !s.failure) return null;
+        // The first damage roll leads; a save whose damage is not first (or not a plain roll) keeps its text.
+        const first = s.failure.findIndex(p => p.kind === 'damage');
+        if (first > 0 || (first === 0 && !simpleDamage(s.failure[0]))) return null;
+        const hit = first === 0 ? s.failure[0] as Extract<Payload, { kind: 'damage' }> : undefined;
+        return {
+            bonus: null,
+            save: { ability: shortAbility(r.abilityLabel(s.ability), lang), dc: s.dc },
+            dice: hit ? r.diceLabel(hit.dice!) : null,
+            damageTypes: hit ? hit.types : [],
+            target: area(r.headTarget(b)),
+            rider: short(r.headRider(hit ? s.failure.slice(1) : s.failure, b)),
+        };
+    }
+    return null;
 }
 
 /** `formatMechanic` for the play screen: see `MechanicParts`. */
@@ -77,11 +125,16 @@ export function formatMechanicParts(
     translations?: Translations | null,
 ): MechanicParts {
     const es = locale === 'es';
+    const lang = es ? 'es' : 'en';
     const t = (translations && ((translations as { dataTranslations?: Translations }).dataTranslations || translations)) || {};
     const ir = describeMechanic(activity, characterData, es ? { translations: t } : { names: translations ?? null });
-    if (!ir) return { text: '', duration: null, attack: null };
-    const r = RENDERERS[es ? 'es' : 'en'];
+    if (!ir) return { text: '', duration: null, head: null, upcast: null };
+    const r = RENDERERS[lang];
+    // Rendering first: the Spanish renderer reads the activity's phrases from it.
+    const text = r.renderMechanic({ ...ir, duration: null, upcast: null });
     const duration = ir.duration ? { concentration: ir.duration.kind === 'concentration', span: r.durationSpan(ir.duration) } : null;
-    const attack = plainAttack(ir, r);
-    return { text: attack ? '' : r.renderMechanic({ ...ir, duration: null }), duration, attack };
+    const head = mechanicHead(ir, r, lang);
+    const u = ir.upcast;
+    const upcast = u ? { text: r.upcastText(u), rollable: u.kind === 'parts' && u.parts.every(p => p.kind === 'damage' || p.kind === 'healing') } : null;
+    return { text: head ? '' : text, duration, head, upcast };
 }

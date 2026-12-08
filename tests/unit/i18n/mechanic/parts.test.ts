@@ -13,18 +13,60 @@ const fog = {
 };
 
 describe('formatMechanicParts (play screen)', () => {
-    it('a plain attack becomes rolls and a reach, with no text', () => {
+    it('a plain attack becomes a head with rolls and a short reach, with no text', () => {
         expect(parts(f.attack)).toEqual({
-            text: '', duration: null,
-            attack: { bonus: '+5', dice: '1d8+3', damageTypes: ['piercing'], reach: 'reach 5 feet' },
+            text: '', duration: null, upcast: null,
+            head: { bonus: '+5', save: null, dice: '1d8+3', damageTypes: ['piercing'], target: '5 ft', rider: '' },
         });
-        expect(parts(f.attack, 'es').attack?.reach).toBe('alcance de 5 pies');
+        expect(parts(f.attack, 'es').head?.target).toBe('5 pies');
     });
 
-    it('an attack with more than one damage roll keeps its text', () => {
+    it('an attack keeps its other effects as a rider sentence', () => {
+        const whip = {
+            ...f.attack, range: '30 feet',
+            mechanic: {
+                ...f.attack.mechanic,
+                hit: [f.attack.mechanic.hit, { type: 'movement', movementType: 'forced', direction: 'pull', distance: 10 }],
+            },
+        };
+        expect(parts(whip).head?.rider).toBe('The target is pulled up to 10 ft closer.');
+        expect(parts(whip, 'es').head?.rider).toBe('El objetivo es atraído hasta 10 pies más cerca.');
+        const twoRolls = { ...f.attack, mechanic: { ...f.attack.mechanic, hit: [f.attack.mechanic.hit, { type: 'damage', dice: { count: 1, sides: 8 }, damageType: 'fire' }] } };
+        expect(parts(twoRolls).head?.rider).toBe('Plus 1d8 Fire.');
+    });
+
+    it('a save becomes a head with the abbreviated ability and DC, its area, and the rest as a rider', () => {
         const p = parts(f.saveHalf);
-        expect(p.attack).toBeNull();
-        expect(p.text).toBe(full(f.saveHalf));
+        expect(p.text).toBe('');
+        expect(p.head).toEqual({
+            bonus: null, save: { ability: 'DEX', dc: '15' }, dice: '8d6', damageTypes: ['fire'],
+            target: '20-ft-radius Sphere centered on a point within 60 ft',
+            rider: 'Each target is Prone. _Success_ Half.',
+        });
+        expect(parts(f.saveHalf, 'es').head?.save).toEqual({ ability: 'DES', dc: '15' });
+    });
+
+    it('anything else keeps its text, and its upcast comes apart', () => {
+        const p = parts(f.healingUpcast);
+        expect(p.head).toBeNull();
+        expect(p.text).not.toMatch(/Upcast/);
+        expect(p.upcast).toEqual({ text: '_Upcast:_ +1d8 healing.', rollable: true });
+        expect(full(f.healingUpcast)).toBe(`${p.text} ${p.upcast?.text}`);
+        expect(parts(f.auraSuccession).head).toBeNull();
+    });
+
+    it('an upcast that only adds targets is not a roll', () => {
+        const charm = {
+            id: 'charm', name: 'Charm', time: 'action', range: '30 feet', resource: 'level1SpellSlot',
+            mechanic: {
+                pattern: 'save', save: { ability: 'wis', dc: 15 }, target: { filter: ['humanoid'], range: '30 feet' },
+                failure: { type: 'condition', condition: 'charmed' },
+                upcast: { modifications: [{ path: 'target.count', add: 1 }] },
+            },
+        };
+        const p = parts(charm);
+        expect(p.head).toMatchObject({ save: { ability: 'WIS', dc: '15' }, dice: null, target: 'one humanoid within 30 ft' });
+        expect(p.upcast?.rollable).toBe(false);
     });
 
     it('splits the duration off the text', () => {

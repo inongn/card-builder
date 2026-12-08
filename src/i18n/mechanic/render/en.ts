@@ -1017,6 +1017,30 @@ export const diceLabel = (d: Parameters<typeof diceText>[0]): string => dice(d);
 /** How long an activity lasts, without its label: "1 hour" (concentration, "up to" dropped), "10 minutes". */
 export const durationSpan = (d: Duration): string => (d.kind === 'concentration' ? d.text : capitalize(d.text));
 
+/** Play screen: an attack or save block's range, or its target when it is more than one plain creature ("one humanoid within 30 feet"). */
+export function headTarget(b: Block): string {
+    const t = b.target;
+    if (b.save && t && (t.aoe || t.filter || (t.count && t.count !== '1'))) {
+        return formatTargetText(t, formatDistance(b.range), false, b.subject).replace(/^,\s*/, '');
+    }
+    const r = b.attack ? attackReach(b) : formatDistance(b.range);
+    return r.replace(/^(reach|range)\s+/i, '');
+}
+
+/** Play screen: the effects of an attack hit or a failed save besides its damage roll, and a save's success outcome. */
+export function headRider(list: PayloadList, b: Block): string {
+    // A second damage roll follows the first: "plus 1d8 Necrotic damage".
+    const f = list.length === 0 ? '' : `${list[0].kind === 'damage' ? 'plus ' : ''}${formatPayloadList(list, b.ctx)}`;
+    const success = b.save ? outcomeText(b.save.success, b.ctx, 'Success') : '';
+    return `${f ? `${capitalize(f)}.` : ''}${success}`.trim();
+}
+
+/** A save's ability as the text names it ("Wisdom"). */
+export const abilityLabel = (a: string): string => ABILITY_NAMES[a] || capitalize(a);
+
+/** The upcast clause on its own: "_Upcast:_ +1d6 Radiant damage." */
+export const upcastText = (u: UpcastLabel): string => `_Upcast:_ ${upcastLabel(u)}.`;
+
 function renderAttack(b: Block): string {
     const a = b.attack!;
     const rawClassif = a.classification;

@@ -27,7 +27,7 @@ export const LocaleContext = createContext<LocaleValue>({
   localize: (_id, _field, defaultVal) => defaultVal,
   translations: {},
   formatMechanic: () => '',
-  formatMechanicParts: () => ({ text: '', duration: null, attack: null }),
+  formatMechanicParts: () => ({ text: '', duration: null, head: null, upcast: null }),
   formatRecovery: (type) => type ?? '',
   term: (_kind, _key, fallback) => fallback,
 });

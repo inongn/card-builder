@@ -38,7 +38,8 @@
     "passivePerception": "Passive Perception"
   },
   "playActions": {
-    "concentration": "Conc."
+    "concentration": "Conc.",
+    "dc": "DC"
   },
   "characterSheet": {
     "current": "Current",

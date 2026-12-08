@@ -1094,6 +1094,30 @@ function renderAttack(b: Block, text: string): string {
         + `${outcomeText(a.miss, b.ctx, 'Fallo')}${crit ? ` _Crítico:_ ${capitalize(crit)}.` : ''}${trailing}`;
 }
 
+/** Pantalla de juego: el alcance de un bloque de ataque o salvación, o su objetivo cuando no es una sola criatura ("un humanoide a 30 pies"). */
+export function headTarget(b: Block): string {
+    const t = b.target;
+    if (b.save && t && (t.aoe || t.filter || (t.count && t.count !== '1'))) {
+        return formatTargetText(t, formatDistanceEs(b.range), false, b.subject.es).replace(/^,\s*/, '');
+    }
+    const r = b.attack ? attackReach(b) : formatDistanceEs(b.range);
+    return r.replace(/^alcance\s+(de\s+)?/i, '');
+}
+
+/** Pantalla de juego: los efectos de un impacto o una salvación fallida además de su tirada de daño, y el resultado del éxito. */
+export function headRider(list: PayloadList, b: Block): string {
+    // A second damage roll follows the first: "más 1d8 Necrotic damage".
+    const f = list.length === 0 ? '' : `${list[0].kind === 'damage' ? 'más ' : ''}${formatPayloadList(list, b.ctx)}`;
+    const success = b.save ? outcomeText(b.save.success, b.ctx, 'Éxito') : '';
+    return `${f ? `${capitalize(f)}.` : ''}${success}`.trim();
+}
+
+/** La característica de una salvación como la nombra el texto ("Sabiduría"). */
+export const abilityLabel = (a: string): string => ABILITY_NAMES_ES[a] || capitalize(a);
+
+/** La cláusula de nivel superior sola: "_Superior:_ +1d6 de daño radiante." */
+export const upcastText = (u: UpcastLabel): string => `_Superior:_ ${upcastLabel(u)}.`;
+
 function renderSave(b: Block, text: string): string {
     const s = b.save!;
     const ability = ABILITY_NAMES_ES[s.ability] || capitalize(s.ability);
