@@ -75,14 +75,13 @@
 /* ── Sheet (PlaySheet) ─────────────────────────────────────────────── */
 
 /* Compact and at a glance: vitals, resources, abilities with saves, skills, features. Two columns from expanded up.
-   Custom properties: --play-sheet-surface and --play-sheet-divider (cards and their inner rules); --play-sheet-hp-size, --play-sheet-hp-width,
+   Custom properties: --play-sheet-surface (cards and segments); --play-sheet-hp-size, --play-sheet-hp-width,
    --play-sheet-temp-width, --play-sheet-row (a skill or resource row), --play-sheet-prof-size, --play-sheet-recovery-width. */
 .play-sheet {
   --play-sheet-surface: var(--mdui-color-surface-container);
-  --play-sheet-divider: var(--border-width-hairline) solid rgb(var(--mdui-color-outline-variant));
   --play-sheet-hp-size: 2.25rem;
   --play-sheet-hp-width: 3.5em;
-  --play-sheet-temp-width: 2.5em;
+  --play-sheet-temp-width: 3em;
   --play-sheet-row: 1.75rem;
   --play-sheet-prof-size: 0.625rem;
   --play-sheet-recovery-width: 2.5rem;
@@ -133,60 +132,84 @@
   background-color: rgb(var(--play-sheet-surface));
 }
 
+/* A card split into segments 2dp apart, like the Actions list: inner corners small, outer corners large.
+   Custom property: --play-sheet-segment-corner (outer corners). */
+.play-sheet__segments {
+  --play-sheet-segment-corner: var(--shape-corner-large-increased);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.play-sheet__segment {
+  border-radius: var(--mdui-shape-corner-extra-small);
+  background-color: rgb(var(--play-sheet-surface));
+
+  &:first-child {
+    border-top-left-radius: var(--play-sheet-segment-corner);
+    border-top-right-radius: var(--play-sheet-segment-corner);
+  }
+
+  &:last-child {
+    border-bottom-left-radius: var(--play-sheet-segment-corner);
+    border-bottom-right-radius: var(--play-sheet-segment-corner);
+  }
+}
+
 .play-sheet__label {
   font: var(--type-label-small);
   letter-spacing: var(--tracking-label-small);
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
-/* Vitals: HP and Temp over a strip of AC, Initiative, Speed, Proficiency bonus and Passive Perception */
-.play-sheet__vitals {
-  padding: var(--space-2-5) var(--space-3-5) var(--space-1-5);
-}
-
+/* Vitals: HP and Temp (filled tonal fields, no underlines) over a strip of AC, Initiative, Speed, Proficiency bonus and Passive Perception */
 .play-sheet__hp {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-3-5) var(--space-2);
 }
 
 .play-sheet__hp-field {
   display: flex;
   flex-direction: column;
   flex: 1;
+  gap: var(--space-1);
 }
 
 .play-sheet__hp-field--temp {
   flex: none;
+  align-items: center;
 }
 
 .play-sheet__hp-line {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-1-5);
 }
 
 .play-sheet__hp-input {
   width: var(--play-sheet-hp-width);
-  padding: 0;
+  padding: 0 var(--space-2);
   border: none;
-  border-bottom: var(--border-width-thick) solid rgb(var(--mdui-color-primary));
+  border-radius: var(--mdui-shape-corner-small);
   outline: none;
-  background: transparent;
+  background-color: rgb(var(--mdui-color-surface-container-highest));
   color: rgb(var(--mdui-color-on-surface));
   font: var(--type-display-small);
   font-size: var(--play-sheet-hp-size);
+  text-align: center;
 
   &:focus {
-    background-color: rgba(var(--mdui-color-primary), var(--alpha-8));
+    outline: var(--border-width-thick) solid rgb(var(--mdui-color-primary));
+    outline-offset: calc(-1 * var(--border-width-thick));
   }
 }
 
 .play-sheet__hp-field--temp .play-sheet__hp-input {
   width: var(--play-sheet-temp-width);
-  border-bottom: var(--border-subtle);
   font: var(--type-headline-small);
-  color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .play-sheet__hp-max {
@@ -198,8 +221,7 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  margin-top: var(--space-2);
-  border-top: var(--play-sheet-divider);
+  padding: 0 var(--space-3-5) var(--space-1-5);
 }
 
 .play-sheet__stat {
@@ -219,14 +241,14 @@
 
 /* Resources: icon, name, markers, recovery on one row */
 .play-sheet__resources {
-  padding: var(--space-1) var(--space-2-5) var(--space-1) var(--space-3);
+  padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) var(--space-3);
 }
 
 .play-sheet__resource {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--space-7);
+  min-height: var(--play-sheet-row);
 }
 
 .play-sheet__resource-name {
@@ -249,11 +271,14 @@
 }
 
 .play-sheet__ability {
+  --play-sheet-segment-corner: var(--mdui-shape-corner-large);
+}
+
+.play-sheet__ability-check {
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: var(--space-1-5) 0 var(--space-1);
-  border-radius: var(--mdui-shape-corner-large);
 }
 
 .play-sheet__ability-name {
@@ -269,10 +294,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-0-5);
-  width: 80%;
-  margin-top: var(--space-1);
-  padding-top: var(--space-1);
-  border-top: var(--play-sheet-divider);
+  padding: var(--space-1) 0;
   font: var(--type-label-medium);
 }
 
@@ -315,12 +337,15 @@
 
 /* Features, then passive info on one line */
 .play-sheet__features {
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+}
+
+.play-sheet__traits {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-2-5) var(--space-3-5);
-  font: var(--type-body-small);
-  font-size: var(--font-size-md);
+  padding: var(--space-2-5) var(--space-3-5) var(--space-2);
 }
 
 .play-sheet__trait,
@@ -329,9 +354,7 @@
 }
 
 .play-sheet__info {
-  margin-top: var(--space-1);
-  padding-top: var(--space-1-5);
-  border-top: var(--play-sheet-divider);
+  padding: var(--space-2) var(--space-3-5) var(--space-2-5);
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
