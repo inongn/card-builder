@@ -101,8 +101,8 @@ export const PlaySheet = memo(({ char, playState, updatePlayState, toggleResourc
                 {origin && <span> · {origin}</span>}
             </div>
 
-            <section className="play-sheet__card play-sheet__vitals">
-                <div className="play-sheet__hp">
+            <section className="play-sheet__segments play-sheet__vitals">
+                <div className="play-sheet__segment play-sheet__hp">
                     <label className="play-sheet__hp-field">
                         <span className="play-sheet__label">{t('characterSheet.hitPoints')}</span>
                         <span className="play-sheet__hp-line">
@@ -121,7 +121,7 @@ export const PlaySheet = memo(({ char, playState, updatePlayState, toggleResourc
                         <HpInput value={playState.tempHp} placeholder="0" label={t('characterSheet.temp')} onChange={(tempHp) => updatePlayState({ tempHp })} />
                     </label>
                 </div>
-                <div className="play-sheet__stats">
+                <div className="play-sheet__segment play-sheet__stats">
                     <div className="play-sheet__stat">
                         <span className="play-sheet__stat-value">{attributes.ac}</span>
                         <span className="play-sheet__label">{t('playSheet.ac')}</span>
@@ -184,14 +184,16 @@ export const PlaySheet = memo(({ char, playState, updatePlayState, toggleResourc
                     const save = saveOf(stat.key);
                     const saveName = save ? t(`stats.${save.key.toLowerCase()}`, save.name) : '';
                     return (
-                        <div className="play-sheet__card play-sheet__ability" key={stat.key}>
-                            <span className="play-sheet__label play-sheet__ability-name">{stat.abbr}</span>
-                            <span className="play-sheet__ability-mod">
-                                <DiceRoller formula={signed(stat.mod)} label={`${stat.abbr} check`} showIcon={false}>{signed(stat.mod)}</DiceRoller>
-                            </span>
-                            <span className="play-sheet__label">{stat.score}</span>
+                        <div className="play-sheet__segments play-sheet__ability" key={stat.key}>
+                            <div className="play-sheet__segment play-sheet__ability-check">
+                                <span className="play-sheet__label play-sheet__ability-name">{stat.abbr}</span>
+                                <span className="play-sheet__ability-mod">
+                                    <DiceRoller formula={signed(stat.mod)} label={`${stat.abbr} check`} showIcon={false}>{signed(stat.mod)}</DiceRoller>
+                                </span>
+                                <span className="play-sheet__label">{stat.score}</span>
+                            </div>
                             {save && (
-                                <span className="play-sheet__save">
+                                <span className="play-sheet__segment play-sheet__save">
                                     <mdui-icon name={save.icon} className="play-sheet__prof"></mdui-icon>
                                     <RollMarkers row={save} />
                                     <DiceRoller formula={signed(save.bonus)} label={`${saveName} save`} showIcon={false} rollOptions={save.rollOptions}>
@@ -220,14 +222,18 @@ export const PlaySheet = memo(({ char, playState, updatePlayState, toggleResourc
             </section>
 
             {(traits.length > 0 || info.length > 0) && (
-                <section className="play-sheet__card play-sheet__features">
-                    {traits.map((trait, i) => (
-                        <p className="play-sheet__trait" key={trait.id || i}>
-                            <strong>{trait.name as string}.</strong> {trait.description as string}
-                        </p>
-                    ))}
+                <section className="play-sheet__segments play-sheet__features">
+                    {traits.length > 0 && (
+                        <div className="play-sheet__segment play-sheet__traits">
+                            {traits.map((trait, i) => (
+                                <p className="play-sheet__trait" key={trait.id || i}>
+                                    <strong>{trait.name as string}.</strong> {trait.description as string}
+                                </p>
+                            ))}
+                        </div>
+                    )}
                     {info.length > 0 && (
-                        <p className="play-sheet__info">
+                        <p className="play-sheet__segment play-sheet__info">
                             {info.map((row, i) => (
                                 <Fragment key={row.key}>
                                     {i > 0 && ' · '}
