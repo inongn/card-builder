@@ -31,6 +31,8 @@
 //            sheet:{en,es} }   mechanic text in en and es, incl. every upcast variant the UI can show.
 //   debugFormatterSnapshot(ctx, contextRecipe)
 //       -> { contextMeta, activities:[...] } formatting of debugAllActivities with that character as context.
+//   playSnapshot(ctx, recipe)
+//       -> { activities:[{id, en:[...lines], es:[...lines]}] } the play screen's model (playActionText form).
 //   builderSnapshot(ctx, recipe)
 //       -> { availableCategories, isComplete, categoryStats, nodes, displayItems, slotOptions, autoPick }
 //   encodeRecipe(ctx, recipe)          -> Promise<string>

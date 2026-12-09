@@ -1,10 +1,13 @@
-import { memo, useMemo, useState } from 'react';
+import { Fragment, memo, useMemo, useState } from 'react';
 import type { Character } from '../../engine/build';
 import { activityCost, CATEGORY_LABEL_KEYS, PLAY_CATEGORY_ORDER, resolveActivity } from '../../engine/sheet';
 import type { ActivityCategory, GroupedActivities } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
-import { ActivityMarkdown } from '../sheet/ActivityLine';
+import type { Line, RollRole, Segment } from '../../i18n/mechanic';
+import { Markdown } from '../../ui/markdown/Markdown';
+import type { MarkdownComponents } from '../../ui/markdown/Markdown';
 import { DiceRoller } from '../sheet/DiceRoller';
+import { processDiceInChildren } from '../sheet/processDice';
 import type { PlayState } from '../sheet/playState';
 import { TermIcons } from '../sheet/TermIcons';
 
@@ -12,26 +15,65 @@ import 'mdui/components/icon.js';
 
 type Activity = Record<string, unknown>;
 
-/** The `**Name.**` head the formatter leads with: the item shows the name in its own row. */
-const HEAD = /^\*\*[^*]*\*\*\s*/;
+const ROLL_LABELS: Record<RollRole, string> = { attack: 'attack', damage: 'damage', heal: 'healing', other: 'roll' };
+
+/** Prose inside a line: paragraphs flow inline; dice formulas in it are tappable like elsewhere. */
+function InlineProse({ markdown, name }: { markdown: string; name: string }) {
+    const components = useMemo<MarkdownComponents>(() => ({
+        p: ({ children }) => <>{processDiceInChildren(children, true, name, false)}</>,
+        blockquote: ({ children }) => <div className="play-action__extra">{children}</div>,
+    }), [name]);
+    return <Markdown components={components}>{markdown}</Markdown>;
+}
+
+/** One segment of the play model: a roll chip, a save DC, a tag, an outcome label, words or prose. */
+function SegmentView({ seg, name }: { seg: Segment; name: string }) {
+    switch (seg.kind) {
+        case 'roll':
+            return <DiceRoller formula={seg.formula} label={`${name} ${ROLL_LABELS[seg.role]}`} showIcon={false}>{seg.text}</DiceRoller>;
+        case 'dc': return <span className="play-action__dc">{seg.text}</span>;
+        case 'tag': return <span className="play-action__tag">{seg.text}</span>;
+        case 'label': return <em className="play-action__label">{seg.text}</em>;
+        case 'prose': return <InlineProse markdown={seg.markdown} name={name} />;
+        default: return <span className="play-action__meta">{seg.text}</span>;
+    }
+}
+
+/** Segments in reading order; on a line they flow like text, on the first row they are flex items. */
+const Segments = ({ segs, name, spaced }: { segs: Segment[]; name: string; spaced: boolean }) => (
+    <>
+        {segs.map((seg, i) => (
+            <Fragment key={i}>
+                {spaced && i > 0 && ' '}
+                <SegmentView seg={seg} name={name} />
+            </Fragment>
+        ))}
+    </>
+);
+
+const Lines = ({ lines, name }: { lines: Line[]; name: string }) => (
+    <>
+        {lines.map((line, i) => (
+            <div key={i} className="play-action__line"><Segments segs={line} name={name} spaced /></div>
+        ))}
+    </>
+);
 
 /**
- * One activity: a name row (name, a plain attack's rolls, its duration, and what it costs with the uses left at the
- * end) over the mechanic text.
+ * One activity: a first row (name, how it lands, damage with type, then what it costs with the uses left at the end),
+ * short lines under it, and a choice's other options as tinted sub-rows.
  */
 const PlayActionItem = memo(({ activity, char, playState }: { activity: Activity; char: Character; playState: PlayState }) => {
-    const { t, lang, localize, translations, formatMechanicParts, term } = useLocale();
-    const { name, parts, cost } = useMemo(() => {
+    const { lang, localize, translations, formatPlayAction } = useLocale();
+    const { name, play, cost } = useMemo(() => {
         const resolved = resolveActivity(activity, { character: char, localize, lang, translations });
         return {
             name: localize(activity.id as string, 'name', activity.name) as string,
-            parts: formatMechanicParts(resolved, char),
+            play: formatPlayAction(resolved, char),
             cost: activityCost(activity, char as unknown as Activity),
         };
-    }, [activity, char, lang, localize, translations, formatMechanicParts]);
+    }, [activity, char, lang, localize, translations, formatPlayAction]);
 
-    const { text, duration, attack } = parts;
-    const body = text.replace(HEAD, '');
     const resourceKey = cost?.resource ? String(cost.resource.id || cost.resource.name) : '';
     const quantity = Number(cost?.resource?.quantity) || 0;
     const left = Math.max(0, quantity - (playState.usedResources?.[resourceKey] || 0));
@@ -40,20 +82,7 @@ const PlayActionItem = memo(({ activity, char, playState }: { activity: Activity
         <div className="play-action">
             <div className="play-action__head">
                 <span className="play-action__name">{name}</span>
-                {attack && (
-                    <>
-                        <DiceRoller formula={attack.bonus} label={`${name} attack`} showIcon={false}>{attack.bonus}</DiceRoller>
-                        <DiceRoller formula={attack.dice} label={`${name} damage`} showIcon={false}>{attack.dice}</DiceRoller>
-                        <span className="play-action__meta">
-                            {[attack.damageTypes.map(d => term('damageTypes', d.toLowerCase(), d)).join(', '), attack.reach].filter(Boolean).join(', ')}
-                        </span>
-                    </>
-                )}
-                {duration && (
-                    <span className="play-action__tag">
-                        {duration.concentration ? `${t('playActions.concentration')} ${duration.span}` : duration.span}
-                    </span>
-                )}
+                <Segments segs={play.head} name={name} spaced={false} />
                 {cost && (
                     <span className="play-action__cost">
                         <TermIcons text={cost.term} />
@@ -61,11 +90,20 @@ const PlayActionItem = memo(({ activity, char, playState }: { activity: Activity
                     </span>
                 )}
             </div>
-            {body && (
-                <div className="play-action__text">
-                    <ActivityMarkdown text={body} name={name} interactive lineClass="play-action__line" extraClass="play-action__extra" />
-                </div>
+            {play.lines.length > 0 && (
+                <div className="play-action__text"><Lines lines={play.lines} name={name} /></div>
             )}
+            {play.options.map((option, i) => (
+                <div key={i} className="play-action__option">
+                    <div className="play-action__option-head">
+                        <span className="play-action__option-name">{option.name}</span>
+                        <Segments segs={option.head} name={`${name}: ${option.name}`} spaced={false} />
+                    </div>
+                    {option.lines.length > 0 && (
+                        <div className="play-action__text"><Lines lines={option.lines} name={`${name}: ${option.name}`} /></div>
+                    )}
+                </div>
+            ))}
         </div>
     );
 });

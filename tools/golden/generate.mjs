@@ -1,5 +1,5 @@
 // Writes the golden baseline: tests/golden/<corpus>/....json.gz
-//   node tools/golden/generate.mjs [--corpus engine|formatter|builder|codec] [--only <substring>]
+//   node tools/golden/generate.mjs [--corpus engine|formatter|play|builder|codec] [--only <substring>]
 // Without filters, stale baseline files of the regenerated corpora are removed.
 
 import fs from 'node:fs';

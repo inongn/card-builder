@@ -1,5 +1,5 @@
 // Recomputes the corpora in memory and compares them with the committed baseline.
-//   node tools/golden/check.mjs [--corpus engine|formatter|builder|codec] [--only <substring>]
+//   node tools/golden/check.mjs [--corpus engine|formatter|play|builder|codec] [--only <substring>]
 // Exit code 1 on any non-allowed difference. See tests/golden/divergences.md for the allowlist.
 
 import fs from 'node:fs';

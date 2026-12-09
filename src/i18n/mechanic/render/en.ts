@@ -79,7 +79,7 @@ function damageType(types: string[]): string {
 /** " of the same type" when the damage repeats the type of the triggering damage (Redirect Attacks). */
 const sameTypeSuffix = (types: string[]): string => (types.some(isSameType) ? ' of the same type' : '');
 
-function filterText(filter: string[] | null, plural: boolean): string {
+export function filterText(filter: string[] | null, plural: boolean): string {
     if (!filter || filter.length === 0) return plural ? 'creatures' : 'creature';
     return filter.map(s => {
         const lower = String(s).trim().toLowerCase();
@@ -258,7 +258,7 @@ function actionNoun(action: string): string {
 const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a');
 
 /** Free text of a block: its narrative clause (the activity summary) or its own text. */
-const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : (b.text ? b.text.text.trim() : ''));
+export const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : (b.text ? b.text.text.trim() : ''));
 
 function formatRepeat(action: string | null, pattern: string | undefined): string {
     if (!action) return '';
@@ -1203,7 +1203,7 @@ export function renderBlock(b: Block): string {
 
 // --- Activity -----------------------------------------------------------------------------
 
-function upcastLabel(u: UpcastLabel): string {
+export function upcastLabel(u: UpcastLabel): string {
     if (u.kind === 'custom') return u.label;
     const out = u.parts.map(p => {
         switch (p.kind) {

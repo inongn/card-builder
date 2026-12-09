@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { LocaleContext } from './LocaleContext';
 import type { LocaleValue } from './LocaleContext';
-import { formatMechanic as formatMechanicText, formatMechanicParts as formatMechanicPartsOf } from './mechanic';
+import { formatMechanic as formatMechanicText, formatPlayAction as formatPlayActionOf } from './mechanic';
 import type { ActivityInput, CharacterInput, Translations } from './mechanic';
 import { composeTranslations } from './locales';
 import type { MechanicTable } from './locales';
@@ -136,8 +136,8 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
   const formatMechanic = useCallback((activity: ActivityInput | null | undefined, characterData?: CharacterInput | null) => {
     return formatMechanicText(activity, characterData, lang, dataTranslations);
   }, [lang, dataTranslations]);
-  const formatMechanicParts = useCallback((activity: ActivityInput | null | undefined, characterData?: CharacterInput | null) => {
-    return formatMechanicPartsOf(activity, characterData, lang, dataTranslations);
+  const formatPlayAction = useCallback((activity: ActivityInput | null | undefined, characterData?: CharacterInput | null) => {
+    return formatPlayActionOf(activity, characterData, lang, dataTranslations);
   }, [lang, dataTranslations]);
 
   // Recovery code translation (LR -> DL, SR -> DC)
@@ -158,10 +158,10 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
     localize,
     translations: dataTranslations,
     formatMechanic,
-    formatMechanicParts,
+    formatPlayAction,
     formatRecovery,
     term
-  }), [lang, setLang, toggleLang, t, localize, dataTranslations, formatMechanic, formatMechanicParts, formatRecovery, term]);
+  }), [lang, setLang, toggleLang, t, localize, dataTranslations, formatMechanic, formatPlayAction, formatRecovery, term]);
 
   return (
     <LocaleContext.Provider value={value}>

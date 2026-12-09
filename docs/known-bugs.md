@@ -11,8 +11,7 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 | 5 | Languages are not modelled: Thieves' Cant and Telepathic Utterance are traits only. | Rogue, Psion. | |
 | 6 | Wizard spellbook features are text only: Ritual Adept, Memorize Spell, the school Savants. | Wizard. | No spellbook model. |
 | 16 | Whip shows reach 5 ft; the 2024 Whip has the Reach property (10 ft). | Play Actions, print. | `data/equipment/weapons/whip.yml`: `range`/`target.range` are 5 feet and there is no `reach` tag. |
-| 17 | Ice Knife's burst reads "centered on a point within inherit". | Ice Knife, any caster. | The second part's range is `inherit` and the renderer prints it literally. |
-| 18 | Upcast text that isn't a roll gets a roll chip: Charm Person and Hold Person show "+1" as a tappable chip before "Humanoid target". | Play Actions. | Upcast target counts should render as plain text. Fixed in round 3 (PR 4), reverted with it. |
+| 17 | Ice Knife's burst reads "centered on a point within inherit". | Ice Knife in print (play shows the area without a range). | The second part's range is `inherit` and the renderer prints it literally. |
 | 19 | Counterspell's trigger reads "When you cast a spell"; it should be a creature within 60 feet casting a spell. | Counterspell, play and print. | `data/spells/level3Spells/counterspell.yml`: `trigger.event: cast_spell` has no subject or range. |
 | 20 | Aid's upcast reads "0 targets"; it should add 5 Hit Points per slot level above 2. | Aid. | `data/spells/level2Spells/aid.yml`: the upcast adds 0 to `target.count`. |
 | 21 | Reaction saves show two labels in a row: "_Response:_ _Dexterity Saving Throw:_". | Hellish Rebuke, Counterspell. | The renderer adds the Response label before a save block. |
@@ -20,6 +19,7 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 | 23 | Celestial Revelation puts its duration inside the choice prompt: "Choose one of the following transformations: _Duration:_ 1 minute." | Celestial Revelation, print. | Duration is appended to the choice preamble. |
 | 24 | Turn Undead repeats "(ends if the target takes damage)" for Frightened and for Incapacitated. | Turn Undead. | Two condition payloads with the same end rule are not merged. |
 | 25 | Lay On Hands reads "regains 5 Hit Points. Per charge expended." instead of spending from a pool of Hit Points. | Lay On Hands. | The pool is modelled as charges; related to bug 4. |
+| 26 | Some condition end rules print as raw codes: Banshee's Wail shows "(1_minute)" and Fear shows "(break_line_of_sight)". | Play and print. | The renderer prints the authored end code when it has no phrase for it. |
 
 ## Builder
 
