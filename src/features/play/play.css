@@ -81,7 +81,7 @@
   --play-sheet-surface: var(--mdui-color-surface-container);
   --play-sheet-hp-size: 2.25rem;
   --play-sheet-hp-width: 3.5em;
-  --play-sheet-temp-width: 2.5em;
+  --play-sheet-temp-width: 3em;
   --play-sheet-row: 1.75rem;
   --play-sheet-prof-size: 0.625rem;
   --play-sheet-recovery-width: 2.5rem;
@@ -163,10 +163,10 @@
   color: rgb(var(--mdui-color-on-surface-variant));
 }
 
-/* Vitals: HP and Temp over a strip of AC, Initiative, Speed, Proficiency bonus and Passive Perception */
+/* Vitals: HP and Temp (filled tonal fields, no underlines) over a strip of AC, Initiative, Speed, Proficiency bonus and Passive Perception */
 .play-sheet__hp {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--space-3);
   padding: var(--space-2-5) var(--space-3-5) var(--space-2);
 }
@@ -175,39 +175,41 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  gap: var(--space-1);
 }
 
 .play-sheet__hp-field--temp {
   flex: none;
+  align-items: center;
 }
 
 .play-sheet__hp-line {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-1-5);
 }
 
 .play-sheet__hp-input {
   width: var(--play-sheet-hp-width);
-  padding: 0;
+  padding: 0 var(--space-2);
   border: none;
-  border-bottom: var(--border-width-thick) solid rgb(var(--mdui-color-primary));
+  border-radius: var(--mdui-shape-corner-small);
   outline: none;
-  background: transparent;
+  background-color: rgb(var(--mdui-color-surface-container-highest));
   color: rgb(var(--mdui-color-on-surface));
   font: var(--type-display-small);
   font-size: var(--play-sheet-hp-size);
+  text-align: center;
 
   &:focus {
-    background-color: rgba(var(--mdui-color-primary), var(--alpha-8));
+    outline: var(--border-width-thick) solid rgb(var(--mdui-color-primary));
+    outline-offset: calc(-1 * var(--border-width-thick));
   }
 }
 
 .play-sheet__hp-field--temp .play-sheet__hp-input {
   width: var(--play-sheet-temp-width);
-  border-bottom: var(--border-subtle);
   font: var(--type-headline-small);
-  color: rgb(var(--mdui-color-on-surface-variant));
 }
 
 .play-sheet__hp-max {
@@ -239,14 +241,14 @@
 
 /* Resources: icon, name, markers, recovery on one row */
 .play-sheet__resources {
-  padding: var(--space-1) var(--space-2-5) var(--space-1) var(--space-3);
+  padding: var(--space-1-5) var(--space-2-5) var(--space-1-5) var(--space-3);
 }
 
 .play-sheet__resource {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--space-7);
+  min-height: var(--play-sheet-row);
 }
 
 .play-sheet__resource-name {
