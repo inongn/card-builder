@@ -248,6 +248,9 @@ class Builder {
     }
 }
 
+/** Longest reach that still fits on the first row of a phone ("5 ft or 20/60 ft", "15-ft Emanation"). */
+const SHORT_REACH = 18;
+
 const reachLine = (parts: string[]): Line => parts.flatMap((p, i) => (i === 0 ? [text(p)] : [SEP, text(p)]));
 
 /** A view's rows: reach on the first row when nothing else would go below it, else a line of its own. */
@@ -255,7 +258,8 @@ function rows(v: View, extraReach: string[] = []): { head: Segment[]; lines: Lin
     const reach = [...v.reach, ...extraReach];
     if (reach.length === 0) return { head: v.head, lines: v.lines };
     // One segment, so the dot wraps with the reach rather than ending a row.
-    if (v.lines.length === 0 && extraReach.length === 0 && hasRoll(v)) return { head: [...v.head, text(`· ${reach.join(' · ')}`)], lines: [] };
+    const short = reach.join(' · ').length <= SHORT_REACH;
+    if (v.lines.length === 0 && extraReach.length === 0 && hasRoll(v) && short) return { head: [...v.head, text(`· ${reach.join(' · ')}`)], lines: [] };
     return { head: v.head, lines: [reachLine(reach), ...v.lines] };
 }
 
@@ -265,7 +269,7 @@ function stepLines(v: View, leadReach: string[]): Line[] {
     if (v.head.length === 0) return reach.length > 0 ? [reachLine(reach), ...v.lines] : v.lines;
     const first = reach.length > 0 ? [...v.head, SEP, ...reachLine(reach)] : v.head;
     // A rider without damage and one outcome reads on one line: "CON DC 16 Failure: Prone".
-    if (v.lines.length === 1 && !hasDamage(v)) return [[...first, ...v.lines[0]]];
+    if (v.lines.length === 1 && !hasDamage(v) && !v.lines[0].some(x => x.kind === 'prose')) return [[...first, ...v.lines[0]]];
     return [first, ...v.lines];
 }
 
@@ -335,7 +339,7 @@ export function buildPlayAction(ir: MechanicIR, w: PlayWords): PlayAction {
             const r = rows(JSON.stringify(g.view.reach) === shared ? { ...g.view, reach: [] } : g.view);
             const name = g.blocks.map(b => w.title(b)).filter(Boolean).join(' / ');
             // A short option without damage reads on one row: "Shove: DEX DC 10 Failure: Prone".
-            if (r.lines.length === 1 && !hasDamage(g.view)) options.push({ name, head: [...r.head, ...r.lines[0]], lines: [] });
+            if (r.lines.length === 1 && !hasDamage(g.view) && r.head.length > 0 && !r.lines[0].some(x => x.kind === 'prose')) options.push({ name, head: [...r.head, ...r.lines[0]], lines: [] });
             else options.push({ name, head: r.head, lines: r.lines });
         });
     }
