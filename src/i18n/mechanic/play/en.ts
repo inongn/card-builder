@@ -16,7 +16,6 @@ const SENSES = termMap('en', 'senses');
 
 const SHORT_ABILITIES: Record<string, string> = { str: 'STR', dex: 'DEX', con: 'CON', int: 'INT', wis: 'WIS', cha: 'CHA' };
 const RADIUS_SHAPES = new Set(['sphere', 'cylinder']);
-const SPAN_UNITS: Record<string, string> = { minute: 'min', hour: 'hr', round: 'round', day: 'day' };
 
 const AREA_EVENTS: Record<string, string> = {
     on_cast: 'on cast',
@@ -35,7 +34,7 @@ const STAT_FEET: Record<string, string> = { speed: 'Speed', flyspeed: 'Fly Speed
 
 const abilityName = (a: string) => ABILITIES[a.toLowerCase()] ?? capitalize(a);
 const typeName = (t: string) => DAMAGE_TYPES[t.toLowerCase()] ?? capitalize(t);
-const feet = (n: string) => `${n} ft`;
+const feet = (n: string) => `${n} feet`;
 const signed = (v: string) => (/^[+-]/.test(v) ? v.replace(/^-/, '−') : `+${v}`);
 
 function joinWith(list: string[], conj: string): string {
@@ -69,7 +68,7 @@ function effect(p: Payload, ctx: ClauseCtx): Segment[] | null {
             const name = STAT_FEET[shape.stat];
             if (shape.factor !== null) return text(`${name} ×${shape.factor === 0.5 ? '½' : shape.factor}`);
             if (shape.op === 'set') return text(`${name} ${feet(shape.value)}${shape.hover ? ' (hover)' : ''}`);
-            return text(`${name} ${shape.op === 'subtract' ? `−${shape.value}` : signed(shape.value)} ft`);
+            return text(`${name} ${shape.op === 'subtract' ? `−${shape.value}` : signed(shape.value)} feet`);
         }
         case 'sense': return text(`${SENSES[shape.sense] ?? capitalize(shape.sense)} ${feet(shape.range)}`);
         case 'defense': {
@@ -109,10 +108,10 @@ export const PLAY_EN: PlayWords = {
         const r = String(range || '').trim().toLowerCase().replace(/^(reach|range)\s+/, '');
         if (!r || r === 'self' || r === 'inherit') return '';
         if (r === 'touch') return 'Touch';
-        return r.replace(/\b(feet|foot|ft\.?)(?=\s|$)/g, 'ft');
+        return r.replace(/\b(feet|foot|ft\.?)(?=\s|$)/g, 'feet');
     },
-    thrown: (reach, normal, long) => `${reach || '5 ft'} or ${normal}/${long} ft`,
-    area: (shape, size) => `${size}-ft${RADIUS_SHAPES.has(shape.toLowerCase()) ? '-radius' : ''} ${capitalize(shape.toLowerCase())}`,
+    thrown: (reach, normal, long) => `${reach || '5 feet'} or ${normal}/${long} feet`,
+    area: (shape, size) => `${size}-foot${RADIUS_SHAPES.has(shape.toLowerCase()) ? '-radius' : ''} ${capitalize(shape.toLowerCase())}`,
     within: (area, distance) => `${area} within ${distance}`,
     areaOnTarget: area => `${area} on the target`,
     either: list => joinWith(list, 'or'),
@@ -121,15 +120,15 @@ export const PLAY_EN: PlayWords = {
     difficultTerrain: 'Difficult Terrain',
     heavilyObscured: 'Heavily Obscured',
     action: a => ACTIONS[a] ?? capitalize(a.replace(/_/g, ' ')),
-    moveArea: (action, distance) => `${ACTIONS[action] ?? action}${distance ? `, up to ${distance} ft` : ''}`,
+    moveArea: (action, distance) => `${ACTIONS[action] ?? action}${distance ? `, up to ${distance} feet` : ''}`,
     halfDamage: 'Half damage',
     reliable: 'Not expended on a failure',
     pool: 'Divided among the targets',
     ritual: 'Ritual',
     duration: d => {
         const span = parseSpan(d.text);
-        const short = span ? `${span.upTo ? 'up to ' : ''}${span.amount} ${SPAN_UNITS[span.unit]}${span.unit === 'round' || span.unit === 'day' ? (span.amount === '1' ? '' : 's') : ''}` : durationSpan(d);
-        return d.kind === 'concentration' ? `Conc. ${short}` : capitalize(short);
+        const short = span ? `${span.upTo ? 'up to ' : ''}${span.amount} ${span.unit}${span.amount === '1' ? '' : 's'}` : durationSpan(d);
+        return d.kind === 'concentration' ? `Concentration, ${short}` : capitalize(short);
     },
     areaEvent: e => AREA_EVENTS[e] ?? null,
     areaEvents: phrases => capitalize(joinWith(phrases, 'or')),

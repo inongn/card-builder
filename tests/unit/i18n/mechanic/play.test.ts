@@ -30,15 +30,15 @@ const rays = {
 };
 
 describe('formatPlayAction (play screen)', () => {
-    it('a plain attack is one row: to-hit, damage with type, reach', () => {
-        expect(play(f.attack)).toEqual(['# [+5] [1d8+3] Piercing · 5 ft']);
+    it('a plain attack is one row: to-hit, damage with type, range', () => {
+        expect(play(f.attack)).toEqual(['# [+5] [1d8+3] Piercing · 5 feet']);
         expect(play(f.attack, 'es')).toEqual(['# [+5] [1d8+3] Perforante · 5 pies']);
     });
 
     it('a save leads with its DC and damage; the area, then outcomes, go below', () => {
         expect(play(f.saveHalf)).toEqual([
             '# {DEX DC 15} [8d6] Fire',
-            '  20-ft-radius Sphere within 60 ft',
+            '  20-foot-radius Sphere within 60 feet',
             '  _Failure:_ Prone',
             '  _Success:_ Half damage',
         ]);
@@ -49,17 +49,25 @@ describe('formatPlayAction (play screen)', () => {
         expect(play(smite)).toEqual(['# <On hit> [2d6] Thunder', '  {STR DC 13} _Failure:_ Prone']);
     });
 
+    it('a plain distance stays on the first row even with lines below; a target kind goes below', () => {
+        const charm = {
+            id: 'charm', name: 'Charm', time: 'action', range: '30 feet', duration: '1 hour',
+            mechanic: { pattern: 'save', save: { ability: 'wis', dc: 15 }, target: { filter: ['beast'] }, failure: [{ type: 'condition', condition: 'charmed' }] },
+        };
+        expect(play(charm)).toEqual(['# {WIS DC 15} · 30 feet', '  Beast · 1 hour', '  _Failure:_ Charmed']);
+    });
+
     it('several targets with one roll read ×N', () => {
-        expect(play(rays)).toEqual(['# [+7] [2d6] Fire <×3> · 120 ft']);
+        expect(play(rays)).toEqual(['# [+7] [2d6] Fire <×3> · 120 feet']);
     });
 
     it('an area save takes its area from the aura step, with the duration after it', () => {
-        expect(play(f.auraSuccession)).toEqual(['# {CON DC 14} [2d6] Radiant', '  10-ft Emanation · Difficult Terrain · Conc. 1 min']);
+        expect(play(f.auraSuccession)).toEqual(['# {CON DC 14} [2d6] Radiant', '  10-foot Emanation · Difficult Terrain · Concentration, 1 minute']);
     });
 
-    it('a zone with no roll keeps its reach and duration on the line below the name', () => {
-        expect(play(fog)).toEqual(['# ', '  20-ft-radius Sphere within 120 ft · Heavily Obscured · Conc. 1 hr'].map(s => s.trimEnd()));
-        expect(play(fog, 'es')[1]).toBe('  Esfera de 20 pies de radio a 120 pies · Ocultación Total · Conc. 1 h');
+    it('a zone with no roll keeps its area and duration on the line below the name', () => {
+        expect(play(fog)).toEqual(['# ', '  20-foot-radius Sphere within 120 feet · Heavily Obscured · Concentration, 1 hour'].map(s => s.trimEnd()));
+        expect(play(fog, 'es')[1]).toBe('  Esfera de 20 pies de radio a 120 pies · Ocultación Total · Concentración, 1 hora');
     });
 
     it('healing reads HP; its upcast is plain text, never a roll chip', () => {

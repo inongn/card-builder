@@ -10,9 +10,16 @@ import type { Line, PlayAction, PlayOption, Segment } from './model';
 import { areaEvents } from './shared';
 import type { LabelKey, PlayWords } from './words';
 
-/** What one block contributes: first-row segments, reach parts, and lines. */
+/**
+ * What one block contributes: first-row segments, its range, the rest of its reach, and lines.
+ *
+ * The range rule: a plain distance ("60 feet", "Touch", a thrown weapon's "5 feet or 20/60 feet") always goes on the
+ * first row. Everything that describes a shape or a group goes on the line below with the duration: areas ("20-foot
+ * Square within 90 feet"), target groups ("Up to 3 creatures within 30 feet"), target kinds ("Beast"), free-text targets.
+ */
 interface View {
     head: Segment[];
+    range: string;
     reach: string[];
     lines: Line[];
 }
@@ -132,26 +139,27 @@ class Builder {
         return reaction ? [this.label('trigger'), prose(capitalize(s))] : [prose(capitalize(s))];
     }
 
-    /** Range, area or targets in short units. `counted`: the head shows the count (×3), so only the distance stays. */
-    private reach(b: Block, counted: boolean): string[] {
+    /** The block's range (a plain distance, for the first row) and the rest of its reach (areas, groups, kinds). */
+    private reach(b: Block, counted: boolean): { range: string; rest: string[] } {
         const w = this.w;
         const t = b.target;
         const dist = w.distance(b.range);
-        if (t?.text) return [capitalize(w.text(t.text))];
+        if (t?.text) return { range: '', rest: [capitalize(w.text(t.text))] };
         if (t?.aoe) {
             const area = w.area(t.aoe.shape, t.aoe.size);
-            if (t.inherit === 'trigger' || t.inherit === 'prev_step') return [w.areaOnTarget(area)];
-            return [dist && t.aoe.shape.toLowerCase() !== 'emanation' ? w.within(area, dist) : area];
+            if (t.inherit === 'trigger' || t.inherit === 'prev_step') return { range: '', rest: [w.areaOnTarget(area)] };
+            return { range: '', rest: [dist && t.aoe.shape.toLowerCase() !== 'emanation' ? w.within(area, dist) : area] };
         }
-        if (t?.inherit) return [];
-        if (b.attack?.thrown) return [w.thrown(dist, b.attack.thrown.normal, b.attack.thrown.long)];
-        if (counted) return dist ? [dist] : [];
+        if (t?.inherit) return { range: '', rest: [] };
+        if (b.attack?.thrown) return { range: w.thrown(dist, b.attack.thrown.normal, b.attack.thrown.long), rest: [] };
+        if (counted) return { range: dist, rest: [] };
         const count = t?.count ? parseInt(t.count, 10) : NaN;
         if (t && (t.type === 'multiple' || t.type === 'multi' || count > 1)) {
             const who = w.targets(Number.isNaN(count) ? null : String(count), t.filter);
-            return [dist ? w.within(who, dist) : who];
+            return { range: '', rest: [dist ? w.within(who, dist) : who] };
         }
-        return [w.targetKind(t?.filter ?? null), dist].filter(Boolean);
+        const kind = w.targetKind(t?.filter ?? null);
+        return { range: dist, rest: kind ? [kind] : [] };
     }
 
     /** ×N when the block hits several targets with the same roll (rays, darts, beams). */
@@ -164,7 +172,7 @@ class Builder {
 
     view(b: Block): View {
         const w = this.w;
-        const v: View = { head: [], reach: [], lines: [] };
+        const v: View = { head: [], range: '', reach: [], lines: [] };
         const tag = this.onHit(b.trigger);
         const ctx = b.ctx;
         let counted = false;
@@ -235,7 +243,9 @@ class Builder {
             return v;
         }
 
-        v.reach = this.reach(b, counted);
+        const r = this.reach(b, counted);
+        v.range = r.range;
+        v.reach = r.rest;
         const t = w.prose.blockText(b);
         if (t) v.lines.push([sentence(capitalize(t))]);
         if (!tag) {
@@ -248,24 +258,23 @@ class Builder {
     }
 }
 
-/** Longest reach that still fits on the first row of a phone ("5 ft or 20/60 ft", "15-ft Emanation"). */
-const SHORT_REACH = 18;
-
 const reachLine = (parts: string[]): Line => parts.flatMap((p, i) => (i === 0 ? [text(p)] : [SEP, text(p)]));
 
-/** A view's rows: reach on the first row when nothing else would go below it, else a line of its own. */
-function rows(v: View, extraReach: string[] = []): { head: Segment[]; lines: Line[] } {
-    const reach = [...v.reach, ...extraReach];
-    if (reach.length === 0) return { head: v.head, lines: v.lines };
-    // One segment, so the dot wraps with the reach rather than ending a row.
-    const short = reach.join(' · ').length <= SHORT_REACH;
-    if (v.lines.length === 0 && extraReach.length === 0 && hasRoll(v) && short) return { head: [...v.head, text(`· ${reach.join(' · ')}`)], lines: [] };
-    return { head: v.head, lines: [reachLine(reach), ...v.lines] };
+/** One segment, so the dot wraps with the range rather than ending a row. */
+const rangeSeg = (range: string): Segment => text(`· ${range}`);
+
+/** A view's rows: the range on the first row; the rest of the reach, with `meta` (duration), on the line below. */
+function rows(v: View, meta: string[] = []): { head: Segment[]; lines: Line[] } {
+    const head = v.range ? [...v.head, rangeSeg(v.range)] : v.head;
+    const below = [...v.reach, ...meta];
+    return { head, lines: below.length > 0 ? [reachLine(below), ...v.lines] : v.lines };
 }
 
+const reachKey = (v: View) => JSON.stringify([v.range, ...v.reach]);
+
 /** A later step on one line: its own chips and reach (unless it is the lead's), then its lines. */
-function stepLines(v: View, leadReach: string[]): Line[] {
-    const reach = JSON.stringify(v.reach) === JSON.stringify(leadReach) ? [] : v.reach;
+function stepLines(v: View, lead: View): Line[] {
+    const reach = reachKey(v) === reachKey(lead) ? [] : [v.range, ...v.reach].filter(Boolean);
     if (v.head.length === 0) return reach.length > 0 ? [reachLine(reach), ...v.lines] : v.lines;
     const first = reach.length > 0 ? [...v.head, SEP, ...reachLine(reach)] : v.head;
     // A rider without damage and one outcome reads on one line: "CON DC 16 Failure: Prone".
@@ -283,7 +292,7 @@ export function buildPlayAction(ir: MechanicIR, w: PlayWords): PlayAction {
     const bld = new Builder(w);
     const body = ir.body;
     bld.area = body.kind !== 'fallback' && (body.kind === 'single' ? [body.block] : body.blocks).some(b => !!b.aura);
-    let main: View = { head: [], reach: [], lines: [] };
+    let main: View = { head: [], range: '', reach: [], lines: [] };
     const steps: View[] = [];
     const options: PlayOption[] = [];
     const pre: Line[] = [];
@@ -306,7 +315,7 @@ export function buildPlayAction(ir: MechanicIR, w: PlayWords): PlayAction {
         if (auraAt >= 0 && auraAt !== lead && !leadTarget?.aoe) {
             const aura = views[auraAt];
             const own = leadTarget?.text ? main.reach : [];
-            main = { ...main, reach: [...aura.reach, ...own], lines: [...main.lines, ...aura.lines] };
+            main = { ...main, range: '', reach: [...aura.reach, ...own], lines: [...main.lines, ...aura.lines] };
             skip = auraAt;
         }
         views.forEach((v, i) => { if (i !== lead && i !== skip) steps.push(v); });
@@ -329,14 +338,14 @@ export function buildPlayAction(ir: MechanicIR, w: PlayWords): PlayAction {
         if (lead < 0 && groups.length === 1) lead = 0;
         if (lead >= 0) main = groups[lead].view;
         if (aura) {
-            if (main.reach.length === 0) main = { ...main, reach: aura.reach, lines: [...main.lines, ...aura.lines] };
-            else pre.push(...stepLines(aura, main.reach));
+            if (main.reach.length === 0 && !main.range) main = { ...main, reach: aura.reach, lines: [...main.lines, ...aura.lines] };
+            else pre.push(...stepLines(aura, main));
         }
-        const shared = JSON.stringify(main.reach);
+        const shared = reachKey(main);
         groups.forEach((g, i) => {
             if (i === lead) return;
             // An option at the lead's reach doesn't repeat it.
-            const r = rows(JSON.stringify(g.view.reach) === shared ? { ...g.view, reach: [] } : g.view);
+            const r = rows(reachKey(g.view) === shared ? { ...g.view, range: '', reach: [] } : g.view);
             const name = g.blocks.map(b => w.title(b)).filter(Boolean).join(' / ');
             // A short option without damage reads on one row: "Shove: DEX DC 10 Failure: Prone".
             if (r.lines.length === 1 && !hasDamage(g.view) && r.head.length > 0 && !r.lines[0].some(x => x.kind === 'prose')) options.push({ name, head: [...r.head, ...r.lines[0]], lines: [] });
@@ -360,7 +369,7 @@ export function buildPlayAction(ir: MechanicIR, w: PlayWords): PlayAction {
         }
     }
     lines.push(...pre, ...mainLines);
-    for (const s of steps) lines.push(...stepLines(s, main.reach));
+    for (const s of steps) lines.push(...stepLines(s, main));
     if (ir.upcast) {
         const u = w.prose.upcast(ir.upcast).trim();
         if (u) lines.push([{ kind: 'label', text: w.labels.upcast }, text(u)]);

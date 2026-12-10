@@ -17,7 +17,7 @@ const SHAPES = termMap('es', 'shapes');
 
 const SHORT_ABILITIES: Record<string, string> = { str: 'FUE', dex: 'DES', con: 'CON', int: 'INT', wis: 'SAB', cha: 'CAR' };
 const RADIUS_SHAPES = new Set(['sphere', 'cylinder']);
-const SPAN_UNITS: Record<string, [string, string]> = { minute: ['min', 'min'], hour: ['h', 'h'], round: ['asalto', 'asaltos'], day: ['día', 'días'] };
+const SPAN_UNITS: Record<string, [string, string]> = { minute: ['minuto', 'minutos'], hour: ['hora', 'horas'], round: ['asalto', 'asaltos'], day: ['día', 'días'] };
 
 const AREA_EVENTS: Record<string, string> = {
     on_cast: 'al lanzarlo',
@@ -132,7 +132,7 @@ export const PLAY_ES: PlayWords = {
     duration: d => {
         const span = parseSpan(d.text);
         const short = span ? `${span.upTo ? 'hasta ' : ''}${span.amount} ${SPAN_UNITS[span.unit][span.amount === '1' ? 0 : 1]}` : durationSpan(d);
-        return d.kind === 'concentration' ? `Conc. ${short}` : capitalize(short);
+        return d.kind === 'concentration' ? `Concentración, ${short}` : capitalize(short);
     },
     areaEvent: e => AREA_EVENTS[e] ?? null,
     areaEvents: phrases => capitalize(joinWith(phrases, 'o')),
