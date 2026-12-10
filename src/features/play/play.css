@@ -367,9 +367,11 @@
 /* ── Actions (PlayActions) ─────────────────────────────────────────── */
 
 /* One tonal group per activity time (M3 Expressive segmented list): items 2dp apart, outer corners large.
-   Custom properties: --play-actions-surface (items; the supporting pane lifts it a step); --play-actions-chip-height. */
+   Custom properties: --play-actions-surface (items; the supporting pane lifts it a step); --play-actions-option-surface (a choice's
+   sub-rows, one step above the item); --play-actions-chip-height. */
 .play-actions {
   --play-actions-surface: var(--mdui-color-surface-container);
+  --play-actions-option-surface: var(--mdui-color-surface-container-high);
   --play-actions-chip-height: 2rem;
 
   display: flex;
@@ -379,6 +381,7 @@
 
 .play-content__aside .play-actions {
   --play-actions-surface: var(--mdui-color-surface-container-lowest);
+  --play-actions-option-surface: var(--mdui-color-surface-container-low);
 }
 
 .play-actions__chips {
@@ -480,12 +483,27 @@
 }
 
 .play-action__tag {
-  padding: 0 var(--space-1);
-  border: var(--border-strong);
-  border-radius: var(--mdui-shape-corner-extra-small);
-  font: var(--type-label-small);
+  font: var(--type-label-large);
   white-space: nowrap;
   color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+/* A saving throw: outlined, where an attack has its tonal to-hit chip */
+.play-action__dc {
+  padding: 0 var(--space-1);
+  border: var(--border-strong);
+  border-radius: var(--mdui-shape-corner-small);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  color: rgb(var(--mdui-color-on-surface));
+}
+
+.play-action__line .play-action__dc {
+  margin-block: calc(var(--space-px) * -1);
+}
+
+.play-action__label {
+  font-style: italic;
 }
 
 /* What the activity costs, with the uses left, at the end of the name row */
@@ -513,6 +531,31 @@
 .play-action__line strong {
   font-weight: var(--font-weight-semibold);
   color: rgb(var(--mdui-color-on-surface));
+}
+
+/* A choice's other options: tinted sub-rows under the lead option */
+.play-action__option {
+  margin-top: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--mdui-shape-corner-small);
+  background-color: rgb(var(--play-actions-option-surface));
+}
+
+.play-action__option-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-1-5);
+  font: var(--type-body-small);
+  font-size: var(--font-size-md);
+}
+
+.play-action__option-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.play-action__option .play-action__text {
+  margin-top: 0;
 }
 
 .play-action__extra {

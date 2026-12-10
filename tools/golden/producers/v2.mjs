@@ -345,6 +345,21 @@ export function formatterSnapshot(ctx, recipe) {
     };
 }
 
+/** The play screen's model of each activity (`formatPlayAction`), as `playActionText` lines per language. */
+export function playSnapshot(ctx, recipe) {
+    const char = build(ctx, recipe).character;
+    const { resolveActivity } = ctx.engine.sheet;
+    const { formatPlayAction, playActionText } = ctx.mods.mech;
+    const loc = localizer(ctx.data.es);
+    return {
+        activities: (char.activities || []).map(a => ({
+            id: a.id,
+            en: safe(() => playActionText(formatPlayAction(resolveActivity(a, { character: char, lang: 'en' }), char, 'en', ctx.data.en))),
+            es: safe(() => playActionText(formatPlayAction(resolveActivity(a, { character: char, lang: 'es', localize: loc, translations: ctx.data.es }), char, 'es', ctx.data.es)))
+        }))
+    };
+}
+
 /** Same activity formatting over the debug-all-activities list with `contextRecipe`'s character as context. */
 export function debugFormatterSnapshot(ctx, contextRecipe) {
     const char = build(ctx, contextRecipe).character;

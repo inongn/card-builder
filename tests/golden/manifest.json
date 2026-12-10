@@ -13,6 +13,11 @@
       "rawBytes": 4941658,
       "gzBytes": 583632
     },
+    "play": {
+      "files": 84,
+      "rawBytes": 692996,
+      "gzBytes": 247108
+    },
     "builder": {
       "files": 144,
       "rawBytes": 11253831,

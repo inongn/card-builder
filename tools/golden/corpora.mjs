@@ -12,7 +12,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const GOLDEN_DIR = path.resolve(HERE, '../../tests/golden');
 
 export const MAX_LEVEL = 8; // data/base.yml: input `level`, max: 8
-export const CORPUS_NAMES = ['engine', 'formatter', 'builder', 'codec'];
+export const CORPUS_NAMES = ['engine', 'formatter', 'play', 'builder', 'codec'];
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -79,6 +79,12 @@ export async function buildCorpora(P, ctx) {
         compute: async () => P.debugFormatterSnapshot(ctx, withLevel(byId.get(CONTEXT_SAMPLE_ID).recipe, MAX_LEVEL))
     });
 
+    // The play screen's model of every activity (first row and lines), in its compact text form.
+    const play = samples.map(s => ({
+        file: `play/samples/${s.id}.json.gz`,
+        compute: async () => ({ id: s.id, ...(await P.playSnapshot(ctx, withLevel(s.recipe, MAX_LEVEL))) })
+    }));
+
     const builder = samples.map(s => ({
         file: `builder/samples/${s.id}.json.gz`,
         compute: async () => ({ id: s.id, ...(await P.builderSnapshot(ctx, withLevel(s.recipe, MAX_LEVEL))) })
@@ -100,7 +106,7 @@ export async function buildCorpora(P, ctx) {
         compute: async (baseline) => computeCodec(P, ctx, codecInputs, baseline)
     }];
 
-    return { engine, formatter, builder, codec };
+    return { engine, formatter, play, builder, codec };
 }
 
 // ---------------------------------------------------------------------------

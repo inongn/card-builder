@@ -142,7 +142,7 @@ function damageType(types: string[]): string {
     return listJoin(out);
 }
 
-function filterText(filter: string[] | null, plural: boolean): string {
+export function filterText(filter: string[] | null, plural: boolean): string {
     if (!filter || filter.length === 0) return plural ? 'criaturas' : 'criatura';
     return filter.map(s => {
         const lower = String(s).trim().toLowerCase();
@@ -1053,7 +1053,7 @@ function outcomeText(o: Outcome | null, ctx: ClauseCtx, label: string): string {
 }
 
 /** Block text: translation if any, else the regex translation of the trimmed English. */
-const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : b.text ? (b.text.tr !== null ? b.text.tr.trim() : clean(b.text.text.trim())) : '');
+export const blockText = (b: Block): string => (b.narrative ? b.narrative.text.trim() : b.text ? (b.text.tr !== null ? b.text.tr.trim() : clean(b.text.text.trim())) : '');
 
 /** The reach or range of an attack roll: "alcance de 5 pies", "Toque", with the thrown range. */
 export function attackReach(b: Block): string {
@@ -1250,7 +1250,7 @@ export function renderBlock(b: Block): string {
 
 // --- Activity -----------------------------------------------------------------------------------
 
-function upcastLabel(u: UpcastLabel): string {
+export function upcastLabel(u: UpcastLabel): string {
     if (u.kind === 'custom') {
         if (u.tr) return u.tr;
         return clean(u.label.replace(/\+1 hour duration/gi, '+1 hora de duración').replace(/duration/gi, 'duración'));
@@ -1282,11 +1282,19 @@ function durationText(d: NonNullable<MechanicIR['duration']>): string {
     return d.kind === 'concentration' ? ` _Concentración:_ Hasta ${durationSpan(d)}.` : ` _Duración:_ ${durationSpan(d)}.`;
 }
 
-const titleOf = (b: Block): string => (b.name ? (b.name.tr || clean(b.name.raw)) : '');
-const preambleOf = (t: Text | null): string => (t ? (t.tr || clean(t.text.trim())) : '');
+export const titleOf = (b: Block): string => (b.name ? (b.name.tr || clean(b.name.raw)) : '');
+export const preambleOf = (t: Text | null): string => (t ? (t.tr || clean(t.text.trim())) : '');
+
+/** Sets the exact-match phrase table for the helpers above; `renderMechanic` does this itself. */
+/** `clean` for the play model: the exact-match translation of an English fragment. */
+export const phrase = (text: string): string => clean(text);
+
+export function setPhrases(table: Record<string, string> | undefined): void {
+    phrases = table ?? {};
+}
 
 export function renderMechanic(ir: MechanicIR): string {
-    phrases = ir.phrases ?? {};
+    setPhrases(ir.phrases);
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${clean(e.body)}`.trim()}`).join('\n\n');
     const suffix = `${ir.duration ? durationText(ir.duration) : ''}${ir.ritual ? ' _Ritual_.' : ''}`
