@@ -16,6 +16,8 @@ const FREEZE_CSS = '*,*::before,*::after{animation:none!important;transition:non
 export async function prepare(page, { locale = 'en' } = {}) {
   await page.clock.setFixedTime(FIXED_TIME);
   await page.addInitScript(({ locale, css }) => {
+    // The colour quantizer behind the portrait tint seeds its clusters at random: a constant makes every run pick the same colour
+    Math.random = () => 0.5;
     localStorage.setItem('sample_characters_enabled', 'true');
     localStorage.setItem('aspida_locale', locale);
     const inject = () => {
@@ -136,6 +138,8 @@ export async function fabMenu(page, icon) {
 
 /** Dashboard -> play (click the card) */
 export async function openCharacter(page, ch) {
+  // The dashboard hero already set the colour: clear it, so settle() waits for the played portrait's own (under load it can land late)
+  await page.evaluate(() => document.documentElement.style.removeProperty('--hero-primary-rgb'));
   await page.locator('.character-card', { hasText: ch.name }).first().click();
   await page.locator('.play-screen').waitFor();
   await settle(page, { theme: true });

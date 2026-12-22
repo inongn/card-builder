@@ -1112,9 +1112,9 @@
       "text": "espinas camufladas",
       "source": "258f358b"
     },
-    "spikeGrowth/spikeGrowth:mechanic.blocks[1].text": {
-      "text": "por cada 5 pies recorridos",
-      "source": "c4bd55f4"
+    "spikeGrowth/spikeGrowth:mechanic.blocks[1].payloads.text": {
+      "text": "de daño perforante por cada 5 pies recorridos",
+      "source": "826abb6c"
     },
     "spiritGuardians/spiritGuardians:mechanic.blocks[0].text": {
       "text": "espíritus protectores",
@@ -1597,6 +1597,10 @@
     "aasimar/celestialRevelation:mechanic.blocks[2].name": {
       "text": "Manto Necrótico",
       "source": "ddb8c63e"
+    },
+    "aid/aid:mechanic.upcast.display.label": {
+      "text": "+5 Puntos de Golpe",
+      "source": "280d0a43"
     },
     "alchemist/experimentalElixir:mechanic.blocks[0].name": {
       "text": "1. Curación",

@@ -29,6 +29,15 @@ describe('processDiceInChildren', () => {
         expect(processDiceInChildren('1d8', false)).toBe('1d8');
     });
 
+    it('keeps the flat numbers of the plain clause as text, but not its dice', () => {
+        const target = html(processDiceInChildren(' +1 Humanoid target.', true, 'Hold Person', true, '+1 Humanoid target'));
+        expect(target).toBe('<p> +1 Humanoid target.</p>');
+        const dice = html(processDiceInChildren(' +1d6 Cold damage.', true, 'Ice Knife', true, '+1d6 Cold damage'));
+        expect(dice).toContain('title="Roll Ice Knife (1d6)"');
+        const both = html(processDiceInChildren('+5 to hit. +1 target', true, 'X', true, '+1 target'));
+        expect(both.match(/class="dice-roller /g)).toHaveLength(1);
+    });
+
     it('descends into elements and arrays', () => {
         const node = processDiceInChildren([createElement('em', { key: 'a' }, '1d4'), ' and 1d6'], true);
         expect(html(node).match(/class="dice-roller /g)).toHaveLength(2);

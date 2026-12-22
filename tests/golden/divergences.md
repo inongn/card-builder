@@ -397,3 +397,17 @@ User-visible text, builder and codec corpora are unchanged. Engine-corpus change
 
 Owner decision: Genie's Splendor and Precognitive Defense now set `attributes.unarmoredAbilities` (`[dex, cha]` and `[dex, int]`), so the builder's
 Unarmored AC chip names the ability they add. Engine corpus only: `sample_paladin_nobleGenie`, `sample_psion_seer` and fuzz_13/44/57 gain the attribute value.
+
+## Known-bug quick fixes (2026-12-22)
+
+Baseline (engine and formatter corpora) regenerated after reviewing every diff; all intended. The numbers are the old `docs/known-bugs.md` entries.
+
+- **Reach weapons** (16): Glaive, Halberd, Lance, Pike and Whip have `range` and `target.range` of 10 feet and the `reach` tag. Text: "reach 5 feet" -> "reach 10 feet".
+- **Ice Knife** (17): the burst's target is `inherit: prev_step`. Text: "centered on a point within inherit" -> "centered on the target".
+- **Counterspell**: trigger `subject: creature`, `range: 60`. Text: "When you cast a spell" -> "When a creature within 60 feet casts a spell".
+- **Aid**: upcast label "+5 Hit Points" (was "0 targets").
+- **Spike Growth**: "2d4 Piercing damage. Per 5 feet traveled." -> "2d4 Piercing damage per 5 feet traveled."
+- **Reactions that open with a label** (Hellish Rebuke, Counterspell, Ego Whip, Branches of the Tree, Beguiling Twist): no "Response:" ("Efecto:") before the saving throw label.
+- **Choice prompts** (Celestial Revelation, Form of Dread): the duration goes before "Choose one of the following:".
+- **Shared condition end rules** (Turn Undead, Dao's Crush, Beguiling Twist): written once, after the last condition.
+- **Condition end codes** (Banshee's Wail, Fear; EN only, ES had the phrases): "(1_minute)" -> "for 1 minute", "(break_line_of_sight)" -> "(repeats save if the target breaks line of sight)".

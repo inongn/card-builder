@@ -221,7 +221,7 @@ function otherSubjectPhraseEs(e: string, who: string, atk: string, t: Extract<Tr
         roll_initiative: `${who} tira iniciativa`,
         roll_damage: `${who} tira el ${damageNounEs(t.damageFilter)}`,
         land_crit: `${who} consigue un impacto crítico`,
-        cast_spell: `${who} lanza un conjuro`,
+        cast_spell: `${who}${t.range ? ` a ${t.range} pies` : ''} lanza un conjuro`,
         take_action: t.actionFilter ? `${who} realiza la acción de ${ACTION_NAMES_ES[t.actionFilter] ?? t.actionFilter}` : `${who} realiza una acción`,
     };
     return table[e] ?? null;
@@ -842,6 +842,10 @@ const conjugateToThirdPerson = (body: string): string => body.replace(THIRD_PERS
 
 const PREDICATE_KINDS = new Set(['condition', 'statModifier', 'defense', 'light', 'restriction']);
 
+/** A condition whose end rule the next condition repeats: the rule is written once, after the last of them. */
+const sharedEnd = (p: Payload, next: Payload | undefined): boolean =>
+    p.kind === 'condition' && next?.kind === 'condition' && !!p.end && JSON.stringify(p.end) === JSON.stringify(next.end);
+
 export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): string {
     if (!list) return '';
     const you = ctx.subject.you;
@@ -864,8 +868,12 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         && list.every(q => PREDICATE_KINDS.has(q.kind) || !q.duration)
         ? predicateKinds[0].duration : null;
 
-    for (const item of list) {
-        const p = sharedDuration && PREDICATE_KINDS.has(item.kind) ? { ...item, duration: null } as Payload : item;
+    for (const [i, item] of list.entries()) {
+        const p = {
+            ...item,
+            ...(sharedDuration && PREDICATE_KINDS.has(item.kind) ? { duration: null } : {}),
+            ...(sharedEnd(item, list[i + 1]) ? { end: null } : {}),
+        } as Payload;
         const f = formatPayload(p, ctx);
         if (p.kind === 'literal') { others.push(f); continue; }
         if (p.kind === 'damage' && (p.timing || p.extra)) {
@@ -1219,6 +1227,9 @@ function renderAura(b: Block, text: string): string {
     return `${body}.${move}`.replace(/\.\./g, '.');
 }
 
+/** The label between a reaction's trigger and its effect; none when the effect opens with its own label. */
+const effectLabel = (body: string): string => (body.startsWith('_') ? '' : ' _Efecto:_');
+
 export function renderBlock(b: Block): string {
     const text = blockText(b);
     let main: string;
@@ -1239,7 +1250,7 @@ export function renderBlock(b: Block): string {
     const trigger = formatTrigger(b.trigger);
     if (!trigger) return result;
     const body = result.replace(/\.$/, '');
-    if (b.reaction) return `_Desencadenante:_ ${trigger}. _Efecto:_ ${body}.`;
+    if (b.reaction) return `_Desencadenante:_ ${trigger}.${effectLabel(body)} ${body}.`;
     const capTrig = trigger.replace(/[.,:;]+$/, '').trim();
     const cap = capTrig.charAt(0).toUpperCase() + capTrig.slice(1);
     const trimmed = result.trim();
@@ -1250,7 +1261,8 @@ export function renderBlock(b: Block): string {
 
 // --- Activity -----------------------------------------------------------------------------------
 
-function upcastLabel(u: UpcastLabel): string {
+/** What an upcast adds, without its label. */
+export function upcastText(u: UpcastLabel): string {
     if (u.kind === 'custom') {
         if (u.tr) return u.tr;
         return clean(u.label.replace(/\+1 hour duration/gi, '+1 hora de duración').replace(/duration/gi, 'duración'));
@@ -1290,12 +1302,12 @@ export function renderMechanic(ir: MechanicIR): string {
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${clean(e.body)}`.trim()}`).join('\n\n');
     const suffix = `${ir.duration ? durationText(ir.duration) : ''}${ir.ritual ? ' _Ritual_.' : ''}`
-        + `${ir.upcast ? ` _Superior:_ ${upcastLabel(ir.upcast)}.` : ''}${extras}`;
+        + `${ir.upcast ? ` _Superior:_ ${upcastText(ir.upcast)}.` : ''}`;
     const head = `**${ir.name}.**`;
     const body = ir.body;
 
-    if (body.kind === 'fallback') return `${head} ${clean(body.text).split('\n')[0].trim()}${suffix}`;
-    if (body.kind === 'single') return `${head} ${renderBlock(body.block)}${suffix}`;
+    if (body.kind === 'fallback') return `${head} ${clean(body.text).split('\n')[0].trim()}${suffix}${extras}`;
+    if (body.kind === 'single') return `${head} ${renderBlock(body.block)}${suffix}${extras}`;
 
     if (body.kind === 'choice') {
         const topTrigger = formatTrigger(body.trigger);
@@ -1309,8 +1321,11 @@ export function renderMechanic(ir: MechanicIR): string {
             const t = titleOf(b);
             return `> ${t ? `**${t}**: ` : ''}${renderBlock(b)}`;
         }).join('\n\n');
-        if (aura) return `${head}${triggerPart} ${auraPreamble}${preamble ? ` ${preamble}` : ''}${suffix}\n\n${lines}`;
-        return `${head}${triggerPart} ${preamble}${suffix}\n\n${lines}`;
+        // "Choose one of the following:" leads straight into the options, so the duration and upcast go before it.
+        const promptLast = /:$/.test(preamble);
+        const lead = aura ? `${auraPreamble}${promptLast ? suffix : ''}${preamble ? ` ${preamble}` : ''}` : preamble;
+        const beforeTrigger = promptLast && !aura ? suffix : '';
+        return `${head}${beforeTrigger}${triggerPart} ${lead}${promptLast ? '' : `${suffix}${extras}`}\n\n${lines}${promptLast ? extras : ''}`;
     }
 
     const blocks = body.blocks;
@@ -1321,6 +1336,6 @@ export function renderMechanic(ir: MechanicIR): string {
         return `${t && b.index > 0 ? `**${t}.** ` : ''}${content}`;
     }).filter(Boolean);
     const topTrigger = formatTrigger(body.trigger);
-    const lead = !topTrigger ? '' : body.reaction ? ` _Desencadenante:_ ${topTrigger}. _Efecto:_` : ` _Condición:_ ${topTrigger}.`;
-    return `${head}${lead} ${parts.join(' ')}${suffix}`;
+    const lead = !topTrigger ? '' : body.reaction ? ` _Desencadenante:_ ${topTrigger}.${effectLabel(parts[0] ?? '')}` : ` _Condición:_ ${topTrigger}.`;
+    return `${head}${lead} ${parts.join(' ')}${suffix}${extras}`;
 }

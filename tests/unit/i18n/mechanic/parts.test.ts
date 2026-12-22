@@ -17,6 +17,7 @@ describe('formatMechanicParts (play screen)', () => {
         expect(parts(f.attack)).toEqual({
             text: '', duration: null,
             attack: { bonus: '+5', dice: '1d8+3', damageTypes: ['piercing'], reach: 'reach 5 feet' },
+            upcast: '',
         });
         expect(parts(f.attack, 'es').attack?.reach).toBe('alcance de 5 pies');
     });
@@ -34,5 +35,20 @@ describe('formatMechanicParts (play screen)', () => {
         expect(full(fog)).toBe(`${p.text} _Concentration:_ Up to 1 hour.`);
         expect(parts(fog, 'es').duration).toEqual({ concentration: true, span: '1 hora' });
         expect(parts({ ...fog, duration: '10 minutes' }).duration).toEqual({ concentration: false, span: '10 minutes' });
+    });
+
+    it('returns the upcast clause as the text words it', () => {
+        const hold = {
+            id: 'hold', name: 'Hold', time: 'action', range: '60 feet', resource: 'level2SpellSlot',
+            mechanic: {
+                pattern: 'save', save: { ability: 'wis', dc: 15 }, target: { type: 'single', filter: 'humanoid', range: '60 feet' },
+                failure: { type: 'condition', condition: 'paralyzed' },
+                upcast: { resourceStep: 1, modifications: [{ path: 'target.count', add: 1 }] },
+            },
+        };
+        expect(parts(hold).upcast).toBe('+1 Humanoid target');
+        expect(parts(hold).text).toContain('_Upcast:_ +1 Humanoid target.');
+        expect(parts(hold, 'es').upcast).toBe('+1 humanoide');
+        expect(parts(hold, 'es').text).toContain('_Superior:_ +1 humanoide.');
     });
 });

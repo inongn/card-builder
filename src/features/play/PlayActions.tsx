@@ -30,7 +30,7 @@ const PlayActionItem = memo(({ activity, char, playState }: { activity: Activity
         };
     }, [activity, char, lang, localize, translations, formatMechanicParts]);
 
-    const { text, duration, attack } = parts;
+    const { text, duration, attack, upcast } = parts;
     const body = text.replace(HEAD, '');
     const resourceKey = cost?.resource ? String(cost.resource.id || cost.resource.name) : '';
     const quantity = Number(cost?.resource?.quantity) || 0;
@@ -63,7 +63,7 @@ const PlayActionItem = memo(({ activity, char, playState }: { activity: Activity
             </div>
             {body && (
                 <div className="play-action__text">
-                    <ActivityMarkdown text={body} name={name} interactive lineClass="play-action__line" extraClass="play-action__extra" />
+                    <ActivityMarkdown text={body} name={name} interactive plainClause={upcast} lineClass="play-action__line" extraClass="play-action__extra" />
                 </div>
             )}
         </div>

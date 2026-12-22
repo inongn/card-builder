@@ -47,7 +47,7 @@ mechanic:
         aoe:
           shape: sphere
           size: 5
-        range: inherit
+        inherit: prev_step
       failure:
         type: damage
         dice:

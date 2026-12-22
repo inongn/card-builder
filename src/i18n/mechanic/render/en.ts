@@ -178,7 +178,7 @@ function eventPhrase(e: string, t: Extract<Trigger, { kind: 'events' }>): { subj
             roll_initiative: `${who} rolls Initiative`,
             roll_damage: `${who} rolls ${dmg}`,
             land_crit: `${who} scores a critical hit`,
-            cast_spell: `${who} casts a spell`,
+            cast_spell: `${who}${t.range ? ` within ${t.range} feet` : ''} casts a spell`,
             take_action: `${who} takes ${t.actionFilter ? `the ${ACTION_NAMES[t.actionFilter] ?? t.actionFilter} action` : 'an action'}`,
         };
         if (others[e]) return { subject: null, phrase: others[e] };
@@ -351,6 +351,8 @@ function conditionEnd(end: EndRule | null): string {
         end_of_its_next_turn: ' until the end of its next turn',
         end_of_your_next_turn: ' until the end of your next turn',
         end_of_next_turn: ' until the end of next turn',
+        break_line_of_sight: ' (repeats save if the target breaks line of sight)',
+        '1_minute': ' for 1 minute',
     } as Record<string, string>)[end.code] ?? ` (${end.evaluated})`;
 }
 
@@ -779,6 +781,10 @@ const PREDICATE_CONTINUATION = /^(?:gains?|has|have|gets?|takes?|knows?|treats?|
 
 const PREDICATE_KINDS = new Set(['condition', 'statModifier', 'defense', 'light', 'restriction']);
 
+/** A condition whose end rule the next condition repeats: the rule is written once, after the last of them. */
+const sharedEnd = (p: Payload, next: Payload | undefined): boolean =>
+    p.kind === 'condition' && next?.kind === 'condition' && !!p.end && JSON.stringify(p.end) === JSON.stringify(next.end);
+
 export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): string {
     if (!list) return '';
     const you = ctx.subject.you;
@@ -802,8 +808,12 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         && list.every(q => PREDICATE_KINDS.has(q.kind) || !q.duration)
         ? predicateKinds[0].duration : null;
 
-    for (const item of list) {
-        const p = sharedDuration && PREDICATE_KINDS.has(item.kind) ? { ...item, duration: null } as Payload : item;
+    for (const [i, item] of list.entries()) {
+        const p = {
+            ...item,
+            ...(sharedDuration && PREDICATE_KINDS.has(item.kind) ? { duration: null } : {}),
+            ...(sharedEnd(item, list[i + 1]) ? { end: null } : {}),
+        } as Payload;
         const f = formatPayload(p, ctx);
         if (p.kind === 'literal') { others.push(f); continue; }
         if (p.kind === 'damage' && (p.timing || p.extra)) {
@@ -1171,6 +1181,9 @@ function renderAura(b: Block): string {
     return `${body}.${move}`.replace(/\.\./g, '.');
 }
 
+/** The label between a reaction's trigger and its effect; none when the effect opens with its own label ("_Dexterity Saving Throw:_"). */
+const responseLabel = (body: string): string => (body.startsWith('_') ? '' : ' _Response:_');
+
 export function renderBlock(b: Block): string {
     let main: string;
     if (b.attack) main = renderAttack(b);
@@ -1190,7 +1203,7 @@ export function renderBlock(b: Block): string {
     const trigger = formatTrigger(b.trigger);
     if (!trigger) return result;
     const body = result.replace(/\.$/, '');
-    if (b.reaction) return `_Trigger:_ ${trigger}. _Response:_ ${body}.`;
+    if (b.reaction) return `_Trigger:_ ${trigger}.${responseLabel(body)} ${body}.`;
     const capTrig = capitalize(trigger.replace(/[.,:;]+$/, '').trim());
     const trimmed = result.trim();
     if (/^_[A-Z][a-z]+ Saving Throw:_/i.test(trimmed) || /^Choose one/i.test(trimmed) || /^[0-9]/.test(trimmed)) {
@@ -1203,7 +1216,8 @@ export function renderBlock(b: Block): string {
 
 // --- Activity -----------------------------------------------------------------------------
 
-function upcastLabel(u: UpcastLabel): string {
+/** What an upcast adds, without its label: "+1d6 Fire damage". */
+export function upcastText(u: UpcastLabel): string {
     if (u.kind === 'custom') return u.label;
     const out = u.parts.map(p => {
         switch (p.kind) {
@@ -1232,12 +1246,12 @@ export function renderMechanic(ir: MechanicIR): string {
         ? ` _Concentration:_ Up to ${ir.duration.text}.` : ` _Duration:_ ${capitalize(ir.duration.text)}.`;
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${e.body}`.trim()}`).join('\n\n');
-    const suffix = `${dur}${ir.ritual ? ' _Ritual_.' : ''}${ir.upcast ? ` _Upcast:_ ${upcastLabel(ir.upcast)}.` : ''}${extras}`;
+    const suffix = `${dur}${ir.ritual ? ' _Ritual_.' : ''}${ir.upcast ? ` _Upcast:_ ${upcastText(ir.upcast)}.` : ''}`;
     const head = `**${ir.name}.**`;
     const body = ir.body;
 
-    if (body.kind === 'fallback') return `${head} ${body.text}${suffix}`;
-    if (body.kind === 'single') return `${head} ${renderBlock(body.block)}${suffix}`;
+    if (body.kind === 'fallback') return `${head} ${body.text}${suffix}${extras}`;
+    if (body.kind === 'single') return `${head} ${renderBlock(body.block)}${suffix}${extras}`;
 
     if (body.kind === 'choice') {
         const topTrigger = formatTrigger(body.trigger);
@@ -1248,8 +1262,11 @@ export function renderMechanic(ir: MechanicIR): string {
         const choices = aura ? body.blocks.slice(1) : body.blocks;
         const preamble = body.text ? body.text.text.trim() : (body.prompt ? choicePrompt(body.prompt) : (aura ? '' : 'Choose one of the following:'));
         const lines = choices.map(b => `> ${b.name ? `**${b.name.raw}**: ` : ''}${renderBlock(b)}`).join('\n\n');
-        if (aura) return `${head}${triggerPart} ${auraPreamble}${preamble ? ` ${preamble}` : ''}${suffix}\n\n${lines}`;
-        return `${head}${triggerPart} ${preamble}${suffix}\n\n${lines}`;
+        // "Choose one of the following:" leads straight into the options, so the duration and upcast go before it.
+        const promptLast = /:$/.test(preamble);
+        const lead = aura ? `${auraPreamble}${promptLast ? suffix : ''}${preamble ? ` ${preamble}` : ''}` : preamble;
+        const beforeTrigger = promptLast && !aura ? suffix : '';
+        return `${head}${beforeTrigger}${triggerPart} ${lead}${promptLast ? '' : `${suffix}${extras}`}\n\n${lines}${promptLast ? extras : ''}`;
     }
 
     const parts = body.blocks.map(b => {
@@ -1258,6 +1275,6 @@ export function renderMechanic(ir: MechanicIR): string {
     }).filter(Boolean);
     // A trigger on the succession itself leads the whole text ("_Trigger:_ ... _Response:_" for a reaction).
     const topTrigger = formatTrigger(body.trigger);
-    const lead = !topTrigger ? '' : body.reaction ? ` _Trigger:_ ${topTrigger}. _Response:_` : ` _Condition:_ ${topTrigger}.`;
-    return `${head}${lead} ${parts.join(' ')}${suffix}`;
+    const lead = !topTrigger ? '' : body.reaction ? ` _Trigger:_ ${topTrigger}.${responseLabel(parts[0] ?? '')}` : ` _Condition:_ ${topTrigger}.`;
+    return `${head}${lead} ${parts.join(' ')}${suffix}${extras}`;
 }
