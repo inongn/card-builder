@@ -128,10 +128,6 @@
     "name": "Emboscada",
     "summary": "Añade un dado de maniobra a una prueba de Destreza (Sigilo) o a una tirada de iniciativa."
   },
-  "ancestralGuardian": {
-    "name": "Senda del Guardián Ancestral",
-    "summary": "Comunícate con los espíritus de tus ancestros, invocándolos para proteger aliados y acosar enemigos."
-  },
   "animal_handling": {
     "name": "Trato con Animales"
   },
@@ -792,10 +788,6 @@
   },
   "circleOfMortalityPull": {
     "name": "Tirón de la Muerte"
-  },
-  "circleOfPreservation": {
-    "name": "Círculo de Preservación",
-    "summary": "Defiende santuarios naturales, revitaliza la tierra dañada y protege a los aliados de elementos tóxicos u hostiles."
   },
   "circleOfTheLand": {
     "name": "Círculo de la tierra",
@@ -3698,12 +3690,6 @@
     "name": "Ataque de Precisión",
     "summary": "Añade un dado de maniobra a una tirada de ataque para asegurar el golpe."
   },
-  "preservedLand": {
-    "name": "Tierra Preservada"
-  },
-  "preservedLandLevel6FortifyAndReject": {
-    "name": "Tierra Preservada (Nivel 6 Fortalecer y Rechazar)"
-  },
   "preserveLife": {
     "name": "Preservar vida"
   },
@@ -4573,9 +4559,6 @@
   "studdedLeatherArmor": {
     "name": "Armadura de cuero tachonado"
   },
-  "studentOfPreservationTool": {
-    "name": "Competencia con Herramienta de Estudiante de la Preservación"
-  },
   "studentOfWarSkill": {
     "name": "Competencia en Habilidad de Estudiante de la Guerra"
   },
@@ -5305,5 +5288,43 @@
   "spellcasting": {
     "name": "Lanzamiento de Conjuros",
     "summary": "Lanza conjuros utilizando tu poder mágico"
+  },
+  "circleOfVermin": {
+    "name": "Círculo de las Alimañas",
+    "summary": "Encuentra consuelo y poder entre las criaturas diminutas que la sociedad educada rechaza, y lucha junto a un enjambre mordedor."
+  },
+  "conjureVermin": {
+    "name": "Conjurar alimañas",
+    "summary": "Conjuras un enjambre Grande de alimañas espirituales que muerde y enferma a las criaturas cercanas."
+  },
+  "familiarShape": {
+    "name": "Forma del Familiar"
+  },
+  "familiarShapeSingle": {
+    "name": "Criatura única",
+    "summary": "El familiar es una sola criatura Diminuta."
+  },
+  "familiarShapeSwarm": {
+    "name": "Enjambre",
+    "summary": "El familiar es un enjambre de alimañas Diminutas que muerde a las criaturas en su espacio."
+  },
+  "scamper": {
+    "name": "Correteo"
+  },
+  "verminCompanions": {
+    "name": "Compañeros Alimaña"
+  },
+  "verminSwarmLand": {
+    "name": "$(meta.familiarName || 'Enjambre de Ratas')"
+  },
+  "verminSwarmAir": {
+    "name": "$(meta.familiarName || 'Enjambre de Murciélagos')"
+  },
+  "verminSwarmWater": {
+    "name": "$(meta.familiarName || 'Enjambre de Pirañas')"
+  },
+  "spiritualGuardian": {
+    "name": "Senda del Guardián Espiritual",
+    "summary": "Comunícate con los espíritus de tus ancestros, invocándolos para proteger aliados y acosar enemigos."
   }
 }

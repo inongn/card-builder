@@ -66,7 +66,7 @@ export const AUTO_PICK_PRESETS: Record<string, AutoPickPreset> = {
                 equipment: { armament: ['greatsword', 'greataxe', 'javelin'] },
                 feats: ['greatWeaponMaster', 'sentinel', 'resilient']
             },
-            ancestralGuardian: {
+            spiritualGuardian: {
                 equipment: { armament: ['greataxe', 'shieldEquipment', 'javelin'] },
                 feats: ['sentinel', 'tough', 'alert']
             },

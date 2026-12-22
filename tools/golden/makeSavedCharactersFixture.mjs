@@ -97,7 +97,7 @@ function sampleLoadShape(sample, n) {
 }
 
 const A = pick('sample_wizard_abjurer');
-const B = pick('sample_barbarian_ancestralGuardian');
+const B = pick('sample_barbarian_spiritualGuardian');
 const C = pick('sample_cleric_lifeDomain') || samples[20];
 const D = pick('sample_warlock_archfey') || samples[40];
 const E = samples[60];

@@ -1,0 +1,52 @@
+type: Statblock
+subject: familiar
+group: companions
+name: "$(meta.familiarName || 'Swarm of Rats')"
+tags: [familiar]
+id: verminSwarmLand
+size: Medium
+category: companion
+classification: Fey
+ac: "$(12 + (local.maxLevel || 1) + (meta.level >= 6 ? Math.max(0, stats.wis.mod) : 0))"
+hp: "$(2 + 2 * (local.maxLevel || 1) + (meta.level >= 6 ? 3 * meta.level : 0))"
+movement:
+  walk: 30
+  climb: 30
+stats:
+  str: 3
+  dex: 14
+  con: 10
+  int: 10
+  wis: 14
+  cha: 8
+senses:
+  darkvision: 60
+languages: Telepathy 120 ft. (only between you and the familiar)
+traits:
+  - name: Swarm
+    description: The swarm can occupy another creature's space and vice versa, and it can move through any opening large enough for a Tiny creature.
+  - name: Biting Menace
+    description: "When the swarm ends its turn in another creature's space, that creature takes 1d10 $(meta.level >= 6 ? 'Piercing or Necrotic (your choice)' : 'Piercing') damage."
+  - name: Underfoot
+    description: A 5-foot Emanation originating from the swarm is Difficult Terrain for your enemies while the swarm isn't Incapacitated and its Speed isn't 0.
+  - name: Extradimensional Escape (Recharges after a Long Rest)
+    description: When the familiar would drop to 0 Hit Points, it instead drops to 1 Hit Point and vanishes into an extradimensional space, leaving behind anything it was wearing or carrying. It remains there for 1 hour or until you summon it as a Magic action, and then it reappears in your space.
+  - name: Deliver Spell
+    description: When you cast a spell with a range of touch, the familiar can deliver the spell with its touch. To do so, the familiar must be within 120 feet of you.
+actions:
+  - id: otherworldlyScratch
+    name: Otherworldly Scratch
+    tags: [strike]
+    mechanic:
+      pattern: attack
+      attack:
+        classification: melee
+        type: spell
+        bonus: $(attributes.spellcasting.attack)
+      target:
+        type: single
+        range: reach 5 feet
+      hit:
+        type: damage
+        dice: $(1 + (local.maxLevel || 1))
+        damageType: psychic

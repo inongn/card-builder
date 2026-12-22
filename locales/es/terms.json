@@ -344,6 +344,18 @@
     "Keen Senses": {
       "name": "Sentidos Agudos",
       "description": "La bestia tiene ventaja en las pruebas de Sabiduría (Percepción)."
+    },
+    "Swarm": {
+      "name": "Enjambre",
+      "description": "El enjambre puede ocupar el espacio de otra criatura y viceversa, y puede moverse a través de cualquier abertura lo bastante grande para una criatura Diminuta."
+    },
+    "Biting Menace": {
+      "name": "Amenaza Mordedora",
+      "description": "Cuando el enjambre termina su turno en el espacio de otra criatura, esa criatura recibe 1d10 de daño $(meta.level >= 6 ? 'Perforante o Necrótico (a tu elección)' : 'Perforante')."
+    },
+    "Underfoot": {
+      "name": "Bajo los Pies",
+      "description": "Una Emanación de 5 pies originada en el enjambre es Terreno Difícil para tus enemigos mientras el enjambre no esté Incapacitado y su Velocidad no sea 0."
     }
   },
   "infobox": {

@@ -296,15 +296,15 @@ const CHARACTERS = [
     // ─── BARBARIAN ────────────────────────────────────────────────────────────
 
     {
-        id: 'sample_barbarian_ancestralGuardian',
+        id: 'sample_barbarian_spiritualGuardian',
         name: 'Grak Ironbone',
-        class: 'Barbarian', sub: 'Path of the Ancestral Guardian',
+        class: 'Barbarian', sub: 'Path of the Spiritual Guardian',
         species: 'Human', background: 'soldier',
-        speciesId: 'human', classId: 'barbarian', subcId: 'ancestralGuardian',
+        speciesId: 'human', classId: 'barbarian', subcId: 'spiritualGuardian',
         str: 9, dex: 3, con: 6, int: 1, wis: 2, cha: 0,
         prefs: {
             barbarianSkillProficiencies: ['athleticsProficiency', 'intimidationProficiency'],
-            barbarianSubclass: ['ancestralGuardian'],
+            barbarianSubclass: ['spiritualGuardian'],
         }
     },
     {
@@ -524,13 +524,13 @@ const CHARACTERS = [
     // ─── DRUID ────────────────────────────────────────────────────────────────
 
     {
-        id: 'sample_druid_preservation',
-        name: 'Fern Keeper',
-        class: 'Druid', sub: 'Circle of Preservation',
-        species: 'Gnome', background: 'hermit',
-        speciesId: 'gnome', classId: 'druid', subcId: 'circleOfPreservation',
-        str: 0, dex: 3, con: 3, int: 4, wis: 8, cha: 0,
-        prefs: { druidSubclass: ['circleOfPreservation'] }
+        id: 'sample_druid_vermin',
+        name: 'Tibbet Gutterwhisk',
+        class: 'Druid', sub: 'Circle of Vermin',
+        species: 'Halfling', background: 'wayfarer',
+        speciesId: 'halfling', classId: 'druid', subcId: 'circleOfVermin',
+        str: 0, dex: 4, con: 3, int: 1, wis: 8, cha: 0,
+        prefs: { druidSubclass: ['circleOfVermin'], familiarShape: ['familiarShapeSwarm'], familiarEnvironment: ['familiarLand'] }
     },
     {
         id: 'sample_druid_titan',
