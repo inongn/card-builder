@@ -6,6 +6,7 @@ import { isSampleId, toSummary } from './characterRepository';
 import { navigate, navigation, patchNavigation } from './navigation';
 import type { View } from './navigation';
 import { preferences } from './preferences';
+import { isUploadedPortrait, portraits } from './portraits';
 import { characterRepository } from './repositories';
 import { samples } from './samples';
 
@@ -24,6 +25,9 @@ export function openSaved(id: CharacterId, recipe: Recipe, target: View = 'play'
     navigate(target);
 }
 
+/** The uploaded portraits saved characters use. */
+const usedPortraits = (): string[] => characterRepository.list().map(c => c.image).filter(isUploadedPortrait);
+
 /** Saves the character being edited (a sample forks to a new id) and shows it. */
 export function saveCharacter(): void {
     const { loadedCharacterId } = navigation.getState();
@@ -32,20 +36,27 @@ export function saveCharacter(): void {
     const id = isSampleId(loadedCharacterId) ? Date.now() : loadedCharacterId;
     if (id !== loadedCharacterId) patchNavigation({ loadedCharacterId: id });
     characterRepository.upsert(toSummary(character, recipe, { id }));
+    portraits.prune(usedPortraits());
     navigate('play');
 }
 
 export function deleteSaved(id: CharacterId | null): void {
     if (id === null) return;
     if (isSampleId(id)) samples.remove(String(id));
-    else characterRepository.remove(id);
+    else {
+        const image = characterRepository.get(id)?.image;
+        characterRepository.remove(id);
+        if (isUploadedPortrait(image) && !usedPortraits().includes(image)) portraits.remove(image);
+    }
     // Forgets the id, so a builder reached again through history saves a new character instead of reviving this one.
     if (navigation.getState().loadedCharacterId === id) patchNavigation({ loadedCharacterId: null });
 }
 
 /** Removes every stored character (debug). Samples are not stored and stay. */
 export function clearSavedCharacters(): void {
+    const images = usedPortraits();
     characterRepository.clear();
+    images.forEach(portraits.remove);
 }
 
 /** Decodes a share code into a recipe; throws on malformed input. */

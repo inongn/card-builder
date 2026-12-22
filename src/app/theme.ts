@@ -4,6 +4,7 @@ import { getColorFromImage } from 'mdui/functions/getColorFromImage.js';
 import { getAssetUrl } from '../ui/artwork';
 import type { View } from './navigation';
 import { createStore, useStoreSelector } from './store';
+import { isUploadedPortrait } from './portraits';
 import { preferences } from './preferences';
 
 const DEFAULT_THEME_COLOR = '#ee0feeff';
@@ -41,8 +42,11 @@ export function useThemeClass() {
 
 const colorRequests = new Map<string, Promise<string | null>>();
 
-function extractColorFromUrl(url: string | null | undefined): Promise<string | null> {
-    if (!url) return Promise.resolve(null);
+/** The main colour of a portrait. Presets are remembered by URL, uploads by reference (their URL is the whole picture). */
+function extractColor(image: string): Promise<string | null> {
+    const src = getAssetUrl(image);
+    if (!src) return Promise.resolve(null);
+    const url = isUploadedPortrait(image) ? image : src;
     const cached = preferences.getExtractedColor(url);
     if (cached) return Promise.resolve(cached);
     const pending = colorRequests.get(url);
@@ -62,7 +66,7 @@ function extractColorFromUrl(url: string | null | undefined): Promise<string | n
                 });
         };
         img.onerror = () => resolve(null);
-        img.src = url;
+        img.src = src;
     }).finally(() => colorRequests.delete(url));
     colorRequests.set(url, request);
     return request;
@@ -82,7 +86,7 @@ export function useHeroTint(view: View, featuredImage: string | null | undefined
             return;
         }
         let cancelled = false;
-        extractColorFromUrl(getAssetUrl(image)).then((colorHex) => {
+        extractColor(image).then((colorHex) => {
             if (cancelled) return;
             if (!colorHex) return resetTint();
             setColorScheme(colorHex);

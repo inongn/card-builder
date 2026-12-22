@@ -108,6 +108,15 @@
     "switchTo": "Español"
   },
   "builder": {
+    "uploadPortrait": "Upload image",
+    "uploadPortraitNote": "Uploaded images are stored only on this device.",
+    "uploadedPortrait": "Your image",
+    "cropPortrait": "Crop image",
+    "cropPortraitHint": "Drag the image to position it.",
+    "zoom": "Zoom",
+    "usePortrait": "Done",
+    "portraitUnreadable": "This file couldn't be opened as an image. Try a JPEG or PNG.",
+    "portraitNoRoom": "There's no room for more uploaded images on this device. Delete a character that uses one and try again.",
     "portraitChosen": "Chosen",
     "autopick": "Auto-Pick",
     "origin": "Origin",
@@ -240,6 +249,9 @@
     "int": "Intelligence",
     "wis": "Wisdom",
     "cha": "Charisma"
+  },
+  "share": {
+    "uploadedPortraitNote": "The uploaded portrait stays on this device and isn't part of the code."
   },
   "common": {
     "settings": "Settings",
