@@ -19,6 +19,7 @@ children:
       stat: speed
       value: -10
       operation: add
+      end: start_of_your_next_turn
     id: slow
     name: Slow
   - type: Effect
@@ -78,10 +79,11 @@ children:
     operation: push
     value:
       type: rollModifier
-      modifierType: attacksAgainstAdvantage
+      modifierType: advantage
       targetRolls: attack
       recipient: self
       against: target
+      scope: next
       end: end_of_your_next_turn
     id: vex
     name: Vex

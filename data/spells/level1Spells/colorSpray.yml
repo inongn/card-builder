@@ -28,3 +28,4 @@ mechanic:
   failure:
     type: condition
     condition: blinded
+    end: end_of_your_next_turn

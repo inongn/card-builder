@@ -27,7 +27,7 @@ children:
     target: activities[id=telekineticPropel].mechanic.failure
     operation: push
     # Rules not modelled by the mechanic below:
-    # You can roll 5d4 instead of expending a Psionic Energy Die.
+    # You can roll 1d4 instead of expending a Psionic Energy Die.
     #
     # When a target fails its saving throw, you can impose one of the following effects:
     # * **Boost.** The target's Speed increases by 10 feet until the start of your next turn.

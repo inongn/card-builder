@@ -37,11 +37,10 @@ children:
         type: single
         range: 60 feet
       healing:
-        dice:
-          count: $(Math.max(1, stats.cha.mod))
-          sides: 6
+        dice: 1d6
         type: hitPoints
         perCharge: true
+        maxCharges: $(Math.max(1, stats.cha.mod))
     minLevel: 3
   - id: healingLight
     type: Resource

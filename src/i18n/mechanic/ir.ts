@@ -120,6 +120,8 @@ type PayloadCore =
         dice: Dice | null; spec: RollModSpec | null;
         /** You make the rolls, against the target ("You have Advantage on attack rolls against one creature ..."). */
         yoursAgainstTarget: boolean;
+        /** For Advantage against the target: only the next attack roll (yours for Vex, anybody's for Guiding Bolt). */
+        nextOnly: boolean;
     }
     | { kind: 'movement'; text: Text | null; direction: string; distance: string | null; forced: boolean; provokes: boolean }
     | {
@@ -220,14 +222,14 @@ export interface Block {
     reaction: boolean;
     subject: Subject;
     attack?: {
-        classification: string; bonus: string; thrown: { normal: number; long: number } | null; hit: PayloadList | null; hitOrMiss: PayloadList | null;
+        classification: string; bonus: string; thrown: { normal: number; long: number } | null; longRange: number | null; hit: PayloadList | null; hitOrMiss: PayloadList | null;
         miss: Outcome | null; crit: PayloadList | null;
     };
     save?: {
         ability: string; dc: string; failureOrSuccess: PayloadList | null; failure: PayloadList | null;
         success: Outcome | null;
     };
-    healing?: { dice: Dice | null; temp: boolean; pool: boolean; perCharge: boolean; payloads: Payload[] };
+    healing?: { dice: Dice | null; temp: boolean; pool: boolean; perCharge: boolean; maxCharges: string | null; payloads: Payload[] };
     automatic?: { payloads: PayloadList | null };
     aura?: {
         shape: string; size: string; range: string; difficultTerrain: boolean; obscured: boolean;

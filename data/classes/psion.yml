@@ -45,10 +45,8 @@ children:
         filter: Large or smaller creature other than you
         range: $(range)
       failure:
-        - type: movement
-          movementType: forced
-          direction: push
-          distance: 5d$(attributes.psiDice)
+        - type: text
+          text: the target is moved 5 feet straight toward or away from you, or 5 × 1d$(attributes.psiDice) feet if you roll a Psionic Energy Die
     minLevel: 1
   - id: subtleTelekinesis
     type: Reference

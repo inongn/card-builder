@@ -16,6 +16,7 @@ mechanic:
   attack:
     classification: ranged
     type: weapon
+    longRange: 90
     bonus: $(attributes.ranged.attack)
   target:
     type: single

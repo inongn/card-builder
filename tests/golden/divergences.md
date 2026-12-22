@@ -467,3 +467,18 @@ sentence; all intended. One commit per part.
 - One name per term: Desengancharse (Disengage), Ataque sin Armas (Unarmed Strike), Muerto Viviente (Undead), Malherido (Bloodied), Ocultación Total (Heavily Obscured).
 - Bless, Water Breathing, Water Walk and Freedom of Movement say how many creatures they affect (known bug 30).
 - Countercharm (EN and ES): "rerolls the saving throw with Advantage" in one phrase. Five Spanish texts are shorter, so every sample keeps its print page count.
+
+## Activity rules fixes (2026-12-22)
+
+Owner request: the rules errors logged during the activity text audit (known bugs 35 to 38), checked against dnd2024.wikidot, D&D Beyond's weapon mastery guide and the
+Psion playtest update (October 2025; there is no official Psion). Baseline regenerated after reviewing every changed sentence; all intended.
+
+- **Healing Light**: "regains 1d6 Hit Points per charge expended (up to 4)" (was the maximum number of dice per charge). `healing.maxCharges` is new.
+- **Effects that end**: Ray of Frost and the Slow mastery until the start of your next turn; Color Spray and Ray of Sickness until the end of your next turn.
+- **Vex**: "you have Advantage on your next attack roll against the target before the end of your next turn" (was every attack roll against the target).
+- **Guiding Bolt, Stunning Strike**: "the next attack roll against the target before the end (start) of your next turn has Advantage" (was every attack roll, with no end).
+  Stunned from Stunning Strike ends at the start of your next turn (was the end).
+- **Thunderwave**: a 15-foot Cube originating from you (was an Emanation).
+- **Ranged weapons**: normal and long range, "range 80/320 feet". `attack.longRange` is new.
+- **Telekinetic Propel**: moved 5 feet, or 5 times the Psionic Energy Die (was "pushed up to 5d6 feet").
+- **Ego Whip**: triggers on another creature's Charisma check or save; Charisma save, subtract 1d8 (was your own roll, Intelligence save, 3d8 Psychic damage).

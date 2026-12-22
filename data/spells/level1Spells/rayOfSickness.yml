@@ -35,6 +35,7 @@ mechanic:
       damageType: poison
     - type: condition
       condition: poisoned
+      end: end_of_your_next_turn
   upcast:
     resourceStep: 1
     modifications:
