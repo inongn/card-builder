@@ -20,4 +20,4 @@ children:
         type: self
       payloads:
         - type: text
-          text: double the duration of a spell (max 24 hours), and gain Advantage on Concentration saves
+          text: double its duration (up to 24 hours) and gain Advantage on saving throws to maintain Concentration on it

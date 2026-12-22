@@ -8,17 +8,14 @@ children:
   - id: vitalitySurge
     type: Effect
     name: Vitality Surge
-    target: activities[id=rage].mechanic.blocks
+    target: activities[id=rage].mechanic.payloads
     operation: push
     value:
-      pattern: healing
-      name: Vitality Surge
+      type: healing
       healing:
         dice:
           bonus: $(meta.level)
         type: tempHitPoints
-      target:
-        type: self
   - id: lifeGivingForce
     type: Activity
     name: Life-Giving Force
@@ -29,7 +26,8 @@ children:
     mechanic:
       pattern: healing
       trigger:
-        event: start_turn
+        event: start_your_turn
+        while: raging
       healing:
         dice:
           count: $(attributes.rageDamage)
@@ -47,7 +45,7 @@ children:
     mechanic:
       pattern: save
       trigger:
-        text: while Raging, when a creature you can see starts its turn within 30 feet of you
+        text: While Raging, when a creature you can see starts its turn within 30 feet of you
       save:
         ability: str
         dc: $(8 + stats.str.mod + attributes.prof)

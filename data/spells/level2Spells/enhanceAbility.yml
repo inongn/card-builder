@@ -25,7 +25,7 @@ mechanic:
   pattern: automatic
   target:
     type: touch
-  text: target gains Advantage on ability checks for a chosen attribute
+  text: target gains Advantage on ability checks made with a chosen ability
   upcast:
     resourceStep: 1
     modifications:

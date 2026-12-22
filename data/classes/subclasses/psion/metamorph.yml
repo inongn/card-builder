@@ -71,7 +71,7 @@ children:
             bonus: $(stats.int.mod)
           damageType: piercing
         - type: text
-          text: you have advantage on this attack roll if an unincapacitated ally is within 5 feet of the target
+          text: you have Advantage on this attack roll if an ally who isn't Incapacitated is within 5 feet of the target
     minLevel: 3
   - id: fleshMaul
     type: Activity
@@ -152,5 +152,5 @@ children:
     operation: push
     value: 
       - pattern: automatic
-        text: Expend an additional Psionic Energy to gain a plus 2 bonus to AC.
+        text: You can expend an additional Psionic Energy Die to gain a +2 bonus to AC.
     minLevel: 6

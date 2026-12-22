@@ -26,4 +26,3 @@ mechanic:
       rolls:
         - kind: d20Test
       scope: next
-      duration: end_of_your_next_turn

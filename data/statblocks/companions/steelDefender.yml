@@ -61,7 +61,7 @@ reactions:
       pattern: automatic
       trigger:
         event: custom
-        text: a creature the defender can see within 5 feet of it makes an attack roll targeting a different creature
+        text: When a creature the defender can see within 5 feet of it makes an attack roll targeting a different creature
       target:
         inherit: trigger
       payloads:

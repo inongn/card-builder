@@ -113,11 +113,13 @@ type PayloadCore =
     | { kind: 'narrative'; source: 'summary'; text: string }
     | { kind: 'damage'; dice: Dice | null; types: string[]; text: Text | null; timing: DamageTimingIR | null; extra: boolean }
     | { kind: 'healing'; dice: Dice | null; temp: boolean }
-    | { kind: 'condition'; conditions: string[]; end: EndRule | null; location: Text | null; text: Text | null }
+    | { kind: 'condition'; conditions: string[]; chooseOne: boolean; end: EndRule | null; location: Text | null; text: Text | null }
     | {
         kind: 'rollModifier'; text: Text | null; modifier: string; rolls: { raw: string; ev: string }[];
         hasTargetRolls: boolean; end: EndRule | null; saveAbilities: string[] | null; saveText: Text | null;
         dice: Dice | null; spec: RollModSpec | null;
+        /** You make the rolls, against the target ("You have Advantage on attack rolls against one creature ..."). */
+        yoursAgainstTarget: boolean;
     }
     | { kind: 'movement'; text: Text | null; direction: string; distance: string | null; forced: boolean; provokes: boolean }
     | {
@@ -225,7 +227,7 @@ export interface Block {
         ability: string; dc: string; failureOrSuccess: PayloadList | null; failure: PayloadList | null;
         success: Outcome | null;
     };
-    healing?: { dice: Dice | null; temp: boolean; pool: boolean; payloads: Payload[] };
+    healing?: { dice: Dice | null; temp: boolean; pool: boolean; perCharge: boolean; payloads: Payload[] };
     automatic?: { payloads: PayloadList | null };
     aura?: {
         shape: string; size: string; range: string; difficultTerrain: boolean; obscured: boolean;

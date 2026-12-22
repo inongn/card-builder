@@ -25,7 +25,7 @@ mechanic:
     type: multiple
     count: 3
     range: $(range)
-  text: increase their hit point maximum and current hit points by 5
+  text: increase their Hit Point maximum and current Hit Points by 5
   upcast:
     resourceStep: 1
     modifications:

@@ -11,7 +11,7 @@ name: Protector
 mechanic:
   pattern: automatic
   trigger:
-    text: when a creature you can see attacks a target within 5 feet of you other than yourself
+    text: When a creature you can see attacks a target within 5 feet of you other than yourself
   target:
     inherit: trigger
     range: $(range)
@@ -19,4 +19,3 @@ mechanic:
     - type: rollModifier
       modifierType: disadvantage
       targetRolls: attack
-      end: end_of_your_next_turn

@@ -195,7 +195,7 @@ export function describeMechanic(
             }
             case 'condition':
                 return {
-                    kind: 'condition', conditions: strs(p.condition), end: e(),
+                    kind: 'condition', conditions: strs(p.condition), chooseOne: !!p.chooseOne, end: e(),
                     location: fld(p, 'location'), text: fld(p, 'text'),
                 };
             case 'rollModifier': {
@@ -206,6 +206,7 @@ export function describeMechanic(
                     rolls: rolls.map((r: Raw) => ({ raw: r, ev: ev(r) })), hasTargetRolls: !!p.targetRolls, end: e(),
                     saveAbilities: sf?.ability ? strs(sf.ability) : null, saveText: fld(sf, 'text'),
                     dice: dice(p.dice || p.formula),
+                    yoursAgainstTarget: p.modifierType === 'advantage' && p.recipient === 'self' && p.against === 'target',
                     spec: p.mode ? {
                         mode: String(p.mode), dice: dice(p.dice ?? p.value),
                         rolls: asList(p.rolls ?? []).map((r: Raw) => ({
@@ -309,8 +310,23 @@ export function describeMechanic(
         return t || null;
     };
 
+    const isSameType = (p: Raw): boolean => p?.type === 'damage' && /^same( type)?$/i.test(String(p.damageType ?? ''));
+    /** The type of the first damage in `list`: what "same type" stands for in the rest of the list and in the other outcomes. */
+    const firstDamageType = (list: Raw): Raw =>
+        (list ? asList(list).find(p => p?.type === 'damage' && p.damageType && !isSameType(p))?.damageType : undefined);
+    /** Two conditions applied together ("the Charmed and Incapacitated conditions"); Prone reads on its own ("is Prone"). */
+    const joinConditions = (list: PayloadList): PayloadList => list.reduce<PayloadList>((out, p) => {
+        const prev = out[out.length - 1];
+        const plain = (q: Payload) => q.kind === 'condition' && !q.chooseOne && !q.text && !q.location && !q.conditions.some(c => /^prone$/i.test(c));
+        if (prev?.kind === 'condition' && p.kind === 'condition' && plain(prev) && plain(p)
+            && JSON.stringify([prev.end, prev.duration ?? null]) === JSON.stringify([p.end, p.duration ?? null])) {
+            out[out.length - 1] = { ...prev, conditions: [...prev.conditions, ...p.conditions] };
+        } else out.push(p);
+        return out;
+    }, []);
+
     /** Sorts payloads into canonical order and merges forced movement of the same direction. */
-    const describeList = (list: Raw, saveDc: string): PayloadList | null => {
+    const describeList = (list: Raw, saveDc: string, damageTypeOf: Raw = undefined): PayloadList | null => {
         if (!list) return null;
         // A structured action ("take the Dash action") reads like a text clause and keeps its authored position.
         const rank = (p: Raw) => (p && typeof p === 'object' && p.type === 'action' && (p.action || p.options || p.all || p.attackName)
@@ -335,14 +351,15 @@ export function describeMechanic(
         }
         if (push > 0) merged.push({ type: 'movement', movementType: 'forced', direction: 'push', distance: `${push}` });
         if (pull > 0) merged.push({ type: 'movement', movementType: 'forced', direction: 'pull', distance: `${pull}` });
-        return merged.map(p => describePayload(p, saveDc));
+        const type = firstDamageType(list) ?? damageTypeOf;
+        return joinConditions(merged.map(p => describePayload(type && isSameType(p) ? { ...p, damageType: type } : p, saveDc)));
     };
 
-    const outcome = (o: Raw, saveDc: string): Outcome | null => {
+    const outcome = (o: Raw, saveDc: string, damageTypeOf: Raw = undefined): Outcome | null => {
         if (!o) return null;
         const structured = typeof o === 'object' && !Array.isArray(o)
             && ('halfDamage' in o || 'payloads' in o || ('text' in o && !('type' in o)));
-        if (!structured) return { kind: 'list', list: describeList(o, saveDc) ?? [] };
+        if (!structured) return { kind: 'list', list: describeList(o, saveDc, damageTypeOf) ?? [] };
         return {
             kind: 'structured', halfDamage: !!o.halfDamage,
             payloads: o.payloads ? describeList(o.payloads, saveDc) : null, text: fld(o, 'text'),
@@ -388,6 +405,7 @@ export function describeMechanic(
     /** An evaluated range; a bare number is a distance in feet. */
     const distance = (v: Raw): string => {
         const s = String(ev(v)).trim();
+        if (/^varies$/i.test(s)) return ''; // the text says what it depends on
         return /^\d+$/.test(s) ? `${s} feet` : s;
     };
     const describeBlock = (block: Raw, index: number): Block => {
@@ -441,7 +459,7 @@ export function describeMechanic(
                 bonus: !isNaN(nb) ? String(formatBonus(nb)) : ev(bonusRaw),
                 thrown: block.attack.thrown ? { normal: Number(block.attack.thrown.normal), long: Number(block.attack.thrown.long) } : null,
                 hit: list(block.hit), hitOrMiss: list(block.hitOrMiss),
-                miss: outcome(block.miss, saveDc), crit: list(block.crit),
+                miss: outcome(block.miss, saveDc, firstDamageType(block.hit)), crit: describeList(block.crit, saveDc, firstDamageType(block.hit)),
             };
         } else if (pattern === 'save' && block.save) {
             b.save = {
@@ -452,7 +470,7 @@ export function describeMechanic(
         } else if (pattern === 'healing' && block.healing) {
             b.healing = {
                 dice: dice(block.healing.dice), temp: block.healing.type === 'tempHitPoints',
-                pool: !!block.healing.pool,
+                pool: !!block.healing.pool, perCharge: !!block.healing.perCharge,
                 payloads: blockPayloads ? asList(blockPayloads).filter(Boolean).map(p => describePayload(p, saveDc)) : [],
             };
         } else if (pattern === 'automatic') {
@@ -486,11 +504,12 @@ export function describeMechanic(
             } else if (path.endsWith('target.aoe.size')) {
                 const shape = resolveUpcastPath(mech, path.replace(/\.size$/, '.shape')) || mech?.target?.aoe?.shape || 'sphere';
                 parts.push({ kind: 'aoeSize', prefix, shape: ev(String(shape)) });
-            } else if (path.includes('healing') && path.includes('dice.count')) {
-                const d = resolveUpcastPath(mech, path.replace(/\.count$/, ''));
+            } else if (path.includes('healing') && /\bdice\.(count|bonus)$/.test(path)) {
+                const d = resolveUpcastPath(mech, path.replace(/\.(count|bonus)$/, ''));
+                const owner = resolveUpcastPath(mech, path.replace(/\.dice\.(count|bonus)$/, ''));
                 parts.push({
-                    kind: 'healing', prefix, sides: d && typeof d === 'object' && d.sides ? `d${d.sides}` : '',
-                    temp: path.includes('tempHitPoints'),
+                    kind: 'healing', prefix, sides: path.endsWith('.count') && d && typeof d === 'object' && d.sides ? `d${d.sides}` : '',
+                    temp: !!owner && typeof owner === 'object' && owner.type === 'tempHitPoints',
                 });
             } else if (path.includes('dice.count')) {
                 const dicePath = path.replace(/\.count$/, '');

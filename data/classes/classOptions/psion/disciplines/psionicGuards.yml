@@ -12,17 +12,15 @@ resource: psionicEnergyDice
 mechanic:
   pattern: automatic
   trigger:
-    event: start_turn
+    event: start_your_turn
   target:
     type: self
   payloads:
     - type: defense
       defense: immunity
       conditions: [charmed, frightened]
-      end: end_of_your_next_turn
     - type: rollModifier
       modifierType: advantage
       targetRolls: save
       saveFilter:
         ability: int
-      end: end_of_your_next_turn

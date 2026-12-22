@@ -112,6 +112,7 @@
     "skeleton": "El esqueleto",
     "zombie": "El zombi",
     "spirit": "El espíritu",
+    "insect": "El insecto",
     "creature": "La criatura"
   },
   "patterns": {
@@ -192,6 +193,7 @@
     "square": "cuadrado"
   },
   "actionNames": {
+    "shockWave": "Onda de Choque",
     "beastsStrike": "Ataque de la Bestia",
     "otherworldlyScratch": "Arañazo de Ultratumba",
     "dreadfulSwipe": "Zarpazo Pavoroso",
@@ -237,6 +239,14 @@
     "venomousSpew": "Escupitajo Venenoso"
   },
   "statblockTraits": {
+    "Elemental Rend": {
+      "name": "Desgarro Elemental",
+      "description": "Siempre que impactes con el ataque Desgarrar de tu Forma de Titán, puedes hacer que inflija daño de Ácido, Frío, Fuego, Relámpago o Trueno (a tu elección) en lugar de su tipo de daño normal."
+    },
+    "Harmonic Conduit": {
+      "name": "Conducto Armónico",
+      "description": "Puedes lanzar conjuros a través de la criatura invocada."
+    },
     "Primal Bond": {
       "name": "Vínculo Primigenio",
       "description": "Añade $(attributes.prof) a cualquier prueba de característica o tirada de salvación que haga la bestia."

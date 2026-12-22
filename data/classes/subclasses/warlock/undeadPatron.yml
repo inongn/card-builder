@@ -47,7 +47,7 @@ children:
             type: self
           payloads:
             - type: text
-              text: gain immunity to the Frightened condition; if Frightened when you transform, the condition immediately ends for you
+              text: gain Immunity to the Frightened condition; if Frightened when you transform, the condition immediately ends for you
         - pattern: save
           name: Frightful Avatar
           trigger:

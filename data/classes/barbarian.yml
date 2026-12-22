@@ -178,9 +178,8 @@ children:
     target: activities[id=rage].mechanic.payloads
     operation: push
     value:
-      type: movement
-      movementType: allow
-      distance: $(Math.floor(attributes.movement.walk / 2 / 5) * 5)
+      type: text
+      text: can move up to $(Math.floor(attributes.movement.walk / 2 / 5) * 5) feet as part of this Bonus Action
     minLevel: 7
   - id: level8feat
     name: Level 8 Feat

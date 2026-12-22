@@ -112,6 +112,7 @@
     "skeleton": "The skeleton",
     "zombie": "The zombie",
     "spirit": "The spirit",
+    "insect": "The insect",
     "creature": "The creature"
   },
   "patterns": {

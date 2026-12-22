@@ -49,7 +49,7 @@ children:
       trigger:
         text: Immediately after another creature you can see rolls the d20 for a D20 Test
       target:
-        inherit: trigger
+        type: self
       payloads:
         - type: rollModifier
           modifierType: add

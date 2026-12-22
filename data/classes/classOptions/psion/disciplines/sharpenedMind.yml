@@ -11,7 +11,7 @@ resource: psionicEnergyDice
 mechanic:
   pattern: automatic
   trigger:
-    event: start_turn
+    event: start_your_turn
   target:
     type: self
   payloads:

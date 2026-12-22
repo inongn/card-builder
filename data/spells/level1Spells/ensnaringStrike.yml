@@ -40,4 +40,4 @@ mechanic:
   upcast:
     resourceStep: 1
     display:
-      label: "1d6 extra damage"
+      label: "+1d6 Piercing damage"

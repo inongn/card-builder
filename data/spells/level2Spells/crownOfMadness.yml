@@ -1,7 +1,7 @@
 id: crownOfMadness
 type: Activity
 spellLevel: 2
-name: Crown Of Madness
+name: Crown of Madness
 resource: level2SpellSlot
 tags:
   - level2Spell

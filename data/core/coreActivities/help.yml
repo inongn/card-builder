@@ -5,4 +5,4 @@ type: Activity
 time: action
 range: self
 duration: instantaneous
-summary: You do one of the following.
+summary: You help an ally with a skill or tool you're proficient in, giving them Advantage on their next ability check with it, or you distract an enemy within 5 feet of you, giving an ally Advantage on their next attack roll against it. The help ends at the start of your next turn.

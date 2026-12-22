@@ -8,6 +8,7 @@ children:
     value:
       type: damage
       dice: $(Math.max(0, stats.str.mod))
+      damageType: same type
     id: graze
     name: Graze
   - type: Effect

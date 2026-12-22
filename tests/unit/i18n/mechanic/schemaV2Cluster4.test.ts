@@ -56,7 +56,7 @@ describe('light, sense and defense', () => {
     it('light radii', () => {
         has(enO([{ type: 'light', bright: 5 }]), 'sheds Bright Light in a 5-foot radius');
         has(en([{ type: 'light', bright: 10, dim: 10 }]), 'shed Bright Light in a 10-foot radius and Dim Light for an additional 10 feet');
-        has(es([{ type: 'light', bright: 10, dim: 10 }]), 'emites Luz Brillante en un radio de 10 pies y Luz Tenue durante 10 pies adicionales');
+        has(es([{ type: 'light', bright: 10, dim: 10 }]), 'emites Luz Brillante en un radio de 10 pies y Luz Tenue 10 pies más allá');
         has(esO([{ type: 'light', dim: 10 }]), 'emite Luz Tenue en un radio de 10 pies');
     });
     it('the three senses', () => {
@@ -65,7 +65,7 @@ describe('light, sense and defense', () => {
         has(en([{ type: 'sense', kind: 'perceiveThrough', duration: 'end_of_your_next_turn' }]), "perceive through the target's senses until the end of your next turn");
         has(es([{ type: 'sense', kind: 'perceiveThrough' }]), 'percibes a través de los sentidos del objetivo');
         has(en([{ type: 'sense', kind: 'telepathy', count: 3 }]), 'gain telepathy to simultaneously contact up to 3 creatures');
-        has(es([{ type: 'sense', kind: 'telepathy', count: 3 }]), 'ganas telepatía para contactar simultáneamente hasta 3 criaturas');
+        has(es([{ type: 'sense', kind: 'telepathy', count: 3 }]), 'ganas telepatía para contactar simultáneamente con hasta 3 criaturas');
     });
     it('Resistance to every damage type except some, while Raging', () => {
         const p = [{ type: 'defense', defense: 'resistance', damageTypes: 'all', except: ['force', 'necrotic', 'psychic', 'radiant'], duration: { while: 'raging' } }];

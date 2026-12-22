@@ -49,7 +49,7 @@ children:
         type: self
       payloads:
         - type: text
-          text: "Gain a plus 1 bonus to your spell save DC, you have Advantage on the attack rolls of Sorcerer spells you cast$(meta.level >= 7 ? ', and you can use up to two Metamagic options on each spell you cast' : '')"
+          text: "Gain a +1 bonus to your spell save DC$(meta.level >= 7 ? ',' : ' and') have Advantage on the attack rolls of Sorcerer spells you cast$(meta.level >= 7 ? ', and can use up to two Metamagic options on each spell you cast' : '')"
     minLevel: 1
   - id: innateSorcery
     type: Resource
@@ -87,7 +87,7 @@ children:
     resource: sorceryPoints
     mechanic:
       mode: choice
-      text: Transform unexpended Sorcery Points into one spell slot that vanishes when you finish a Long Rest
+      text: "Transform unexpended Sorcery Points into one spell slot that vanishes when you finish a Long Rest:"
       blocks:
         - pattern: automatic
           name: Level 1 slot (2 Sorcery Points)

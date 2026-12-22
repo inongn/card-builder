@@ -45,13 +45,9 @@ children:
         type: tempHitPoints
       target:
         type: self
-  - id: huntersRimeDisengage
-    type: Effect
-    target: activities[id=huntersMark].mechanic.payloads
-    operation: push
-    value:
-      type: text
-      text: the marked creature can't take the Disengage action
+      payloads:
+        - type: text
+          text: the marked creature can't take the Disengage action
   - id: fortifyingSoul
     type: Activity
     duration: instantaneous

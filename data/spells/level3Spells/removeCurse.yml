@@ -18,4 +18,4 @@ mechanic:
   pattern: automatic
   target:
     type: touch
-  text: ends all curses affecting a creature or object
+  text: you end all curses affecting one creature or object you touch

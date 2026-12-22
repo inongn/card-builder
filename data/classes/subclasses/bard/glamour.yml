@@ -35,6 +35,7 @@ children:
           condition:
             - charmed
             - frightened
+          chooseOne: true
     minLevel: 3
   - id: mantleOfInspiration
     type: Activity
@@ -85,12 +86,8 @@ children:
             - type: cast
               spell: command
               noSlot: true
-            - type: cast
-              spell: command
-              castingTime: bonus_action
-              noSlot: true
-              duration:
-                while: active
-            - type: text
-              text: any creature Charmed by you automatically fails its save against this Command
+        - pattern: automatic
+          target:
+            type: self
+          text: for the duration, you can cast Command as a Bonus Action without expending a spell slot, and any creature Charmed by you automatically fails its save against it
     minLevel: 6

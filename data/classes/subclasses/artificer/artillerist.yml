@@ -98,6 +98,7 @@ children:
       dice:
         count: 1
         sides: 8
+      damageType: same type
     minLevel: 5
   - type: Effect
     target: activities[(tags=artificer AND tags=damageSpell) OR id=thunderwave OR id=shatter OR id=scorchingRay].mechanic.failure
@@ -107,4 +108,5 @@ children:
       dice:
         count: 1
         sides: 8
+      damageType: same type
     minLevel: 5

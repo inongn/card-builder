@@ -80,6 +80,8 @@ children:
       blocks:
         - pattern: automatic
           name: Weal (Even)
+          trigger:
+            text: When a creature you can see within 30 feet is about to make a D20 Test
           target:
             inherit: trigger
           payloads:
@@ -88,12 +90,10 @@ children:
               dice:
                 count: 1
                 sides: 6
-              targetRolls:
-                - attack
-                - check
-                - save
         - pattern: automatic
           name: Woe (Odd)
+          trigger:
+            text: When a creature you can see within 30 feet is about to make a D20 Test
           target:
             inherit: trigger
           payloads:
@@ -102,10 +102,6 @@ children:
               dice:
                 count: 1
                 sides: 6
-              targetRolls:
-                - attack
-                - check
-                - save
     minLevel: 6
   - id: cosmicOmen
     type: Resource

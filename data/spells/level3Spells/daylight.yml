@@ -23,4 +23,4 @@ mechanic:
       shape: sphere
       size: 60
     range: $(range)
-  text: 60-foot Sphere sheds Bright Light and Dim Light for an additional 60 feet, dispelling darkness spells of level 3 or lower
+  text: sheds Bright Light, and Dim Light for an additional 60 feet, dispelling darkness spells of level 3 or lower

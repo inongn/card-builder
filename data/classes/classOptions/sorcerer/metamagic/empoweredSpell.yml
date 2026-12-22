@@ -16,6 +16,7 @@ children:
       pattern: automatic
       trigger:
         event: roll_damage
+        text: when you roll damage for a spell
       target:
         type: self
       payloads:
@@ -23,4 +24,4 @@ children:
           modifierType: reroll
           targetRolls: damage
           dice: $(Math.max(1, stats.cha.mod))
-          text: reroll up to $(Math.max(1, stats.cha.mod)) damage dice for a spell
+          text: reroll up to $(Math.max(1, stats.cha.mod)) of the damage dice

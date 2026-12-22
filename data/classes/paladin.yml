@@ -45,9 +45,9 @@ children:
           sides: 0
           bonus: 5
         type: hitPoints
+        perCharge: true
       target:
         type: touch
-      text: 'per charge expended'
   - id: layOnHands
     type: Resource
     name: Lay On Hands
@@ -155,7 +155,8 @@ children:
           text: protective aura
         - pattern: automatic
           target:
-            inherit: prev_step
+            type: multiple
+            text: you and your allies in the aura
           payloads:
             - type: statModifier
               stat: saves

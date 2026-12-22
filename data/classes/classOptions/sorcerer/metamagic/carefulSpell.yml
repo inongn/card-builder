@@ -21,4 +21,4 @@ children:
         count: $(Math.max(1, stats.cha.mod))
       payloads:
         - type: text
-          text: automatically succeed on saving throw against your spell and take no damage
+          text: automatically succeed on their saving throws against the spell and take no damage if a success would halve it

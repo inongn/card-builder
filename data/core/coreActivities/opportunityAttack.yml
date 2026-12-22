@@ -10,6 +10,6 @@ mechanic:
     event: leave_reach
   pattern: automatic
   payloads:
-    - type: action
-      actionType: attack
+    - type: text
+      text: make one melee attack against the creature
       

@@ -428,3 +428,42 @@ reviewing the diffs; all intended.
 ### Tibbet Gutterwhisk's species (2026-12-22)
 
 `sample_druid_vermin` is now a copper Dragonborn (was a Halfling), to match the Circle of Vermin art. Only that sample's files and its codec entry change.
+
+## Activity text audit (2026-12-22)
+
+Owner request: fix the errors found in the audit of activity text. Baseline (engine and formatter corpora) regenerated after reviewing every changed English and Spanish
+sentence; all intended. One commit per part.
+
+### Wrong or missing meaning
+
+- **Rage** (Zealot, World Tree): the subclass effects pushed to `mechanic.blocks`, which Rage doesn't have, and so replaced its base text. They push to `payloads` now. `data:check`
+  has a new rule, `push-into-missing-blocks`, that rejects this.
+- **Several conditions**: a list of conditions means all of them ("the Grappled and Restrained conditions"); `chooseOne: true` gives "or" (Blindness/Deafness and the like).
+- **Triggers**: `start_your_turn`, `long_rest`, `short_rest`, `activate_rage`, `drop_to_zero` and `fall` have phrases; `start_turn` stays the area event. A trigger's distance is printed.
+- **"same" damage type** names the type of the first damage, also for a miss or a critical hit.
+- **Damage reduction for somebody else**: "you reduce the damage the target takes".
+- **Healing upcasts** say whether they add dice, Hit Points or Temporary Hit Points.
+- Data fixes in single activities: targets, triggers, durations and riders that were missing or wrong.
+
+### English sentence building
+
+- One list of verbs per subject, and a new sentence when the subject changes a second time, instead of one long chain of ", and".
+- Plural subjects take plural verbs ("Up to 3 creatures ... add 1d4"); a target count of one reads "one", not "up to 1".
+- Cones originate from you, as lines do. A range that the sentence, the trigger or every option already states is not repeated.
+- Capitals and number after labels ("_Trigger:_ When", "_Failure or Success:_ You"), and "+1d8 healing" / "Temporary Hit Points" in upcasts.
+
+### English data text
+
+- Spelling, rules capitals, missing subjects and articles, and the repeated or cut-off phrases in single activities, core actions and choice options.
+- `healing.perCharge` replaces the loose text "per charge expended", so it reads after the amount.
+- Options of a choice end with a period. The insect summon has a subject ("The insect").
+
+### Spanish
+
+- Same structure as the English sentences: verbs agree with their subject, lists of conditions, one sentence per subject, "y" to "e" and "o" to "u" before the same sound, and
+  second person for what you do ("Realizas", not "Realiza").
+- A reaction always reads "_Efecto:_" (some read "_Respuesta:_"), and a condition for a saving throw reads "_Condición:_".
+- Missing translations: Elemental Rend, Shock Wave, Harmonic Conduit, the insect summon.
+- One name per term: Desengancharse (Disengage), Ataque sin Armas (Unarmed Strike), Muerto Viviente (Undead), Malherido (Bloodied), Ocultación Total (Heavily Obscured).
+- Bless, Water Breathing, Water Walk and Freedom of Movement say how many creatures they affect (known bug 30).
+- Countercharm (EN and ES): "rerolls the saving throw with Advantage" in one phrase. Five Spanish texts are shorter, so every sample keeps its print page count.

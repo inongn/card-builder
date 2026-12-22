@@ -20,7 +20,7 @@ children:
         - type: rollModifier
           modifierType: advantage
           targetRolls: check
-          text: Advantage on Dexterity (Stealth) checks until you finish a Long Rest or use this feature again
+          text: has Advantage on Dexterity (Stealth) checks until you finish a Long Rest or use this feature again
     minLevel: 3
   - type: Reference
     target:
@@ -48,7 +48,7 @@ children:
     resource: channelDivinity
     mechanic:
       mode: choice
-      text: You create a visual illusion of yourself in an unoccupied space you can see within range. 
+      text: You create a visual illusion of yourself in an unoccupied space you can see within 30 feet.
       blocks:
         - pattern: automatic
           name: Cast Spells

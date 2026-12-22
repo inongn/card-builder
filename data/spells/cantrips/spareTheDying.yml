@@ -15,5 +15,7 @@ summary: You touch a dying creature to stabilize it.
 mechanic:
   pattern: automatic
   target:
-    type: touch
-  text: Target creature with 0 Hit Points becomes Stable.
+    type: single
+    range: $(range)
+    filter: creature with 0 Hit Points
+  text: the target becomes Stable

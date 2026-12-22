@@ -34,11 +34,7 @@ mechanic:
         ability: dex
         dc: $(attributes.spellcasting.save)
       target:
-        type: area
-        aoe:
-          shape: cone
-          size: 15
-        range: 15 feet
+        text: each creature in a 15-foot Cone originating from it
       failure:
         type: damage
         dice:

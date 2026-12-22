@@ -27,4 +27,4 @@ mechanic:
     inherit: trigger
   failure:
     type: text
-    text: the target's spell dissipates with no effect, wasting the action/reaction used (spell slot is not expended)
+    text: the target's spell dissipates with no effect, wasting the action, Bonus Action, or Reaction used (the spell slot is not expended)

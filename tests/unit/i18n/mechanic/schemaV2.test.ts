@@ -54,7 +54,7 @@ describe('structured action', () => {
         expect(en([{ type: 'action', action: 'unarmedStrike', count: 1 }])).toContain(lc('make one Unarmed Strike'));
         expect(en([{ type: 'action', action: 'unarmedStrike', count: '$(2 + 1)' }])).toContain(lc('make three Unarmed Strikes'));
         expect(en([{ type: 'action', action: 'attack', attackName: 'Rend', count: 2 }])).toContain(lc('make two Rend attacks'));
-        expect(es([{ type: 'action', action: 'unarmedStrike', count: 2 }])).toContain(lc('realizas dos Golpes Sin Armas'));
+        expect(es([{ type: 'action', action: 'unarmedStrike', count: 2 }])).toContain(lc('realizas dos Ataques sin Armas'));
         expect(es([{ type: 'action', action: 'attack', attackName: 'Rend', count: 2 }])).toContain(lc('realizas dos ataques de Desgarrar'));
         expect(es([{ type: 'action', action: 'attack', attackName: 'Bestial Strike', count: 2 }])).toContain(lc('realizas dos Ataques Bestiales'));
     });

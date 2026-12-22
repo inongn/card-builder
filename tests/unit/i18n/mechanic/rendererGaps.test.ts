@@ -35,6 +35,21 @@ describe('rollModifier floor and reroll', () => {
     });
 });
 
+describe('sentence building', () => {
+    it('starts a new sentence when the subject changes a second time', () => {
+        const a = auto([
+            { type: 'text', text: 'gain a Fly Speed' },
+            { type: 'text', text: 'your eyes glow' },
+            { type: 'text', text: 'the area is dark' },
+        ]);
+        expect(en(a)).toBe('**X.** You gain a Fly Speed, and your eyes glow. The area is dark.');
+    });
+    it('a cone originates from you', () => {
+        const cone = { pattern: 'save', save: { ability: 'dex', dc: 12 }, failure: [{ type: 'damage', dice: '1d6', damageType: 'fire' }], target: { type: 'area', aoe: { shape: 'cone', size: 15 }, range: 'self' } };
+        expect(en(act(cone))).toContain('15-foot Cone originating from you');
+    });
+});
+
 describe('healing payload in an automatic block', () => {
     it('prints a verb', () => {
         const temp = auto([{ type: 'healing', healing: { type: 'tempHitPoints', dice: '1d6+2' } }]);
@@ -179,10 +194,15 @@ describe('labels, prompts and end rules', () => {
     it('conditions with the same end rule state it once, after the last one', () => {
         const cond = (condition: string, end: string) => ({ type: 'condition', condition, end });
         const same = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'take_damage')]));
-        expect(en(same)).toContain('has the Frightened condition and has the Incapacitated condition (ends if the target takes damage).');
-        expect(es(same)).toContain('sufre la condición de Asustado y sufre la condición de Incapacitado (termina si el objetivo recibe daño).');
+        expect(en(same)).toContain('has the Frightened and Incapacitated conditions (ends if the target takes damage).');
+        expect(es(same)).toContain('sufre las condiciones de Asustado e Incapacitado (termina si el objetivo recibe daño).');
         const different = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'turn_repeat_save')]));
         expect(en(different)).toContain('Frightened condition (ends if the target takes damage)');
+    });
+    it('listed conditions all apply, unless you choose one', () => {
+        const cond = (extra: object) => act(save([{ type: 'condition', condition: ['blinded', 'deafened'], ...extra }]));
+        expect(en(cond({}))).toContain('has the Blinded and Deafened conditions');
+        expect(en(cond({ chooseOne: true }))).toContain('has the Blinded or Deafened condition');
     });
     it('every condition end code has a phrase', () => {
         const end = (code: string) => en(act(save([{ type: 'condition', condition: 'deafened', end: code }])));

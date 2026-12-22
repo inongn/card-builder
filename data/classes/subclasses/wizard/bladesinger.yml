@@ -30,9 +30,19 @@ children:
           targetRolls: save
           saveFilter:
             ability: con
-          text: add a $(Math.max(1, stats.int.mod)) bonus to Concentration saving throws
+          text: gain a $(formatBonus(Math.max(1, stats.int.mod))) bonus to Concentration saving throws
+        - type: rollModifier
+          mode: advantage
+          rolls:
+            - kind: check
+              skill: acrobatics
+          scope: all
+        - type: statModifier
+          stat: speed
+          value: 10
+          operation: add
         - type: text
-          text: your speed increases by 10 feet, you gain Advantage on Acrobatics checks, and whenever you attack with a weapon with which you have proficiency, you can do so with a $(formatBonus(attributes.spellcasting.attack)) attack roll and a $(formatBonus(attributes.spellcasting.bonus)) damage bonus.
+          text: whenever you attack with a weapon with which you have proficiency, you can do so with a $(formatBonus(attributes.spellcasting.attack)) attack roll and a $(formatBonus(attributes.spellcasting.bonus)) damage bonus
     minLevel: 3
   - id: bladesong
     type: Resource

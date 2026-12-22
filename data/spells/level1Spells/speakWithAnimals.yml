@@ -15,7 +15,7 @@ tags:
 time: action
 range: self
 duration: 10 minutes
-summary: You gain the ability to comprehend and speak with beasts.
+summary: You gain the ability to comprehend and speak with Beasts.
 mechanic:
   pattern: automatic
   target:

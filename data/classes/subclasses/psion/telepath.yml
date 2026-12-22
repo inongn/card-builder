@@ -40,7 +40,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        event: hit_with_attack
+        text: When a creature you can see within 30 feet hits with an attack roll
       target:
         inherit: trigger
       payloads:

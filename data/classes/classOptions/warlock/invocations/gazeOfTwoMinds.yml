@@ -11,10 +11,5 @@ duration: 1 turn
 mechanic:
   pattern: automatic
   target:
-    type: single
-    range: touch
-    filter: willing creature
-  payloads:
-    - type: sense
-      kind: perceiveThrough
-      duration: end_of_your_next_turn
+    type: self
+  text: you touch a willing creature and perceive through its senses until the end of your next turn

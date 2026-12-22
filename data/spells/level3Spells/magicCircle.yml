@@ -29,7 +29,7 @@ mechanic:
           size: 10
       text: magical energy
     - pattern: automatic
-      text: "Celestials, Elementals, Fey, Fiends or Undead cannot enter the circle and have disadvantage on attack rolls against targets within the circle. Targets within the circle can't be possessed by or gain the Charmed or Frightened condition from the creature."
+      text: "Celestials, Elementals, Fey, Fiends, or Undead can't enter the circle and have Disadvantage on attack rolls against targets within it. Those creatures can't possess targets within the circle or give them the Charmed or Frightened condition."
   upcast:
     resourceStep: 1
     display:

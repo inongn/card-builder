@@ -29,7 +29,7 @@ mechanic:
     type: touch
   failure:
     type: text
-    text: 'the target is cursed for the duration; choose one effect: Disadvantage on checks and saves of one attribute, Disadvantage on attack rolls against you, Wis save at start of turn or waste action, or extra 1d8 Necrotic damage from your attacks and spells'
+    text: 'the target is cursed for the duration; choose one effect: Disadvantage on checks and saving throws made with one ability, Disadvantage on attack rolls against you, a Wisdom saving throw at the start of each of its turns or it wastes its action, or an extra 1d8 Necrotic damage from your attacks and spells'
   upcast:
     resourceStep: 1
     display:

@@ -60,6 +60,10 @@
             { "$ref": "#/$defs/NumberOrExpression" }
           ]
         },
+        "perCharge": {
+          "type": "boolean",
+          "description": "The amount is healed once for each charge of the resource spent ('regains 5 Hit Points per charge expended')."
+        },
         "text": { "type": "string" }
       },
       "additionalProperties": false
@@ -142,6 +146,7 @@
         "on_cast",
         "enter_area",
         "start_turn",
+        "start_your_turn",
         "end_turn",
         "leave_area",
         "leave_reach",
@@ -419,6 +424,7 @@
         },
         "end": { "$ref": "#/$defs/EndSpec" },
         "location": { "type": "string" },
+        "chooseOne": { "type": "boolean", "description": "You choose one of the listed conditions; otherwise all of them apply." },
         "text": { "type": "string" }
       },
       "required": ["type", "condition"],

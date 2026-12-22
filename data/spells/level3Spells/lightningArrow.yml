@@ -59,3 +59,5 @@ mechanic:
         add: 1
       - path: blocks[1].failure.dice.count
         add: 1
+    display:
+      label: "+1d8 Lightning damage to each effect"

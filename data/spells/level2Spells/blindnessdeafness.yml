@@ -32,6 +32,7 @@ mechanic:
       condition:
         - blinded
         - deafened
+      chooseOne: true
       end: turn_repeat_save
   upcast:
     resourceStep: 1

@@ -8,11 +8,10 @@ children:
   - id: divineFury
     type: Effect
     name: Divine Fury
-    target: activities[id=rage].mechanic.blocks
+    target: activities[id=rage].mechanic.payloads
     operation: push
     value:
-      pattern: automatic
-      name: Divine Fury
+      type: text
       text: the first creature hit on each of your turns takes an extra 1d6+$(Math.floor(meta.level/2)) Necrotic or Radiant damage
   - id: warriorOfTheGods
     type: Activity
@@ -28,9 +27,9 @@ children:
           count: 1
           sides: 12
         type: hitPoints
+        perCharge: true
       target:
         type: self
-      text: per charge expended
   - id: warriorOfTheGods
     type: Resource
     name: Warrior of the Gods
@@ -39,10 +38,9 @@ children:
   - id: fanaticalFocus
     type: Effect
     name: Fanatical Focus
-    target: activities[id=rage].mechanic.blocks
+    target: activities[id=rage].mechanic.payloads
     operation: push
     value:
-      pattern: automatic
-      name: Fanatical Focus
+      type: text
       text: once per active Rage, if you fail a saving throw, you can reroll it with a $(formatBonus(attributes.rageDamage)) bonus
     minLevel: 6

@@ -27,7 +27,7 @@ mechanic:
       text: healing energy
     - pattern: healing
       trigger:
-        event: start_turn
+        event: start_your_turn
       healing:
         dice:
           count: 2
