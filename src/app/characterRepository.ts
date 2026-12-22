@@ -3,6 +3,8 @@ import type { SafeStorage } from './storage';
 
 export const SAVED_CHARACTERS_KEY = 'saved_characters';
 export const SAVED_CHARACTERS_BACKUP_KEY = 'saved_characters_backup';
+/** When each deleted character was deleted, by id, so that a copy elsewhere does not bring it back. */
+export const DELETED_CHARACTERS_KEY = 'deleted_characters';
 export const SAMPLE_ID_PREFIX = 'sample_';
 
 export type CharacterId = string | number;
@@ -22,6 +24,7 @@ export interface CharacterSummary {
     level: number;
     image: string;
     recipe: Recipe;
+    /** When the character was last saved. Playing it only moves `lastPlayed`. */
     timestamp: string;
     lastPlayed?: string;
 }
@@ -125,16 +128,28 @@ export function parseSummaries(raw: string | null): { list: CharacterSummary[]; 
     return { list, corrupt: false };
 }
 
+function parseDeletions(raw: string | null): Record<string, string> {
+    if (!raw) return {};
+    try {
+        const data: unknown = JSON.parse(raw);
+        return isObject(data) ? Object.fromEntries(Object.entries(data).filter((e): e is [string, string] => typeof e[1] === 'string')) : {};
+    } catch {
+        return {};
+    }
+}
+
 export interface CharacterRepository {
     /** Sorted, validated, immutable list. Same reference until something changes (usable as a store snapshot). */
     list(): readonly CharacterSummary[];
     get(id: CharacterId): CharacterSummary | undefined;
     upsert(summary: CharacterSummary): void;
-    remove(id: CharacterId): void;
+    remove(id: CharacterId, now?: string): void;
     /** Sets `lastPlayed` to now; false when the id is unknown. */
     touchLastPlayed(id: CharacterId, now?: string): boolean;
     /** Removes every stored character. */
-    clear(): void;
+    clear(now?: string): void;
+    /** Deleted characters: id to deletion time. A character saved again under its id leaves the list. */
+    deletions(): Readonly<Record<string, string>>;
     /** Re-reads storage (e.g. after a `storage` event from another tab). */
     refresh(): void;
     subscribe(listener: () => void): () => void;
@@ -163,16 +178,30 @@ export function createCharacterRepository(storage: SafeStorage): CharacterReposi
         emit();
     }
 
+    const deletions = () => parseDeletions(storage.get(DELETED_CHARACTERS_KEY));
+
+    function markDeleted(ids: readonly CharacterId[], now: string): void {
+        if (ids.length === 0) return;
+        storage.set(DELETED_CHARACTERS_KEY, JSON.stringify({ ...deletions(), ...Object.fromEntries(ids.map(id => [String(id), now])) }));
+    }
+
+    function unmarkDeleted(id: CharacterId): void {
+        const { [String(id)]: marked, ...rest } = deletions();
+        if (marked !== undefined) storage.set(DELETED_CHARACTERS_KEY, JSON.stringify(rest));
+    }
+
     return {
         list: current,
         get: id => current().find(c => c.id === id),
         upsert(summary) {
             const s = normalizeSummary(summary);
             if (!s || isSampleId(s.id)) return;
+            unmarkDeleted(s.id);
             write([...current().filter(c => c.id !== s.id), s]);
         },
-        remove(id) {
+        remove(id, now = new Date().toISOString()) {
             if (!current().some(c => c.id === id)) return;
+            markDeleted([id], now);
             write(current().filter(c => c.id !== id));
         },
         touchLastPlayed(id, now = new Date().toISOString()) {
@@ -181,7 +210,11 @@ export function createCharacterRepository(storage: SafeStorage): CharacterReposi
             write(current().map(c => (c.id === id ? { ...c, lastPlayed: now } : c)));
             return true;
         },
-        clear() { write([]); },
+        clear(now = new Date().toISOString()) {
+            markDeleted(current().map(c => c.id), now);
+            write([]);
+        },
+        deletions,
         refresh() { cache = null; emit(); },
         subscribe(listener) {
             listeners.add(listener);

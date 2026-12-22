@@ -47,6 +47,17 @@ describe('toSummary and comparator', () => {
 });
 
 describe('characterRepository', () => {
+  it('remembers when characters were deleted, until they are saved again', () => {
+    const { r, mem } = repo([summary(1), summary('b'), summary(3)]);
+    expect(r.deletions()).toEqual({});
+    r.remove(1, 't1');
+    r.remove(99, 't1');
+    r.clear('t2');
+    expect(createCharacterRepository(createSafeStorage(mem)).deletions()).toEqual({ 1: 't1', b: 't2', 3: 't2' });
+    r.upsert(summary(1));
+    expect(r.deletions()).toEqual({ b: 't2', 3: 't2' });
+  });
+
   it('lists empty when nothing is stored', () => {
     expect(repo().r.list()).toEqual([]);
   });

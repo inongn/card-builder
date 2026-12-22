@@ -5,7 +5,7 @@ import type { ActivityCategory, GroupedActivities } from '../../engine/sheet';
 import { useLocale } from '../../i18n';
 import { ActivityMarkdown } from '../sheet/ActivityLine';
 import { DiceRoller } from '../sheet/DiceRoller';
-import type { PlayState } from '../sheet/playState';
+import type { PlayState } from '../../app/playStates';
 import { TermIcons } from '../sheet/TermIcons';
 
 import 'mdui/components/icon.js';
