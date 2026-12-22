@@ -82,12 +82,12 @@ export const SLOT_STEPS: Readonly<Record<string, StepKey>> = flatten({
     saves: ['ironMind', 'savingThrowProficiency'],
     skills: ['artificerSkillProficiencies', 'barbarianSkillProficiencies', 'primalKnowledgeSkill', 'skillProficiencies', 'clericSkillProficiencies', 'druidSkillProficiencies', 'fighterskillproficiencies', 'monkSkillProficiencies', 'paladinSkillProficiencies', 'psionSkillProficiencies', 'rangerSkillProficiencies', 'rogueSkillProficiencies', 'sorcererSkillProficiencies', 'bonusProficiencies', 'primalLoreProficiency', 'blessingsOfKnowledgeSkills', 'wellSpokenSkill', 'studentOfWarSkill', 'geniesSplendorSkill', 'otherworldlyGlamourSkill', 'whispersOfTheDead', 'bladesingerSkillProficiencies', 'warlockSkillProficiencies', 'wizardSkillProficiencies', 'loreKnowledge', 'keenObserver', 'skillExpertSkillProficiency', 'skilledSkillProficiency', 'keenSenses', 'githyankiSkillProficiency', 'skillful', 'leoninSkillProficiency', 'specializedDesignSkill'],
     expertise: ['expertise', 'deftExplorerExpertise', 'rogueExpertise1', 'rogueExpertise2', 'blessingsOfKnowledgeExpertise', 'scholar', 'skillExpertExpertise'],
-    tools: ['artisansTools', 'monkToolProficiency', 'blessingsOfKnowledgeTools', 'studentOfPreservationTool', 'studentOfWarTool', 'specializedDesignTool'],
+    tools: ['artisansTools', 'monkToolProficiency', 'blessingsOfKnowledgeTools', 'studentOfWarTool', 'specializedDesignTool'],
     spellcasting: ['artificerSpells', 'artificerCantrips', 'replicateMagicItem', 'bardCantrips', 'bardSpells', 'thaumaturgeCantrip', 'magicianCantrip', 'arcaneWarriorCantrips', 'blessedWarriorCantrips', 'druidicWarriorCantrips', 'tomeCantrips', 'tomeRituals', 'clericCantrips', 'clericPreparedSpells', 'druidCantrips', 'druidSpells', 'paladinSpells', 'psionCantrips', 'psionPreparedSpells', 'rangerSpells', 'sorcererCantrips', 'sorcererPreparedSpells', 'magicalDiscoveries', 'primalLoreCantrip', 'arcaneArcherLoreCantrip', 'eldritchKnightCantrips', 'eldritchKnightSpells', 'mysticArtsCantrips', 'mysticArtsPreparedSpells', 'arcaneTricksterCantrips', 'arcaneTricksterSpells', 'warlockCantrips', 'warlockPreparedSpells', 'wizardCantrips', 'wizardPreparedSpells', 'feyMagicSpell', 'ritualCasterSpells', 'shadowMagicSpell', 'magicInitiateClericCantrips', 'magicInitiateClericPreparedSpell', 'magicInitiateDruidCantrips', 'magicInitiateDruidPreparedSpell', 'magicInitiateWizardCantrips', 'magicInitiateWizardPreparedSpell', 'highElfCantrip'],
     equipment: ['armor', 'armamentSlot'],
     companion: ['primalCompanion', 'vestigeCompanion'],
     steed: ['steedType'],
-    familiar: ['familiarType', 'familiarEnvironment'],
+    familiar: ['familiarType', 'familiarShape', 'familiarEnvironment'],
 });
 
 /** Which step each Input of the data belongs to, by input id. Frozen from the heuristic like `SLOT_STEPS`. */

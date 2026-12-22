@@ -1,0 +1,64 @@
+id: conjureVermin
+type: Activity
+spellLevel: 4
+name: Conjure Vermin
+resource: level4SpellSlot
+tags:
+  - level4Spell
+  - conjuration
+  - druid
+  - ranger
+  - saveSpell
+  - damageSpell
+  - piercingDamage
+time: action
+range: 60 feet
+duration: concentration, up to 10 minutes
+summary: You conjure a Large swarm of spirit vermin that bites and sickens creatures near it.
+extra:
+  - name: Using a Higher-Level Spell Slot
+    description: The damage increases by 1d10 for each spell slot level above 4.
+mechanic:
+  mode: succession
+  blocks:
+    - pattern: aura
+      target:
+        type: area
+        aoe:
+          shape: cube
+          size: 10
+        range: $(range)
+      text: swarming spirit vermin
+    - pattern: automatic
+      target:
+        type: self
+      payloads:
+        - type: text
+          text: have Half Cover while within 5 feet of the swarm, and when you move on your turn you can also move the swarm up to 15 feet
+    - pattern: save
+      trigger:
+        event:
+          - enter_area
+          - start_turn
+        frequency: oncePerTurn
+      save:
+        ability: dex
+        dc: $(attributes.spellcasting.save)
+      target:
+        inherit: prev_step
+      failure:
+        - type: damage
+          dice:
+            count: 3
+            sides: 10
+          damageType: piercing
+        - type: condition
+          condition: poisoned
+          duration: start_of_its_next_turn
+      success:
+        halfDamage: true
+  upcast:
+    resourceStep: 1
+    modifications:
+      - path: blocks[2].failure[0].dice.count
+        add: 1

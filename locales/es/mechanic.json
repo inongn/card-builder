@@ -40,10 +40,6 @@
       "text": "intercambias tu Iniciativa con la Iniciativa de un aliado voluntario en el mismo combate",
       "source": "572e0af1"
     },
-    "ancestralGuardian/spiritualProtectors:mechanic.blocks[1].payloads.text": {
-      "text": "la siguiente criatura a la que golpee (que no seas tú) tiene Resistencia al daño de ese ataque hasta el final del siguiente turno del objetivo",
-      "source": "547f7b7e"
-    },
     "arcaneArcher/curvingShot:mechanic.text": {
       "text": "realizas una nueva tirada de ataque contra una criatura a 60 pies del objetivo original",
       "source": "df41a1b1"
@@ -231,26 +227,6 @@
     "chromaticOrb/chromaticOrb:mechanic.hit[1].text": {
       "text": "si sacas el mismo número en dos o más d8s, la energía salta a un objetivo diferente a 30 pies",
       "source": "fe7e870e"
-    },
-    "circleOfPreservation/preservedLand:mechanic.blocks[0].text": {
-      "text": "energía revitalizante",
-      "source": "d72d27eb"
-    },
-    "circleOfPreservation/preservedLand:mechanic.blocks[2].payloads[0].text": {
-      "text": "termina la condición de Asustado o Envenenado sobre el objetivo",
-      "source": "4350ac20"
-    },
-    "circleOfPreservation/preservedLandLevel6FortifyAndReject:value[0].text": {
-      "text": "tú y tus aliados dentro del cubo ganan un bonificador de +$(Math.max(1, stats.wis.mod)) a las tiradas de salvación de Constitución",
-      "source": "af40bd5a"
-    },
-    "circleOfPreservation/preservedLandLevel6FortifyAndReject:value[1].failure[1].text": {
-      "text": "la velocidad se reduce a la mitad",
-      "source": "9441f111"
-    },
-    "circleOfPreservation/preservedLandLevel6FortifyAndReject:value[1].target.text": {
-      "text": "el enemigo",
-      "source": "870644ba"
     },
     "circleOfTheSea/wrathOfTheSea:mechanic.blocks[0].text": {
       "text": "espuma marina",
@@ -1583,6 +1559,22 @@
     "divineSmite/divineSmite:mechanic.payloads[1].text": {
       "text": "si el objetivo es un Infernal o un No Muerto, recibe 1d8 de daño radiante adicional",
       "source": "cc93d091"
+    },
+    "circleOfVermin/verminCompanions:value.text": {
+      "text": "puedes convertir al familiar en un Enjambre de Ratas (Terrestre), Murciélagos (Aéreo) o Pirañas (Acuático)",
+      "source": "d25d607f"
+    },
+    "conjureVermin/conjureVermin:mechanic.blocks[0].text": {
+      "text": "alimañas espirituales en enjambre",
+      "source": "8491e95b"
+    },
+    "conjureVermin/conjureVermin:mechanic.blocks[1].payloads[0].text": {
+      "text": "tienes Cobertura Media mientras estés a 5 pies o menos del enjambre, y cuando te mueves en tu turno también puedes mover el enjambre hasta 15 pies",
+      "source": "b8a631e0"
+    },
+    "spiritualGuardian/spiritualProtectors:mechanic.blocks[1].payloads.text": {
+      "text": "usas la propiedad de maestría Ralentizar del arma además de otra propiedad de maestría que estés usando con ella",
+      "source": "f96d6013"
     }
   },
   "labels": {
@@ -1625,18 +1617,6 @@
     "alchemist/experimentalElixir:mechanic.blocks[5].name": {
       "text": "6. Elección",
       "source": "ad9184cc"
-    },
-    "ancestralGuardian/spiritualProtectors:mechanic.blocks[0].name": {
-      "text": "Distraer",
-      "source": "ef34f566"
-    },
-    "ancestralGuardian/spiritualProtectors:mechanic.blocks[1].name": {
-      "text": "Proteger",
-      "source": "016ac2dc"
-    },
-    "ancestralGuardian/spiritualProtectors:mechanic.blocks[2].name": {
-      "text": "Golpear",
-      "source": "f9ae58aa"
     },
     "animalMessenger/animalMessenger:mechanic.upcast.display.label": {
       "text": "+48 horas de duración",
@@ -1693,22 +1673,6 @@
     "charger/chargerCharge:mechanic.blocks[1].name": {
       "text": "Empujar",
       "source": "8f7f57b5"
-    },
-    "circleOfPreservation/preservedLand:mechanic.blocks[1].name": {
-      "text": "Animar",
-      "source": "b28ee3d9"
-    },
-    "circleOfPreservation/preservedLand:mechanic.blocks[2].name": {
-      "text": "Purificar",
-      "source": "de3bd83a"
-    },
-    "circleOfPreservation/preservedLandLevel6FortifyAndReject:value[0].name": {
-      "text": "Fortificar",
-      "source": "9ae9fef7"
-    },
-    "circleOfPreservation/preservedLandLevel6FortifyAndReject:value[1].name": {
-      "text": "Rechazar",
-      "source": "2b03b592"
     },
     "circleOfTheStars/cosmicOmen:mechanic.blocks[0].name": {
       "text": "Prosperidad (Par)",
@@ -2057,6 +2021,18 @@
     "dragonborn/breathWeapon:mechanic.blocks[1].name": {
       "text": "Línea",
       "source": "ea967600"
+    },
+    "spiritualGuardian/spiritualProtectors:mechanic.blocks[0].name": {
+      "text": "Distraer",
+      "source": "ef34f566"
+    },
+    "spiritualGuardian/spiritualProtectors:mechanic.blocks[1].name": {
+      "text": "Entorpecer",
+      "source": "0f4fd549"
+    },
+    "spiritualGuardian/spiritualProtectors:mechanic.blocks[2].name": {
+      "text": "Golpear",
+      "source": "f9ae58aa"
     }
   },
   "phrases": {

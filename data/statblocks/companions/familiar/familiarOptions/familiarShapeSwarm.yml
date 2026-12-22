@@ -1,0 +1,10 @@
+id: familiarShapeSwarm
+type: Folder
+name: Swarm
+summary: The familiar is a swarm of Tiny vermin that bites creatures in its space.
+tags: [familiarShape]
+children:
+  - type: Effect
+    target: meta.familiarShape
+    operation: set
+    value: verminSwarm

@@ -23,12 +23,18 @@ children:
     quantity: 1
     target: "$(meta.classId == 'druid' ? 'familiarFey' : 'familiarCelestial OR familiarFey OR familiarFiend') $(meta.subId == 'necromancer' ? 'OR familiarUndead' : '')"
   - type: Slot
+    id: familiarShape
+    name: Familiar Shape
+    quantity: 1
+    condition: "$(meta.subId == 'circleOfVermin' && meta.level >= 3)"
+    target: familiarShape
+  - type: Slot
     id: familiarEnvironment
     name: Familiar Environment
     quantity: 1
     target: familiarLand OR familiarAir OR familiarWater
   - type: Reference
-    target: otherworldlyFamiliar$(meta.familiarEnvironment || 'Land')$(meta.familiarType || 'Celestial')
+    target: "$(meta.familiarShape || 'otherworldlyFamiliar')$(meta.familiarEnvironment || 'Land')$(meta.familiarShape ? '' : (meta.familiarType || 'Celestial'))"
 mechanic:
   pattern: automatic
   payloads:

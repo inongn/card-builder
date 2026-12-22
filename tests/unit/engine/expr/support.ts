@@ -41,7 +41,7 @@ export function collectDataStrings(db: Record<string, unknown>[]): DataString[] 
 }
 
 export const PARITY_SAMPLE_IDS = [
-    'sample_barbarian_berserker', 'sample_bard_spirits', 'sample_bard_lore', 'sample_cleric_light', 'sample_druid_preservation',
+    'sample_barbarian_berserker', 'sample_bard_spirits', 'sample_bard_lore', 'sample_cleric_light', 'sample_druid_vermin',
     'sample_druid_moon', 'sample_fighter_eldritchKnight', 'sample_monk_openHand', 'sample_paladin_devotion',
     'sample_rogue_arcaneTrickster', 'sample_sorcerer_draconic', 'sample_warlock_fiend', 'sample_wizard_evoker',
     'sample_artificer_battleSmith',

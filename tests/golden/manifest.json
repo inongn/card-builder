@@ -1,27 +1,27 @@
 {
   "producer": "v2",
-  "node": "v26.7.0",
+  "node": "v22.24.0",
   "note": "codec baseline strings depend on the zlib build bundled with this Node version",
   "corpora": {
     "engine": {
       "files": 145,
-      "rawBytes": 19598144,
-      "gzBytes": 1823836
+      "rawBytes": 19636921,
+      "gzBytes": 1822398
     },
     "formatter": {
       "files": 85,
-      "rawBytes": 4941658,
-      "gzBytes": 583632
+      "rawBytes": 4998397,
+      "gzBytes": 577818
     },
     "builder": {
       "files": 144,
-      "rawBytes": 11253831,
-      "gzBytes": 623934
+      "rawBytes": 11255668,
+      "gzBytes": 612718
     },
     "codec": {
       "files": 1,
-      "rawBytes": 283894,
-      "gzBytes": 98746
+      "rawBytes": 283748,
+      "gzBytes": 96413
     }
   }
 }

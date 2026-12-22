@@ -1,0 +1,40 @@
+id: circleOfVermin
+name: Circle of Vermin
+summary: Find solace and power among the tiny creatures polite society shuns, and fight beside a biting swarm.
+type: Folder
+tags:
+  - druidSubclass
+children:
+  - type: Reference
+    target:
+      - animalFriendship
+      - animalMessenger
+      - expeditiousRetreat
+      - passWithoutTrace
+    minLevel: 3
+  - type: Reference
+    target:
+      - conjureAnimals
+      - fear
+    minLevel: 5
+  - type: Reference
+    target:
+      - conjureVermin
+      - phantasmalKiller
+    minLevel: 7
+  - id: verminCompanions
+    type: Effect
+    name: Vermin Companions
+    target: activities[id=findFamiliar].mechanic.payloads
+    operation: push
+    value:
+      type: text
+      text: "you can make the familiar a Swarm of Rats (Land), Bats (Air) or Piranhas (Water)"
+    minLevel: 3
+  - id: scamper
+    type: Effect
+    name: Scamper
+    target: attributes.movement.climb
+    operation: set
+    value: $(attributes.movement.walk)
+    minLevel: 6

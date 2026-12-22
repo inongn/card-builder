@@ -277,12 +277,12 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 ### Barbarian subclasses
 
-**Path of the Ancestral Guardian**
+**Path of the Spiritual Guardian**
 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
-| Spiritual Protectors | 3 | parity | Name and level present; text not line-audited. Source: World of Warcraft. | `data/classes/subclasses/barbarian/ancestralGuardian.yml` |
-| Spirit Shield | 6 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/barbarian/ancestralGuardian.yml` |
+| Spiritual Protectors | 3 | parity | Name and level present; text not line-audited. Source: World of Warcraft. | `data/classes/subclasses/barbarian/spiritualGuardian.yml` |
+| Spirit Shield | 6 | parity | Name and level present; text not line-audited. | `data/classes/subclasses/barbarian/spiritualGuardian.yml` |
 
 **Path of the Berserker**
 
@@ -428,12 +428,6 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 
 ### Druid subclasses
 
-**Circle of Preservation**
-
-| Feature | Lvl | Class | Note | Data path |
-|---|---|---|---|---|
-| Circle of Preservation (whole subclass) | 3-8 | extra | Not on the wiki. Our nodes: L3 Preserved Land, L6 Preserved Land (Level 6 Fortify & Reject), L3 Student of Preservation Tool Proficiency | `data/classes/subclasses/druid/circleOfPreservation.yml` |
-
 **Circle of the Land**
 
 | Feature | Lvl | Class | Note | Data path |
@@ -471,6 +465,15 @@ Rows are features, not files. A few rows are aggregates standing for many items 
 | Feature | Lvl | Class | Note | Data path |
 |---|---|---|---|---|
 | Circle of the Titan (whole subclass) | 3-8 | extra | Not on the wiki (uses `titanForm` wild shape statblock). Our nodes: L5 Multiattack, L6 Elemental Rend, L6 Shock Wave | `data/classes/subclasses/druid/circleOfTheTitan.yml` |
+
+**Circle of Vermin**
+
+| Feature | Lvl | Class | Note | Data path |
+|---|---|---|---|---|
+| Vermin Connection | 3 | missing | Flavor table; the app has no place for it. | `data/classes/subclasses/druid/circleOfVermin.yml` |
+| Circle of Vermin Spells | 3 | parity | Lists up to level 7. Conjure Vermin is a new level 4 spell. Source: D&D Beyond Drops, December 2026. | `data/classes/subclasses/druid/circleOfVermin.yml` |
+| Vermin Companions | 3 | homebrew | The swarm scales with the homebrew Otherworldly Familiar, not with a flat stat block. | `data/classes/subclasses/druid/circleOfVermin.yml`, `data/statblocks/companions/familiar/verminSwarm/` |
+| Strengthened Swarm | 6 | parity | Greater Vigor and Vile Bites are in the swarm stat blocks; Scamper is an Effect. | `data/classes/subclasses/druid/circleOfVermin.yml`, `data/statblocks/companions/familiar/verminSwarm/` |
 
 ### Fighter subclasses
 

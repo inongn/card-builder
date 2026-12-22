@@ -1,0 +1,5 @@
+id: familiarShapeSingle
+type: Folder
+name: Single creature
+summary: The familiar is one Tiny creature.
+tags: [familiarShape]

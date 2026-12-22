@@ -1,5 +1,5 @@
-id: ancestralGuardian
-name: Path of the Ancestral Guardian
+id: spiritualGuardian
+name: Path of the Spiritual Guardian
 summary: Commune with the spirits of your ancestors, calling them forth to shield allies and harass enemies.
 type: Folder
 tags:
@@ -31,12 +31,12 @@ children:
             attackTarget: othersThanYou
             duration: start_of_your_next_turn
         - pattern: automatic
-          name: Protect
+          name: Hinder
           target:
-            inherit: trigger
+            type: self
           payloads:
             type: text
-            text: the next creature it hits (other than you) has Resistance to that attack's damage until the end of the target's next turn
+            text: use the Slow mastery property of the weapon in addition to another mastery property you're using with it
         - pattern: automatic
           name: Strike
           target:
@@ -45,14 +45,12 @@ children:
             type: damage
             dice:
               count: 1
-              sides: 6
+              sides: 4
             damageType:
-              - acid
               - cold
               - fire
-              - force
               - lightning
-              - thunder
+            extra: true
     minLevel: 3
   - id: spiritShield
     type: Activity

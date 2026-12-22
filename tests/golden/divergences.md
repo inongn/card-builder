@@ -413,3 +413,14 @@ Baseline (engine and formatter corpora) regenerated after reviewing every diff; 
 - **Condition end codes** (Banshee's Wail, Fear; EN only, ES had the phrases): "(1_minute)" -> "for 1 minute", "(break_line_of_sight)" -> "(repeats save if the target breaks line of sight)".
 - **Branches of the Tree**: the trigger names its distance, "when a creature you can see starts its turn within 30 feet of you" (was "when a creature within starts its turn").
 - **Aid** (ES): "Aumentas sus puntos de golpe ..." -> "Hasta 3 criaturas a 30 pies aumentan sus puntos de golpe ...", as the English text says.
+
+## Spiritual Guardian and Circle of Vermin (2026-12-22)
+
+Owner decision: Path of the Spiritual Guardian replaces Path of the Ancestral Guardian, and Circle of Vermin replaces Circle of Preservation. Baseline regenerated after
+reviewing the diffs; all intended.
+
+- **Samples**: `sample_barbarian_spiritualGuardian` and `sample_druid_vermin` replace `sample_barbarian_ancestralGuardian` and `sample_druid_preservation`.
+- **Find Familiar** has a new Slot, `familiarShape`, hidden unless the character is a level 3 Circle of Vermin druid. Every other character with the spell gains the hidden Slot
+  (engine corpus only), which shifts later slot indices. No existing sample's formatted text changes.
+- **Builder**: the Barbarian and Druid subclass lists change, and Conjure Vermin joins the Druid and Ranger spell lists (so also Magical Discoveries).
+- **Debug and codec corpora**: new, removed and reordered entries only.
