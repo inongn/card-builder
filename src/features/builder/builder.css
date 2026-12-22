@@ -7,7 +7,8 @@
    --instructions-panel-*                                   (empty-state panel)
    --custom-slider-*                                        (ability slider; -left/-fill and -segment-left/-segment-width are set from StatSlider.tsx)
    --card-vertical-*                                        (option card; --card-vertical-artwork is set from OptionCard.tsx)
-   --portrait-picker-*                                      (portrait presets) */
+   --portrait-picker-*                                      (portrait presets and upload)
+   --portrait-crop-*                                        (crop dialog; -left/-top/-width/-height are set from PortraitCropDialog.tsx) */
 
 /* ── Screen: list-detail ───────────────────────────────────────────── */
 
@@ -745,4 +746,105 @@
 .portrait-picker__check {
   position: absolute;
   font-size: var(--font-size-3xl);
+}
+
+.portrait-picker__upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.portrait-picker__note {
+  margin: 0;
+  font: var(--type-body-small);
+  letter-spacing: var(--tracking-body-small);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.portrait-picker__note--error {
+  color: rgb(var(--mdui-color-error));
+}
+
+/* A real button: only the browser's own button look is reset */
+.portrait-picker__item--upload {
+  padding: 0;
+  background: none;
+}
+
+/* ── Portrait crop dialog (PortraitCropDialog) ─────────────────────── */
+
+.portrait-crop {
+  --portrait-crop-size: 20rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.portrait-crop__hint {
+  margin: 0;
+  align-self: stretch;
+  font: var(--type-body-medium);
+  letter-spacing: var(--tracking-body-medium);
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.portrait-crop__frame {
+  position: relative;
+  width: var(--portrait-crop-size);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--mdui-shape-corner-large);
+  overflow: hidden;
+  background-color: rgb(var(--mdui-color-surface-container-highest));
+  cursor: grab;
+  touch-action: none;
+}
+
+.portrait-crop__frame:active {
+  cursor: grabbing;
+}
+
+.portrait-crop__img {
+  position: absolute;
+  left: var(--portrait-crop-left);
+  top: var(--portrait-crop-top);
+  width: var(--portrait-crop-width);
+  max-width: none;
+  height: var(--portrait-crop-height);
+  pointer-events: none;
+}
+
+/* mdui's slider predates M3 Expressive: this gives it the extra-small Expressive size (16 dp track, 4 x 44 dp handle, 6 dp gap).
+   The gap is a ring in the dialog's colour; the old round thumb sits outside the narrow handle and is clipped. */
+.portrait-crop__zoom {
+  --portrait-crop-handle-height: 44px;
+
+  height: var(--target-size);
+}
+
+.portrait-crop__zoom::part(track-inactive),
+.portrait-crop__zoom::part(track-active) {
+  height: var(--space-4);
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.portrait-crop__zoom::part(track-inactive) {
+  background-color: rgb(var(--mdui-color-secondary-container));
+}
+
+.portrait-crop__zoom::part(track-active) {
+  border-radius: var(--mdui-shape-corner-full) 0 0 var(--mdui-shape-corner-full);
+}
+
+.portrait-crop__zoom::part(handle) {
+  width: var(--space-1);
+  height: var(--portrait-crop-handle-height);
+  margin-top: calc(var(--portrait-crop-handle-height) / -2);
+  border-radius: var(--mdui-shape-corner-full);
+  overflow: hidden;
+  background-color: rgb(var(--mdui-color-primary));
+  box-shadow: 0 0 0 var(--space-1-5) rgb(var(--mdui-color-surface-container-high));
 }

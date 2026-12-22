@@ -108,6 +108,15 @@
     "switchTo": "English"
   },
   "builder": {
+    "uploadPortrait": "Subir imagen",
+    "uploadPortraitNote": "Las imágenes subidas se guardan solo en este dispositivo.",
+    "uploadedPortrait": "Tu imagen",
+    "cropPortrait": "Recortar imagen",
+    "cropPortraitHint": "Arrastra la imagen para colocarla.",
+    "zoom": "Zoom",
+    "usePortrait": "Listo",
+    "portraitUnreadable": "No se pudo abrir este archivo como imagen. Prueba con un JPEG o PNG.",
+    "portraitNoRoom": "No queda espacio para más imágenes subidas en este dispositivo. Elimina un personaje que use una e inténtalo de nuevo.",
     "portraitChosen": "Elegido",
     "autopick": "Auto",
     "origin": "Origen",
@@ -240,6 +249,9 @@
     "int": "Inteligencia",
     "wis": "Sabiduría",
     "cha": "Carisma"
+  },
+  "share": {
+    "uploadedPortraitNote": "El retrato subido se queda en este dispositivo y no forma parte del código."
   },
   "common": {
     "settings": "Ajustes",

@@ -14,6 +14,7 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 | 36 | Some effects don't say when they end: the Slow weapon mastery, Ray of Frost, Color Spray, Ray of Sickness. | Play and print. | Audit: needs a check against the rules, then an `end` in the data. |
 | 37 | Weapon mastery Vex reads as Advantage for anybody who attacks the target; the rule is your next attack roll. | Rapier, Shortsword, Shortbow with the mastery. | Audit: the data has `recipient: self`, but `attacksAgainstAdvantage` ignores it. |
 | 38 | Doubtful rules values: Telekinetic Propel ("5d6 feet"), Ego Whip's trigger (your own roll), Thunderwave as an Emanation, and ranged weapons that only state their normal range. | Play and print. | Audit: needs a check against the source text. |
+| 39 | The preset portrait tiles can't be reached with the keyboard, and their title ("Human Portraits", "Select Portrait") is English in Spanish too. | Builder, Portrait step. | Found while adding portrait upload; the uploaded tile is a real button. |
 
 ## Cleanup (not visible)
 
