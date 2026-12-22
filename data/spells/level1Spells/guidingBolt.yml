@@ -35,6 +35,8 @@ mechanic:
     - type: rollModifier
       modifierType: attacksAgainstAdvantage
       targetRolls: attack
+      scope: next
+      end: end_of_your_next_turn
   upcast:
     resourceStep: 1
     modifications:

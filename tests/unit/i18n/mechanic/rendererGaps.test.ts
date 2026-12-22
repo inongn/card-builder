@@ -64,6 +64,11 @@ describe('rules details of attacks, areas and healing', () => {
         expect(en(vex)).toContain('and you have Advantage on your next attack roll against the target before the end of your next turn.');
         expect(es(vex)).toContain('tienes Ventaja en tu siguiente tirada de ataque contra el objetivo antes del final de tu siguiente turno.');
     });
+    it('Guiding Bolt: the next attack roll, whoever makes it', () => {
+        const bolt = attack({}, [{ type: 'rollModifier', modifierType: 'attacksAgainstAdvantage', targetRolls: 'attack', scope: 'next', end: 'end_of_your_next_turn' }]);
+        expect(en(bolt)).toContain('and the next attack roll against the target before the end of your next turn has Advantage.');
+        expect(es(bolt)).toMatch(/la siguiente tirada de ataque contra el objetivo antes del final de tu siguiente turno tiene Ventaja\./i);
+    });
     it('a cube cast from yourself originates from you', () => {
         const cube = { pattern: 'save', save: { ability: 'con', dc: 12 }, failure: [{ type: 'damage', dice: '2d8', damageType: 'thunder' }], target: { type: 'area', aoe: { shape: 'cube', size: 15 }, range: 'self' } };
         expect(en(act(cube))).toContain('15-foot Cube originating from you');

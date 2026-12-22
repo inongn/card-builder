@@ -409,6 +409,7 @@ function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: Clause
         if (generic) return `rerolls the roll${endStr}`;
         return `rerolls the ${rolls.map(r => ROLL_NAMES[r.ev] || r.ev).join(' or ')}${endStr}`;
     }
+    if (mod === 'attacksAgainstAdvantage' && p.nextOnly) return `the next attack roll against ${pronoun}${endStr.replace(/^ until/, ' before')} has Advantage`;
     if (mod === 'attacksAgainstAdvantage') return `attack rolls against ${pronoun} have Advantage${endStr}`;
     if (mod === 'attacksAgainstDisadvantage') return `attack rolls against ${pronoun} have Disadvantage${endStr}`;
     const formula = dice(p.dice);

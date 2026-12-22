@@ -426,6 +426,9 @@ function conditionEnd(end: EndRule | null): string {
 
 const condName = (c: string) => CONDITIONS_ES[c.toLowerCase()] || capitalize(c);
 
+/** " hasta el final de ..." as a deadline: " antes del final de ...". */
+const beforeEnd = (endStr: string): string => endStr.replace(/^ hasta el /, ' antes del ');
+
 function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: ClauseCtx): string {
     if (p.text) return tx(p.text);
     if (p.spec) return rollModifierSpecEs(p.spec, ctx);
@@ -443,7 +446,7 @@ function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: Clause
         const label = ROLL_NAMES[rolls[0].ev] || rolls[0].ev;
         return ctx.hasTrigger ? `la ${label}` : `${possessive} siguiente ${label}`;
     };
-    if (p.yoursAgainstTarget && p.nextOnly) return `tienes Ventaja en tu siguiente tirada de ataque contra el objetivo${endStr.replace(/^ hasta/, ' antes de').replace('antes de el', 'antes del')}`;
+    if (p.yoursAgainstTarget && p.nextOnly) return `tienes Ventaja en tu siguiente tirada de ataque contra el objetivo${beforeEnd(endStr)}`;
     if (mod === 'advantage') {
         if (p.saveAbilities) {
             const abils = p.saveAbilities.map(a => ABILITY_NAMES_ES[a.toLowerCase()] || capitalize(a));
@@ -461,6 +464,7 @@ function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: Clause
         if (generic) return `vuelve a tirar la tirada${endStr}`;
         return `vuelve a tirar la ${rolls.map(r => ROLL_NAMES[r.ev] || r.ev).join(' o ')}${endStr}`;
     }
+    if (mod === 'attacksAgainstAdvantage' && p.nextOnly) return `la siguiente tirada de ataque contra ${pronoun}${beforeEnd(endStr)} tiene Ventaja`;
     if (mod === 'attacksAgainstAdvantage') return `las tiradas de ataque contra ${pronoun} tienen Ventaja${endStr}`;
     if (mod === 'attacksAgainstDisadvantage') return `las tiradas de ataque contra ${pronoun} tienen Desventaja${endStr}`;
     const formula = dice(p.dice);

@@ -282,7 +282,7 @@ children:
       failure:
         type: condition
         condition: stunned
-        end: end_of_your_next_turn
+        end: start_of_your_next_turn
       success:
         - type: statModifier
           stat: speed
@@ -292,6 +292,8 @@ children:
         - type: rollModifier
           modifierType: attacksAgainstAdvantage
           targetRolls: attack
+          scope: next
+          end: start_of_your_next_turn
     minLevel: 5
   - id: martialArtsEmpoweredStrikes
     type: Effect

@@ -120,7 +120,7 @@ type PayloadCore =
         dice: Dice | null; spec: RollModSpec | null;
         /** You make the rolls, against the target ("You have Advantage on attack rolls against one creature ..."). */
         yoursAgainstTarget: boolean;
-        /** With `yoursAgainstTarget`: only your next attack roll (Vex). */
+        /** For Advantage against the target: only the next attack roll (yours for Vex, anybody's for Guiding Bolt). */
         nextOnly: boolean;
     }
     | { kind: 'movement'; text: Text | null; direction: string; distance: string | null; forced: boolean; provokes: boolean }

@@ -507,7 +507,7 @@
         "scope": {
           "type": "string",
           "enum": ["next", "all"],
-          "description": "next: only the next matching roll. all: every matching roll for the duration. With modifierType, only for your own Advantage against the target (Vex)."
+          "description": "next: only the next matching roll. all: every matching roll for the duration. With modifierType, only for Advantage on attack rolls against the target (Vex, Guiding Bolt)."
         },
         "attackTarget": {
           "type": "string",
