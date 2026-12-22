@@ -4,7 +4,9 @@ import type { Dialog } from 'mdui/components/dialog.js';
 import type { Character } from '../../engine/build';
 import type { Recipe } from '../../engine/recipe';
 import { useFlash } from '../../ui/useFlash';
+import { isUploadedPortrait, withoutUploadedPortrait } from '../../app/portraits';
 import { encodeRecipe } from '../../app/recipeCodec';
+import { useLocale } from '../../i18n';
 import { getAssetUrl } from '../../ui/artwork';
 import 'mdui/components/dialog.js';
 import 'mdui/components/button.js';
@@ -23,6 +25,7 @@ interface ExportRecipeDialogProps {
 }
 
 export const ExportRecipeDialog = ({ open, onClose, character, recipe }: ExportRecipeDialogProps) => {
+    const { t } = useLocale();
     const dialogRef = useRef<Dialog>(null);
     const [encodedCode, setEncodedCode] = useState('');
     const [copied, flashCopied] = useFlash(false, 2500);
@@ -49,7 +52,7 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }: ExportR
 
         let isCancelled = false;
 
-        encodeRecipe(charRecipe)
+        encodeRecipe(withoutUploadedPortrait(charRecipe))
             .then(code => {
                 if (!isCancelled) {
                     setEncodedCode(code);
@@ -123,6 +126,8 @@ export const ExportRecipeDialog = ({ open, onClose, character, recipe }: ExportR
                     This compact alphanumeric code contains all choices, abilities, and items for this character.
                     You can share it anywhere or import it on any device.
                 </p>
+
+                {isUploadedPortrait(charImage) && <p className="recipe-dialog__desc">{t('share.uploadedPortraitNote')}</p>}
 
                 {/* Code Display Area */}
                 <div className="recipe-code-box">

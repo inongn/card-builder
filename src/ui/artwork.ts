@@ -1,3 +1,5 @@
+import { isUploadedPortrait, portraits } from '../app/portraits';
+
 // Cleans the ID coming from the component to be alphanumeric-only
 export function cleanId(id: unknown): string {
     if (!id) return '';
@@ -7,8 +9,10 @@ export function cleanId(id: unknown): string {
         .toLowerCase();
 }
 
+/** The URL of an asset path or uploaded portrait; empty when there is none (an upload that is not on this device). */
 export function getAssetUrl(path: string | null | undefined): string {
     if (!path) return '';
+    if (isUploadedPortrait(path)) return portraits.get(path) ?? '';
     if (path.startsWith('data:') || path.startsWith('http://') || path.startsWith('https://')) {
         return path;
     }

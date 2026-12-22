@@ -61,9 +61,9 @@ export function StepTree({
         const defaultLabel = node.displayName || node.name;
         const label = isAbilityInput ? abilityInputLabel(node.name, t) : localize(node.id, 'name', defaultLabel);
 
-        const value = (node.value ?? node.default ?? '') as string | number;
-        // The portrait's value is a file path: show the picture, not the path
-        const isPortrait = node.id === 'image' && value !== '';
+        // The portrait's value is a file path or a reference to an upload: show the picture, not the value
+        const portraitUrl = node.id === 'image' ? getAssetUrl(String(node.value ?? '')) : '';
+        const value = node.id === 'image' ? portraitUrl : (node.value ?? node.default ?? '') as string | number;
 
         const handleCardClick = () => {
             if (onSelectSlot) {
@@ -80,10 +80,10 @@ export function StepTree({
                 icon={rowStatus(value !== '').icon}
                 className={rowStatus(value !== '').className}
             >
-                {isPortrait && <mdui-avatar slot="end-icon" src={getAssetUrl(String(value))}></mdui-avatar>}
+                {portraitUrl && <mdui-avatar slot="end-icon" src={portraitUrl}></mdui-avatar>}
                 {label}
                 <span slot="description">
-                    {isPortrait ? t('builder.portraitChosen', 'Chosen') : value !== '' ? value : t('builder.notConfigured', 'Not configured')}
+                    {portraitUrl ? t('builder.portraitChosen', 'Chosen') : value !== '' ? value : t('builder.notConfigured', 'Not configured')}
                 </span>
             </mdui-list-item>
         );

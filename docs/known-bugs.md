@@ -10,7 +10,7 @@ Logged, not yet scheduled. Fix only when the owner says so; remove an entry when
 | 32 | Print companion cards have a fixed height and clip a long stat block: the last traits and the actions are cut off. | Print, companions page. | The Circle of Vermin Swarm of Rats loses Deliver Spell and its attack. |
 | 33 | `payloads` on an `aura` block are not rendered, with no warning (the schema allows them). | Play Actions, print. | Conjure Vermin works around it with a separate `automatic` block. |
 | 34 | Four icons are not in the bundled Material Icons font, so they render blank: `skull` (Necrotic), `test_tube` (Poison), `explosion` (Bludgeoning) and `airwave`. | Anywhere `termIcons.ts` is used. | Checked against the ligatures in `src/fonts/material-icons.woff2`. |
-| 39 | Guiding Bolt and Stunning Strike (on a success) give Advantage on every attack roll against the target; the rule is only the next one. | Play and print. | Same mistake as Vex had. Needs a phrase for "the next attack roll against the target". Guiding Bolt also lacks its end (the end of your next turn). |
+| 39 | The preset portrait tiles can't be reached with the keyboard, and their title ("Human Portraits", "Select Portrait") is English in Spanish too. | Builder, Portrait step. | Found while adding portrait upload; the uploaded tile is a real button. |
 
 ## Cleanup (not visible)
 
