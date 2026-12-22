@@ -111,6 +111,7 @@
   "builder": {
     "uploadPortrait": "Upload image",
     "uploadPortraitNote": "Uploaded images are stored only on this device.",
+    "uploadPortraitNoteSynced": "Uploaded images are kept on all your devices.",
     "uploadedPortrait": "Your image",
     "cropPortrait": "Crop image",
     "cropPortraitHint": "Drag the image to position it.",
@@ -252,7 +253,7 @@
     "cha": "Charisma"
   },
   "share": {
-    "uploadedPortraitNote": "The uploaded portrait stays on this device and isn't part of the code."
+    "uploadedPortraitNote": "The uploaded portrait isn't part of the code."
   },
   "sync": {
     "title": "Sync",

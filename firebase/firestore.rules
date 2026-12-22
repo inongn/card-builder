@@ -25,6 +25,17 @@ service cloud.firestore {
         allow create, update: if known() && id.size() <= 64 && validRecord(200000);
       }
 
+      // Portraits never change, so sending one again must carry the same picture.
+      match /portraits/{id} {
+        allow get: if known();
+        allow create, update: if known() && id.size() <= 64
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 900000
+          && request.resource.data.data.matches('data:image/.*')
+          && (resource == null || resource.data.data == request.resource.data.data);
+      }
+
       match /play/{id} {
         allow read: if known();
         allow create, update: if known() && id.size() <= 64 && validRecord(20000);

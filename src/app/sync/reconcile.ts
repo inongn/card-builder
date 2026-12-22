@@ -1,12 +1,15 @@
 import type { CharacterId, CharacterRepository, CharacterSummary } from '../characterRepository';
 import { normalizeSummary } from '../characterRepository';
 import type { PlayState, PlayStateStore, StoredPlayState } from '../playStates';
+import { isUploadedPortrait, portraitId } from '../portraits';
+import type { PortraitStore } from '../portraits';
 import type { Remote, RemoteRecord, SyncKind } from './remote';
 import type { SyncState } from './syncState';
 
 export interface LocalData {
     characters: CharacterRepository;
     plays: PlayStateStore;
+    portraits: Pick<PortraitStore, 'get' | 'put'>;
     /** Called for each character another device deleted, once it is gone from here. */
     onRemoved?: (character: CharacterSummary) => void;
 }
@@ -102,8 +105,40 @@ export function pendingRecords(local: LocalData, kind: SyncKind, bases: Bases): 
     return [...saved, ...deleted].filter(r => r.updatedAt !== bases[r.id]);
 }
 
+/** The references of the uploaded portraits that characters use, each once. */
+const usedPortraits = ({ characters }: LocalData): string[] => [...new Set(characters.list().map(c => c.image).filter(isUploadedPortrait))];
+
+const portraitsToSend = (local: LocalData, { portraits }: SyncState): string[] =>
+    usedPortraits(local).filter(ref => !portraits.includes(portraitId(ref)) && local.portraits.get(ref) !== null);
+
+/** Sends the portraits the server lacks. Runs before the characters that use them are sent. */
+export async function sendPortraits(remote: Remote, local: LocalData, state: SyncState, save: (s: SyncState) => void): Promise<SyncState> {
+    let next = state;
+    for (const ref of portraitsToSend(local, state)) {
+        const picture = local.portraits.get(ref);
+        if (picture === null) continue;
+        await remote.addPortrait(portraitId(ref), picture);
+        next = { ...next, portraits: [...next.portraits, portraitId(ref)] };
+        save(next);
+    }
+    return next;
+}
+
+/** Fetches the portraits this device lacks. One that doesn't fit or that the server lacks stays missing. */
+export async function fetchPortraits(remote: Remote, local: LocalData, state: SyncState, save: (s: SyncState) => void): Promise<SyncState> {
+    let next = state;
+    for (const ref of usedPortraits(local).filter(r => local.portraits.get(r) === null)) {
+        const picture = await remote.portrait(portraitId(ref));
+        if (picture === null || !local.portraits.put(ref, picture) || next.portraits.includes(portraitId(ref))) continue;
+        next = { ...next, portraits: [...next.portraits, portraitId(ref)] };
+        save(next);
+    }
+    return next;
+}
+
 export const hasPending = (local: LocalData, state: SyncState): boolean =>
-    pendingRecords(local, 'characters', state.bases.characters).length > 0 || pendingRecords(local, 'play', state.bases.play).length > 0;
+    pendingRecords(local, 'characters', state.bases.characters).length > 0 || pendingRecords(local, 'play', state.bases.play).length > 0
+    || portraitsToSend(local, state).length > 0;
 
 /**
  * One round for one kind of record: takes in what changed elsewhere, then sends what changed here. Resolves to the new

@@ -111,6 +111,7 @@
   "builder": {
     "uploadPortrait": "Subir imagen",
     "uploadPortraitNote": "Las imágenes subidas se guardan solo en este dispositivo.",
+    "uploadPortraitNoteSynced": "Las imágenes subidas se guardan en todos tus dispositivos.",
     "uploadedPortrait": "Tu imagen",
     "cropPortrait": "Recortar imagen",
     "cropPortraitHint": "Arrastra la imagen para colocarla.",
@@ -252,7 +253,7 @@
     "cha": "Carisma"
   },
   "share": {
-    "uploadedPortraitNote": "El retrato subido se queda en este dispositivo y no forma parte del código."
+    "uploadedPortraitNote": "El retrato subido no forma parte del código."
   },
   "sync": {
     "title": "Sincronizar",
