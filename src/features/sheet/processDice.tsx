@@ -3,17 +3,20 @@ import type { ReactNode } from 'react';
 import { DiceRoller } from './DiceRoller';
 
 /**
- * Wraps every dice formula (`1d8+3`, `+5`) found in `children` in a clickable roller. Flat numbers (`+1`) inside
- * `plainClause` stay text.
+ * A flat modifier is a roll when it stands on its own: an attack bonus right after its label (" +5, reach 5 feet"), or an
+ * ability modifier ("+3", "16 (+3)"). In prose ("a +5 bonus to AC", "+1 target") it is a number to read.
  */
-export function processDiceInChildren(children: ReactNode, interactive = true, defaultLabel = '', showIcon = true, plainClause = ''): ReactNode {
+const isFlatRoll = (text: string, start: number, end: number): boolean =>
+    (text[start - 1] === '(' && text[end] === ')') || (text.slice(0, start).trim() === '' && /^\s*(,|$)/.test(text.slice(end)));
+
+/** Wraps every dice formula (`1d8+3`, and `+5` where it is a roll) found in `children` in a clickable roller. */
+export function processDiceInChildren(children: ReactNode, interactive = true, defaultLabel = '', showIcon = true): ReactNode {
     if (!interactive || children === null || children === undefined) {
         return children;
     }
 
     if (typeof children === 'string') {
         const regex = /(?:\b\d*d\d+(?:\s*[+-]\s*(?:\d*d\d+|\d+))*\b)|(?:(?<=^|[\s([{,])[+-]\d+(?=[\s)\]},.]|$))/gi;
-        const plainStart = plainClause ? children.lastIndexOf(plainClause) : -1;
         const parts: ReactNode[] = [];
         let lastIndex = 0;
         let match: RegExpExecArray | null;
@@ -26,7 +29,7 @@ export function processDiceInChildren(children: ReactNode, interactive = true, d
             if (/^d20$/i.test(formula.trim())) {
                 continue;
             }
-            if (plainStart >= 0 && matchIndex >= plainStart && matchIndex < plainStart + plainClause.length && !/d/i.test(formula)) {
+            if (!/d/i.test(formula) && !isFlatRoll(children, matchIndex, regex.lastIndex)) {
                 continue;
             }
 
@@ -57,7 +60,7 @@ export function processDiceInChildren(children: ReactNode, interactive = true, d
     }
 
     if (Array.isArray(children)) {
-        return Children.map(children, child => processDiceInChildren(child, interactive, defaultLabel, showIcon, plainClause));
+        return Children.map(children, child => processDiceInChildren(child, interactive, defaultLabel, showIcon));
     }
 
     if (isValidElement<{ children?: ReactNode }>(children)) {
@@ -65,7 +68,7 @@ export function processDiceInChildren(children: ReactNode, interactive = true, d
             return cloneElement(
                 children,
                 { ...children.props },
-                processDiceInChildren(children.props.children, interactive, defaultLabel, showIcon, plainClause)
+                processDiceInChildren(children.props.children, interactive, defaultLabel, showIcon)
             );
         }
     }

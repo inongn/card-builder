@@ -411,3 +411,5 @@ Baseline (engine and formatter corpora) regenerated after reviewing every diff; 
 - **Choice prompts** (Celestial Revelation, Form of Dread): the duration goes before "Choose one of the following:".
 - **Shared condition end rules** (Turn Undead, Dao's Crush, Beguiling Twist): written once, after the last condition.
 - **Condition end codes** (Banshee's Wail, Fear; EN only, ES had the phrases): "(1_minute)" -> "for 1 minute", "(break_line_of_sight)" -> "(repeats save if the target breaks line of sight)".
+- **Branches of the Tree**: the trigger names its distance, "when a creature you can see starts its turn within 30 feet of you" (was "when a creature within starts its turn").
+- **Aid** (ES): "Aumentas sus puntos de golpe ..." -> "Hasta 3 criaturas a 30 pies aumentan sus puntos de golpe ...", as the English text says.

@@ -1261,8 +1261,7 @@ export function renderBlock(b: Block): string {
 
 // --- Activity -----------------------------------------------------------------------------------
 
-/** What an upcast adds, without its label. */
-export function upcastText(u: UpcastLabel): string {
+function upcastLabel(u: UpcastLabel): string {
     if (u.kind === 'custom') {
         if (u.tr) return u.tr;
         return clean(u.label.replace(/\+1 hour duration/gi, '+1 hora de duración').replace(/duration/gi, 'duración'));
@@ -1302,7 +1301,7 @@ export function renderMechanic(ir: MechanicIR): string {
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${clean(e.body)}`.trim()}`).join('\n\n');
     const suffix = `${ir.duration ? durationText(ir.duration) : ''}${ir.ritual ? ' _Ritual_.' : ''}`
-        + `${ir.upcast ? ` _Superior:_ ${upcastText(ir.upcast)}.` : ''}`;
+        + `${ir.upcast ? ` _Superior:_ ${upcastLabel(ir.upcast)}.` : ''}`;
     const head = `**${ir.name}.**`;
     const body = ir.body;
 

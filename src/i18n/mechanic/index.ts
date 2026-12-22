@@ -1,8 +1,8 @@
 import { describeMechanic } from './describe';
 import type { ActivityInput, CharacterInput } from './describe';
 import type { MechanicIR, Translations } from './ir';
-import { attackReach as attackReachEn, diceLabel as diceLabelEn, durationSpan as durationSpanEn, renderMechanic as renderEn, upcastText as upcastTextEn } from './render/en';
-import { attackReach as attackReachEs, diceLabel as diceLabelEs, durationSpan as durationSpanEs, renderMechanic as renderEs, upcastText as upcastTextEs } from './render/es';
+import { attackReach as attackReachEn, diceLabel as diceLabelEn, durationSpan as durationSpanEn, renderMechanic as renderEn } from './render/en';
+import { attackReach as attackReachEs, diceLabel as diceLabelEs, durationSpan as durationSpanEs, renderMechanic as renderEs } from './render/es';
 
 export { describeMechanic } from './describe';
 export type { ActivityInput, CharacterInput, DescribeOptions } from './describe';
@@ -49,13 +49,11 @@ export interface MechanicParts {
     text: string;
     duration: { concentration: boolean; span: string } | null;
     attack: PlainAttack | null;
-    /** The upcast clause as it reads in `text` (`+1 Humanoid target`): its plain counts are not rolls. */
-    upcast: string;
 }
 
 const RENDERERS = {
-    en: { renderMechanic: renderEn, attackReach: attackReachEn, diceLabel: diceLabelEn, durationSpan: durationSpanEn, upcastText: upcastTextEn },
-    es: { renderMechanic: renderEs, attackReach: attackReachEs, diceLabel: diceLabelEs, durationSpan: durationSpanEs, upcastText: upcastTextEs },
+    en: { renderMechanic: renderEn, attackReach: attackReachEn, diceLabel: diceLabelEn, durationSpan: durationSpanEn },
+    es: { renderMechanic: renderEs, attackReach: attackReachEs, diceLabel: diceLabelEs, durationSpan: durationSpanEs },
 };
 
 function plainAttack(ir: MechanicIR, r: (typeof RENDERERS)['en']): PlainAttack | null {
@@ -81,11 +79,9 @@ export function formatMechanicParts(
     const es = locale === 'es';
     const t = (translations && ((translations as { dataTranslations?: Translations }).dataTranslations || translations)) || {};
     const ir = describeMechanic(activity, characterData, es ? { translations: t } : { names: translations ?? null });
-    if (!ir) return { text: '', duration: null, attack: null, upcast: '' };
+    if (!ir) return { text: '', duration: null, attack: null };
     const r = RENDERERS[es ? 'es' : 'en'];
     const duration = ir.duration ? { concentration: ir.duration.kind === 'concentration', span: r.durationSpan(ir.duration) } : null;
     const attack = plainAttack(ir, r);
-    // Rendered first: the Spanish renderer reads the activity's phrases from it.
-    const text = r.renderMechanic({ ...ir, duration: null });
-    return { text: attack ? '' : text, duration, attack, upcast: ir.upcast ? r.upcastText(ir.upcast) : '' };
+    return { text: attack ? '' : r.renderMechanic({ ...ir, duration: null }), duration, attack };
 }

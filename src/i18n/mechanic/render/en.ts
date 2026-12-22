@@ -1216,8 +1216,7 @@ export function renderBlock(b: Block): string {
 
 // --- Activity -----------------------------------------------------------------------------
 
-/** What an upcast adds, without its label: "+1d6 Fire damage". */
-export function upcastText(u: UpcastLabel): string {
+function upcastLabel(u: UpcastLabel): string {
     if (u.kind === 'custom') return u.label;
     const out = u.parts.map(p => {
         switch (p.kind) {
@@ -1246,7 +1245,7 @@ export function renderMechanic(ir: MechanicIR): string {
         ? ` _Concentration:_ Up to ${ir.duration.text}.` : ` _Duration:_ ${capitalize(ir.duration.text)}.`;
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${e.body}`.trim()}`).join('\n\n');
-    const suffix = `${dur}${ir.ritual ? ' _Ritual_.' : ''}${ir.upcast ? ` _Upcast:_ ${upcastText(ir.upcast)}.` : ''}`;
+    const suffix = `${dur}${ir.ritual ? ' _Ritual_.' : ''}${ir.upcast ? ` _Upcast:_ ${upcastLabel(ir.upcast)}.` : ''}`;
     const head = `**${ir.name}.**`;
     const body = ir.body;
 
