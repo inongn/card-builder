@@ -27,6 +27,18 @@ export const syncEngine = createSyncEngine({
     local: {
         characters: characterRepository,
         plays: playStates,
+        portraits: {
+            get: portraits.get,
+            put(ref, dataUrl) {
+                const stored = portraits.put(ref, dataUrl);
+                // The screens read the picture while rendering
+                if (stored) {
+                    characterRepository.refresh();
+                    if (characterSession.getState().character.meta?.image === ref) characterSession.refresh();
+                }
+                return stored;
+            },
+        },
         onRemoved({ image }) {
             if (isUploadedPortrait(image) && !characterRepository.list().some(c => c.image === image)) portraits.remove(image);
         },

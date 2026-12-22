@@ -16,7 +16,10 @@ type Pictures = Record<string, string>;
 
 export const isUploadedPortrait = (image: unknown): image is PortraitRef => typeof image === 'string' && image.startsWith(REF_PREFIX);
 
-/** The recipe without its uploaded portrait, which exists only on this device. */
+/** The id behind a reference. */
+export const portraitId = (ref: string): string => ref.slice(REF_PREFIX.length);
+
+/** The recipe without its uploaded portrait, which a share code can't carry. */
 export function withoutUploadedPortrait<R extends Pick<Recipe, 'inputs'>>(recipe: R): R {
     return { ...recipe, inputs: recipe.inputs.filter(i => !isUploadedPortrait(i.value)) };
 }
@@ -37,6 +40,8 @@ export interface PortraitStore {
     get(ref: string): string | null;
     /** Stores a picture and returns its reference; null when there is no room for it. */
     add(dataUrl: string, now?: number): string | null;
+    /** Stores a picture from another device under the reference it has there; false when there is no room for it. */
+    put(ref: string, dataUrl: string): boolean;
     remove(ref: string): void;
     /** Drops the pictures no character uses, except recent ones. */
     prune(usedRefs: Iterable<string>, now?: number): void;
@@ -47,7 +52,6 @@ export interface PortraitStore {
 export function createPortraitStore(storage: SafeStorage): PortraitStore {
     let cache: Pictures | null = null;
     const current = (): Pictures => (cache ??= parse(storage.get(PORTRAITS_KEY)));
-    const idOf = (ref: string): string => ref.slice(REF_PREFIX.length);
 
     function write(next: Pictures): boolean {
         const raw = JSON.stringify(next);
@@ -64,17 +68,18 @@ export function createPortraitStore(storage: SafeStorage): PortraitStore {
     }
 
     return {
-        get: ref => current()[idOf(ref)] ?? null,
+        get: ref => current()[portraitId(ref)] ?? null,
         add(dataUrl, now = Date.now()) {
             const id = `${now}-${Math.random().toString(36).slice(2, 10)}`;
             return write({ ...current(), [id]: dataUrl }) ? REF_PREFIX + id : null;
         },
+        put: (ref, dataUrl) => dataUrl.startsWith('data:image/') && write({ ...current(), [portraitId(ref)]: dataUrl }),
         remove(ref) {
-            const { [idOf(ref)]: removed, ...rest } = current();
+            const { [portraitId(ref)]: removed, ...rest } = current();
             if (removed !== undefined) write(rest);
         },
         prune(usedRefs, now = Date.now()) {
-            const used = new Set([...usedRefs].map(idOf));
+            const used = new Set([...usedRefs].map(portraitId));
             const entries = Object.entries(current());
             const kept = entries.filter(([id]) => used.has(id) || now - parseInt(id, 10) < UNSAVED_GRACE_MS);
             if (kept.length < entries.length) write(Object.fromEntries(kept));

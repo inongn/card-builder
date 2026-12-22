@@ -58,6 +58,32 @@ describe('access rules', () => {
   });
 });
 
+describe('portraits', () => {
+  const picture = `data:image/webp;base64,${'A'.repeat(100_000)}`;
+  const at = (code: string, id = 'p1') => doc(db, 'players', code, 'portraits', id);
+
+  it('are stored once and read back by id', async () => {
+    const ana = createFirestoreRemote(db, ANA);
+    await ana.addPortrait('p1', picture);
+    await ana.addPortrait('p1', picture);
+    expect(await ana.portrait('p1')).toBe(picture);
+    expect(await ana.portrait('p2')).toBeNull();
+    expect(await createFirestoreRemote(db, LEO).portrait('p1')).toBeNull();
+  });
+
+  it('accept only pictures under a known code, and are not replaced, listed or removed', async () => {
+    await setDoc(at(ANA), { data: picture });
+    await denied(setDoc(at(ANA), { data: `${picture}B` }));
+    await denied(setDoc(at(ANA, 'p2'), { data: 'text' }));
+    await denied(setDoc(at(ANA, 'p2'), { data: picture, more: 1 }));
+    await denied(setDoc(at(ANA, 'p2'), { data: `data:image/webp;base64,${'A'.repeat(900_000)}` }));
+    await denied(setDoc(at(UNKNOWN), { data: picture }));
+    await denied(getDoc(at(UNKNOWN)));
+    await denied(getDocs(collection(db, 'players', ANA, 'portraits')));
+    await denied(deleteDoc(at(ANA)));
+  });
+});
+
 describe('Firestore remote', () => {
   it('sends and receives changes since a cursor, for that player only', async () => {
     const ana = createFirestoreRemote(db, ANA);

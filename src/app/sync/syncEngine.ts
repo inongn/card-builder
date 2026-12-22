@@ -2,7 +2,7 @@ import type { SafeStorage } from '../storage';
 import { createStore } from '../store';
 import type { Store } from '../store';
 import type { LocalData } from './reconcile';
-import { hasPending, syncKind } from './reconcile';
+import { fetchPortraits, hasPending, sendPortraits, syncKind } from './reconcile';
 import type { Remote } from './remote';
 import { SYNC_KINDS } from './remote';
 import { isPlausibleCode, newSyncState, normalizeCode, readSyncState, writeSyncState } from './syncState';
@@ -71,14 +71,17 @@ export function createSyncEngine({ storage, local, openRemote, paused = () => fa
                 setStatus('refused');
                 return;
             }
+            const server = guarded(remote, () => stale() || paused());
+            await sendPortraits(server, local, state!, save);
             let retry = true;
             for (let i = 0; retry && i < MAX_ROUNDS; i++) {
                 retry = false;
                 for (const kind of SYNC_KINDS) {
-                    const result = await syncKind(guarded(remote, () => stale() || paused()), local, state!, kind, save);
+                    const result = await syncKind(server, local, state!, kind, save);
                     retry ||= result.retry;
                 }
             }
+            await fetchPortraits(server, local, state!, save);
             setStatus(retry ? 'failed' : 'idle');
             onSynced?.();
         } catch {
@@ -149,5 +152,7 @@ function guarded(remote: Remote, unwanted: () => boolean): Remote {
         player: () => check(remote.player()),
         pull: (kind, cursor) => check(remote.pull(kind, cursor)),
         push: (kind, record, base) => check(remote.push(kind, record, base)),
+        portrait: id => check(remote.portrait(id)),
+        addPortrait: (id, dataUrl) => check(remote.addPortrait(id, dataUrl)),
     };
 }

@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import type { FirebaseOptions } from 'firebase/app';
 import {
-    Timestamp, collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, where,
+    Timestamp, collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, orderBy, query, runTransaction, serverTimestamp, setDoc, where,
 } from 'firebase/firestore/lite';
 import type { Firestore } from 'firebase/firestore/lite';
 import type { Cursor, Remote, RemoteRecord } from './remote';
@@ -23,7 +23,7 @@ export function openDatabase(config: FirebaseOptions, emulator?: number): Firest
     return db;
 }
 
-/** One player's records in Firestore: `players/<code>/characters` and `players/<code>/play` (rules: firebase/firestore.rules). */
+/** One player's records in Firestore: `characters`, `play` and `portraits` under `players/<code>` (rules: firebase/firestore.rules). */
 export function createFirestoreRemote(database: Firestore, code: string): Remote {
     const player = doc(database, 'players', code);
     return {
@@ -47,5 +47,9 @@ export function createFirestoreRemote(database: Firestore, code: string): Remote
                 return true;
             });
         },
+        async portrait(id) {
+            return ((await getDoc(doc(player, 'portraits', id))).get('data') as string | undefined) ?? null;
+        },
+        addPortrait: (id, data) => setDoc(doc(player, 'portraits', id), { data }),
     };
 }

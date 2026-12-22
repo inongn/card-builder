@@ -21,4 +21,7 @@ export interface Remote {
     pull(kind: SyncKind, cursor: Cursor | null): Promise<{ records: RemoteRecord[]; cursor: Cursor | null }>;
     /** Writes a record if the server still has the version `base` (undefined: none); false when another device was faster. */
     push(kind: SyncKind, record: RemoteRecord, base: string | undefined): Promise<boolean>;
+    /** An uploaded portrait as a data URL; null when the server does not have it. Portraits never change. */
+    portrait(id: string): Promise<string | null>;
+    addPortrait(id: string, dataUrl: string): Promise<void>;
 }

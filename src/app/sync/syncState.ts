@@ -11,17 +11,19 @@ export interface SyncState {
     cursors: Readonly<Record<SyncKind, Cursor | null>>;
     /** The version (`updatedAt`) of each record that this device and the server last agreed on. */
     bases: Readonly<Record<SyncKind, Readonly<Record<string, string>>>>;
+    /** The ids of the portraits this device knows the server has. */
+    portraits: readonly string[];
 }
 
 export const newSyncState = (code: string, name: string): SyncState =>
-    ({ code, name, cursors: { characters: null, play: null }, bases: { characters: {}, play: {} } });
+    ({ code, name, cursors: { characters: null, play: null }, bases: { characters: {}, play: {} }, portraits: [] });
 
 export function readSyncState(storage: SafeStorage): SyncState | null {
     try {
         const raw = JSON.parse(storage.get(SYNC_STATE_KEY) ?? 'null') as Partial<SyncState> | null;
         if (!raw || typeof raw.code !== 'string' || !raw.code) return null;
         const fresh = newSyncState(raw.code, String(raw.name ?? ''));
-        return { ...fresh, cursors: { ...fresh.cursors, ...raw.cursors }, bases: { ...fresh.bases, ...raw.bases } };
+        return { ...fresh, cursors: { ...fresh.cursors, ...raw.cursors }, bases: { ...fresh.bases, ...raw.bases }, portraits: raw.portraits ?? [] };
     } catch {
         return null;
     }

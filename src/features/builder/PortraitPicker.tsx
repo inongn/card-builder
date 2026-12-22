@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Character } from '../../engine/build';
 import { isUploadedPortrait, portraits as uploads } from '../../app/portraits';
+import { useSync } from '../../app/sync';
 import { useLocale } from '../../i18n';
 import { getAssetUrl } from '../../ui/artwork';
 import { PortraitCropDialog } from './PortraitCropDialog';
@@ -21,6 +22,7 @@ type UploadError = 'portraitUnreadable' | 'portraitNoRoom';
 export const PortraitPicker = ({ localValue, onUpdate, characterData }: { localValue: unknown; onUpdate: (url: string) => void; characterData: Character }) => {
     const [portraits, setPortraits] = React.useState<PortraitMeta[]>([]);
     const { t } = useLocale();
+    const synced = useSync(v => v.player !== null);
     const fileRef = React.useRef<HTMLInputElement>(null);
     const [picture, setPicture] = React.useState<HTMLImageElement | null>(null);
     const [error, setError] = React.useState<UploadError | null>(null);
@@ -92,7 +94,7 @@ export const PortraitPicker = ({ localValue, onUpdate, characterData }: { localV
                 <mdui-button variant="tonal" icon="add_photo_alternate" onClick={() => fileRef.current?.click()}>
                     {t('builder.uploadPortrait')}
                 </mdui-button>
-                <p className="portrait-picker__note">{t('builder.uploadPortraitNote')}</p>
+                <p className="portrait-picker__note">{t(synced ? 'builder.uploadPortraitNoteSynced' : 'builder.uploadPortraitNote')}</p>
                 {error && <p role="alert" className="portrait-picker__note portrait-picker__note--error">{t(`builder.${error}`)}</p>}
             </div>
             {uploadUrl && (

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCharacterRepository, toSummary } from '../../../../src/app/characterRepository';
 import { createPlayStateStore } from '../../../../src/app/playStates';
+import { createPortraitStore } from '../../../../src/app/portraits';
 import { createSafeStorage } from '../../../../src/app/storage';
 import type { Remote, RemoteRecord, SyncKind } from '../../../../src/app/sync/remote';
 import { createSyncEngine } from '../../../../src/app/sync/syncEngine';
@@ -10,11 +11,14 @@ const CODE = 'maple-anchor-violet-storm';
 /** The server: per kind, records in the order they were last written. */
 function createServer() {
   const records: Record<SyncKind, (RemoteRecord & { seq: number })[]> = { characters: [], play: [] };
+  const portraits = new Map<string, string>();
   let seq = 0;
   const check = () => { if (!server.online) throw new Error('offline'); };
-  const server: { online: boolean; known: boolean; records: typeof records; beforePush?: () => Promise<void>; remote: Remote } = {
+  const server: { online: boolean; known: boolean; uploads: number; portraits: typeof portraits; records: typeof records; beforePush?: () => Promise<void>; remote: Remote } = {
     online: true,
     known: true,
+    uploads: 0,
+    portraits,
     records,
     remote: {
       async player() { check(); return server.known ? { name: 'Ana' } : null; },
@@ -34,6 +38,8 @@ function createServer() {
         records[kind].push({ ...record, seq: ++seq });
         return true;
       },
+      async portrait(id) { check(); return portraits.get(id) ?? null; },
+      async addPortrait(id, dataUrl) { check(); portraits.set(id, dataUrl); server.uploads++; },
     },
   };
   return server;
@@ -47,10 +53,11 @@ function createDevice(server: ReturnType<typeof createServer>, paused = () => fa
   const storage = createSafeStorage({ getItem: k => data.get(k) ?? null, setItem: (k, v) => { data.set(k, v); }, removeItem: k => { data.delete(k); } });
   const characters = createCharacterRepository(storage);
   const plays = createPlayStateStore(storage);
-  const open = () => createSyncEngine({ storage, local: { characters, plays }, openRemote: async () => server.remote, paused });
+  const portraits = createPortraitStore(storage);
+  const open = () => createSyncEngine({ storage, local: { characters, plays, portraits }, openRemote: async () => server.remote, paused });
   const engine = open();
   return {
-    characters, plays, engine, open,
+    storage, characters, plays, portraits, engine, open,
     async connect() { expect(await engine.connect(CODE)).toBe('ok'); await engine.sync(); },
     names: () => characters.list().map(c => c.name).sort(),
     note: (id: number) => characters.get(id)?.recipe.inputs[1].value,
@@ -250,6 +257,50 @@ describe('sync', () => {
     await a.engine.sync();
     expect(a.names()).toEqual(['Tibbet', 'Tibbet (2)']);
     expect(a.note(1)).toBe('draft');
+  });
+
+  it('sends a portrait once and fetches it where it is missing', async () => {
+    const { server, a, b } = await twoDevices();
+    const picture = 'data:image/webp;base64,AAAA';
+    const image = a.portraits.add(picture)!;
+    a.characters.upsert({ ...character(1, 'Tibbet', 't2'), image });
+    expect(a.engine.hasPending()).toBe(true);
+    await a.engine.sync();
+    await b.engine.sync();
+    expect(b.portraits.get(image)).toBe(picture);
+    b.characters.upsert({ ...character(1, 'Tibbet', 't3', 'edited'), image });
+    await b.engine.sync();
+    await a.engine.sync();
+    expect(server.uploads).toBe(1);
+    expect(a.engine.hasPending() || b.engine.hasPending()).toBe(false);
+  });
+
+  it('sends the portraits of characters that synced before portraits did', async () => {
+    const server = createServer();
+    const a = createDevice(server);
+    const image = a.portraits.add('data:image/webp;base64,AAAA')!;
+    a.characters.upsert({ ...character(1, 'Tibbet', 't1'), image });
+    await a.connect();
+    server.portraits.clear();
+    const before = JSON.parse(a.storage.get('sync_state')!);
+    delete before.portraits;
+    a.storage.set('sync_state', JSON.stringify(before));
+    await a.open().sync();
+    expect(server.portraits.size).toBe(1);
+  });
+
+  it('syncs the rest when a portrait is missing or does not fit', async () => {
+    const { server, a, b } = await twoDevices();
+    a.characters.upsert({ ...character(1, 'Tibbet', 't2', 'lost'), image: 'upload:lost' });
+    const big = a.portraits.add('data:image/webp;base64,AAAA')!;
+    a.characters.upsert({ ...character(2, 'Enya', 't2'), image: big });
+    await a.engine.sync();
+    vi.spyOn(b.portraits, 'put').mockReturnValue(false);
+    await b.engine.sync();
+    expect(b.names()).toEqual(['Enya', 'Tibbet']);
+    expect(b.engine.store.getState().status).toBe('idle');
+    expect(b.engine.hasPending()).toBe(false);
+    expect(server.uploads).toBe(1);
   });
 
   it('schedules a round only when there is something to send', async () => {
