@@ -7,7 +7,7 @@ import { navigate, navigation, patchNavigation } from './navigation';
 import type { View } from './navigation';
 import { preferences } from './preferences';
 import { isUploadedPortrait, portraits } from './portraits';
-import { characterRepository } from './repositories';
+import { characterRepository, playStates } from './repositories';
 import { samples } from './samples';
 
 /** Starts an empty character in the builder. */
@@ -34,7 +34,10 @@ export function saveCharacter(): void {
     if (!loadedCharacterId) return;
     const { character, recipe } = characterSession.getState();
     const id = isSampleId(loadedCharacterId) ? Date.now() : loadedCharacterId;
-    if (id !== loadedCharacterId) patchNavigation({ loadedCharacterId: id });
+    if (id !== loadedCharacterId) {
+        playStates.copy(loadedCharacterId, id);
+        patchNavigation({ loadedCharacterId: id });
+    }
     characterRepository.upsert(toSummary(character, recipe, { id }));
     portraits.prune(usedPortraits());
     navigate('play');
@@ -42,6 +45,7 @@ export function saveCharacter(): void {
 
 export function deleteSaved(id: CharacterId | null): void {
     if (id === null) return;
+    playStates.remove(id);
     if (isSampleId(id)) samples.remove(String(id));
     else {
         const image = characterRepository.get(id)?.image;
@@ -55,6 +59,7 @@ export function deleteSaved(id: CharacterId | null): void {
 /** Removes every stored character (debug). Samples are not stored and stay. */
 export function clearSavedCharacters(): void {
     const images = usedPortraits();
+    characterRepository.list().forEach(c => playStates.remove(c.id));
     characterRepository.clear();
     images.forEach(portraits.remove);
 }

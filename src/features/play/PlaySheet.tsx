@@ -9,7 +9,7 @@ import { AdvantageIndicator } from '../sheet/AdvantageIndicator';
 import { dotsPerRowStyle } from '../sheet/cardProps';
 import { DiceRoller } from '../sheet/DiceRoller';
 import { evaluateHpFormula } from '../sheet/playState';
-import type { PlayState } from '../sheet/playState';
+import type { PlayState } from '../../app/playStates';
 import { getIconInfo, termIconProps } from '../sheet/termIcons';
 import { useSheetView } from '../sheet/useSheetView';
 

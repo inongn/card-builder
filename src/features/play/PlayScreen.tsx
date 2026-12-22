@@ -36,7 +36,7 @@ export const PlayScreen = () => {
     const [confirmDelete, setConfirmDelete] = useState(false);
     const tabsRef = useRef<Tabs>(null);
     // One tracker for both views: the actions show the uses left that the sheet marks.
-    const { playState, updatePlayState, toggleResourceDot } = usePlayState(characterData);
+    const { playState, updatePlayState, toggleResourceDot } = usePlayState(loadedCharacterId);
     useElementEvent(tabsRef, 'change', () => { if (tabsRef.current) setTab(tabsRef.current.value as PlayTab); });
 
     const charName = characterData?.meta?.name as string | undefined;

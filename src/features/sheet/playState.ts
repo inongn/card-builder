@@ -1,9 +1,7 @@
-import { useCallback, useState } from 'react';
-
-/** What a player tracks on the sheet: HP fields hold the typed text, `usedResources` the spent uses by resource key. */
-export interface PlayState { currentHp: string; tempHp: string; usedResources: Record<string, number> }
-
-const EMPTY: PlayState = { currentHp: '', tempHp: '', usedResources: {} };
+import { useCallback, useSyncExternalStore } from 'react';
+import type { CharacterId } from '../../app/characterRepository';
+import type { PlayState } from '../../app/playStates';
+import { playStates } from '../../app/repositories';
 
 /**
  * Hit points typed into a play-mode field: an integer or simple arithmetic (`45-12`, `(30+8)/2`), clamped at 0.
@@ -32,34 +30,15 @@ export function evaluateHpFormula(input: unknown): string {
     return '';
 }
 
-const read = (key: string): PlayState => {
-    try {
-        const saved = localStorage.getItem(key);
-        return saved ? (JSON.parse(saved) as PlayState) : EMPTY;
-    } catch {
-        return EMPTY;
-    }
-};
-
-/**
- * What a player tracks on the sheet between sessions (current and temporary HP, spent resource uses), kept in
- * `localStorage` under `play_state_<character name>`.
- */
-export function usePlayState(char: { meta?: { name?: unknown } } | null | undefined) {
-    const storageKey = `play_state_${char?.meta?.name || 'character'}`;
-    const [playState, setPlayState] = useState<PlayState>(() => read(storageKey));
+/** What a player tracks on the sheet between sessions (current and temporary HP, spent resource uses), saved per character. */
+export function usePlayState(id: CharacterId | null) {
+    const snapshot = () => playStates.get(id);
+    const playState = useSyncExternalStore(playStates.subscribe, snapshot, snapshot);
 
     const update = useCallback((updater: Partial<PlayState> | ((prev: PlayState) => PlayState)) => {
-        setPlayState(prev => {
-            const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(next));
-            } catch {
-                // storage full or unavailable: the state still lives in memory
-            }
-            return next;
-        });
-    }, [storageKey]);
+        if (id === null) return;
+        playStates.update(id, prev => (typeof updater === 'function' ? updater(prev) : { ...prev, ...updater }));
+    }, [id]);
 
     /** Toggles use `dotIndex` of a resource: clicking a spent dot refunds it and every later one. */
     const toggleResourceDot = useCallback((resKey: string, dotIndex: number) => {
