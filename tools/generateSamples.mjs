@@ -527,10 +527,10 @@ const CHARACTERS = [
         id: 'sample_druid_vermin',
         name: 'Tibbet Gutterwhisk',
         class: 'Druid', sub: 'Circle of Vermin',
-        species: 'Halfling', background: 'wayfarer',
-        speciesId: 'halfling', classId: 'druid', subcId: 'circleOfVermin',
+        species: 'Dragonborn', background: 'wayfarer',
+        speciesId: 'dragonborn', classId: 'druid', subcId: 'circleOfVermin',
         str: 0, dex: 4, con: 3, int: 1, wis: 8, cha: 0,
-        prefs: { druidSubclass: ['circleOfVermin'], familiarShape: ['familiarShapeSwarm'], familiarEnvironment: ['familiarLand'] }
+        prefs: { draconicAncestry: ['draconicAncestryCopper'], druidSubclass: ['circleOfVermin'], familiarShape: ['familiarShapeSwarm'], familiarEnvironment: ['familiarLand'] }
     },
     {
         id: 'sample_druid_titan',

@@ -424,3 +424,7 @@ reviewing the diffs; all intended.
   (engine corpus only), which shifts later slot indices. No existing sample's formatted text changes.
 - **Builder**: the Barbarian and Druid subclass lists change, and Conjure Vermin joins the Druid and Ranger spell lists (so also Magical Discoveries).
 - **Debug and codec corpora**: new, removed and reordered entries only.
+
+### Tibbet Gutterwhisk's species (2026-12-22)
+
+`sample_druid_vermin` is now a copper Dragonborn (was a Halfling), to match the Circle of Vermin art. Only that sample's files and its codec entry change.
