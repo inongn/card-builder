@@ -34,3 +34,4 @@ mechanic:
       stat: speed
       value: -10
       operation: add
+      end: start_of_your_next_turn

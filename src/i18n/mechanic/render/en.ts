@@ -287,8 +287,8 @@ const sizePhraseOf = (shape: string, size: string) => {
     return flat ? `${size}-foot ${shape}` : `${size}-foot-radius ${shape}`;
 };
 
-/** A Cone or a Line starts at its origin; the other areas are centered on theirs. */
-const isDirected = (shape: string): boolean => /^(line|cone)$/i.test(shape);
+/** A Cone, a Cube or a Line starts at its origin; the other areas are centered on theirs. */
+const isDirected = (shape: string): boolean => /^(line|cone|cube)$/i.test(shape);
 
 function formatTargetText(t: Target | null, formattedRange: string, isAttack: boolean, subject: Subject): string {
     if (!t) return '';
@@ -366,6 +366,7 @@ function conditionEnd(end: EndRule | null): string {
         turn_repeat_save: ' (repeats save at end of each turn)',
         end_of_its_next_turn: ' until the end of its next turn',
         end_of_your_next_turn: ' until the end of your next turn',
+        start_of_your_next_turn: ' until the start of your next turn',
         end_of_next_turn: ' until the end of next turn',
         break_line_of_sight: ' (repeats save if the target breaks line of sight)',
         '1_minute': ' for 1 minute',
@@ -390,6 +391,7 @@ function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: Clause
         return ctx.hasTrigger ? `the ${label}` : `${possessive} next ${label}`;
     };
 
+    if (p.yoursAgainstTarget && p.nextOnly) return `you have Advantage on your next attack roll against the target${endStr.replace(/^ until/, ' before')}`;
     if (mod === 'advantage') {
         if (p.saveAbilities) {
             const abils = p.saveAbilities.map(a => ABILITY_NAMES[a.toLowerCase()] || capitalize(a));
@@ -1081,6 +1083,7 @@ export function attackReach(b: Block): string {
     const formattedRange = formatDistance(b.range);
     let rangeOutput = /^reach touch$/i.test(formattedRange) ? 'Touch'
         : formattedRange.startsWith('reach') || formattedRange.startsWith('range') ? formattedRange : `range ${formattedRange}`;
+    if (a.longRange) rangeOutput = rangeOutput.replace(/(\d+) feet/, `$1/${a.longRange} feet`);
     if (a.thrown) rangeOutput = `${rangeOutput} (thrown, range ${a.thrown.normal}/${a.thrown.long} feet)`;
     return rangeOutput;
 }
@@ -1130,7 +1133,7 @@ function renderHealing(b: Block): string {
     const d = dice(h.dice);
     let heal = d ? `${d} ${label}` : label;
     if (h.pool) heal += ', divided among the targets';
-    if (h.perCharge) heal += ' per charge expended';
+    if (h.perCharge) heal += ` per charge expended${h.maxCharges ? ` (up to ${h.maxCharges})` : ''}`;
     const texts = h.payloads.map(p => {
         const t = formatPayload(p, b.ctx);
         if (p.kind !== 'conditionCleanse') return t;

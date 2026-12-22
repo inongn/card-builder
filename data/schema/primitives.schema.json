@@ -64,6 +64,7 @@
           "type": "boolean",
           "description": "The amount is healed once for each charge of the resource spent ('regains 5 Hit Points per charge expended')."
         },
+        "maxCharges": { "$ref": "#/$defs/NumberOrExpression", "description": "With perCharge: the most charges you can spend at once." },
         "text": { "type": "string" }
       },
       "additionalProperties": false
@@ -116,6 +117,7 @@
         },
         "bonus": { "$ref": "#/$defs/NumberOrExpression" },
         "abilityModifier": { "type": "boolean" },
+        "longRange": { "type": "number", "description": "A ranged weapon: its long range in feet, printed after the normal range ('range 80/320 feet')." },
         "thrown": {
           "type": "object",
           "description": "A melee weapon with the Thrown property: normal and long range in feet (printed as '(thrown, range 20/60 feet)' after the reach).",
@@ -505,7 +507,7 @@
         "scope": {
           "type": "string",
           "enum": ["next", "all"],
-          "description": "next: only the next matching roll. all: every matching roll for the duration."
+          "description": "next: only the next matching roll. all: every matching roll for the duration. With modifierType, only for your own Advantage against the target (Vex)."
         },
         "attackTarget": {
           "type": "string",
@@ -1119,6 +1121,7 @@
             "end_of_next_turn",
             "end_of_your_next_turn",
             "end_of_its_next_turn",
+            "start_of_your_next_turn",
             "break_line_of_sight",
             "1_minute"
           ]

@@ -105,6 +105,8 @@ Variants (all verified):
   5 feet (thrown, range 20/60 feet).` (ES `alcance de 5 pies (arrojadiza,
   alcance 20/60 pies)`). Dagger, Handaxe, Javelin (30/120), Light Hammer, Spear
   and Trident use it. Never put the thrown range in `range`/`target.range`.
+  A ranged weapon keeps its normal range there and adds `attack.longRange: 320`
+  (`range 80/320 feet`).
 - A `touch` range prints `_Melee Attack Roll:_ +9, Touch.` (ES `Toque`), not
   "reach Touch".
 - `repeat: bonus_action` renders `_Repeat:_ On subsequent turns, you can

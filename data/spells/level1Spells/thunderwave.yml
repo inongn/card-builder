@@ -29,7 +29,7 @@ mechanic:
   target:
     type: area
     aoe:
-      shape: emanation
+      shape: cube
       size: 15
     range: $(range)
   failure:

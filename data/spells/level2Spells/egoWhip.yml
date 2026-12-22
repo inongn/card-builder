@@ -15,25 +15,12 @@ summary: You lash a creature's mind as a reaction when it makes a Charisma check
 mechanic:
   pattern: save
   trigger:
-    event: [make_check, make_save]
+    text: when a creature you can see within 30 feet makes a Charisma check or saving throw
   save:
-    ability: int
+    ability: cha
     dc: $(attributes.spellcasting.save)
   target:
-    type: single
-    range: $(range)
+    inherit: trigger
   failure:
-    - type: damage
-      dice:
-        count: 3
-        sides: 8
-      damageType: psychic
-    - type: text
-      text: the target can't make Opportunity Attacks until the end of its next turn, and on its next turn it gets only a move, action, or Bonus Action
-  success:
-    halfDamage: true
-  upcast:
-    resourceStep: 1
-    modifications:
-      - path: failure[0].dice.count
-        add: 1
+    type: text
+    text: the target subtracts 1d8 from the check or saving throw

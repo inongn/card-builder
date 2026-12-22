@@ -181,8 +181,8 @@ function aoePhrase(shapeKey: string, size: string): string {
     return `${article} ${shape} de ${size} pies de radio`;
 }
 
-/** A Cone or a Line starts at its origin; the other areas are centered on theirs. */
-const isDirected = (shape: string): boolean => /^(line|cone)$/i.test(shape);
+/** A Cone, a Cube or a Line starts at its origin; the other areas are centered on theirs. */
+const isDirected = (shape: string): boolean => /^(line|cone|cube)$/i.test(shape);
 
 const OTHER_SUBJECTS_ES: Record<string, string> = { creature: 'una criatura', ally: 'un aliado', enemy: 'un enemigo' };
 
@@ -417,6 +417,7 @@ function conditionEnd(end: EndRule | null): string {
         turn_repeat_save: ' (repite la tirada de salvación al final de cada uno de sus turnos)',
         end_of_its_next_turn: ' hasta el final de su siguiente turno',
         end_of_your_next_turn: ' hasta el final de tu siguiente turno',
+        start_of_your_next_turn: ' hasta el inicio de tu siguiente turno',
         end_of_next_turn: ' hasta el final del siguiente turno',
         break_line_of_sight: ' (repite la tirada de salvación si el objetivo rompe la línea de visión)',
         '1_minute': ' durante 1 minuto',
@@ -442,6 +443,7 @@ function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: Clause
         const label = ROLL_NAMES[rolls[0].ev] || rolls[0].ev;
         return ctx.hasTrigger ? `la ${label}` : `${possessive} siguiente ${label}`;
     };
+    if (p.yoursAgainstTarget && p.nextOnly) return `tienes Ventaja en tu siguiente tirada de ataque contra el objetivo${endStr.replace(/^ hasta/, ' antes de').replace('antes de el', 'antes del')}`;
     if (mod === 'advantage') {
         if (p.saveAbilities) {
             const abils = p.saveAbilities.map(a => ABILITY_NAMES_ES[a.toLowerCase()] || capitalize(a));
@@ -1144,6 +1146,7 @@ export function attackReach(b: Block): string {
     const formattedRange = formatDistanceEs(b.range);
     let rangeOutput = /^alcance de toque$/i.test(formattedRange) ? 'Toque'
         : formattedRange.startsWith('alcance') ? formattedRange : `alcance de ${formattedRange}`;
+    if (a.longRange) rangeOutput = rangeOutput.replace(/(\d+) pies/, `$1/${a.longRange} pies`);
     if (a.thrown) rangeOutput = `${rangeOutput} (arrojadiza, alcance ${a.thrown.normal}/${a.thrown.long} pies)`;
     return rangeOutput;
 }
@@ -1201,7 +1204,7 @@ function renderHealing(b: Block, text: string): string {
     const d = dice(h.dice);
     let heal = d ? `${d} ${label}` : label;
     if (h.pool) heal += ', divididos entre los objetivos';
-    if (h.perCharge) heal += ' por cada carga gastada';
+    if (h.perCharge) heal += ` por cada carga gastada${h.maxCharges ? ` (hasta ${h.maxCharges})` : ''}`;
     const texts = h.payloads.map(p => {
         const t = formatPayload(p, b.ctx);
         if (p.kind !== 'conditionCleanse') return t;

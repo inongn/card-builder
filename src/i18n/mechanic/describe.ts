@@ -207,6 +207,7 @@ export function describeMechanic(
                     saveAbilities: sf?.ability ? strs(sf.ability) : null, saveText: fld(sf, 'text'),
                     dice: dice(p.dice || p.formula),
                     yoursAgainstTarget: p.modifierType === 'advantage' && p.recipient === 'self' && p.against === 'target',
+                    nextOnly: p.scope === 'next',
                     spec: p.mode ? {
                         mode: String(p.mode), dice: dice(p.dice ?? p.value),
                         rolls: asList(p.rolls ?? []).map((r: Raw) => ({
@@ -458,6 +459,7 @@ export function describeMechanic(
                 classification: ev(block.attack.classification || 'melee'),
                 bonus: !isNaN(nb) ? String(formatBonus(nb)) : ev(bonusRaw),
                 thrown: block.attack.thrown ? { normal: Number(block.attack.thrown.normal), long: Number(block.attack.thrown.long) } : null,
+                longRange: block.attack.longRange ? Number(block.attack.longRange) : null,
                 hit: list(block.hit), hitOrMiss: list(block.hitOrMiss),
                 miss: outcome(block.miss, saveDc, firstDamageType(block.hit)), crit: describeList(block.crit, saveDc, firstDamageType(block.hit)),
             };
@@ -471,6 +473,7 @@ export function describeMechanic(
             b.healing = {
                 dice: dice(block.healing.dice), temp: block.healing.type === 'tempHitPoints',
                 pool: !!block.healing.pool, perCharge: !!block.healing.perCharge,
+                maxCharges: block.healing.maxCharges ? ev(block.healing.maxCharges) : null,
                 payloads: blockPayloads ? asList(blockPayloads).filter(Boolean).map(p => describePayload(p, saveDc)) : [],
             };
         } else if (pattern === 'automatic') {

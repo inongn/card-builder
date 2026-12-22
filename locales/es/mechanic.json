@@ -432,10 +432,6 @@
       "text": "mientras estés sobre una superficie de piedra o en contacto con ella",
       "source": "33ecb35a"
     },
-    "egoWhip/egoWhip:mechanic.failure[1].text": {
-      "text": "el objetivo no puede realizar Ataques de Oportunidad hasta el final de su siguiente turno, y en su siguiente turno solo puede realizar un movimiento, una acción o una Acción Adicional",
-      "source": "29eaaf44"
-    },
     "eldritchKnight/warBond:mechanic.payloads[0].text": {
       "text": "invocas tu arma vinculada para teletransportarla al instante a tu mano; no puedes ser desarmado a menos que estés Incapacitado",
       "source": "cf2372cc"
@@ -1604,6 +1600,14 @@
       "text": "tienes Cobertura Media mientras estés a 5 pies o menos del enjambre, y cuando te mueves en tu turno también puedes mover el enjambre hasta 15 pies",
       "source": "b8a631e0"
     },
+    "egoWhip/egoWhip:mechanic.failure.text": {
+      "text": "el objetivo resta 1d8 de la prueba o tirada de salvación",
+      "source": "cf8595c0"
+    },
+    "egoWhip/egoWhip:mechanic.trigger.text": {
+      "text": "cuando una criatura que puedas ver a 30 pies hace una prueba o tirada de salvación de Carisma",
+      "source": "cee3eceb"
+    },
     "spiritualGuardian/spiritualProtectors:mechanic.blocks[1].payloads.text": {
       "text": "usas la propiedad de maestría Ralentizar del arma además de otra propiedad de maestría que estés usando con ella",
       "source": "f96d6013"
@@ -1623,6 +1627,10 @@
     "featherFall/featherFall:mechanic.payloads.text": {
       "text": "el objetivo desciende a 60 pies por asalto y no recibe daño por la caída",
       "source": "9dae2192"
+    },
+    "psion/telekineticPropel:mechanic.failure[0].text": {
+      "text": "el objetivo es movido 5 pies en línea recta hacia ti o alejándose de ti, o 5 × 1d$(attributes.psiDice) pies si tiras un Dado de Energía Psiónica",
+      "source": "bf42819c"
     },
     "wardingBond/wardingBond:mechanic.payloads[3].text": {
       "text": "tú recibes la misma cantidad de daño cada vez que el objetivo recibe daño",

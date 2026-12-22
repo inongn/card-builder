@@ -50,6 +50,32 @@ describe('sentence building', () => {
     });
 });
 
+describe('rules details of attacks, areas and healing', () => {
+    const attack = (extra: object, hit: unknown[] = []) => act({
+        pattern: 'attack', attack: { classification: 'ranged', type: 'weapon', bonus: 5, ...extra }, target: { type: 'single', range: '80 feet' },
+        hit: [{ type: 'damage', dice: '1d6', damageType: 'piercing' }, ...hit],
+    });
+    it('a ranged weapon states its long range', () => {
+        expect(en(attack({ longRange: 320 }))).toContain('range 80/320 feet.');
+        expect(es(attack({ longRange: 320 }))).toContain('alcance de 80/320 pies.');
+    });
+    it('Vex: your next attack roll, not everybody\'s', () => {
+        const vex = attack({}, [{ type: 'rollModifier', modifierType: 'advantage', targetRolls: 'attack', recipient: 'self', against: 'target', scope: 'next', end: 'end_of_your_next_turn' }]);
+        expect(en(vex)).toContain('and you have Advantage on your next attack roll against the target before the end of your next turn.');
+        expect(es(vex)).toContain('tienes Ventaja en tu siguiente tirada de ataque contra el objetivo antes del final de tu siguiente turno.');
+    });
+    it('a cube cast from yourself originates from you', () => {
+        const cube = { pattern: 'save', save: { ability: 'con', dc: 12 }, failure: [{ type: 'damage', dice: '2d8', damageType: 'thunder' }], target: { type: 'area', aoe: { shape: 'cube', size: 15 }, range: 'self' } };
+        expect(en(act(cube))).toContain('15-foot Cube originating from you');
+        expect(es(act(cube))).toContain('que se origina en ti');
+    });
+    it('healing per charge can have a limit', () => {
+        const a = act({ pattern: 'healing', target: { type: 'single', range: '60 feet' }, healing: { type: 'hitPoints', dice: '1d6', perCharge: true, maxCharges: 4 } });
+        expect(en(a)).toContain('1d6 Hit Points per charge expended (up to 4).');
+        expect(es(a)).toContain('por cada carga gastada (hasta 4).');
+    });
+});
+
 describe('healing payload in an automatic block', () => {
     it('prints a verb', () => {
         const temp = auto([{ type: 'healing', healing: { type: 'tempHitPoints', dice: '1d6+2' } }]);
