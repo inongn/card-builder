@@ -1,0 +1,12 @@
+/* The player code dialog (src/features/sync/). */
+
+.sync-dialog__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sync-dialog__text {
+  margin: 0;
+  color: rgb(var(--mdui-color-on-surface-variant));
+}

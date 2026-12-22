@@ -15,6 +15,8 @@ Run before every commit: `npm run lint`, `lint:css`, `typecheck`, `test`, `data:
 
 - `golden:check` and `samples:check` compare against files in the repo. When a data change is intended, run `golden:generate` / `samples:generate` and commit the result.
 - Visual tests (`tests/visual`) must render in the pinned Playwright image to match the baselines. `npm run visual:check` / `visual:update` run that image with podman or docker. Without a container runtime, let the CI `visual` job check them. CI runs it on every push, and a failure blocks the deploy.
+- `npm run rules:check` tests the Firestore access rules (`firebase/firestore.rules`) in the local emulator; it needs Java 25. Run it when the rules or `src/app/sync/` change. CI always runs it.
+- Player codes are credentials and this repository is public: never commit one.
 - Print output must stay identical unless the owner asks for a print change. To check, build before and after and compare print-media screenshots.
 
 ## Owner decisions (don't reverse these)

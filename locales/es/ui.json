@@ -30,7 +30,8 @@
     "tabActions": "Acciones",
     "tabAllies": "Aliados",
     "actionsHeading": "Acciones",
-    "featuresHeading": "Rasgos"
+    "featuresHeading": "Rasgos",
+    "deleteConfirmTextSynced": "{name} se eliminará de todos tus dispositivos. No se puede deshacer."
   },
   "playSheet": {
     "ac": "CA",
@@ -252,6 +253,24 @@
   },
   "share": {
     "uploadedPortraitNote": "El retrato subido se queda en este dispositivo y no forma parte del código."
+  },
+  "sync": {
+    "title": "Sincronizar",
+    "intro": "Introduce tu código de jugador para tener tus personajes en todos tus dispositivos. Los personajes que ya están en este dispositivo se añaden.",
+    "code": "Código de jugador",
+    "connect": "Conectar",
+    "connecting": "Conectando…",
+    "unknownCode": "Este código no corresponde a ningún jugador.",
+    "noConnection": "No se pudo contactar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "syncingAs": "Tus personajes se sincronizan como {name}.",
+    "idle": "Todo está al día.",
+    "syncing": "Sincronizando…",
+    "failed": "No se pudo sincronizar. Tus cambios están guardados en este dispositivo y se sincronizarán más tarde.",
+    "refused": "Este código de jugador ya no funciona. Tus cambios solo se guardan en este dispositivo.",
+    "remove": "Quitar código",
+    "removeTitle": "¿Quitar el código de jugador?",
+    "removeText": "Tus personajes se quitan de este dispositivo. Vuelven cuando introduzcas el código de nuevo.",
+    "removePendingText": "Algunos cambios aún no se han sincronizado y se perderán. Tus personajes se quitan de este dispositivo."
   },
   "common": {
     "settings": "Ajustes",

@@ -21,12 +21,14 @@
     "budget": "node tools/check-budget.mjs",
     "visual:update": "sh tools/visual/container.sh --update-snapshots",
     "visual:check": "sh tools/visual/container.sh",
-    "visual:direct": "playwright test --trace off"
+    "visual:direct": "playwright test --trace off",
+    "rules:check": "npx -y firebase-tools@16.0.1 emulators:exec --only firestore --project demo-aspida \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
     "mdui": "^2.1.5",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
