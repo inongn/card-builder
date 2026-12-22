@@ -86,8 +86,6 @@ children:
       success:
         halfDamage: true
       failureOrSuccess:
-        type: healing
-        healing:
-          type: tempHitPoints
-          text: gain Temporary Hit Points equal to the damage dealt
+        type: text
+        text: you gain Temporary Hit Points equal to the damage dealt
     minLevel: 6

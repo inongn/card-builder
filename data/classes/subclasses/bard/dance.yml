@@ -45,7 +45,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        event: end_turn
+        text: When an enemy you can see ends its turn within 5 feet of you
       target:
         type: self
       payloads:

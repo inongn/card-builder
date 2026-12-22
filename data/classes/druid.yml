@@ -88,7 +88,7 @@ children:
     name: Wild Shape
     time: bonus action
     range: self
-    duration: $(meta.level / 2) hours
+    duration: "$(Math.max(1, Math.floor(meta.level / 2))) $(meta.level >= 4 ? 'hours' : 'hour')"
     resource: wildShape
     minLevel: 2
     mechanic:

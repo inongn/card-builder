@@ -193,8 +193,8 @@
       "source": "f493ac18"
     },
     "carefulSpell/carefulSpellActivity:mechanic.payloads[0].text": {
-      "text": "tiene éxito automáticamente en la tirada de salvación contra tu conjuro y no recibe daño",
-      "source": "b2ebdac9"
+      "text": "tienen éxito automáticamente en sus tiradas de salvación contra el conjuro y no reciben daño si un éxito lo reduciría a la mitad",
+      "source": "d831a972"
     },
     "cartographer/adventurersAtlas:mechanic.payloads[1].text": {
       "text": "el objetivo conoce la ubicación de todos los demás portadores de mapas en el mismo plano y puede seleccionarlos con conjuros sin importar la visión o la cobertura dentro del alcance",
@@ -331,6 +331,10 @@
     "dance/inspiringMovement:mechanic.payloads[1].text": {
       "text": "un aliado a 30 pies también puede moverse hasta la mitad de su Velocidad usando su Reacción",
       "source": "e303d7b9"
+    },
+    "dance/inspiringMovement:mechanic.trigger.text": {
+      "text": "cuando un enemigo que puedas ver termina su turno a 5 pies de ti",
+      "source": "9d61a2f2"
     },
     "daylight/daylight:mechanic.text": {
       "text": "una esfera de 60 pies emite Luz Brillante y Luz Tenue durante 60 pies adicionales, disipando conjuros de oscuridad de nivel 3 o inferior",
@@ -552,9 +556,9 @@
       "text": "cada objetivo puede usar su Reacción para moverse hasta su Velocidad sin provocar Ataques de Oportunidad",
       "source": "dbd389ce"
     },
-    "glamour/mantleOfMajesty:mechanic.blocks[0].payloads[2].text": {
-      "text": "cualquier criatura Hechizada por ti falla automáticamente su salvación contra esta Orden",
-      "source": "2f59d15b"
+    "glamour/mantleOfMajesty:mechanic.blocks[1].text": {
+      "text": "mientras dure, puedes lanzar Orden imperiosa como Acción Adicional sin gastar un espacio de conjuro, y cualquier criatura Hechizada por ti falla automáticamente su salvación contra ese conjuro",
+      "source": "4e4affca"
     },
     "gloomStalker/umbralSightInvisibility:mechanic.payloads.text": {
       "text": "mientras estés completamente en Oscuridad, eres Invisible para las criaturas que dependen de la Visión en la Oscuridad para verte",
@@ -636,6 +640,10 @@
       "text": "puedes realizar un Ataque de Oportunidad contra cualquier criatura a 5 pies que te dañe a ti o a un aliado",
       "source": "a3b66cee"
     },
+    "hollowWarden/wrathOfTheWild:mechanic.blocks[1].trigger.text": {
+      "text": "cuando usas este rasgo y al inicio de cada uno de tus turnos",
+      "source": "db43986f"
+    },
     "hungerOfHadar/hungerOfHadar:mechanic.blocks[0].text": {
       "text": "vacío",
       "source": "e9cede9b"
@@ -667,6 +675,10 @@
     "investmentOfTheChainMaster/familiarResistance:mechanic.payloads[0].text": {
       "text": "le otorgas Resistencia contra ese daño",
       "source": "deb6d62c"
+    },
+    "investmentOfTheChainMaster/familiarResistance:mechanic.trigger.text": {
+      "text": "cuando tu familiar recibe daño",
+      "source": "45ead248"
     },
     "knowledgeDomain/mindMagic:mechanic.payloads[0].text": {
       "text": "lanzas uno de los siguientes conjuros sin gastar un espacio de conjuro ni requerir componentes Materiales: Comprender Idiomas, Detectar Magia, Detectar Pensamientos, Identificar o Púa Mental",
@@ -801,8 +813,8 @@
       "source": "96db4fdf"
     },
     "oathOfVengeance/relentlessAvenger:value.text": {
-      "text": "Realiza un ataque adicional con arma. Si impactas, puedes reducir la Velocidad de la criatura a 0 hasta el final del turno actual y luego moverte hasta la mitad de tu Velocidad como parte de la misma Reacción sin provocar Ataques de Oportunidad",
-      "source": "823ed68e"
+      "text": "si impactas, puedes reducir la Velocidad de la criatura a 0 hasta el final del turno actual y luego moverte hasta la mitad de tu Velocidad como parte de la misma Reacción sin provocar Ataques de Oportunidad",
+      "source": "6c8327b3"
     },
     "openHand/openHandTechnique:mechanic.text": {
       "text": "Siempre que impactes a una criatura con un ataque otorgado por tu Ráfaga de Golpes, puedes imponer uno de los siguientes efectos sobre ese objetivo:",
@@ -896,6 +908,10 @@
       "text": "es teletransportada hasta 30 pies a un espacio desocupado",
       "source": "68842176"
     },
+    "psiWarrior/protectiveField:mechanic.trigger.text": {
+      "text": "cuando tú o una criatura que puedas ver a 30 pies recibís daño",
+      "source": "c69e2e11"
+    },
     "psykinetic/destructiveTrance:mechanic.payloads[1].text": {
       "text": "cuando lances un conjuro de Psiónico usando un espacio de conjuro, añade 1d$(attributes.psiDice) a una tirada de daño de ese conjuro",
       "source": "4d6facda"
@@ -915,6 +931,10 @@
     "psykinetic/telekineticTechniques:value.text": {
       "text": "y elige una de las siguientes opciones:",
       "source": "c9fcbffc"
+    },
+    "psykinetic/reboundingField:value.failureOrSuccess.text": {
+      "text": "ganas Puntos de Golpe Temporales iguales al daño infligido",
+      "source": "3f791163"
     },
     "quickenedSpell/quickenedSpellActivity:mechanic.payloads[0].text": {
       "text": "cambias el tiempo de lanzamiento de un conjuro de acción a una Acción Adicional",
@@ -1160,6 +1180,10 @@
       "text": "resta 1d$(attributes.psiDice) de la tirada de ataque, lo que potencialmente hace que falle",
       "source": "fe063bc4"
     },
+    "telepath/telepathicDistraction:mechanic.trigger.text": {
+      "text": "cuando una criatura que puedas ver a 30 pies impacta con una tirada de ataque",
+      "source": "b6749bb4"
+    },
     "thief/fastHands:mechanic.blocks[0].payloads.text": {
       "text": "haces una prueba de Destreza (Juego de Manos) para forzar una cerradura o desarmar una trampa con Herramientas de Ladrón o robar bolsillos",
       "source": "0f7e6fd8"
@@ -1372,8 +1396,8 @@
       "text": "los objetivos tienen Ventaja en tiradas de salvación para evitar o poner fin a la condición de Asustado durante 1 hora",
       "source": "dee47769"
     },
-    "winterWalker/huntersRimeDisengage:value.text": {
-      "text": "la criatura marcada no puede realizar la acción de Retirarse",
+    "winterWalker/huntersRimeHeal:value.payloads[0].text": {
+      "text": "la criatura marcada no puede realizar la acción de Desengancharse",
       "source": "693444d7"
     },
     "witchBolt/witchBolt:mechanic.hitOrMiss.text": {
@@ -1389,8 +1413,8 @@
       "source": "ea72d359"
     },
     "worldTree/branchesOfTheTree:mechanic.trigger.text": {
-      "text": "mientras estés en Furia, cuando una criatura que puedas ver empiece su turno a 30 pies de ti",
-      "source": "f501004e"
+      "text": "mientras estés en Furia, cuando una criatura que puedas ver empieza su turno a 30 pies de ti",
+      "source": "1bc0e9d3"
     },
     "zealot/divineFury:value.text": {
       "text": "la primera criatura que golpees en cada uno de tus turnos recibe 1d6+$(Math.floor(meta.level/2)) de daño necrótico o radiante adicional",
@@ -1492,10 +1516,6 @@
       "text": "cuando terminas un Descanso Corto o usas Metabolismo Sobrenatural, transformas Puntos de Enfoque no gastados para recuperar un espacio de conjuro gastado, pagando 2 Puntos de Enfoque por uno de nivel 1 (Monje nivel 6+) o 3 por uno de nivel 2 (Monje nivel 7+)",
       "source": "a3cda262"
     },
-    "psykinetic/reboundingField:value.failureOrSuccess.healing.text": {
-      "text": "obtienes Puntos de Golpe Temporales iguales al daño infligido",
-      "source": "3cd20d2c"
-    },
     "aberrant/telepathicSpeech:mechanic.payloads[0].text": {
       "text": "formas una conexión telepática con una criatura que puedas ver a 30 pies o menos; puedes comunicarte telepáticamente con ella mientras estéis a $(Math.max(1, stats.cha.mod)) $(Math.max(1, stats.cha.mod) == 1 ? 'milla' : 'millas') o menos el uno del otro, siempre que ambos uséis mentalmente un idioma que el otro conozca, y la conexión termina antes si formas una con otra criatura",
       "source": "1d688f46"
@@ -1575,6 +1595,10 @@
     "spiritualGuardian/spiritualProtectors:mechanic.blocks[1].payloads.text": {
       "text": "usas la propiedad de maestría Ralentizar del arma además de otra propiedad de maestría que estés usando con ella",
       "source": "f96d6013"
+    },
+    "opportunityAttack/opportunityAttack:mechanic.payloads[0].text": {
+      "text": "realizas un ataque cuerpo a cuerpo contra la criatura",
+      "source": "1b7e8b6e"
     }
   },
   "labels": {
@@ -1973,18 +1997,6 @@
     "wildHeart/rageOfTheWilds:mechanic.blocks[2].name": {
       "text": "Lobo",
       "source": "5b7c6cb4"
-    },
-    "worldTree/vitalitySurge:value.name": {
-      "text": "Oleada de Vitalidad",
-      "source": "4b5582d9"
-    },
-    "zealot/divineFury:value.name": {
-      "text": "Furia Divina",
-      "source": "c2b3ee39"
-    },
-    "zealot/fanaticalFocus:value.name": {
-      "text": "Enfoque Fanático",
-      "source": "f6bdb5b4"
     },
     "artificer/magicItemTinker:mechanic.blocks[0].name": {
       "text": "Cargar objeto mágico",

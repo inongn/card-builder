@@ -15,7 +15,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        event: start_turn
+        event: start_your_turn
       target:
         type: single
         filter: creature grappled by you

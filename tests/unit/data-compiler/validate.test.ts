@@ -34,6 +34,18 @@ describe('real data', () => {
 });
 
 describe('diagnostics', () => {
+    it('rejects a push into the blocks of an activity that has none (it would hide the base text)', () => {
+        const activity = (id: string, mechanic: string) => `id: ${id}\ntype: Activity\nsummary: s\nmechanic: ${mechanic}\n`;
+        const effect = (id: string, on: string) => `id: ${id}\ntype: Effect\ntarget: activities[id=${on}].mechanic.blocks\noperation: push\nvalue: [{pattern: automatic, text: t}]\n`;
+        const ds = run({
+            'a.yml': activity('single', '{pattern: automatic, text: t}'),
+            'b.yml': activity('several', '{mode: succession, blocks: [{pattern: automatic, text: t}]}'),
+            'c.yml': effect('bad', 'single'),
+            'd.yml': effect('good', 'several'),
+        });
+        expect(errorsOf(ds, 'push-into-missing-blocks').map(d => d.nodeId)).toEqual(['bad']);
+    });
+
     it('rejects a `description` on an Activity (top level and nested), not on other nodes', () => {
         const ds = run({
             'a.yml': 'id: a\ntype: Activity\nsummary: s\ndescription: d\n',

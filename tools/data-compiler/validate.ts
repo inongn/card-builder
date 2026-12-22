@@ -18,6 +18,9 @@ const OPERATIONS = new Set<string>(EFFECT_OPERATIONS);
 const STATBLOCK_GROUPS = ['companions', 'wildshapes'];
 const STATBLOCK_SECTIONS = ['actions', 'bonusActions', 'reactions'] as const;
 
+/** An effect target that is the block list of one activity. */
+const BLOCKS_TARGET = /^activities\[id=([^\]]+)\]\.mechanic\.blocks$/;
+
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 
 interface Schemas {
@@ -58,6 +61,7 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
     // ---- Pass 1: library-wide indexes (top-level ids, Resource ids) -----------------------
     const topLevel = new Map<string, LoadedFile>();
     const resourceIds = new Set<string>();
+    const withoutBlocks = new Set<string>(); // activities whose mechanic is a single block (no `blocks` list)
     const indexNodes = (node: Obj, cb: (n: Obj) => void): void => {
         cb(node);
         if (Array.isArray(node.children)) for (const c of node.children) if (isObj(c)) indexNodes(c, cb);
@@ -71,7 +75,11 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
         } else {
             topLevel.set(id, f);
         }
-        indexNodes(f.node, n => { if (n.type === 'Resource' && typeof n.id === 'string') resourceIds.add(n.id); });
+        indexNodes(f.node, n => {
+            if (typeof n.id !== 'string') return;
+            if (n.type === 'Resource') resourceIds.add(n.id);
+            if (n.type === 'Activity' && isObj(n.mechanic) && n.mechanic.pattern && !Array.isArray(n.mechanic.blocks)) withoutBlocks.add(n.id);
+        });
     }
 
     // ---- Pass 2: per-file checks ----------------------------------------------------------
@@ -176,6 +184,10 @@ export function validate(files: readonly LoadedFile[], root: string): ValidateOu
                 if (!t.includes('$(')) {
                     const err = checkEffectTarget(t);
                     if (err) report('error', 'bad-effect-target', f, [...p, 'target'], nodeId, `Effect target "${t}": ${err}`);
+                    const into = t.match(BLOCKS_TARGET);
+                    if (into && op === 'push' && withoutBlocks.has(into[1])) {
+                        report('error', 'push-into-missing-blocks', f, [...p, 'target'], nodeId, `Effect target "${t}": activity "${into[1]}" has no \`blocks\`, so the push would hide its base text; push to its \`payloads\` instead`);
+                    }
                 }
             } else {
                 report('error', 'bad-effect-target', f, [...p, 'target'], nodeId, `Effect target must be a string, got ${t === undefined ? 'nothing' : JSON.stringify(t)}`);

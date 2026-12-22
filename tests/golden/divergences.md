@@ -424,3 +424,19 @@ reviewing the diffs; all intended.
   (engine corpus only), which shifts later slot indices. No existing sample's formatted text changes.
 - **Builder**: the Barbarian and Druid subclass lists change, and Conjure Vermin joins the Druid and Ranger spell lists (so also Magical Discoveries).
 - **Debug and codec corpora**: new, removed and reordered entries only.
+
+## Activity text audit (2026-12-22)
+
+Owner request: fix the errors found in the audit of activity text. Baseline (engine and formatter corpora) regenerated after reviewing every changed English and Spanish
+sentence; all intended. One commit per part.
+
+### Wrong or missing meaning
+
+- **Rage** (Zealot, World Tree): the subclass effects pushed to `mechanic.blocks`, which Rage doesn't have, and so replaced its base text. They push to `payloads` now. `data:check`
+  has a new rule, `push-into-missing-blocks`, that rejects this.
+- **Several conditions**: a list of conditions means all of them ("the Grappled and Restrained conditions"); `chooseOne: true` gives "or" (Blindness/Deafness and the like).
+- **Triggers**: `start_your_turn`, `long_rest`, `short_rest`, `activate_rage`, `drop_to_zero` and `fall` have phrases; `start_turn` stays the area event. A trigger's distance is printed.
+- **"same" damage type** names the type of the first damage, also for a miss or a critical hit.
+- **Damage reduction for somebody else**: "you reduce the damage the target takes".
+- **Healing upcasts** say whether they add dice, Hit Points or Temporary Hit Points.
+- Data fixes in single activities: targets, triggers, durations and riders that were missing or wrong.

@@ -34,9 +34,7 @@ children:
               text: you can make an Opportunity Attack against any creature within 5 feet that damages you or an ally
         - pattern: save
           trigger:
-            event:
-              - on_cast
-              - start_turn
+            text: When you use this feature and at the start of each of your turns
           save:
             ability: wis
             dc: $(attributes.spellcasting.save)

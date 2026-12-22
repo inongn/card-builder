@@ -23,7 +23,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        event: take_damage
+        text: When you or a creature you can see within 30 feet takes damage
       target:
         inherit: trigger
       payloads:

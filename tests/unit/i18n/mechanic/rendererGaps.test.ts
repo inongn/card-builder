@@ -179,10 +179,15 @@ describe('labels, prompts and end rules', () => {
     it('conditions with the same end rule state it once, after the last one', () => {
         const cond = (condition: string, end: string) => ({ type: 'condition', condition, end });
         const same = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'take_damage')]));
-        expect(en(same)).toContain('has the Frightened condition and has the Incapacitated condition (ends if the target takes damage).');
-        expect(es(same)).toContain('sufre la condición de Asustado y sufre la condición de Incapacitado (termina si el objetivo recibe daño).');
+        expect(en(same)).toContain('has the Frightened and Incapacitated conditions (ends if the target takes damage).');
+        expect(es(same)).toContain('sufre la condición de Asustado y Incapacitado (termina si el objetivo recibe daño).');
         const different = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'turn_repeat_save')]));
         expect(en(different)).toContain('Frightened condition (ends if the target takes damage)');
+    });
+    it('listed conditions all apply, unless you choose one', () => {
+        const cond = (extra: object) => act(save([{ type: 'condition', condition: ['blinded', 'deafened'], ...extra }]));
+        expect(en(cond({}))).toContain('has the Blinded and Deafened conditions');
+        expect(en(cond({ chooseOne: true }))).toContain('has the Blinded or Deafened condition');
     });
     it('every condition end code has a phrase', () => {
         const end = (code: string) => en(act(save([{ type: 'condition', condition: 'deafened', end: code }])));

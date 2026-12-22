@@ -34,7 +34,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        event: take_damage
+        text: When your familiar takes damage
       target:
         type: single
         filter: familiar
