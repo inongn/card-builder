@@ -34,7 +34,6 @@ mechanic:
       extra: true
     - type: condition
       condition: blinded
-      end: turn_repeat_save
     - type: text
       text: the target makes a Constitution saving throw at the end of each of its turns, ending the spell on itself on a success
   upcast:

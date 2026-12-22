@@ -167,7 +167,7 @@ function eventPhrase(e: string, t: Extract<Trigger, { kind: 'events' }>): { subj
     const cls = clsRaw === 'finesse' ? 'melee' : clsRaw;
     const who = t.subject && OTHER_SUBJECTS[t.subject] ? OTHER_SUBJECTS[t.subject] : null;
     const weapon = `${wf?.weaponType ? `${wf.weaponType.toLowerCase()} ` : ''}weapon`;
-    const hitWith = weaponOrUnarmed ? `a ${cls ? `${cls} ` : ''}${weapon} or Unarmed Strike` : atk;
+    const hitWith = af?.type === 'unarmed' ? 'an Unarmed Strike' : weaponOrUnarmed ? `a ${cls ? `${cls} ` : ''}${weapon} or Unarmed Strike` : atk;
     const check = checkPhrase(t.checkFilter);
     const dmg = damagePhrase(t.damageFilter);
     const saveText = t.saveFilter?.text ? ` ${t.saveFilter.text.text.trim()}` : '';
@@ -532,7 +532,7 @@ function rollModifierSpec(s: RollModSpec, ctx: ClauseCtx): string {
         return `attack rolls against ${pronoun} are ${s.mode === 'bonus' ? 'increased' : 'reduced'} by ${dice(s.dice)}`;
     }
     if (s.mode === 'bonus' || s.mode === 'penalty') {
-        const formula = dice(s.dice);
+        const formula = dice(s.dice).replace(/^\+/, '');
         const target = s.scope === 'next' ? `${possessive} next ${rollsPhrase(s.rolls, false, false)}` : rollsPhrase(s.rolls, s.scope === 'all', true);
         return s.mode === 'bonus' ? `adds ${formula} to ${target}` : `subtracts ${formula} from ${target}`;
     }
@@ -806,6 +806,41 @@ const PREDICATE_KINDS = new Set(['condition', 'statModifier', 'defense', 'light'
 const sharedEnd = (p: Payload, next: Payload | undefined): boolean =>
     p.kind === 'condition' && next?.kind === 'condition' && !!p.end && JSON.stringify(p.end) === JSON.stringify(next.end);
 
+/** A verb in the third person: what the target does ("has", "takes", "can't"), not what you do ("take", "deal"). */
+const THIRD_PERSON_START = /^(?:has|is|can|can't|cannot|must|gets|gains|takes|makes|knows|treats|becomes|drops|moves|uses|adds|subtracts|loses|regains|sheds|learns|glows)\b/i;
+
+/**
+ * Clauses into sentences. The predicates of one subject form a list ("You gain X, have Y, and can Z"); one clause with
+ * its own subject may close the sentence (", and your Speed is halved"); anything after that starts a new sentence.
+ */
+function joinClauses(clauses: string[], subject: string | null): string {
+    const sentences: { list: string[]; tail: string | null }[] = [];
+    let result = '';
+    const flush = () => {
+        for (const { list, tail } of sentences.splice(0)) {
+            // Two predicates of one subject ("You cast Moonbeam and glow faintly") take no comma.
+            const body = `${listJoin(list, 'and')}${tail === null ? '' : `, and ${tail}`}`;
+            result = result ? `${result}. ${capitalize(body)}` : body;
+        }
+    };
+    for (const raw of clauses) {
+        const block = raw.includes('\n\n');
+        const part = block ? raw : raw.replace(/\.$/, '');
+        const last = sentences[sentences.length - 1];
+        if (block) {
+            flush();
+            const lead = part.replace(/^and\s+/i, '');
+            result = result ? `${result}. ${capitalize(lead)}` : part;
+        } else if (!last) sentences.push({ list: [part], tail: null });
+        else if (PREDICATE_CONTINUATION.test(part) && last.tail === null) last.list.push(part);
+        else if (PREDICATE_CONTINUATION.test(part) && subject) sentences.push({ list: [`${subject} ${part}`], tail: null });
+        else if (last.tail === null && !/\. /.test(last.list[last.list.length - 1])) last.tail = part;
+        else sentences.push({ list: [part], tail: null });
+    }
+    flush();
+    return result;
+}
+
 export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): string {
     if (!list) return '';
     const you = ctx.subject.you;
@@ -837,7 +872,9 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         } as Payload;
         const f = formatPayload(p, ctx);
         if (p.kind === 'literal') { others.push(f); continue; }
-        if (p.kind === 'damage' && (p.timing || p.extra)) {
+        if (p.kind === 'damage' && p.extra && !p.timing && !ctx.targetSelf && list.some(q => PREDICATE_KINDS.has(q.kind))) {
+            predicates.push(`takes ${f}`);
+        } else if (p.kind === 'damage' && (p.timing || p.extra)) {
             if (f) others.push(f);
         } else if (p.kind === 'sense') {
             if (f) others.push(f);
@@ -885,7 +922,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
             if (f) predicates.push(f);
         } else if (p.kind === 'damageReduction') {
             if (f) {
-                if (/^damage taken/i.test(f) || p.text || p.spec) others.push(f);
+                if (/^(damage taken|you )/i.test(f) || p.text || p.spec) others.push(f);
                 else predicates.push(selfYou ? f : f.replace(/^reduce\b/i, 'reduces'));
             }
         } else if (p.kind === 'teleport') {
@@ -895,6 +932,17 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
                 else others.push(f);
             }
         } else if (f) others.push(f);
+    }
+
+    // "gains a +2 bonus to AC" and "gets an additional action" share their subject: one list of predicates.
+    if (predicates.length > 0 && !sharedDuration) {
+        while (others.length > 0) {
+            const bare = others[0].replace(/^(the\s+)?target\s+/i, '');
+            const ownSubject = bare === others[0] && !selfYou && !THIRD_PERSON_START.test(bare);
+            if (ownSubject || !PREDICATE_CONTINUATION.test(bare) || bare.includes('\n')) break;
+            predicates.push(bare);
+            others.shift();
+        }
     }
 
     const clauses: string[] = [];
@@ -924,24 +972,10 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         }
         clauses.push(cleaned);
     }
-    clauses.push(...actionStrs, ...lateStrs);
+    const youAct = (s: string) => (you && !ctx.targetSelf && clauses.length > 0 ? `you can ${s.replace(/^take an additional weapon attack/, 'make an additional weapon attack')}` : s);
+    clauses.push(...actionStrs.map(youAct), ...lateStrs);
 
-    if (clauses.length === 0) return '';
-    if (clauses.length === 1) return clauses[0];
-    let result = clauses[0];
-    for (let i = 1; i < clauses.length; i++) {
-        const part = clauses[i];
-        result = result.replace(/\.$/, '');
-        if (part.includes('\n\n') || part.startsWith('choose ')) result = `${result}, ${part}`;
-        else if (i === clauses.length - 1) {
-            // Two predicates of one subject ("You cast Moonbeam and glow faintly") take no comma; independent clauses
-            // ("..., and your Speed is halved") and lists of three or more do.
-            const sameSubject = clauses.length === 2 && PREDICATE_CONTINUATION.test(part);
-            result = /^and\s+/i.test(part) ? `${result}, ${part}` : `${result}${sameSubject ? '' : ','} and ${part}`;
-        }
-        else result = `${result}, ${part}`;
-    }
-    return result
+    return joinClauses(clauses, selfYou ? 'You' : null)
         .replace(/\bthe\s+target\s+(the\s+target|the\s+targets)\b/gi, 'the target')
         .replace(/\beach\s+target\s+(the\s+target|each\s+target)\b/gi, 'each target')
         .replace(/\bthe\s+the\s+target\b/gi, 'the target')
@@ -959,7 +993,8 @@ function subjectNounPhrase(t: Target | null, range: string, defaultSubject: stri
     if (t.inherit === 'trigger') return 'The target';
     if (t.inherit === 'prev_step') return '';
     const lowerRange = cleanRange.toLowerCase();
-    if (t.type === 'self' || lowerRange === 'self') return defaultSubject;
+    const several = (t.type === 'multiple' || t.type === 'multi') && !!t.count;
+    if (t.type === 'self' || (lowerRange === 'self' && !several)) return defaultSubject;
     if (t.type === 'touch' || lowerRange === 'touch') {
         return defaultSubject === 'You' ? `One ${filter} you touch` : `One ${filter} ${defaultSubject.toLowerCase()} touches`;
     }
@@ -968,7 +1003,7 @@ function subjectNounPhrase(t: Target | null, range: string, defaultSubject: stri
     if (t.type === 'multiple' || t.type === 'multi' || (!isNaN(countNum) && countNum > 1)) {
         const rangePart = cleanRange && !/^self$/i.test(cleanRange) ? ` within ${cleanRange}` : '';
         if (!countRaw || isNaN(countNum)) return `${capitalize(plural)} of your choice${rangePart}`;
-        return `Up to ${countRaw} ${countNum === 1 ? filter : plural}${rangePart}`;
+        return countNum === 1 ? `One ${filter}${rangePart}` : `Up to ${countRaw} ${plural}${rangePart}`;
     }
     if (cleanRange && !/^self$/i.test(cleanRange)) return `One ${filter} within ${cleanRange}`;
     return `One ${filter}`;
@@ -976,11 +1011,17 @@ function subjectNounPhrase(t: Target | null, range: string, defaultSubject: stri
 
 function isPluralSubject(subject: string): boolean {
     const s = (subject || '').trim();
-    if (/^up to 1\b/i.test(s)) return false;
     if (/^up to \d+/i.test(s)) return true;
     if (/^(creatures|targets|allies|enemies|undead|beasts|humanoids)\b/i.test(s)) return true;
     return /\bof your choice\b/i.test(s) && !/^one\b/i.test(s);
 }
+
+const PLURAL_VERBS: Record<string, string> = { has: 'have', is: 'are', its: 'their', can: 'can' };
+/** "adds 1d8 to its next roll and has ..." for a plural subject: "add 1d8 to their next roll and have ...". */
+const pluralizePredicates = (body: string): string => body
+    .replace(/^([a-z]+)\b/i, (_, v: string) => PLURAL_VERBS[v] ?? v.replace(/s$/, ''))
+    .replace(/((?:,| and|, and) )(has|is|gains|adds|subtracts|takes|rerolls|treats)\b/g, (_, sep: string, v: string) => `${sep}${PLURAL_VERBS[v] ?? v.replace(/s$/, '')}`)
+    .replace(/\bits\b/g, 'their');
 
 function isDamageBody(str: string): boolean {
     if (!str) return false;
@@ -1072,7 +1113,7 @@ function renderSave(b: Block): string {
     const always = s.failureOrSuccess ? formatPayloadList(s.failureOrSuccess, b.ctx) : '';
     const fail = s.failure ? formatPayloadList(s.failure, b.ctx) : '';
     const text = blockText(b);
-    return `_${ability} Saving Throw:_ DC ${s.dc}${targetDesc}.${always ? ` _Failure or Success:_ ${always}.` : ''}`
+    return `_${ability} Saving Throw:_ DC ${s.dc}${targetDesc}.${always ? ` _Failure or Success:_ ${capitalize(always)}.` : ''}`
         + `${fail ? ` _Failure:_ ${capitalize(fail)}.` : ''}${outcomeText(s.success, b.ctx, 'Success')}${text ? ` ${trailingSentence(text)}` : ''}`.replace(/\.\./g, '.');
 }
 
@@ -1110,8 +1151,11 @@ function renderAutomatic(b: Block): string {
     const isPlural = isPluralSubject(subject);
     const isSelf = subject === 'You';
     let body = rawBody;
+    const only = b.automatic!.payloads?.length === 1 && !text ? b.automatic!.payloads[0] : null;
 
-    if (t?.aoe) {
+    if (only?.kind === 'rollModifier' && only.yoursAgainstTarget) {
+        body = `You have Advantage on attack rolls against ${lowerFirst(subject)}${endPhrase(only.end, END_TURN_PHRASES)}`;
+    } else if (t?.aoe) {
         const shape = capitalize(t.aoe.shape);
         const sizePhrase = sizePhraseOf(shape, t.aoe.size);
         const rangePart = b.range && !/^self$/i.test(b.range) ? ` centered on a point within ${b.range}` : '';
@@ -1153,7 +1197,9 @@ function renderAutomatic(b: Block): string {
         if (!isSelf && subject && /^(the\s+)?target('s)?\b/i.test(rawBody)) {
             const possessive = /^(the\s+)?target's\b/i.test(rawBody);
             const rep = possessive ? ((subject.endsWith("'s") || subject.endsWith("'")) ? subject : `${subject}'s`) : subject;
-            resolved = rawBody.replace(/^(the\s+)?target('s)?\b/i, rep);
+            resolved = isPlural && !possessive
+                ? `${rep} ${pluralizePredicates(rawBody.replace(/^(the\s+)?target\s+/i, ''))}`
+                : rawBody.replace(/^(the\s+)?target('s)?\b/i, rep);
         }
         body = resolved;
     }
@@ -1163,7 +1209,8 @@ function renderAutomatic(b: Block): string {
     if (clean && !/[.!?]$/.test(clean)) clean = `${clean}.`;
 
     const range = b.explicitRange || b.inheritedRange;
-    const lowerClean = clean.toLowerCase();
+    // The trigger of a reaction or rider often states the same distance: once is enough.
+    const lowerClean = `${b.trigger ? `${formatTrigger(b.trigger)} ` : ''}${clean}`.toLowerCase();
     const hasRange = range && (lowerClean.includes(`within ${range.toLowerCase()}`)
         || lowerClean.includes(`range: ${range.toLowerCase()}`)
         || (range.toLowerCase() === 'touch' && lowerClean.includes('you touch')));
@@ -1224,7 +1271,7 @@ export function renderBlock(b: Block): string {
     const trigger = formatTrigger(b.trigger);
     if (!trigger) return result;
     const body = result.replace(/\.$/, '');
-    if (b.reaction) return `_Trigger:_ ${trigger}.${responseLabel(body)} ${body}.`;
+    if (b.reaction) return `_Trigger:_ ${capitalize(trigger)}.${responseLabel(body)} ${body}.`;
     const capTrig = capitalize(trigger.replace(/[.,:;]+$/, '').trim());
     const trimmed = result.trim();
     if (/^_[A-Z][a-z]+ Saving Throw:_/i.test(trimmed) || /^Choose one/i.test(trimmed) || /^[0-9]/.test(trimmed)) {
@@ -1249,7 +1296,7 @@ function upcastLabel(u: UpcastLabel): string {
                 const suffix = s === 'line' || s === 'wall' ? 'length' : (s === 'cube' || s === 'square' ? 'size' : 'radius');
                 return `${p.prefix} ft. ${shape} ${suffix}`;
             }
-            case 'healing': return `${p.prefix}${p.sides} ${p.temp ? 'Temp HP' : 'healing'}`;
+            case 'healing': return `${p.prefix}${p.sides} ${p.temp ? 'Temporary Hit Points' : p.sides ? 'healing' : 'Hit Points'}`;
             case 'damage': {
                 const types = p.types.map(capitalize).filter(Boolean);
                 const type = types.length === 0 ? '' : ` ${listJoin(types, 'or')}`;
@@ -1261,17 +1308,24 @@ function upcastLabel(u: UpcastLabel): string {
     return out.length <= 1 ? (out[0] ?? '') : `${out.slice(0, -1).join(', ')} and ${out[out.length - 1]}`;
 }
 
+/** Options that all end with the same range state it once, before the list. */
+function hoistRange(texts: string[]): { texts: string[]; range: string | null } {
+    const ranges = texts.map(t => t.match(/ _Range:_ ([^._]+)\.$/)?.[1] ?? null);
+    if (texts.length < 2 || ranges[0] === null || ranges.some(r => r !== ranges[0])) return { texts, range: null };
+    return { texts: texts.map(t => t.replace(/ _Range:_ [^._]+\.$/, '')), range: ranges[0] };
+}
+
 export function renderMechanic(ir: MechanicIR): string {
     const dur = !ir.duration ? '' : ir.duration.kind === 'concentration'
         ? ` _Concentration:_ Up to ${ir.duration.text}.` : ` _Duration:_ ${capitalize(ir.duration.text)}.`;
     const extras = ir.extras.length === 0 ? ''
         : '\n\n' + ir.extras.map(e => `> ${`${e.name ? `_${e.name}:_ ` : ''}${e.body}`.trim()}`).join('\n\n');
-    const suffix = `${dur}${ir.ritual ? ' _Ritual_.' : ''}${ir.upcast ? ` _Upcast:_ ${upcastLabel(ir.upcast)}.` : ''}`;
+    const ending = `${dur}${ir.ritual ? ' _Ritual_.' : ''}${ir.upcast ? ` _Upcast:_ ${upcastLabel(ir.upcast)}.` : ''}`;
     const head = `**${ir.name}.**`;
     const body = ir.body;
 
-    if (body.kind === 'fallback') return `${head} ${body.text}${suffix}${extras}`;
-    if (body.kind === 'single') return `${head} ${renderBlock(body.block)}${suffix}${extras}`;
+    if (body.kind === 'fallback') return `${head} ${body.text}${ending}${extras}`;
+    if (body.kind === 'single') return `${head} ${renderBlock(body.block)}${ending}${extras}`;
 
     if (body.kind === 'choice') {
         const topTrigger = formatTrigger(body.trigger);
@@ -1281,7 +1335,9 @@ export function renderMechanic(ir: MechanicIR): string {
         const auraPreamble = aura ? renderBlock(body.blocks[0]) : '';
         const choices = aura ? body.blocks.slice(1) : body.blocks;
         const preamble = body.text ? body.text.text.trim() : (body.prompt ? choicePrompt(body.prompt) : (aura ? '' : 'Choose one of the following:'));
-        const lines = choices.map(b => `> ${b.name ? `**${b.name.raw}**: ` : ''}${renderBlock(b)}`).join('\n\n');
+        const { texts, range } = hoistRange(choices.map(renderBlock));
+        const lines = choices.map((b, i) => `> ${b.name ? `**${b.name.raw}**: ` : ''}${texts[i]}`).join('\n\n');
+        const suffix = `${range && !preamble.includes(range) ? ` _Range:_ ${range}.` : ''}${ending}`;
         // "Choose one of the following:" leads straight into the options, so the duration and upcast go before it.
         const promptLast = /:$/.test(preamble);
         const lead = aura ? `${auraPreamble}${promptLast ? suffix : ''}${preamble ? ` ${preamble}` : ''}` : preamble;
@@ -1296,5 +1352,5 @@ export function renderMechanic(ir: MechanicIR): string {
     // A trigger on the succession itself leads the whole text ("_Trigger:_ ... _Response:_" for a reaction).
     const topTrigger = formatTrigger(body.trigger);
     const lead = !topTrigger ? '' : body.reaction ? ` _Trigger:_ ${topTrigger}.${responseLabel(parts[0] ?? '')}` : ` _Condition:_ ${topTrigger}.`;
-    return `${head}${lead} ${parts.join(' ')}${suffix}${extras}`;
+    return `${head}${lead} ${parts.join(' ')}${ending}${extras}`;
 }

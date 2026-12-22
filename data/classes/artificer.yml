@@ -105,9 +105,6 @@ children:
         type: rollModifier
         modifierType: add
         formula: $(Math.max(stats.int.mod, 1))
-        targetRolls:
-          - abilityCheck
-          - savingThrow
   - id: flashOfGeniusResource
     name: Flash of Genius
     type: Resource

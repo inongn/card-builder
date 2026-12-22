@@ -19,7 +19,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        text: when an enemy you can see within range takes damage and is Bloodied
+        text: When an enemy you can see within 30 feet takes damage and is Bloodied
       target:
         type: self
       payloads:

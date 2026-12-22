@@ -440,3 +440,10 @@ sentence; all intended. One commit per part.
 - **Damage reduction for somebody else**: "you reduce the damage the target takes".
 - **Healing upcasts** say whether they add dice, Hit Points or Temporary Hit Points.
 - Data fixes in single activities: targets, triggers, durations and riders that were missing or wrong.
+
+### English sentence building
+
+- One list of verbs per subject, and a new sentence when the subject changes a second time, instead of one long chain of ", and".
+- Plural subjects take plural verbs ("Up to 3 creatures ... add 1d4"); a target count of one reads "one", not "up to 1".
+- Cones originate from you, as lines do. A range that the sentence, the trigger or every option already states is not repeated.
+- Capitals and number after labels ("_Trigger:_ When", "_Failure or Success:_ You"), and "+1d8 healing" / "Temporary Hit Points" in upcasts.

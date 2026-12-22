@@ -29,7 +29,7 @@ children:
     mechanic:
       pattern: automatic
       trigger:
-        event: long_rest
+        event: finish_long_rest
       target:
         type: touch
         count: '$(Math.max(1, stats.int.mod))'
@@ -74,5 +74,5 @@ children:
     operation: push
     value:
       type: text
-      text: add $(Math.max(1, stats.int.mod)) to one damage roll when hitting a creature affected; taking damage can't cause you to lose Concentration
+      text: you can add $(Math.max(1, stats.int.mod)) to one damage roll when you hit an affected creature, and taking damage can't break your Concentration on this spell
     minLevel: 5

@@ -21,5 +21,12 @@ mechanic:
       stat: ac
       value: 1
       operation: add
+    - type: statModifier
+      stat: saves
+      value: 1
+      operation: add
+    - type: defense
+      defense: resistance
+      damageTypes: all
     - type: text
-      text: gains +1 to saves, Resistance to all damage, and you take the same amount of damage whenever it takes damage
+      text: you take the same amount of damage whenever the target takes damage

@@ -11,7 +11,7 @@ children:
     operation: push
     value:
       type: text
-      text: deal extra $(attributes.rageDamage)d6 damage to the first creature hit on your turn while Rage is active
+      text: while Raging, you deal an extra $(attributes.rageDamage)d6 damage to the first creature you hit on your turn
   - id: mindlessRageCharmed
     type: Reference
     target: charmedImmunity

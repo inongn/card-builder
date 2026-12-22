@@ -70,7 +70,7 @@ children:
             range: self
           payloads:
             - type: text
-              text: of magical darkness fills the area for 1 minute; creatures in the area have a -5 penalty to Wisdom (Perception) checks
+              text: fills with magical darkness for 1 minute; creatures in the area have a -5 penalty to Wisdom (Perception) checks
         - pattern: automatic
           name: Unlocking Shot
           text: any mundane lock, stuck, or barred object in the area is unlocked, unstuck, or unbarred

@@ -20,4 +20,4 @@ mechanic:
   pattern: automatic
   target:
     type: touch
-  text: ends one disease or condition (Blinded, Deafened, Paralyzed, or Poisoned) on the target
+  text: you end one disease or condition (Blinded, Deafened, Paralyzed, or Poisoned) on a creature you touch

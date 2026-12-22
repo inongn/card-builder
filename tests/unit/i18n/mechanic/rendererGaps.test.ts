@@ -35,6 +35,21 @@ describe('rollModifier floor and reroll', () => {
     });
 });
 
+describe('sentence building', () => {
+    it('starts a new sentence when the subject changes a second time', () => {
+        const a = auto([
+            { type: 'text', text: 'gain a Fly Speed' },
+            { type: 'text', text: 'your eyes glow' },
+            { type: 'text', text: 'the area is dark' },
+        ]);
+        expect(en(a)).toBe('**X.** You gain a Fly Speed, and your eyes glow. The area is dark.');
+    });
+    it('a cone originates from you', () => {
+        const cone = { pattern: 'save', save: { ability: 'dex', dc: 12 }, failure: [{ type: 'damage', dice: '1d6', damageType: 'fire' }], target: { type: 'area', aoe: { shape: 'cone', size: 15 }, range: 'self' } };
+        expect(en(act(cone))).toContain('15-foot Cone originating from you');
+    });
+});
+
 describe('healing payload in an automatic block', () => {
     it('prints a verb', () => {
         const temp = auto([{ type: 'healing', healing: { type: 'tempHitPoints', dice: '1d6+2' } }]);

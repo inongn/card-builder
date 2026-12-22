@@ -17,7 +17,7 @@ children:
     operation: push
     value:
       type: text
-      text: "$(meta.level) extra damage during the first round of combat"
+      text: during the first round of combat, the target takes $(meta.level) extra damage
   - id: surprisingStrikesAttack
     type: Trait
     name: Surprising Strike Advantage

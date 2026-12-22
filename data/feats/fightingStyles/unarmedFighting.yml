@@ -18,6 +18,7 @@ children:
         event: start_your_turn
       target:
         type: single
+        range: 5 feet
         filter: creature grappled by you
       payloads:
         - type: damage

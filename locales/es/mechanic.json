@@ -45,8 +45,8 @@
       "source": "df41a1b1"
     },
     "arcaneArcher/magicalAmmunition:mechanic.blocks[0].payloads[0].text": {
-      "text": "de oscuridad mágica llena el área durante 1 minuto; las criaturas en el área sufren un penalizador de -5 en pruebas de Sabiduría (Percepción)",
-      "source": "8f2aa039"
+      "text": "se llena de oscuridad mágica durante 1 minuto; las criaturas en el área sufren un penalizador de -5 a las pruebas de Sabiduría (Percepción)",
+      "source": "7d2d18ed"
     },
     "arcaneArcher/magicalAmmunition:mechanic.blocks[1].text": {
       "text": "cualquier cerradura mundana, objeto atascado o atrancado en el área se desbloquea, desatasca o desatranca",
@@ -77,8 +77,8 @@
       "source": "76811ab7"
     },
     "assassin/surprisingStrikes:value.text": {
-      "text": "$(meta.level) de daño adicional durante el primer asalto del combate",
-      "source": "29ad9361"
+      "text": "durante el primer asalto del combate, el objetivo recibe $(meta.level) de daño adicional",
+      "source": "852ea268"
     },
     "astralEntityCrystal/shardSwarm:mechanic.payloads[0].text": {
       "text": "el espíritu reduce a la mitad el daño (redondeando hacia abajo) que recibe de ese ataque",
@@ -124,6 +124,10 @@
       "text": "puedes realizar pruebas de característica usando Acrobacias, Intimidación, Percepción, Sigilo o Supervivencia con Fuerza",
       "source": "251a7e40"
     },
+    "barbarian/instinctivePounce:value.text": {
+      "text": "puedes moverte hasta $(Math.floor(attributes.movement.walk / 2 / 5) * 5) pies como parte de esta Acción Adicional",
+      "source": "aa62bd1a"
+    },
     "bard/bardicInspiration:mechanic.payloads.text": {
       "text": "el objetivo obtiene uno de tus dados de Inspiración Bárdica (1d$(attributes.bardicDie)). Una vez en la siguiente hora, cuando el objetivo falle una Prueba de D20, puede tirar el dado y añadir el número obtenido al d20",
       "source": "d396e188"
@@ -157,20 +161,20 @@
       "source": "6d4b19af"
     },
     "berserker/frenzy:value.text": {
-      "text": "inflige $(attributes.rageDamage)d6 de daño adicional a la primera criatura que golpees en tu turno mientras Furia esté activa",
-      "source": "9dc5ff69"
+      "text": "mientras estés en Furia, infliges $(attributes.rageDamage)d6 de daño adicional a la primera criatura que impactes en tu turno",
+      "source": "c6ce7af1"
     },
     "bestowCurse/bestowCurse:mechanic.failure.text": {
       "text": "el objetivo queda maldito durante la duración; elige un efecto: Desventaja en pruebas y salvaciones de un atributo, Desventaja en tiradas de ataque contra ti, salvación de Sab al inicio del turno o pierde la acción, o 1d8 de daño necrótico adicional de tus ataques y conjuros",
       "source": "d3c8ed1b"
     },
     "bladesinger/bladesong:mechanic.payloads[1].text": {
-      "text": "añades un bonificador de +$(Math.max(1, stats.int.mod)) a las tiradas de salvación de Concentración",
-      "source": "43fcda4b"
+      "text": "ganas un bonificador de $(formatBonus(Math.max(1, stats.int.mod))) a las tiradas de salvación de Concentración",
+      "source": "a7b4515b"
     },
-    "bladesinger/bladesong:mechanic.payloads[2].text": {
-      "text": "tu velocidad aumenta en 10 pies, ganas Ventaja en pruebas de Acrobacias y siempre que ataques con un arma con la que seas competente, puedes hacerlo con una tirada de ataque de $(formatBonus(attributes.spellcasting.attack)) y un bonificador de daño de $(formatBonus(attributes.spellcasting.bonus)).",
-      "source": "49880a0a"
+    "bladesinger/bladesong:mechanic.payloads[4].text": {
+      "text": "siempre que atacas con un arma con la que eres competente, puedes hacerlo con una tirada de ataque de $(formatBonus(attributes.spellcasting.attack)) y un bonificador de daño de $(formatBonus(attributes.spellcasting.bonus))",
+      "source": "ece3a7d2"
     },
     "bleedingDarkness/bleedingDarkness:mechanic.blocks[0].text": {
       "text": "niebla oscura",
@@ -201,8 +205,8 @@
       "source": "7d6d9995"
     },
     "cartographer/guidedPrecision:value.text": {
-      "text": "añade $(Math.max(1, stats.int.mod)) a una tirada de daño al impactar a una criatura afectada; recibir daño no puede hacerte perder la Concentración",
-      "source": "9ebc87bd"
+      "text": "puedes añadir $(Math.max(1, stats.int.mod)) a una tirada de daño cuando impactas a una criatura afectada, y recibir daño no puede romper tu Concentración en este conjuro",
+      "source": "41fece67"
     },
     "cartographer/portalJump:mechanic.payloads.text": {
       "text": "gastas $(Math.floor(attributes.movement.walk / 2 / 5) * 5) pies de movimiento para teletransportarte a un espacio desocupado a 10 pies o a 5 pies de un portador del mapa del Atlas del Aventurero a 30 pies",
@@ -239,6 +243,14 @@
     "circleOfTheStars/cosmicOmen:mechanic.text": {
       "text": "Cuando termines un Descanso Largo, consultas tu Mapa Estelar en busca de presagios y tiras un dado. Hasta que termines tu siguiente Descanso Largo, obtienes acceso a una Reacción especial según si sacaste un número par o impar en el dado.",
       "source": "7f29fcb3"
+    },
+    "circleOfTheStars/cosmicOmen:mechanic.blocks[0].trigger.text": {
+      "text": "cuando una criatura que puedas ver a 30 pies está a punto de hacer una Prueba de d20",
+      "source": "a46edfe0"
+    },
+    "circleOfTheStars/cosmicOmen:mechanic.blocks[1].trigger.text": {
+      "text": "cuando una criatura que puedas ver a 30 pies está a punto de hacer una Prueba de d20",
+      "source": "a46edfe0"
     },
     "circleOfTheStars/starryForm:mechanic.blocks[1].trigger.text": {
       "text": "cuando lances un conjuro de curación con un espacio de conjuro",
@@ -337,8 +349,8 @@
       "source": "9d61a2f2"
     },
     "daylight/daylight:mechanic.text": {
-      "text": "una esfera de 60 pies emite Luz Brillante y Luz Tenue durante 60 pies adicionales, disipando conjuros de oscuridad de nivel 3 o inferior",
-      "source": "6b49430d"
+      "text": "emite Luz Brillante, y Luz Tenue 60 pies más allá, y disipa conjuros de oscuridad de nivel 3 o inferior",
+      "source": "703a7e22"
     },
     "deathWard/deathWard:mechanic.text": {
       "text": "la primera vez que el objetivo caiga a 0 Puntos de Golpe, cae a 1 Punto de Golpe en su lugar, terminando el conjuro",
@@ -373,8 +385,8 @@
       "source": "8b0fc54b"
     },
     "dispelMagic/dispelMagic:mechanic.text": {
-      "text": "termina cualquier conjuro de nivel 3 o inferior en el objetivo; para conjuros de mayor nivel, haz una prueba de característica (CD 10 + nivel del conjuro)",
-      "source": "515a6fdf"
+      "text": "terminas cualquier conjuro de nivel 3 o inferior en una criatura, objeto o efecto mágico; para conjuros de mayor nivel, haz una prueba de característica (CD 10 + nivel del conjuro)",
+      "source": "f07a1c59"
     },
     "dissonantWhispers/dissonantWhispers:mechanic.failure[1].text": {
       "text": "el objetivo debe usar inmediatamente su reacción, si está disponible, para alejarse tanto de ti como su velocidad le permita",
@@ -399,6 +411,10 @@
     "dragonsBreath/dragonsBreath:mechanic.blocks[0].text": {
       "text": "tocas a una criatura voluntaria. Hasta que el conjuro termine, el objetivo puede realizar la siguiente Acción",
       "source": "45bd85f8"
+    },
+    "dragonsBreath/dragonsBreath:mechanic.blocks[1].target.text": {
+      "text": "cada criatura en un cono de 15 pies que se origina en ella",
+      "source": "c2bded28"
     },
     "dreadnaughtModel/giantStature:mechanic.payloads.text": {
       "text": "transformas y agrandas tu armadura durante 1 minuto: el alcance aumenta en 5 pies, y si eres menor que Grande pasas a ser Grande",
@@ -582,7 +598,7 @@
     },
     "graveDomain/circleOfMortalityPull:value.text": {
       "text": "una vez por turno, si al objetivo le falta algún Punto de Golpe, infliges 1d4 de daño necrótico adicional",
-      "source": "e675eb09"
+      "source": "8566cc62"
     },
     "graveDomain/pathToTheGrave:mechanic.payloads[1].text": {
       "text": "la maldición termina antes cuando tú o un aliado impactáis al objetivo, infligiendo $(meta.level) de daño necrótico o radiante adicional.",
@@ -669,8 +685,8 @@
       "source": "c5eeeda1"
     },
     "interception/interception:mechanic.trigger.text": {
-      "text": "cuando una criatura que puedas ver impacte a otra criatura a 5 pies de ti con una tirada de ataque",
-      "source": "f4d71a7a"
+      "text": "cuando una criatura que puedas ver impacta a otra criatura a 5 pies de ti con una tirada de ataque",
+      "source": "a259d49e"
     },
     "investmentOfTheChainMaster/familiarResistance:mechanic.payloads[0].text": {
       "text": "le otorgas Resistencia contra ese daño",
@@ -689,8 +705,8 @@
       "source": "7e8e6c7b"
     },
     "lesserRestoration/lesserRestoration:mechanic.text": {
-      "text": "termina una enfermedad o condición (Cegado, Ensordecido, Paralizado o Envenenado) en el objetivo",
-      "source": "45c19378"
+      "text": "terminas una enfermedad o condición (Cegado, Ensordecido, Paralizado o Envenenado) en una criatura que toques",
+      "source": "f7f8a43e"
     },
     "levitate/levitate:mechanic.failure.text": {
       "text": "el objetivo se eleva verticalmente hasta 20 pies y permanece suspendido en el aire",
@@ -881,8 +897,8 @@
       "source": "017af190"
     },
     "protection/protection:mechanic.trigger.text": {
-      "text": "cuando una criatura que puedas ver ataque a un objetivo a 5 pies de ti que no seas tú",
-      "source": "170689a2"
+      "text": "cuando una criatura que puedas ver ataca a un objetivo a 5 pies de ti que no seas tú",
+      "source": "8ad5bd78"
     },
     "protectionFromEnergy/protectionFromEnergy:mechanic.text": {
       "text": "el objetivo gana Resistencia a un tipo de daño (Ácido, Frío, Fuego, Relámpago o Trueno)",
@@ -953,12 +969,12 @@
       "source": "fca91399"
     },
     "removeCurse/removeCurse:mechanic.text": {
-      "text": "termina todas las maldiciones que afecten a una criatura u objeto",
-      "source": "c19c2445"
+      "text": "terminas todas las maldiciones que afecten a una criatura u objeto que toques",
+      "source": "1ff62053"
     },
     "resistance/resistance:mechanic.text": {
-      "text": "la criatura voluntaria objetivo puede añadir 1d4 a una tirada de salvación de su elección antes de que termine el conjuro.",
-      "source": "3dcf3740"
+      "text": "el objetivo puede añadir 1d4 a una tirada de salvación de su elección antes de que termine el conjuro",
+      "source": "9c1f591d"
     },
     "revivify/revivify:mechanic.text": {
       "text": "devuelve a la vida a una criatura fallecida en el último minuto con 1 Punto de Golpe",
@@ -1001,8 +1017,8 @@
       "source": "08f98f18"
     },
     "scion/bloodthirst:mechanic.trigger.text": {
-      "text": "cuando un enemigo que puedas ver dentro del alcance reciba daño y esté Malherido",
-      "source": "0e630817"
+      "text": "cuando un enemigo que puedas ver a 30 pies recibe daño y está Malherido",
+      "source": "42f1ca53"
     },
     "searingSmite/searingSmite:mechanic.failure.text": {
       "text": "el objetivo recibe 1d6 de daño de fuego al inicio de cada uno de sus turnos hasta que apague las llamas",
@@ -1097,8 +1113,8 @@
       "source": "5c3b7920"
     },
     "spareTheDying/spareTheDying:mechanic.text": {
-      "text": "la criatura objetivo con 0 Puntos de Golpe queda Estable.",
-      "source": "c7ce1538"
+      "text": "el objetivo queda Estable",
+      "source": "4a7f764b"
     },
     "spiderClimb/spiderClimb:mechanic.text": {
       "text": "el objetivo gana una Velocidad de Escalada igual a su Velocidad y puede moverse por superficies verticales y techos",
@@ -1141,8 +1157,8 @@
       "source": "4201ed2d"
     },
     "steelDefender/deflectAttack:mechanic.trigger.text": {
-      "text": "una criatura que el defensor pueda ver a 5 pies de él realiza una tirada de ataque contra una criatura diferente",
-      "source": "46fe53bc"
+      "text": "cuando una criatura que el defensor pueda ver a 5 pies de él realiza una tirada de ataque contra una criatura diferente",
+      "source": "ec8c9622"
     },
     "steelDefender/repair:mechanic.target.text": {
       "text": "el defensor, o un Autómata u objeto que pueda ver a 5 pies de él",
@@ -1217,8 +1233,8 @@
       "source": "645f47a9"
     },
     "trickeryDomain/blessingOfTheTrickster:mechanic.payloads[0].text": {
-      "text": "Ventaja en pruebas de Destreza (Sigilo) hasta que termines un Descanso Largo o uses este rasgo de nuevo",
-      "source": "6eff33fb"
+      "text": "tiene Ventaja en las pruebas de Destreza (Sigilo) hasta que termines un Descanso Largo o uses este rasgo de nuevo",
+      "source": "7760c34f"
     },
     "trickeryDomain/invokeDuplicity:mechanic.blocks[0].text": {
       "text": "puedes lanzar conjuros como si estuvieras en el espacio de la ilusión, pero debes usar tus propios sentidos",
@@ -1233,8 +1249,8 @@
       "source": "355e3dfa"
     },
     "trickeryDomain/invokeDuplicity:mechanic.text": {
-      "text": "Creas una ilusión visual de ti mismo en un espacio desocupado que puedas ver dentro del alcance.",
-      "source": "eda2150f"
+      "text": "Creas una ilusión visual de ti mismo en un espacio desocupado que puedas ver a 30 pies.",
+      "source": "5974744c"
     },
     "trueStrike/trueStrike:mechanic.text": {
       "text": "guiado por un destello de perspicacia mágica, realiza un ataque con el arma usada en el lanzamiento del conjuro usando una tirada de ataque de $(formatBonus(attributes.spellcasting.attack)). Si impactas, inflige el dado de daño del arma $(formatBonus(attributes.spellcasting.bonus)) de daño radiante.",
@@ -1283,10 +1299,6 @@
     "warCaster/warCasterReactiveSpell:value.text": {
       "text": "lanzas un conjuro con un tiempo de lanzamiento de 1 acción que tenga como objetivo únicamente a la criatura desencadenante",
       "source": "6f1673bf"
-    },
-    "wardingBond/wardingBond:mechanic.payloads[1].text": {
-      "text": "gana +1 a salvaciones, Resistencia a todo el daño, y tú recibes la misma cantidad de daño cada vez que este reciba daño",
-      "source": "0b5956b0"
     },
     "waterBreathing/waterBreathing:mechanic.text": {
       "text": "ganas la capacidad de respirar bajo el agua",
@@ -1596,9 +1608,17 @@
       "text": "usas la propiedad de maestría Ralentizar del arma además de otra propiedad de maestría que estés usando con ella",
       "source": "f96d6013"
     },
+    "gazeOfTwoMinds/gazeOfTwoMinds:mechanic.text": {
+      "text": "tocas a una criatura voluntaria y percibes a través de sus sentidos hasta el final de tu siguiente turno",
+      "source": "a3bab7b3"
+    },
     "opportunityAttack/opportunityAttack:mechanic.payloads[0].text": {
       "text": "realizas un ataque cuerpo a cuerpo contra la criatura",
       "source": "1b7e8b6e"
+    },
+    "wardingBond/wardingBond:mechanic.payloads[3].text": {
+      "text": "tú recibes la misma cantidad de daño cada vez que el objetivo recibe daño",
+      "source": "01193346"
     }
   },
   "labels": {
@@ -1779,8 +1799,8 @@
       "source": "b48f367d"
     },
     "ensnaringStrike/ensnaringStrike:mechanic.upcast.display.label": {
-      "text": "1d6 de daño adicional",
-      "source": "bcf3b69e"
+      "text": "+1d6 de daño perforante",
+      "source": "d7fab7c0"
     },
     "flameBlade/flameBlade:mechanic.blocks[1].name": {
       "text": "Golpe de Hoja de Llama",
@@ -2045,6 +2065,10 @@
     "spiritualGuardian/spiritualProtectors:mechanic.blocks[2].name": {
       "text": "Golpear",
       "source": "f9ae58aa"
+    },
+    "lightningArrow/lightningArrow:mechanic.upcast.display.label": {
+      "text": "+1d8 de daño de relámpago a cada efecto",
+      "source": "c9b78590"
     }
   },
   "phrases": {

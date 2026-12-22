@@ -68,13 +68,12 @@ children:
     mechanic:
       pattern: automatic
       target:
-        type: multiple
-        count: $(Math.max(1, stats.wis.mod))
-        range: 60 feet
+        type: self
       payloads:
         - type: sense
           kind: telepathy
           count: $(Math.max(1, stats.wis.mod))
+          range: 60
     minLevel: 6
   - type: Reference
     target: intSave

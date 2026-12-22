@@ -30,7 +30,7 @@ children:
     operation: push
     value:
       type: text
-      text: once per turn, if the target is missing any Hit Points, deal extra 1d4 Necrotic damage
+      text: once per turn, if the target is missing any Hit Points, you deal an extra 1d4 Necrotic damage
     minLevel: 3
   - id: returnToLifeSpareTheDying
     type: Effect
