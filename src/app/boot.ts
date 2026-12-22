@@ -3,6 +3,7 @@ import { characterSession } from './characterSession';
 import { PropertyIndex } from './propertyIndex';
 import { runtime } from './runtime';
 import { startRouting } from './startRouting';
+import { startSync } from './sync';
 
 let bootPromise: Promise<void> | null = null;
 
@@ -17,6 +18,7 @@ export function boot(): Promise<void> {
         runtime.library = library;
         characterSession.attach(library.library);
         await startRouting();
+        startSync();
 
         if (import.meta.hot) {
             const onDataUpdate = (data: { nodes: Parameters<PropertyIndex['replaceNodes']>[0] }) => {

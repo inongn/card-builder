@@ -81,7 +81,7 @@ export default function DebugSideSheet() {
             <ConfirmDialog
                 open={confirmOpen}
                 headline="Clear saved characters?"
-                description="This deletes every saved character and cannot be undone."
+                description="This deletes every saved character, on every device that shares your player code, and cannot be undone."
                 confirmLabel="Clear"
                 onConfirm={() => { actions.clearSavedCharacters(); setConfirmOpen(false); }}
                 onCancel={() => setConfirmOpen(false)}

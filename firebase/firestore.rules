@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Every player has a private code, which is the id of their record in `players`. The owner adds those records by hand in
+// the Firebase console. The code is the only credential: knowing it opens that player's records, and it can't be listed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{code} {
+      allow get: if true;
+
+      function known() {
+        return exists(/databases/$(database)/documents/players/$(code));
+      }
+
+      // `data` is JSON text, absent on the marker a deleted character leaves. Records are never removed.
+      function validRecord(maxLength) {
+        let record = request.resource.data;
+        return record.keys().hasOnly(['data', 'updatedAt', 'syncedAt'])
+          && record.updatedAt is string && record.updatedAt.size() <= 40
+          && record.syncedAt == request.time
+          && (!('data' in record) || (record.data is string && record.data.size() <= maxLength));
+      }
+
+      match /characters/{id} {
+        allow read: if known();
+        allow create, update: if known() && id.size() <= 64 && validRecord(200000);
+      }
+
+      match /play/{id} {
+        allow read: if known();
+        allow create, update: if known() && id.size() <= 64 && validRecord(20000);
+      }
+    }
+  }
+}

@@ -36,7 +36,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor-mdui': ['mdui']
+          'vendor-mdui': ['mdui'],
+          'firebase': ['firebase/app', 'firebase/firestore/lite']
         }
       }
     }
@@ -66,7 +67,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,woff,woff2}'],
+        // Only devices with a player code need Firebase: they cache it when they first load it
+        globIgnores: ['**/firebase-*.js'],
         runtimeCaching: [
+          {
+            urlPattern: /\/firebase-[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'firebase-runtime-cache', expiration: { maxEntries: 2 } }
+          },
           {
             urlPattern: /\.(?:png|jpg|jpeg|svg|webp)$/,
             handler: 'CacheFirst',

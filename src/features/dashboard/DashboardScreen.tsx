@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import * as actions from '../../app/actions';
 import type { CharacterSummary } from '../../app/characterRepository';
-import { openImport, toggleDebug } from '../../app/dialogs';
+import { openImport, openSync, toggleDebug } from '../../app/dialogs';
 import { usePreference } from '../../app/preferences';
 import { useCharacterList } from '../../app/samples';
 import { toggleTheme, useIsDarkMode } from '../../app/theme';
@@ -103,6 +103,9 @@ export const DashboardScreen = () => {
                             onClick={actions.toggleSampleCharacters}
                         >
                             {sampleCharactersEnabled ? t('dashboard.hideSampleCharacters') : t('dashboard.showSampleCharacters')}
+                        </mdui-menu-item>
+                        <mdui-menu-item icon="cloud_sync" onClick={openSync}>
+                            {t('sync.title')}
                         </mdui-menu-item>
                         <mdui-menu-item icon="bug_report" onClick={toggleDebug}>
                             {t('play.debug')}

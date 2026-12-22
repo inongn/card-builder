@@ -30,7 +30,8 @@
     "tabActions": "Actions",
     "tabAllies": "Allies",
     "actionsHeading": "Actions",
-    "featuresHeading": "Features"
+    "featuresHeading": "Features",
+    "deleteConfirmTextSynced": "{name} is removed from all your devices. This cannot be undone."
   },
   "playSheet": {
     "ac": "AC",
@@ -252,6 +253,24 @@
   },
   "share": {
     "uploadedPortraitNote": "The uploaded portrait stays on this device and isn't part of the code."
+  },
+  "sync": {
+    "title": "Sync",
+    "intro": "Enter your player code to keep your characters on all your devices. Characters already on this device are added to it.",
+    "code": "Player code",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "unknownCode": "This code doesn't match any player.",
+    "noConnection": "Couldn't reach the server. Check your connection and try again.",
+    "syncingAs": "Your characters sync as {name}.",
+    "idle": "Everything is up to date.",
+    "syncing": "Syncing…",
+    "failed": "Couldn't sync. Your changes are saved on this device and will sync later.",
+    "refused": "This player code no longer works. Your changes are only saved on this device.",
+    "remove": "Remove code",
+    "removeTitle": "Remove the player code?",
+    "removeText": "Your characters are removed from this device. They come back when you enter the code again.",
+    "removePendingText": "Some changes haven't synced yet and will be lost. Your characters are removed from this device."
   },
   "common": {
     "settings": "Settings",

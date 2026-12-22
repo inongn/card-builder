@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { DashboardScreen } from '../features/dashboard/DashboardScreen';
 import { PlayScreen } from '../features/play/PlayScreen';
 import * as actions from './actions';
-import { closeExport, closeImport, useDialogs } from './dialogs';
+import { closeExport, closeImport, closeSync, useDialogs } from './dialogs';
 import { useNavigation } from './navigation';
 import type { View } from './navigation';
 
@@ -11,6 +11,7 @@ const PrintScreen = lazy(() => import('../features/print/PrintScreen').then(m =>
 const DebugSideSheet = lazy(() => import('../features/debug/DebugSideSheet'));
 const ExportRecipeDialog = lazy(() => import('../features/share/ExportRecipeDialog').then(m => ({ default: m.ExportRecipeDialog })));
 const ImportRecipeDialog = lazy(() => import('../features/share/ImportRecipeDialog').then(m => ({ default: m.ImportRecipeDialog })));
+const SyncDialog = lazy(() => import('../features/sync/SyncDialog').then(m => ({ default: m.SyncDialog })));
 
 const lazyView = (Screen: React.ComponentType) => function LazyView() {
     return (
@@ -32,9 +33,9 @@ export function CurrentView() {
     return <View />;
 }
 
-/** Debug side sheet and the export / import dialogs, mounted on demand. */
+/** Debug side sheet and the export, import and sync dialogs, mounted on demand. */
 export function Overlays() {
-    const { debugEverOpened, exportDialog, importDialog } = useDialogs(s => s);
+    const { debugEverOpened, exportDialog, importDialog, syncOpen } = useDialogs(s => s);
     return (
         <Suspense fallback={null}>
             {debugEverOpened && <DebugSideSheet />}
@@ -44,6 +45,7 @@ export function Overlays() {
             {importDialog.open && (
                 <ImportRecipeDialog open onClose={closeImport} onImport={(code: string) => actions.importRecipe(code, importDialog.target)} />
             )}
+            {syncOpen && <SyncDialog onClose={closeSync} />}
         </Suspense>
     );
 }

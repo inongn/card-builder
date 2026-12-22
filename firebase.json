@@ -1,0 +1,11 @@
+{
+  "firestore": {
+    "rules": "firebase/firestore.rules",
+    "location": "us-south1"
+  },
+  "emulators": {
+    "firestore": { "port": 8085 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

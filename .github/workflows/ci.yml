@@ -53,6 +53,30 @@ jobs:
       - name: Bundle budget
         run: npm run budget
 
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Setup Java (Firestore emulator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Firestore access rules
+        run: npm run rules:check
+
   visual:
     # Same image as tools/visual/container.sh, so baselines taken locally match CI byte for byte.
     runs-on: ubuntu-latest

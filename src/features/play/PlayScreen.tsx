@@ -12,6 +12,8 @@ import { AppBar, AppBarAction } from '../../ui/AppBar';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { useElementEvent } from '../../ui/useElementEvent';
 import { useLocale } from '../../i18n';
+import { useSync } from '../../app/sync';
+import { isSampleId } from '../../app/characterRepository';
 import { usePlayState } from '../sheet/playState';
 import { AllyCard } from './AllyCard';
 import { PlayActions } from './PlayActions';
@@ -33,6 +35,7 @@ export const PlayScreen = () => {
     const windowClass = useWindowClass();
     const hasPane = isAtLeast(windowClass, 'expanded');
     const [tab, setTab] = useState<PlayTab>('sheet');
+    const synced = useSync(v => v.player !== null) && !isSampleId(loadedCharacterId);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const tabsRef = useRef<Tabs>(null);
     // One tracker for both views: the actions show the uses left that the sheet marks.
@@ -136,7 +139,7 @@ export const PlayScreen = () => {
             <ConfirmDialog
                 open={confirmDelete}
                 headline={t('play.deleteConfirmTitle')}
-                description={t('play.deleteConfirmText').replace('{name}', charName || 'Aspida')}
+                description={t(synced ? 'play.deleteConfirmTextSynced' : 'play.deleteConfirmText').replace('{name}', charName || 'Aspida')}
                 confirmLabel={t('play.delete')}
                 onConfirm={remove}
                 onCancel={() => setConfirmDelete(false)}
