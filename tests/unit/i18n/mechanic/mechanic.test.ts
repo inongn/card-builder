@@ -91,7 +91,7 @@ describe('renderers', () => {
             '**Aura.** Aparece una emanación de 10 pies de una luz brillante centrada en ti y crea Terreno Difícil. **Burn.** _Salvada de Constitución:_ CD 14, criaturas que elijas. _Fallo:_ 2d6 de daño radiante. _Concentración:_ Hasta 1 minuto.'],
         ['healing upcast', f.healingUpcast, f.character,
             '**Cure Wounds.** One creature you touch regains 1d8+3 Hit Points. _Upcast:_ +1d8 healing.',
-            '**Cure Wounds.** Una criatura que toques recupera 1d8+3 Puntos de Golpe. _Superior:_ +1d8 curación.'],
+            '**Cure Wounds.** Una criatura que toques recupera 1d8+3 Puntos de Golpe. _Superior:_ +1d8 de curación.'],
         ['warlock upcast', f.warlockUpcast, f.warlock,
             '**Hex Bolt.** _Ranged Attack Roll:_ +7, range 120 feet. _Hit:_ 4d8 Force damage.',
             '**Hex Bolt.** _Ataque A Distancia:_ +7, alcance de 120 pies. _Impacto:_ 4d8 de daño de fuerza.'],

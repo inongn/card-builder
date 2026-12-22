@@ -53,11 +53,11 @@
       "source": "8ff400c6"
     },
     "arcaneArcher/magicalAmmunition:mechanic.blocks[2].text": {
-      "text": "una enredadera de 60 pies de largo crece de la munición, que dura 10 minutos",
+      "text": "una enredadera de 60 pies de largo crece de la munición y dura 10 minutos",
       "source": "13aca446"
     },
     "arcaneArcher/magicalAmmunition:mechanic.text": {
-      "text": "Inbuyes una pieza de munición no mágica con una de las siguientes propiedades:",
+      "text": "Imbuyes una pieza de munición no mágica con una de las siguientes propiedades:",
       "source": "06a2bef6"
     },
     "arcaneVigor/arcaneVigor:mechanic.text": {
@@ -129,7 +129,7 @@
       "source": "aa62bd1a"
     },
     "bard/bardicInspiration:mechanic.payloads.text": {
-      "text": "el objetivo obtiene uno de tus dados de Inspiración Bárdica (1d$(attributes.bardicDie)). Una vez en la siguiente hora, cuando el objetivo falle una Prueba de D20, puede tirar el dado y añadir el número obtenido al d20",
+      "text": "el objetivo obtiene uno de tus dados de Inspiración Bárdica (1d$(attributes.bardicDie)). Una vez en la siguiente hora, cuando el objetivo falle una Prueba de d20, puede tirar el dado y añadir el número obtenido al d20",
       "source": "d396e188"
     },
     "battleMaster/knowYourEnemy:mechanic.payloads[0].text": {
@@ -181,7 +181,7 @@
       "source": "884dd6f7"
     },
     "bless/bless:mechanic.text": {
-      "text": "añades 1d4 a todas las tiradas de ataque y de salvación",
+      "text": "el objetivo añade 1d4 a todas las tiradas de ataque y de salvación",
       "source": "b29fb5f7"
     },
     "blink/blink:mechanic.text": {
@@ -261,7 +261,7 @@
       "source": "7872a325"
     },
     "circleOfTheStars/starryForm:mechanic.text": {
-      "text": "Adoptas una de las siguientes formas. Esta forma emite Luz Brillante en un radio de 10 pies y Luz Tenue durante 10 pies adicionales.",
+      "text": "Adoptas una de las siguientes formas. Esta forma emite Luz Brillante en un radio de 10 pies y Luz Tenue 10 pies más allá.",
       "source": "92c04d12"
     },
     "circleOfTheTitan/shockWave:mechanic.trigger.text": {
@@ -333,7 +333,7 @@
       "source": "a9fb6180"
     },
     "dance/dazzlingFootworkAgileStrike:value.text": {
-      "text": "realiza un Ataque sin armas como parte de esta acción",
+      "text": "realiza un Ataque sin Armas como parte de esta acción",
       "source": "375f9fd4"
     },
     "dance/inspiringMovement:mechanic.payloads[0].text": {
@@ -405,7 +405,7 @@
       "source": "a2334dc1"
     },
     "diviner/portent:mechanic.payloads[0].text": {
-      "text": "tiras 2d20s y anotas los números; sustituye cualquier Prueba de D20 hecha por ti o una criatura que veas con una de estas tiradas proféticas",
+      "text": "tiras 2d20s y anotas los números; sustituye cualquier Prueba de d20 hecha por ti o una criatura que veas con una de estas tiradas proféticas",
       "source": "90343a90"
     },
     "dragonsBreath/dragonsBreath:mechanic.blocks[0].text": {
@@ -429,7 +429,7 @@
       "source": "38b2d049"
     },
     "dwarf/stonecunning:mechanic.payloads[0].text": {
-      "text": "mientras esté sobre una superficie de piedra o en contacto con ella",
+      "text": "mientras estés sobre una superficie de piedra o en contacto con ella",
       "source": "33ecb35a"
     },
     "egoWhip/egoWhip:mechanic.failure[1].text": {
@@ -449,7 +449,7 @@
       "source": "a1da4e36"
     },
     "elements/elementalAttunement:mechanic.blocks[0].payloads[0].text": {
-      "text": "el alcance de tus Golpes Sin Armas es 5 pies mayor de lo normal",
+      "text": "el alcance de tus Ataques sin Armas es 5 pies mayor de lo normal",
       "source": "fbf1b8ad"
     },
     "elements/elementalAttunement:mechanic.blocks[0].payloads[1].text": {
@@ -533,7 +533,7 @@
       "source": "38b9d060"
     },
     "flameBlade/flameBlade:mechanic.blocks[0].text": {
-      "text": "evocas una hoja ígnea en tu mano libre que dura la duración. Puedes realizar la siguiente Acción mientras la hoja persista",
+      "text": "evocas una hoja ígnea en tu mano libre. Puedes realizar la siguiente Acción mientras la hoja persista",
       "source": "e6ef0675"
     },
     "flamingSphere/flamingSphere:mechanic.blocks[0].text": {
@@ -553,7 +553,7 @@
       "source": "67f5cf8f"
     },
     "freedomOfMovement/freedomOfMovement:mechanic.text": {
-      "text": "ganas la capacidad de ignorar restricciones de movimiento, parálisis y ataduras no mágicas",
+      "text": "el objetivo gana la capacidad de ignorar restricciones de movimiento, parálisis y ataduras no mágicas",
       "source": "edab9b7b"
     },
     "friends/friends:mechanic.failure.end.text": {
@@ -605,7 +605,7 @@
       "source": "78451697"
     },
     "graveDomain/sentinelAtDeathsDoor:mechanic.trigger.text": {
-      "text": "cuando tú o una criatura Malherida a 60 pies sea impactada con una tirada de ataque",
+      "text": "cuando tú o una criatura Malherida a 60 pies sois impactados por una tirada de ataque",
       "source": "2cdd9a4f"
     },
     "grease/grease:mechanic.blocks[0].text": {
@@ -893,7 +893,7 @@
       "source": "486b5ef7"
     },
     "produceFlame/produceFlame:mechanic.blocks[0].text": {
-      "text": "aparece una llama parpadeante en tu mano, emitiendo Luz Brillante en un radio de 10 pies y Luz Tenue durante 10 pies adicionales. Puedes realizar la siguiente Acción mientras la llama persista",
+      "text": "aparece una llama parpadeante en tu mano, emitiendo Luz Brillante en un radio de 10 pies y Luz Tenue 10 pies más allá. Puedes realizar la siguiente Acción mientras la llama persista",
       "source": "017af190"
     },
     "protection/protection:mechanic.trigger.text": {
@@ -909,7 +909,7 @@
       "source": "21040f03"
     },
     "psionicBacklash/psionicBacklash:mechanic.blocks[1].failure.text": {
-      "text": "de daño psíquico igual a la cantidad de daño reducido",
+      "text": "daño psíquico igual a la cantidad de daño reducido",
       "source": "e5346a9f"
     },
     "psiWarper/teleporterCombat:value.text": {
@@ -929,7 +929,7 @@
       "source": "c69e2e11"
     },
     "psykinetic/destructiveTrance:mechanic.payloads[1].text": {
-      "text": "cuando lances un conjuro de Psiónico usando un espacio de conjuro, añade 1d$(attributes.psiDice) a una tirada de daño de ese conjuro",
+      "text": "cuando lanzas un conjuro de Psiónico usando un espacio de conjuro, añades 1d$(attributes.psiDice) a una tirada de daño de ese conjuro",
       "source": "4d6facda"
     },
     "psykinetic/telekineticTechniques:value.options[0].text": {
@@ -981,7 +981,7 @@
       "source": "7335bf67"
     },
     "riposte/riposte:mechanic.payloads[0].text": {
-      "text": "realizas una tirada de ataque cuerpo a cuerpo con un arma o un Golpe Sin Armas contra la criatura; si impactas, añades 1d$(attributes.superiorityDie) al daño",
+      "text": "realizas una tirada de ataque cuerpo a cuerpo con un arma o un Ataque sin Armas contra la criatura; si impactas, añades 1d$(attributes.superiorityDie) al daño",
       "source": "8780ed97"
     },
     "rogue/cunningStrike:mechanic.text": {
@@ -989,7 +989,7 @@
       "source": "03bed7eb"
     },
     "rogue/sneakAttack:mechanic.payloads[0].text": {
-      "text": "daño adicional",
+      "text": "de daño adicional",
       "source": "078f85fc"
     },
     "rogue/sneakAttack:mechanic.trigger.text": {
@@ -1041,7 +1041,7 @@
       "source": "2a147151"
     },
     "sentinel/sentinelGuardian:value.text": {
-      "text": "Cuando una criatura abandona tu alcance, realiza la acción de Destrabarse o impacta a un objetivo que no seas tú con un ataque",
+      "text": "Cuando una criatura abandona tu alcance, realiza la acción de Desengancharse o impacta a un objetivo que no seas tú con un ataque",
       "source": "c8328727"
     },
     "shadow/strengthOfTheGrave:mechanic.success.text": {
@@ -1085,7 +1085,7 @@
       "source": "bd822c56"
     },
     "silence/silence:mechanic.blocks[1].payloads[2].text": {
-      "text": "es imposible lanzar un conjuro que incluya un componente verbal",
+      "text": "ningún conjuro que incluya un componente Verbal puede lanzarse",
       "source": "ed94f1be"
     },
     "sleep/sleep:mechanic.failure.text": {
@@ -1305,11 +1305,11 @@
       "source": "6f1673bf"
     },
     "waterBreathing/waterBreathing:mechanic.text": {
-      "text": "ganas la capacidad de respirar bajo el agua",
+      "text": "el objetivo gana la capacidad de respirar bajo el agua",
       "source": "d36178e7"
     },
     "waterWalk/waterWalk:mechanic.text": {
-      "text": "ganas la capacidad de moverte por superficies líquidas como si fueran terreno sólido",
+      "text": "el objetivo gana la capacidad de moverse por superficies líquidas como si fueran terreno sólido",
       "source": "f7ac37d2"
     },
     "web/web:mechanic.blocks[0].text": {
@@ -1329,11 +1329,11 @@
       "source": "b5231394"
     },
     "wildMagic/bendLuck:mechanic.trigger.text": {
-      "text": "inmediatamente después de que otra criatura que puedas ver tire el d20 en una Prueba de D20",
+      "text": "inmediatamente después de que otra criatura que puedas ver tire el d20 en una Prueba de d20",
       "source": "09afedc1"
     },
     "wildMagic/tidesOfChaos:mechanic.payloads[0].text": {
-      "text": "tienes Ventaja en una Prueba de D20 antes de tirar. Una vez lo hagas, debes lanzar un conjuro de Hechicero con un espacio de conjuro o terminar un Descanso Largo antes de volver a usar este rasgo. Si lanzas un conjuro de Hechicero antes de terminar un Descanso Largo, tiras automáticamente en la tabla de Sobrecarga de Magia Salvaje.",
+      "text": "tienes Ventaja en una Prueba de d20 antes de tirar. Una vez lo hagas, debes lanzar un conjuro de Hechicero con un espacio de conjuro o terminar un Descanso Largo antes de volver a usar este rasgo. Si lanzas un conjuro de Hechicero antes de terminar un Descanso Largo, tiras automáticamente en la tabla de Sobrecarga de Magia Salvaje.",
       "source": "99b3d90e"
     },
     "wildMagic/wildMagicSurge:mechanic.payloads[0].text": {
@@ -1357,11 +1357,11 @@
       "source": "54edaced"
     },
     "wildShapeCephalopod/inkCloud:mechanic.payloads[0].text": {
-      "text": "liberar tinta que llena un Cubo de 10 pies y moverte hasta tu Velocidad de Nado sin provocar Ataques de Oportunidad",
+      "text": "liberas tinta que llena un Cubo de 10 pies y te mueves hasta tu Velocidad de Nado sin provocar Ataques de Oportunidad",
       "source": "60d9b279"
     },
     "wildShapeCephalopod/inkCloud:mechanic.payloads[1].text": {
-      "text": "el área queda Fuertemente Oculta",
+      "text": "el área queda en Ocultación Total",
       "source": "267f7304"
     },
     "wildShapeCephalopod/inkCloud:mechanic.trigger.text": {
@@ -1389,15 +1389,15 @@
       "source": "0bb98df1"
     },
     "wildShapePackHunter/rampage:mechanic.payloads[0].text": {
-      "text": "moverte hasta la mitad de tu Velocidad",
+      "text": "te mueves hasta la mitad de tu Velocidad",
       "source": "e0458a5d"
     },
     "wildShapePackHunter/rampage:mechanic.payloads[1].text": {
-      "text": "realiza un Ataque Bestial",
+      "text": "realizas un Ataque Bestial",
       "source": "943ddbee"
     },
     "wildShapePackHunter/rampage:mechanic.trigger.text": {
-      "text": "Inmediatamente después de que causes daño a una criatura Ensangrentada",
+      "text": "Inmediatamente después de que causes daño a una criatura Malherida",
       "source": "42127eb8"
     },
     "wildShapeTramplingCharger/bestialStrike:mechanic.text": {
@@ -1477,7 +1477,7 @@
       "source": "a1f4f997"
     },
     "monk/uncannyMetabolism:mechanic.text": {
-      "text": "y recuperas todos los Puntos de Enfoque gastados",
+      "text": "recuperas todos los Puntos de Enfoque gastados",
       "source": "d818e56d"
     },
     "sorcerer/convertSlotToPoints:mechanic.payloads[0].text": {
@@ -1589,7 +1589,7 @@
       "source": "28e62bed"
     },
     "divineSmite/divineSmite:mechanic.payloads[1].text": {
-      "text": "si el objetivo es un Infernal o un No Muerto, recibe 1d8 de daño radiante adicional",
+      "text": "si el objetivo es un Infernal o un Muerto Viviente, recibe 1d8 de daño radiante adicional",
       "source": "cc93d091"
     },
     "circleOfVermin/verminCompanions:value.text": {

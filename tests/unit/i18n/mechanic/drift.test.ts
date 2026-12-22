@@ -42,7 +42,7 @@ describe('es-drift unification', () => {
         const [enR, esR] = both(mk(true));
         expect(enR).toContain('_Trigger:_');
         expect(esR).toContain('_Desencadenante:_');
-        expect(esR).toContain('_Respuesta:_');
+        expect(esR).toContain('_Efecto:_');
         const [enC, esC] = both(mk(false));
         expect(enC).toContain('_Condition:_');
         expect(esC).toContain('_Condición:_');

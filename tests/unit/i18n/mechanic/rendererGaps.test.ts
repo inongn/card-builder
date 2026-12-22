@@ -195,7 +195,7 @@ describe('labels, prompts and end rules', () => {
         const cond = (condition: string, end: string) => ({ type: 'condition', condition, end });
         const same = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'take_damage')]));
         expect(en(same)).toContain('has the Frightened and Incapacitated conditions (ends if the target takes damage).');
-        expect(es(same)).toContain('sufre la condición de Asustado y Incapacitado (termina si el objetivo recibe daño).');
+        expect(es(same)).toContain('sufre las condiciones de Asustado e Incapacitado (termina si el objetivo recibe daño).');
         const different = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'turn_repeat_save')]));
         expect(en(different)).toContain('Frightened condition (ends if the target takes damage)');
     });

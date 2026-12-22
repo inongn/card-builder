@@ -453,3 +453,12 @@ sentence; all intended. One commit per part.
 - Spelling, rules capitals, missing subjects and articles, and the repeated or cut-off phrases in single activities, core actions and choice options.
 - `healing.perCharge` replaces the loose text "per charge expended", so it reads after the amount.
 - Options of a choice end with a period. The insect summon has a subject ("The insect").
+
+### Spanish
+
+- Same structure as the English sentences: verbs agree with their subject, lists of conditions, one sentence per subject, "y" to "e" and "o" to "u" before the same sound, and
+  second person for what you do ("Realizas", not "Realiza").
+- A reaction always reads "_Efecto:_" (some read "_Respuesta:_"), and a condition for a saving throw reads "_Condición:_".
+- Missing translations: Elemental Rend, Shock Wave, Harmonic Conduit, the insect summon.
+- One name per term: Desengancharse (Disengage), Ataque sin Armas (Unarmed Strike), Muerto Viviente (Undead), Malherido (Bloodied), Ocultación Total (Heavily Obscured).
+- Bless, Water Breathing, Water Walk and Freedom of Movement say how many creatures they affect (known bug 30).

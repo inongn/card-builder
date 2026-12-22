@@ -32,7 +32,7 @@ describe('structured triggers', () => {
         expect(es({ event: 'finish_long_rest' })).toContain('Cuando terminas un Descanso Largo');
         const r = { event: 'fail_save', range: 30 };
         expect(en(r)).toContain('When you or a creature within 30 feet fail a saving throw');
-        expect(es(r)).toContain('Cuando tú o una criatura a 30 pies fallan una tirada de salvación');
+        expect(es(r)).toContain('Cuando tú o una criatura a 30 pies falláis una tirada de salvación');
     });
 });
 

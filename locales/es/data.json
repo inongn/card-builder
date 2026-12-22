@@ -1106,7 +1106,7 @@
   },
   "dash": {
     "name": "Correr",
-    "summary": "Ganas movimiento adicional para el turno actual. Tu Velocidad aumenta en $(attributes.movement.walk)."
+    "summary": "Ganas movimiento adicional para el turno actual. Tu Velocidad aumenta en $(attributes.movement.walk) pies."
   },
   "dauntingRoar": {
     "name": "Rugido Intimidante"
@@ -1237,7 +1237,7 @@
     "summary": "La criatura recupera $(2+(stats.wis.mod)) Puntos de Golpe adicionales."
   },
   "disengage": {
-    "name": "Destrabarse",
+    "name": "Desengancharse",
     "summary": "Tu movimiento no provoca Ataques de Oportunidad durante el resto del turno actual."
   },
   "disguiseKit": {
@@ -2380,7 +2380,7 @@
   },
   "help": {
     "name": "Ayudar",
-    "summary": "Realizas una de las siguientes acciones."
+    "summary": "Ayudas a un aliado con una habilidad o herramienta en la que eres competente, dándole Ventaja en su siguiente prueba de característica con ella, o distraes a un enemigo a 5 pies de ti, dando a un aliado Ventaja en su siguiente tirada de ataque contra él. La ayuda termina al inicio de tu siguiente turno."
   },
   "herbalismKit": {
     "name": "Útiles de herborista"
@@ -2402,7 +2402,7 @@
   },
   "hide": {
     "name": "Esconderse",
-    "summary": "Intentas ocultarte mientras estás Totalmente Oculto o tras Cobertura de Tres Cuartos o Cobertura Total. Realiza una prueba de Destreza (Sigilo) CD 15 con un bonificador de $(formatBonus(skills.stealth.bonus)). Si tienes éxito, sufres la condición de Invisible hasta que hagas un sonido más fuerte que un susurro, un enemigo te encuentre, realices una tirada de ataque o lances un conjuro con componente Verbal."
+    "summary": "Intentas ocultarte mientras estás en Ocultación Total o tras Cobertura de Tres Cuartos o Cobertura Total. Realiza una prueba de Destreza (Sigilo) CD 15 con un bonificador de $(formatBonus(skills.stealth.bonus)). Si tienes éxito, sufres la condición de Invisible hasta que hagas un sonido más fuerte que un susurro, un enemigo te encuentre, realices una tirada de ataque o lances un conjuro con componente Verbal."
   },
   "hideArmor": {
     "name": "Armadura de pieles"
@@ -2854,7 +2854,7 @@
   },
   "lightSpell": {
     "name": "Luz",
-    "summary": "Haces que un objeto brille con luz resplandeciente."
+    "summary": "Haces que un objeto brille con Luz Brillante."
   },
   "lightWeaponProficiency": {
     "name": "Competencia con Armas Ligeras"
