@@ -5,23 +5,23 @@
   "corpora": {
     "engine": {
       "files": 145,
-      "rawBytes": 19636921,
-      "gzBytes": 1822398
+      "rawBytes": 19646401,
+      "gzBytes": 1823778
     },
     "formatter": {
       "files": 85,
-      "rawBytes": 4998397,
-      "gzBytes": 577818
+      "rawBytes": 4998713,
+      "gzBytes": 577871
     },
     "builder": {
       "files": 144,
-      "rawBytes": 11255668,
-      "gzBytes": 612718
+      "rawBytes": 11257373,
+      "gzBytes": 612851
     },
     "codec": {
       "files": 1,
-      "rawBytes": 283748,
-      "gzBytes": 96413
+      "rawBytes": 283816,
+      "gzBytes": 96428
     }
   }
 }
