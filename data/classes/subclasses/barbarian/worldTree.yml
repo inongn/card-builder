@@ -47,7 +47,7 @@ children:
     mechanic:
       pattern: save
       trigger:
-        text: while Raging, when a creature within starts its turn
+        text: while Raging, when a creature you can see starts its turn within 30 feet of you
       save:
         ability: str
         dc: $(8 + stats.str.mod + attributes.prof)

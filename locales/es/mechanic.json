@@ -25,7 +25,7 @@
       "source": "89abd669"
     },
     "aid/aid:mechanic.text": {
-      "text": "aumentas sus puntos de golpe máximos y actuales en 5",
+      "text": "hasta 3 criaturas a 30 pies aumentan sus puntos de golpe máximos y actuales en 5",
       "source": "3969a6c9"
     },
     "alchemist/experimentalElixir:mechanic.blocks[3].payloads.text": {
@@ -1112,9 +1112,9 @@
       "text": "espinas camufladas",
       "source": "258f358b"
     },
-    "spikeGrowth/spikeGrowth:mechanic.blocks[1].text": {
-      "text": "por cada 5 pies recorridos",
-      "source": "c4bd55f4"
+    "spikeGrowth/spikeGrowth:mechanic.blocks[1].payloads.text": {
+      "text": "de daño perforante por cada 5 pies recorridos",
+      "source": "826abb6c"
     },
     "spiritGuardians/spiritGuardians:mechanic.blocks[0].text": {
       "text": "espíritus protectores",
@@ -1413,8 +1413,8 @@
       "source": "ea72d359"
     },
     "worldTree/branchesOfTheTree:mechanic.trigger.text": {
-      "text": "mientras estés en Furia, cuando una criatura dentro empiece su turno",
-      "source": "627fc585"
+      "text": "mientras estés en Furia, cuando una criatura que puedas ver empiece su turno a 30 pies de ti",
+      "source": "f501004e"
     },
     "zealot/divineFury:value.text": {
       "text": "la primera criatura que golpees en cada uno de tus turnos recibe 1d6+$(Math.floor(meta.level/2)) de daño necrótico o radiante adicional",
@@ -1597,6 +1597,10 @@
     "aasimar/celestialRevelation:mechanic.blocks[2].name": {
       "text": "Manto Necrótico",
       "source": "ddb8c63e"
+    },
+    "aid/aid:mechanic.upcast.display.label": {
+      "text": "+5 Puntos de Golpe",
+      "source": "280d0a43"
     },
     "alchemist/experimentalElixir:mechanic.blocks[0].name": {
       "text": "1. Curación",

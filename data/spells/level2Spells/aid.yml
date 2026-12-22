@@ -31,3 +31,5 @@ mechanic:
     modifications:
       - path: target.count
         add: 0
+    display:
+      label: "+5 Hit Points"

@@ -37,4 +37,4 @@ mechanic:
           count: 2
           sides: 4
         damageType: piercing
-      text: per 5 feet traveled
+        text: Piercing damage per 5 feet traveled

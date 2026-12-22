@@ -2,11 +2,12 @@ id: glaive
 name: Glaive
 type: Activity
 time: action
-range: 5 feet
+range: 10 feet
 duration: instantaneous
 tags:
   - martial
   - melee
+  - reach
   - graze
   - twoHanded
   - weaponAttack
@@ -20,7 +21,7 @@ mechanic:
     bonus: $(attributes.melee.attack)
   target:
     type: single
-    range: 5 feet
+    range: 10 feet
   hit:
     type: damage
     dice:

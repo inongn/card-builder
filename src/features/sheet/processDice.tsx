@@ -2,7 +2,14 @@ import { Children, cloneElement, isValidElement } from 'react';
 import type { ReactNode } from 'react';
 import { DiceRoller } from './DiceRoller';
 
-/** Wraps every dice formula (`1d8+3`, `+5`) found in `children` in a clickable roller. */
+/**
+ * A flat modifier is a roll when it stands on its own: an attack bonus right after its label (" +5, reach 5 feet"), or an
+ * ability modifier ("+3", "16 (+3)"). In prose ("a +5 bonus to AC", "+1 target") it is a number to read.
+ */
+const isFlatRoll = (text: string, start: number, end: number): boolean =>
+    (text[start - 1] === '(' && text[end] === ')') || (text.slice(0, start).trim() === '' && /^\s*(,|$)/.test(text.slice(end)));
+
+/** Wraps every dice formula (`1d8+3`, and `+5` where it is a roll) found in `children` in a clickable roller. */
 export function processDiceInChildren(children: ReactNode, interactive = true, defaultLabel = '', showIcon = true): ReactNode {
     if (!interactive || children === null || children === undefined) {
         return children;
@@ -20,6 +27,9 @@ export function processDiceInChildren(children: ReactNode, interactive = true, d
 
             // Ignore standalone 'd20' or 'D20' as rollable formulas
             if (/^d20$/i.test(formula.trim())) {
+                continue;
+            }
+            if (!/d/i.test(formula) && !isFlatRoll(children, matchIndex, regex.lastIndex)) {
                 continue;
             }
 

@@ -165,3 +165,39 @@ describe('flat damage reduction', () => {
         expect(en(auto([{ type: 'damageReduction', flat: 3 }]))).toBe('**X.** You reduce the damage taken by 3.');
     });
 });
+
+describe('labels, prompts and end rules', () => {
+    const save = (failure: unknown, extra: Record<string, unknown> = {}) =>
+        ({ pattern: 'save', save: { ability: 'dex', dc: 12 }, target: { type: 'single', range: '30 feet' }, failure, ...extra });
+    it('a reaction whose effect opens with its own label takes no Response label', () => {
+        const a = act(save([{ type: 'condition', condition: 'prone' }], { trigger: { event: 'cast_spell', subject: 'creature', range: 60 } }), { time: 'reaction' });
+        expect(en(a)).toContain('_Trigger:_ When a creature within 60 feet casts a spell. _Dexterity Saving Throw:_');
+        expect(es(a)).toContain('_Desencadenante:_ Cuando una criatura a 60 pies lanza un conjuro. _Salvada de Destreza:_');
+        expect(en(trig({ event: 'take_damage' }))).toContain('_Response:_');
+        expect(es(trig({ event: 'take_damage' }))).toContain('_Efecto:_');
+    });
+    it('conditions with the same end rule state it once, after the last one', () => {
+        const cond = (condition: string, end: string) => ({ type: 'condition', condition, end });
+        const same = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'take_damage')]));
+        expect(en(same)).toContain('has the Frightened condition and has the Incapacitated condition (ends if the target takes damage).');
+        expect(es(same)).toContain('sufre la condición de Asustado y sufre la condición de Incapacitado (termina si el objetivo recibe daño).');
+        const different = act(save([cond('frightened', 'take_damage'), cond('incapacitated', 'turn_repeat_save')]));
+        expect(en(different)).toContain('Frightened condition (ends if the target takes damage)');
+    });
+    it('every condition end code has a phrase', () => {
+        const end = (code: string) => en(act(save([{ type: 'condition', condition: 'deafened', end: code }])));
+        expect(end('1_minute')).toContain('the Deafened condition for 1 minute.');
+        expect(end('break_line_of_sight')).toContain('the Deafened condition (repeats save if the target breaks line of sight).');
+    });
+    it('the duration goes before a choice prompt, not between the prompt and its options', () => {
+        const a = act({
+            mode: 'choice',
+            blocks: [
+                { name: 'A', pattern: 'automatic', target: { type: 'self' }, text: 'You fly' },
+                { name: 'B', pattern: 'automatic', target: { type: 'self' }, text: 'You swim' },
+            ],
+        }, { duration: '1 minute' });
+        expect(en(a)).toContain('**X.** _Duration:_ 1 minute. Choose one of the following:\n\n> **A**');
+        expect(es(a)).toContain('**X.** _Duración:_ 1 minuto. Elige una de las siguientes opciones:\n\n> **A**');
+    });
+});

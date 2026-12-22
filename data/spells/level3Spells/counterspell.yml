@@ -18,6 +18,8 @@ mechanic:
   pattern: save
   trigger:
     event: cast_spell
+    subject: creature
+    range: 60
   save:
     ability: con
     dc: $(attributes.spellcasting.save)

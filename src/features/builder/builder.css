@@ -611,9 +611,27 @@
   color: rgb(var(--mdui-color-error));
 }
 
+/* An unavailable option loses its fill and fades its artwork but keeps its text readable: the player still reads what it does and why it is locked.
+   (mdui dims the whole item of a disabled list item, so that is undone here.) */
+.card-vertical-item[disabled]::part(container) {
+  opacity: 1;
+}
+
 .card-vertical.is-disabled {
-  opacity: var(--alpha-60);
+  background-color: transparent;
   cursor: not-allowed;
+}
+
+.card-vertical.is-disabled.is-selected {
+  background-color: rgba(var(--mdui-color-primary-container), var(--alpha-40));
+}
+
+.card-vertical.is-disabled:not(.is-selected) .card-vertical__headline {
+  color: rgb(var(--mdui-color-on-surface-variant));
+}
+
+.card-vertical.is-disabled .card-vertical__media {
+  opacity: var(--alpha-40);
 }
 
 /* Resets the list-item look the card sits in (the card draws its own surface and outline) */
