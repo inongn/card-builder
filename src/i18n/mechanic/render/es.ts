@@ -1058,6 +1058,7 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
     clauses.push(...actionStrs.map(youAct), ...lateStrs);
 
     return joinClauses(clauses)
+        .replace(/\btirar la tirada de salvación,? y tienes? Ventaja en la tirada de salvación/g, 'tirar la tirada de salvación con Ventaja')
         .replace(/\bel\s+objetivo\s+su\s+([a-záéíóúñA-Z]+)\s+se\s+reduce\b/gi, 'su $1 se reduce')
         .replace(/\btú\s+tu\s+([a-záéíóúñA-Z]+)\s+se\s+reduce\b/gi, 'tu $1 se reduce')
         .replace(/\bel\s+objetivo\s+su\s+([a-záéíóúñA-Z]+)\s+base\s+pasa\s+a\s+ser\b/gi, 'la $1 base del objetivo pasa a ser')

@@ -789,11 +789,11 @@
       "source": "b301d0b6"
     },
     "moon/blessingOfMoonlight:mechanic.blocks[1].trigger.text": {
-      "text": "siempre que una criatura falle su tirada de salvación contra este Haz de Luna",
+      "text": "siempre que una criatura falle su tirada de salvación contra este conjuro",
       "source": "55e44042"
     },
     "moon/inspiredEclipse:value.text": {
-      "text": "Puedes obtener la condición de Invisible y teletransportarte hasta 30 pies a un espacio desocupado que puedas ver. La invisibilidad dura hasta el inicio de tu siguiente turno o hasta que ataques, inflijas daño o lances un conjuro.",
+      "text": "Puedes volverte Invisible y teletransportarte hasta 30 pies a un espacio desocupado que puedas ver. La invisibilidad termina al inicio de tu siguiente turno, o si atacas, infliges daño o lanzas un conjuro.",
       "source": "af311f19"
     },
     "moonbeam/moonbeam:mechanic.blocks[0].text": {
@@ -1085,7 +1085,7 @@
       "source": "bd822c56"
     },
     "silence/silence:mechanic.blocks[1].payloads[2].text": {
-      "text": "ningún conjuro que incluya un componente Verbal puede lanzarse",
+      "text": "ningún conjuro con componente Verbal puede lanzarse",
       "source": "ed94f1be"
     },
     "sleep/sleep:mechanic.failure.text": {
@@ -1461,7 +1461,7 @@
       "source": "bf8f2905"
     },
     "bard/countercharm:mechanic.trigger.saveFilter.text": {
-      "text": "contra un efecto que aplique la condición de Hechizado o Asustado",
+      "text": "contra un efecto que cause Hechizado o Asustado",
       "source": "521d7f94"
     },
     "druid/wildCompanionFey:value.text": {

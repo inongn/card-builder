@@ -462,3 +462,4 @@ sentence; all intended. One commit per part.
 - Missing translations: Elemental Rend, Shock Wave, Harmonic Conduit, the insect summon.
 - One name per term: Desengancharse (Disengage), Ataque sin Armas (Unarmed Strike), Muerto Viviente (Undead), Malherido (Bloodied), Ocultación Total (Heavily Obscured).
 - Bless, Water Breathing, Water Walk and Freedom of Movement say how many creatures they affect (known bug 30).
+- Countercharm (EN and ES): "rerolls the saving throw with Advantage" in one phrase. Five Spanish texts are shorter, so every sample keeps its print page count.

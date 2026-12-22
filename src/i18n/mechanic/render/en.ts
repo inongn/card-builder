@@ -980,7 +980,8 @@ export function formatPayloadList(list: PayloadList | null, ctx: ClauseCtx): str
         .replace(/\bthe\s+target\s+(the\s+target|the\s+targets)\b/gi, 'the target')
         .replace(/\beach\s+target\s+(the\s+target|each\s+target)\b/gi, 'each target')
         .replace(/\bthe\s+the\s+target\b/gi, 'the target')
-        .replace(/\ba\s+new\s+the\s+target\b/gi, 'a new target');
+        .replace(/\ba\s+new\s+the\s+target\b/gi, 'a new target')
+        .replace(/\breroll(s?) the saving throw,? and (?:has|have) Advantage on the saving throw\b/g, 'reroll$1 the saving throw with Advantage');
 }
 
 // --- Subject phrase and body classification (automatic / healing blocks) ------------------
