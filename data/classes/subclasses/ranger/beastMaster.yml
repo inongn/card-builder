@@ -57,7 +57,7 @@ children:
         filter: primalCompanion
       payloads:
         type: text
-        text: command your Primal Companion beast to take any action (it otherwise only Dodges)
+        text: you can command your Primal Companion to take any action (it otherwise only Dodges)
   - id: exceptionalTraining
     type: Effect
     name: Exceptional Training
@@ -66,4 +66,4 @@ children:
     minLevel: 7
     value:
       type: text
-      text: also command the beast to Dash, Disengage, Dodge, or Help as a Bonus Action; its attacks can deal Force damage instead of their normal type
+      text: you can also command the beast to Dash, Disengage, Dodge, or Help as a Bonus Action; its attacks can deal Force damage instead of their normal type

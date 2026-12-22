@@ -1,7 +1,7 @@
 id: createFoodAndWater
 type: Activity
 spellLevel: 3
-name: Create Food And Water
+name: Create Food and Water
 resource: level3SpellSlot
 tags:
   - level3Spell

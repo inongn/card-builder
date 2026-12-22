@@ -17,4 +17,4 @@ duration: instantaneous
 summary: Magical insight guides your next strike.
 mechanic:
   pattern: automatic
-  text: Guided by a flash of magical insight, make one attack with the weapon used in the spell's casting using a $(formatBonus(attributes.spellcasting.attack)) attack roll. On a hit, deal your weapon's damage die $(formatBonus(attributes.spellcasting.bonus)) Radiant damage.
+  text: Guided by a flash of magical insight, make one attack with the weapon used in the spell's casting using a $(formatBonus(attributes.spellcasting.attack)) attack roll. On a hit, deal Radiant damage equal to your weapon's damage die $(formatBonus(attributes.spellcasting.bonus)).

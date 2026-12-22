@@ -14,7 +14,7 @@ tags:
 time: action
 range: self
 duration: 1 hour
-summary: You see invisible creatures and objects as if they were visible.
+summary: You see Invisible creatures and objects as if they were visible.
 mechanic:
   pattern: automatic
   target:

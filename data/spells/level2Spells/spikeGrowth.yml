@@ -28,7 +28,7 @@ mechanic:
       text: camouflaged spikes
     - pattern: automatic
       trigger:
-        event: move_within_range
+        text: when a creature moves into or within the area
       target:
         inherit: prev_step
       payloads:
@@ -37,4 +37,4 @@ mechanic:
           count: 2
           sides: 4
         damageType: piercing
-        text: Piercing damage per 5 feet traveled
+        text: Piercing damage for every 5 feet it travels

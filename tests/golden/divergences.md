@@ -447,3 +447,9 @@ sentence; all intended. One commit per part.
 - Plural subjects take plural verbs ("Up to 3 creatures ... add 1d4"); a target count of one reads "one", not "up to 1".
 - Cones originate from you, as lines do. A range that the sentence, the trigger or every option already states is not repeated.
 - Capitals and number after labels ("_Trigger:_ When", "_Failure or Success:_ You"), and "+1d8 healing" / "Temporary Hit Points" in upcasts.
+
+### English data text
+
+- Spelling, rules capitals, missing subjects and articles, and the repeated or cut-off phrases in single activities, core actions and choice options.
+- `healing.perCharge` replaces the loose text "per charge expended", so it reads after the amount.
+- Options of a choice end with a period. The insect summon has a subject ("The insect").

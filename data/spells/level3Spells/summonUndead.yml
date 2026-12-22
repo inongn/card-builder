@@ -11,7 +11,7 @@ time: action
 range: 90 feet
 resource: level3SpellSlot
 duration: concentration, up to 1 hour
-summary: You call forth an undead spirit to fight alongside you.
+summary: You call forth an Undead spirit to fight alongside you.
 extra:
   - name: Using a Higher-Level Spell Slot
     description: Use the spell slot's level for the spell's level in the stat block.

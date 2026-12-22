@@ -15,7 +15,7 @@ tags:
 time: action
 range: 30 feet
 duration: 24 hours
-summary: You command a tiny beast to deliver a message to a distant location.
+summary: You command a Tiny Beast to deliver a message to a distant location.
 extra:
   - name: Using a Higher-Level Spell Slot
     description: The spell's duration increases by 48 hours for each spell slot level above 2.

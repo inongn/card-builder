@@ -470,7 +470,7 @@ export function describeMechanic(
         } else if (pattern === 'healing' && block.healing) {
             b.healing = {
                 dice: dice(block.healing.dice), temp: block.healing.type === 'tempHitPoints',
-                pool: !!block.healing.pool,
+                pool: !!block.healing.pool, perCharge: !!block.healing.perCharge,
                 payloads: blockPayloads ? asList(blockPayloads).filter(Boolean).map(p => describePayload(p, saveDc)) : [],
             };
         } else if (pattern === 'automatic') {

@@ -25,8 +25,8 @@
       "source": "89abd669"
     },
     "aid/aid:mechanic.text": {
-      "text": "hasta 3 criaturas a 30 pies aumentan sus puntos de golpe máximos y actuales en 5",
-      "source": "3969a6c9"
+      "text": "el objetivo aumenta sus Puntos de Golpe máximos y actuales en 5",
+      "source": "de44dd69"
     },
     "alchemist/experimentalElixir:mechanic.blocks[3].payloads.text": {
       "text": "quien lo bebe tira 1d4 y lo añade a sus tiradas de ataque y de salvación",
@@ -69,12 +69,12 @@
       "source": "3f97894d"
     },
     "archfeyPatron/stepsOfTheFeyOptions:value[1].failure[0].text": {
-      "text": "Desventaja en ataques contra criaturas que no seas tú hasta el inicio de tu siguiente turno",
-      "source": "ef5170e7"
+      "text": "tiene Desventaja en las tiradas de ataque contra criaturas que no seas tú hasta el inicio de tu siguiente turno",
+      "source": "8093808f"
     },
     "armorOfAgathys/armorOfAgathys:mechanic.blocks[1].text": {
-      "text": "mientras tengas estos puntos de golpe temporales, una criatura que te golpee con un ataque cuerpo a cuerpo recibe 5 de daño de frío",
-      "source": "76811ab7"
+      "text": "mientras tengas estos Puntos de Golpe Temporales, una criatura que te impacte con un ataque cuerpo a cuerpo recibe 5 de daño de frío",
+      "source": "9af6fe29"
     },
     "assassin/surprisingStrikes:value.text": {
       "text": "durante el primer asalto del combate, el objetivo recibe $(meta.level) de daño adicional",
@@ -145,12 +145,12 @@
       "source": "73a76ac9"
     },
     "beastMaster/commandPrimalCompanion:mechanic.payloads.text": {
-      "text": "ordenas a tu bestia Compañera Primigenia que realice cualquier acción (de lo contrario, solo Esquiva)",
-      "source": "c1e1fad7"
+      "text": "puedes ordenar a tu Compañero Primigenio que realice cualquier acción (de lo contrario, solo Esquiva)",
+      "source": "c210d9e9"
     },
     "beastMaster/exceptionalTraining:value.text": {
-      "text": "también puedes ordenar a la bestia Correr, Retirarse, Esquivar o Ayudar como Acción Adicional; sus ataques pueden infligir daño de fuerza en lugar de su tipo normal",
-      "source": "1a1064de"
+      "text": "también puedes ordenar a la bestia que realice la acción de Correr, Desengancharse, Esquivar o Ayudar como Acción Adicional; sus ataques pueden infligir daño de fuerza en lugar de su tipo normal",
+      "source": "4dd463da"
     },
     "beastOfTheLand/beastsStrike:mechanic.hit[1].text": {
       "text": "si la bestia se movió al menos 20 pies en línea recta hacia el objetivo antes del impacto, el objetivo recibe 1d6 de daño adicional del mismo tipo, y el objetivo sufre la condición de Derribado si es de tamaño Grande o menor",
@@ -165,8 +165,8 @@
       "source": "c6ce7af1"
     },
     "bestowCurse/bestowCurse:mechanic.failure.text": {
-      "text": "el objetivo queda maldito durante la duración; elige un efecto: Desventaja en pruebas y salvaciones de un atributo, Desventaja en tiradas de ataque contra ti, salvación de Sab al inicio del turno o pierde la acción, o 1d8 de daño necrótico adicional de tus ataques y conjuros",
-      "source": "d3c8ed1b"
+      "text": "el objetivo queda maldito durante la duración; elige un efecto: Desventaja en las pruebas y tiradas de salvación de una característica, Desventaja en las tiradas de ataque contra ti, una tirada de salvación de Sabiduría al inicio de cada uno de sus turnos o pierde su acción, o 1d8 de daño necrótico adicional de tus ataques y conjuros",
+      "source": "cb700aa3"
     },
     "bladesinger/bladesong:mechanic.payloads[1].text": {
       "text": "ganas un bonificador de $(formatBonus(Math.max(1, stats.int.mod))) a las tiradas de salvación de Concentración",
@@ -201,8 +201,12 @@
       "source": "d831a972"
     },
     "cartographer/adventurersAtlas:mechanic.payloads[1].text": {
-      "text": "el objetivo conoce la ubicación de todos los demás portadores de mapas en el mismo plano y puede seleccionarlos con conjuros sin importar la visión o la cobertura dentro del alcance",
-      "source": "7d6d9995"
+      "text": "el objetivo conoce la ubicación de todos los demás portadores de mapas en el mismo plano, y puede elegirlos como objetivo de sus conjuros sin importar la visión o la cobertura dentro del alcance",
+      "source": "30fdfb44"
+    },
+    "cartographer/adventurersAtlas:mechanic.target.text": {
+      "text": "hasta $(Math.max(1, stats.int.mod)) criaturas que toques",
+      "source": "7104c612"
     },
     "cartographer/guidedPrecision:value.text": {
       "text": "puedes añadir $(Math.max(1, stats.int.mod)) a una tirada de daño cuando impactas a una criatura afectada, y recibir daño no puede romper tu Concentración en este conjuro",
@@ -211,10 +215,6 @@
     "cartographer/portalJump:mechanic.payloads.text": {
       "text": "gastas $(Math.floor(attributes.movement.walk / 2 / 5) * 5) pies de movimiento para teletransportarte a un espacio desocupado a 10 pies o a 5 pies de un portador del mapa del Atlas del Aventurero a 30 pies",
       "source": "01b84683"
-    },
-    "celestialPatron/healingLight:mechanic.text": {
-      "text": "por carga gastada",
-      "source": "2de95a45"
     },
     "charger/chargerCharge:mechanic.blocks[0].payloads[0].text": {
       "text": "ganas un bonificador de 1d8 a la tirada de daño del ataque",
@@ -269,8 +269,8 @@
       "source": "e82a3187"
     },
     "clockwork/bastionOfLaw:mechanic.payloads[0].text": {
-      "text": "gana una custodia mágica representada por d8s iguales a los Puntos de Hechicería gastados; al recibir daño, gasta dados para reducir el daño en el total obtenido",
-      "source": "b62d668e"
+      "text": "el objetivo gana una custodia de un d8 por cada Punto de Hechicería gastado; cuando recibe daño, puede gastar cualquier número de esos dados para reducir el daño en el total obtenido",
+      "source": "02de5935"
     },
     "clockwork/restoreBalance:mechanic.text": {
       "text": "evitas que la tirada se vea afectada por Ventaja o Desventaja",
@@ -321,8 +321,8 @@
       "source": "9893216d"
     },
     "counterspell/counterspell:mechanic.failure.text": {
-      "text": "el conjuro del objetivo se disipa sin efecto, desperdiciando la acción/reacción usada (el espacio de conjuro no se gasta)",
-      "source": "fb83e212"
+      "text": "el conjuro del objetivo se disipa sin efecto, desperdiciando la acción, Acción Adicional o Reacción usada (el espacio de conjuro no se gasta)",
+      "source": "4be81608"
     },
     "crownOfMadness/crownOfMadness:mechanic.failure[1].text": {
       "text": "el objetivo debe usar su acción antes de moverse para hacer un ataque cuerpo a cuerpo contra una criatura que elijas",
@@ -353,8 +353,8 @@
       "source": "703a7e22"
     },
     "deathWard/deathWard:mechanic.text": {
-      "text": "la primera vez que el objetivo caiga a 0 Puntos de Golpe, cae a 1 Punto de Golpe en su lugar, terminando el conjuro",
-      "source": "823260d5"
+      "text": "la primera vez que el objetivo caiga a 0 Puntos de Golpe, cae a 1 Punto de Golpe en su lugar, y el conjuro termina",
+      "source": "262f8a9a"
     },
     "defensiveDuelist/defensiveDuelistParry:mechanic.payloads[0].text": {
       "text": "añades $(attributes.prof) a la CA contra ataques cuerpo a cuerpo hasta el inicio de tu siguiente turno",
@@ -389,8 +389,8 @@
       "source": "f07a1c59"
     },
     "dissonantWhispers/dissonantWhispers:mechanic.failure[1].text": {
-      "text": "el objetivo debe usar inmediatamente su reacción, si está disponible, para alejarse tanto de ti como su velocidad le permita",
-      "source": "b4d0138a"
+      "text": "el objetivo debe usar inmediatamente su Reacción, si está disponible, para alejarse tanto de ti como su Velocidad le permita",
+      "source": "e5f00861"
     },
     "distantSpell/distantSpellActivity:mechanic.payloads[0].text": {
       "text": "duplicas el alcance de un conjuro (o haces que el alcance de un conjuro de Toque sea de 30 pies)",
@@ -453,12 +453,16 @@
       "source": "fbf1b8ad"
     },
     "elements/elementalAttunement:mechanic.blocks[0].payloads[1].text": {
-      "text": "los Golpes Sin Armas pueden infligir daño de Ácido, Frío, Fuego, Relámpago o Trueno a tu elección, y cuando inflijas uno de estos tipos de daño, el objetivo queda sujeto a la siguiente tirada de salvación",
-      "source": "ed8cdc5b"
+      "text": "tus Ataques sin Armas pueden infligir daño de Ácido, Frío, Fuego, Relámpago o Trueno a tu elección, y cuando infliges uno de estos tipos de daño, el objetivo hace la siguiente tirada de salvación",
+      "source": "9c621de1"
     },
     "empoweredSpell/empoweredSpellActivity:mechanic.payloads[0].text": {
-      "text": "vuelves a tirar hasta $(Math.max(1, stats.cha.mod)) dados de daño para un conjuro",
-      "source": "ef201098"
+      "text": "vuelves a tirar hasta $(Math.max(1, stats.cha.mod)) de los dados de daño",
+      "source": "b0a38810"
+    },
+    "empoweredSpell/empoweredSpellActivity:mechanic.trigger.text": {
+      "text": "cuando tiras el daño de un conjuro",
+      "source": "fed8be34"
     },
     "enemiesAbound/enemiesAbound:mechanic.failure[1].text": {
       "text": "el objetivo considera a todas las criaturas que pueda ver como enemigas",
@@ -469,8 +473,8 @@
       "source": "861f98f7"
     },
     "enhanceAbility/enhanceAbility:mechanic.text": {
-      "text": "el objetivo gana Ventaja en pruebas de característica de un atributo elegido",
-      "source": "8bafa144"
+      "text": "el objetivo gana Ventaja en las pruebas de una característica elegida",
+      "source": "22296d03"
     },
     "enlargereduce/enlargereduce:mechanic.failure.text": {
       "text": "el tamaño del objetivo se duplica o reduce a la mitad, alterando su daño y pruebas en consecuencia",
@@ -493,8 +497,8 @@
       "source": "41050b5c"
     },
     "extendedSpell/extendedSpellActivity:mechanic.payloads[0].text": {
-      "text": "duplicas la duración de un conjuro (máx. 24 horas) y ganas Ventaja en salvaciones de Concentración",
-      "source": "339e0931"
+      "text": "duplicas su duración (hasta 24 horas) y ganas Ventaja en las tiradas de salvación para mantener la Concentración en él",
+      "source": "8e31e744"
     },
     "faerieFire/faerieFire:mechanic.failure[1].text": {
       "text": "el objetivo queda perfilado de luz y no puede beneficiarse de la condición de Invisible",
@@ -503,10 +507,6 @@
     "fear/fear:mechanic.failure[1].text": {
       "text": "debe soltar lo que esté sosteniendo y huir",
       "source": "20253b58"
-    },
-    "featherFall/featherFall:mechanic.text": {
-      "text": "el ritmo de descenso se ralentiza a 60 pies por asalto y no recibes daño de caída al aterrizar",
-      "source": "9bdcff23"
     },
     "feintingAttack/feintingAttack:mechanic.payloads[1].text": {
       "text": "si ese ataque impacta, añades 1d$(attributes.superiorityDie) a la tirada de daño del ataque",
@@ -725,8 +725,8 @@
       "source": "29982eca"
     },
     "lightDomain/wardingFlare:mechanic.payloads[0].text": {
-      "text": "impones desventaja en la tirada.",
-      "source": "0dd1e618"
+      "text": "impones Desventaja en la tirada",
+      "source": "b2d55f10"
     },
     "lightDomain/wardingFlare:mechanic.trigger.text": {
       "text": "cuando una criatura que puedas ver haga una tirada de ataque",
@@ -753,8 +753,8 @@
       "source": "d22010d2"
     },
     "magicCircle/magicCircle:mechanic.blocks[1].text": {
-      "text": "los Celestiales, Elementales, Feéricos, Infernale o Muertos Vivientes no pueden entrar en el círculo y tienen desventaja en tiradas de ataque contra objetivos dentro de él. Los objetivos dentro del círculo no pueden ser poseídos ni sufrir la condición de Hechizado o Asustado por la criatura.",
-      "source": "4a3c907d"
+      "text": "los Celestiales, Elementales, Feéricos, Infernales o Muertos Vivientes no pueden entrar en el círculo y tienen Desventaja en las tiradas de ataque contra objetivos dentro de él. Esas criaturas no pueden poseer a los objetivos dentro del círculo ni causarles la condición de Hechizado o Asustado.",
+      "source": "d8456ac3"
     },
     "magicWeapon/magicWeapon:mechanic.text": {
       "text": "el arma se vuelve mágica y gana un bonificador de +1 a las tiradas de ataque y daño",
@@ -765,12 +765,12 @@
       "source": "6feee0c7"
     },
     "metamorph/boneBlade:mechanic.hit[1].text": {
-      "text": "tienes ventaja en esta tirada de ataque si un aliado no incapacitado está a 5 pies del objetivo",
-      "source": "26ac4578"
+      "text": "tienes Ventaja en esta tirada de ataque si un aliado que no esté Incapacitado está a 5 pies del objetivo",
+      "source": "ef927e1c"
     },
     "metamorph/fleshWarper:value[0].text": {
-      "text": "gasta una Energía Psiónica adicional para obtener un bonificador de +2 a la CA",
-      "source": "a4fd173b"
+      "text": "puedes gastar un Dado de Energía Psiónica adicional para ganar un bonificador de +2 a la CA",
+      "source": "23e973e7"
     },
     "metamorph/mutableForm:mechanic.blocks[1].text": {
       "text": "tu alcance aumenta en 5 pies, tu Velocidad aumenta en 5 pies y cuando lances un conjuro que tenga un alcance de Toque y un tiempo de lanzamiento de una Acción, su alcance pasa a ser de 10 pies.",
@@ -805,8 +805,8 @@
       "source": "0199c133"
     },
     "oathbreaker/auraOfHate:value.text": {
-      "text": "inflige $(stats.cha.mod) de daño necrótico adicional en impactos de ataques cuerpo a cuerpo (tú y los Infernales y Muertos Vivientes aliados en el aura)",
-      "source": "e69e8b07"
+      "text": "los Infernales y Muertos Vivientes aliados en el aura, tú incluido, infligen $(stats.cha.mod) de daño necrótico adicional en los impactos de ataques cuerpo a cuerpo",
+      "source": "aadd4584"
     },
     "oathbreaker/conjureUndead:mechanic.payloads.text": {
       "text": "invocas $(Math.max(1, Math.ceil(stats.cha.mod / 2))) Muertos Vivientes (Esqueleto o Zombi) a 30 pies que obedecen tus órdenes verbales",
@@ -844,13 +844,13 @@
       "text": "aura protectora",
       "source": "07d97cc1"
     },
+    "paladin/auraOfProtection:mechanic.blocks[1].target.text": {
+      "text": "los aliados en el aura, tú incluido,",
+      "source": "bbd4861e"
+    },
     "paladin/divineSense:mechanic.payloads.text": {
       "text": "detectas la ubicación de cualquier Celestial, Infernal o Muerto Viviente y cualquier objeto consagrado o profanado a 60 pies",
       "source": "ac9c985b"
-    },
-    "paladin/layOnHands:mechanic.text": {
-      "text": "por carga gastada",
-      "source": "2de95a45"
     },
     "passWithoutTrace/passWithoutTrace:mechanic.blocks[0].text": {
       "text": "sombras y silencio",
@@ -881,8 +881,8 @@
       "source": "c67f9bfe"
     },
     "polymorph/polymorph:mechanic.failure.text": {
-      "text": "el objetivo se transforma en una forma de bestia de tu elección (reemplazando su bloque de estadísticas)",
-      "source": "7176b697"
+      "text": "el objetivo se transforma en una Bestia de tu elección (reemplazando su bloque de estadísticas)",
+      "source": "a9df49b1"
     },
     "prayerOfHealing/prayerOfHealing:mechanic.text": {
       "text": "los objetivos obtienen los beneficios de un Descanso Corto; no puedes volver a lanzar este conjuro hasta que termines un Descanso Largo",
@@ -1022,7 +1022,7 @@
     },
     "searingSmite/searingSmite:mechanic.failure.text": {
       "text": "el objetivo recibe 1d6 de daño de fuego al inicio de cada uno de sus turnos hasta que apague las llamas",
-      "source": "90ddf249"
+      "source": "82e18503"
     },
     "seekingShot/seekingShot:mechanic.failure[0].text": {
       "text": "daño igual al daño de la flecha más 1d6 de daño de fuerza",
@@ -1097,8 +1097,8 @@
       "source": "95babc36"
     },
     "sorcerer/innateSorcery:mechanic.payloads[0].text": {
-      "text": "ganas un bonificador de +1 a la CD de salvación de tus conjuros, tienes Ventaja en las tiradas de ataque de los conjuros de Hechicero que lances$(meta.level >= 7 ? ', y puedes usar hasta dos opciones de Metamagia en cada conjuro que lances' : '')",
-      "source": "c9d4aa22"
+      "text": "ganas un bonificador de +1 a la CD de salvación de tus conjuros$(meta.level >= 7 ? ',' : ' y') tienes Ventaja en las tiradas de ataque de los conjuros de Hechicero que lances$(meta.level >= 7 ? ' y puedes usar hasta dos opciones de Metamagia en cada conjuro que lances' : '')",
+      "source": "d5ddbdab"
     },
     "sorcerousBurst/sorcerousBurst:mechanic.blocks[0].hit[1].text": {
       "text": "si sacas un 8 en un d8 para este conjuro, puedes tirar otro d8 y añadirlo al daño",
@@ -1125,8 +1125,12 @@
       "source": "258f358b"
     },
     "spikeGrowth/spikeGrowth:mechanic.blocks[1].payloads.text": {
-      "text": "de daño perforante por cada 5 pies recorridos",
-      "source": "826abb6c"
+      "text": "de daño perforante por cada 5 pies que recorra",
+      "source": "d0db4ba5"
+    },
+    "spikeGrowth/spikeGrowth:mechanic.blocks[1].trigger.text": {
+      "text": "cuando una criatura se mueve hacia el área o dentro de ella",
+      "source": "0c92e26d"
     },
     "spiritGuardians/spiritGuardians:mechanic.blocks[0].text": {
       "text": "espíritus protectores",
@@ -1169,16 +1173,16 @@
       "source": "08263575"
     },
     "subtleSpell/subtleSpellActivity:mechanic.payloads[0].text": {
-      "text": "lanzas un conjuro sin componentes Verbales, Somáticos ni Materiales sin coste",
-      "source": "f5ea4941"
+      "text": "lo lanzas sin componentes Verbales, Somáticos ni Materiales sin coste",
+      "source": "2737198e"
     },
     "suggestion/suggestion:mechanic.failure[1].text": {
       "text": "el objetivo sigue el curso de actividad sugerido lo mejor que puede",
       "source": "0b37c077"
     },
     "tashasMindWhip/tashasMindWhip:mechanic.failure[1].text": {
-      "text": "hasta el final de su siguiente turno, el objetivo no puede realizar reacciones y debe elegir entre un movimiento, una acción o una acción adicional",
-      "source": "ea5010fa"
+      "text": "hasta el final de su siguiente turno, el objetivo no puede realizar Reacciones y debe elegir entre un movimiento, una acción o una Acción Adicional",
+      "source": "cb1ee74c"
     },
     "tavernBrawler/damageRerolls:value.text": {
       "text": "puedes volver a tirar el dado de daño si sale un 1, y debes usar la nueva tirada.",
@@ -1253,8 +1257,8 @@
       "source": "5974744c"
     },
     "trueStrike/trueStrike:mechanic.text": {
-      "text": "guiado por un destello de perspicacia mágica, realiza un ataque con el arma usada en el lanzamiento del conjuro usando una tirada de ataque de $(formatBonus(attributes.spellcasting.attack)). Si impactas, inflige el dado de daño del arma $(formatBonus(attributes.spellcasting.bonus)) de daño radiante.",
-      "source": "8817927a"
+      "text": "guiado por un destello de perspicacia mágica, realiza un ataque con el arma usada en el lanzamiento del conjuro usando una tirada de ataque de $(formatBonus(attributes.spellcasting.attack)). Si impactas, inflige un daño radiante igual al dado de daño del arma $(formatBonus(attributes.spellcasting.bonus)).",
+      "source": "2832857e"
     },
     "twinnedSpell/twinnedSpellActivity:mechanic.payloads[0].text": {
       "text": "aumentas el nivel efectivo del conjuro en 1 para afectar a una criatura adicional",
@@ -1265,8 +1269,8 @@
       "source": "2144840a"
     },
     "undeadPatron/formOfDread:mechanic.blocks[1].payloads[0].text": {
-      "text": "ganas inmunidad a la condición de Asustado; si estás Asustado cuando te transformas, la condición termina inmediatamente para ti",
-      "source": "21a6d3bf"
+      "text": "ganas Inmunidad a la condición de Asustado; si estás Asustado cuando te transformas, la condición termina inmediatamente para ti",
+      "source": "c2f2a975"
     },
     "undeadSpiritPutrid/rottingClaw:mechanic.hit[1].text": {
       "text": "si el objetivo sufre la condición de Envenenado, sufre la condición de Paralizado",
@@ -1436,10 +1440,6 @@
       "text": "una vez por Furia activa, si fallas una tirada de salvación, puedes volver a tirarla con un bonificador de $(formatBonus(attributes.rageDamage))",
       "source": "5303d3d9"
     },
-    "zealot/warriorOfTheGods:mechanic.text": {
-      "text": "por carga gastada",
-      "source": "2de95a45"
-    },
     "zoneOfTruth/zoneOfTruth:mechanic.blocks[0].text": {
       "text": "zona de la verdad",
       "source": "3b79707d"
@@ -1465,8 +1465,8 @@
       "source": "521d7f94"
     },
     "druid/wildCompanionFey:value.text": {
-      "text": "puede lanzar este conjuro mediante Compañero Salvaje gastando un espacio de conjuro o un uso de Forma Salvaje (sin componentes Materiales); el familiar es un Feérico y desaparece cuando terminas un Descanso Largo",
-      "source": "91ce99e6"
+      "text": "puedes lanzar este conjuro mediante Compañero Salvaje gastando un espacio de conjuro o un uso de Forma Salvaje (sin componentes Materiales); el familiar es un Feérico y desaparece cuando terminas un Descanso Largo",
+      "source": "6a4bd7c7"
     },
     "druid/wildResurgenceWildShape:mechanic.payloads[0].text": {
       "text": "si no te quedan usos de Forma Salvaje, recuperas un uso (una vez en cada uno de tus turnos)",
@@ -1485,8 +1485,8 @@
       "source": "ce12d07f"
     },
     "sorcerer/createSpellSlot:mechanic.text": {
-      "text": "Transforma Puntos de Hechicería no gastados en un espacio de conjuro que se desvanece cuando terminas un Descanso Largo",
-      "source": "b77f0ce5"
+      "text": "Transforma Puntos de Hechicería no gastados en un espacio de conjuro que se desvanece cuando terminas un Descanso Largo:",
+      "source": "4ba81d82"
     },
     "sorcerer/createSpellSlot:mechanic.blocks[0].text": {
       "text": "creas un espacio de conjuro de nivel 1 gastando 2 Puntos de Hechicería",
@@ -1615,6 +1615,14 @@
     "opportunityAttack/opportunityAttack:mechanic.payloads[0].text": {
       "text": "realizas un ataque cuerpo a cuerpo contra la criatura",
       "source": "1b7e8b6e"
+    },
+    "featherFall/featherFall:mechanic.trigger.text": {
+      "text": "cuando tú o una criatura que puedas ver a 60 pies caéis",
+      "source": "be250296"
+    },
+    "featherFall/featherFall:mechanic.payloads.text": {
+      "text": "el objetivo desciende a 60 pies por asalto y no recibe daño por la caída",
+      "source": "9dae2192"
     },
     "wardingBond/wardingBond:mechanic.payloads[3].text": {
       "text": "tú recibes la misma cantidad de daño cada vez que el objetivo recibe daño",

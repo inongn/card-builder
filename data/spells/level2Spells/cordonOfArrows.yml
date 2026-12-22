@@ -1,7 +1,7 @@
 id: cordonOfArrows
 type: Activity
 spellLevel: 2
-name: Cordon Of Arrows
+name: Cordon of Arrows
 resource: level2SpellSlot
 tags:
   - level2Spell

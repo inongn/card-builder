@@ -41,7 +41,7 @@ children:
           count: $(Math.max(1, stats.cha.mod))
           sides: 6
         type: hitPoints
-      text: per charge expended
+        perCharge: true
     minLevel: 3
   - id: healingLight
     type: Resource

@@ -33,7 +33,7 @@ mechanic:
         sides: 6
       damageType: psychic
     - type: text
-      text: the target must immediately use its reaction, if available, to move as far away from you as its speed allows
+      text: the target must immediately use its Reaction, if available, to move as far away from you as its Speed allows
   success:
     halfDamage: true
   upcast:

@@ -14,7 +14,7 @@ tags:
 time: action
 range: touch
 duration: 1 hour
-summary: You make an object shine with bright light.
+summary: You make an object shine with Bright Light.
 mechanic:
   pattern: automatic
   target:

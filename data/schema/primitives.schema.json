@@ -60,6 +60,10 @@
             { "$ref": "#/$defs/NumberOrExpression" }
           ]
         },
+        "perCharge": {
+          "type": "boolean",
+          "description": "The amount is healed once for each charge of the resource spent ('regains 5 Hit Points per charge expended')."
+        },
         "text": { "type": "string" }
       },
       "additionalProperties": false

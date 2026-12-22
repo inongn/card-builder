@@ -1,7 +1,7 @@
 id: beaconOfHope
 type: Activity
 spellLevel: 3
-name: Beacon Of Hope
+name: Beacon of Hope
 resource: level3SpellSlot
 tags:
   - level3Spell

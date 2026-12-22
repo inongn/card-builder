@@ -57,5 +57,5 @@ children:
         range: 30 feet
       payloads:
         - type: text
-          text: gains a magical ward represented by d8s equal to the Sorcery Points spent; when taking damage, expend dice to reduce damage by the total rolled
+          text: the target gains a ward of one d8 per Sorcery Point spent; when it takes damage, it can expend any number of those dice to reduce the damage by the total rolled
     minLevel: 6

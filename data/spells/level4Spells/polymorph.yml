@@ -15,7 +15,7 @@ tags:
 time: action
 range: 60 feet
 duration: concentration, up to 1 hour
-summary: You transform a creature into a beast form.
+summary: You transform a creature into a Beast form.
 mechanic:
   pattern: save
   save:
@@ -26,4 +26,4 @@ mechanic:
     range: $(range)
   failure:
     type: text
-    text: target is transformed into a beast form of your choice (replacing its stat block)
+    text: target is transformed into a Beast form of your choice (replacing its stat block)

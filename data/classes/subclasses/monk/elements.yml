@@ -58,7 +58,7 @@ children:
             - type: text
               text: Your Unarmed Strike reach is 5 feet greater than normal
             - type: text
-              text: Unarmed Strikes can deal your choice of Acid, Cold, Fire, Lightning, or Thunder damage, and when you deal one of these damage types, the target is subject to the following saving throw
+              text: your Unarmed Strikes can deal your choice of Acid, Cold, Fire, Lightning, or Thunder damage, and when you deal one of these damage types, the target makes the following saving throw
         - pattern: save
           save:
             ability: str

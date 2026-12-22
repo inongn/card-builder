@@ -16,4 +16,4 @@ mechanic:
   pattern: automatic
   target:
     type: touch
-  text: the first time target drops to 0 Hit Points, it drops to 1 Hit Point instead, ending the spell
+  text: the first time the target drops to 0 Hit Points, it drops to 1 Hit Point instead, ending the spell

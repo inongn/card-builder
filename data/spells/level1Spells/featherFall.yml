@@ -18,9 +18,12 @@ summary: You slow the descent of falling creatures to land safely.
 mechanic:
   pattern: automatic
   trigger:
-    event: fall
+    text: when you or a creature you can see within 60 feet falls
   target:
     type: multiple
     count: 5
+    filter: falling creature
     range: $(range)
-  text: rate of descent slows to 60 feet per round and taking no fall damage on landing
+  payloads:
+    type: text
+    text: the target descends at a rate of 60 feet per round and takes no damage from the fall

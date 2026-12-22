@@ -11,7 +11,7 @@ resource: level3SpellSlot
 time: 1 minute
 range: 10 feet
 duration: instantaneous
-summary: You raise an undead servant from a corpse or pile of bones.
+summary: You raise an Undead servant from a corpse or pile of bones.
 extra:
   - name: Using a Higher-Level Spell Slot
     description: You animate or reassert control over two additional Undead creatures for each spell slot level above 3. Each of the creatures must come from a different corpse or pile of bones.

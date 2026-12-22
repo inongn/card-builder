@@ -227,7 +227,7 @@ export interface Block {
         ability: string; dc: string; failureOrSuccess: PayloadList | null; failure: PayloadList | null;
         success: Outcome | null;
     };
-    healing?: { dice: Dice | null; temp: boolean; pool: boolean; payloads: Payload[] };
+    healing?: { dice: Dice | null; temp: boolean; pool: boolean; perCharge: boolean; payloads: Payload[] };
     automatic?: { payloads: PayloadList | null };
     aura?: {
         shape: string; size: string; range: string; difficultTerrain: boolean; obscured: boolean;

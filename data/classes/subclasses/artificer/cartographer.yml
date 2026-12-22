@@ -31,8 +31,8 @@ children:
       trigger:
         event: finish_long_rest
       target:
-        type: touch
-        count: '$(Math.max(1, stats.int.mod))'
+        type: multiple
+        text: up to $(Math.max(1, stats.int.mod)) creatures you touch
       payloads:
         - type: rollModifier
           modifierType: add
@@ -40,7 +40,7 @@ children:
           targetRolls:
             - initiative
         - type: text
-          text: target knows the location of all other map holders on the same plane and can target them with spells regardless of sight or cover within range
+          text: target knows the location of all other map holders on the same plane, and can target them with spells regardless of sight or cover within range
     minLevel: 3
   - id: portalJump
     type: Activity

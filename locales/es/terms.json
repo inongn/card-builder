@@ -112,6 +112,7 @@
     "skeleton": "El esqueleto",
     "zombie": "El zombi",
     "spirit": "El espíritu",
+    "insect": "El insecto",
     "creature": "La criatura"
   },
   "patterns": {

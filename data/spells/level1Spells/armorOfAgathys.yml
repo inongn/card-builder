@@ -28,7 +28,7 @@ mechanic:
         type: self
         range: $(range)
     - pattern: automatic
-      text: while you have these temp hit points, a creature that hits you with a melee attack takes 5 Cold damage
+      text: while you have these Temporary Hit Points, a creature that hits you with a melee attack takes 5 Cold damage
   upcast:
     resourceStep: 1
     modifications:

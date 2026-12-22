@@ -76,7 +76,7 @@ children:
     operation: push
     value:
       type: text
-      text: can cast this spell through Wild Companion by expending a spell slot or a use of Wild Shape (no Material components); the familiar is a Fey and disappears when you finish a Long Rest
+      text: you can cast this spell through Wild Companion by expending a spell slot or a use of Wild Shape (no Material components); the familiar is a Fey and disappears when you finish a Long Rest
     minLevel: 2
   - id: wildShapeForms
     type: Reference

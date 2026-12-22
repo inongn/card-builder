@@ -114,7 +114,7 @@ function joinOr(arr: string[]): string {
         const w1 = arr[0].split(' '), w2 = arr[1].split(' ');
         let k = 0;
         while (k < w1.length && k < w2.length && w1[k] === w2[k]) k++;
-        if (k >= 3 && k < w2.length) return `${arr[0]} or ${w2.slice(k).join(' ')}`;
+        if (k >= 2 && k < w2.length) return `${arr[0]} or ${w2.slice(k).join(' ')}`;
         const m1 = arr[0].match(/^([a-z]+)\s+(.+)$/i);
         const m2 = arr[1].match(/^([a-z]+)\s+(.+)$/i);
         if (m1 && m2 && m1[1].toLowerCase() === m2[1].toLowerCase()) return `${arr[0]} or ${m2[2]}`;
@@ -385,6 +385,7 @@ function rollModifier(p: Extract<Payload, { kind: 'rollModifier' }>, ctx: Clause
     const generic = rolls.length === 0 || (rolls.length === 1 && rolls[0].raw === 'roll' && !p.hasTargetRolls);
     const list = () => listJoin(rolls.map(r => ROLL_NAMES_PLURAL[r.ev] || r.ev), ctx.hasTrigger ? 'or' : 'and');
     const single = () => {
+        if (rolls[0].ev === 'initiative') return 'Initiative';
         const label = ROLL_NAMES[rolls[0].ev] || rolls[0].ev;
         return ctx.hasTrigger ? `the ${label}` : `${possessive} next ${label}`;
     };
@@ -779,7 +780,7 @@ function formatPayloadCore(p: Payload, ctx: ClauseCtx): string {
             const lines = p.options.map(o => {
                 const name = o.name ? `**${o.name.raw}**: ` : '';
                 const body = o.text ? o.text.text : (o.payloads ? formatPayloadList(o.payloads, ctx) : '');
-                return `> ${name}${body}`;
+                return `> ${name}${trailingSentence(body)}`;
             }).join('\n\n');
             return `${p.text ? p.text.text : 'Choose one of the following:'}\n\n${lines}`;
         }
@@ -1011,7 +1012,7 @@ function subjectNounPhrase(t: Target | null, range: string, defaultSubject: stri
 
 function isPluralSubject(subject: string): boolean {
     const s = (subject || '').trim();
-    if (/^up to \d+/i.test(s)) return true;
+    if (/^(up to \d+|you and )/i.test(s)) return true;
     if (/^(creatures|targets|allies|enemies|undead|beasts|humanoids)\b/i.test(s)) return true;
     return /\bof your choice\b/i.test(s) && !/^one\b/i.test(s);
 }
@@ -1020,7 +1021,7 @@ const PLURAL_VERBS: Record<string, string> = { has: 'have', is: 'are', its: 'the
 /** "adds 1d8 to its next roll and has ..." for a plural subject: "add 1d8 to their next roll and have ...". */
 const pluralizePredicates = (body: string): string => body
     .replace(/^([a-z]+)\b/i, (_, v: string) => PLURAL_VERBS[v] ?? v.replace(/s$/, ''))
-    .replace(/((?:,| and|, and) )(has|is|gains|adds|subtracts|takes|rerolls|treats)\b/g, (_, sep: string, v: string) => `${sep}${PLURAL_VERBS[v] ?? v.replace(/s$/, '')}`)
+    .replace(/((?:,| and|, and) )(has|is|gains|adds|subtracts|takes|rerolls|treats|knows)\b/g, (_, sep: string, v: string) => `${sep}${PLURAL_VERBS[v] ?? v.replace(/s$/, '')}`)
     .replace(/\bits\b/g, 'their');
 
 function isDamageBody(str: string): boolean {
@@ -1043,7 +1044,7 @@ const INFINITIVE_STARTS = [
     'gain ', 'add ', 'take ', 'reduce ', 'increase ', 'move ', 'roll ', 'reroll ', 'get ', 'learn ', 'cast ',
     'teleport ', 'create ', 'detect ', 'end ', 'ends ', 'double ', 'halve ', 'change ', 'choose ', 'give ',
     'grant ', 'make ', 'cause ', 'drop ', 'either ', 'deal ', 'regain ', 'swap ', 'spend ', 'use ', 'ignore ',
-    'suppress ', 'activate ',
+    'suppress ', 'activate ', 'prevent ',
 ];
 
 function classifyBody(body: string, fromPayloads: boolean): 'STRUCTURED' | 'INFINITIVE' | 'HAS_SUBJECT' | 'NARRATIVE' {
@@ -1128,6 +1129,7 @@ function renderHealing(b: Block): string {
     const d = dice(h.dice);
     let heal = d ? `${d} ${label}` : label;
     if (h.pool) heal += ', divided among the targets';
+    if (h.perCharge) heal += ' per charge expended';
     const texts = h.payloads.map(p => {
         const t = formatPayload(p, b.ctx);
         if (p.kind !== 'conditionCleanse') return t;

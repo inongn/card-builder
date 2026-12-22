@@ -70,7 +70,7 @@ children:
         type: self
       payloads:
         - type: text
-          text: 'impose disadvantage on the roll.'
+          text: impose Disadvantage on the roll
     minLevel: 3
   - id: wardingFlareTempHP
     type: Effect

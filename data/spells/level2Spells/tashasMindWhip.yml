@@ -34,7 +34,7 @@ mechanic:
         sides: 6
       damageType: psychic
     - type: text
-      text: until the end of its next turn, the target can't make reactions and must choose between a move, action, or bonus action
+      text: until the end of its next turn, the target can't take Reactions and must choose between a move, an action, or a Bonus Action
   success:
     halfDamage: true
   upcast:

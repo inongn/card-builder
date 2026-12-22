@@ -34,7 +34,7 @@ mechanic:
     damageType: fire
   failure:
     type: text
-    text: the target takes 1d6 Fire damage at start of each of its turns until it puts out flames
+    text: the target takes 1d6 Fire damage at the start of each of its turns until it puts out the flames
   upcast:
     resourceStep: 1
     modifications:

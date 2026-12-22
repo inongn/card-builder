@@ -27,9 +27,9 @@ children:
           count: 1
           sides: 12
         type: hitPoints
+        perCharge: true
       target:
         type: self
-      text: per charge expended
   - id: warriorOfTheGods
     type: Resource
     name: Warrior of the Gods
